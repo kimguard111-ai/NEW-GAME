@@ -1,0 +1,26 @@
+{
+  "name": "city-of-ruins",
+  "productName": "City of Ruins - Extraction",
+  "version": "2.0.39",
+  "description": "폐허의 도시: 익스트랙션 (PC 앱)",
+  "main": "main.js",
+  "author": "GuardK111",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "prep": "node prep.js",
+    "start": "node prep.js && electron .",
+    "dist": "node prep.js && electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.guardk111.cityofruins",
+    "productName": "City of Ruins - Extraction",
+    "files": ["main.js", "preload.js", "app/**/*"],
+    "directories": { "output": "dist" },
+    "win": { "target": "dir" }
+  }
+}
