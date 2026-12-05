@@ -19,8 +19,18 @@
   "build": {
     "appId": "com.guardk111.cityofruins",
     "productName": "City of Ruins - Extraction",
-    "files": ["main.js", "preload.js", "app/**/*"],
-    "directories": { "output": "dist" },
-    "win": { "target": "dir" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "dir",
+      "icon": "icon.png"
+    }
   }
 }

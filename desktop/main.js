@@ -14,7 +14,7 @@ ipcMain.on('app:quit', () => app.quit());
 
 function createWindow() {
   Menu.setApplicationMenu(null);
-  const win = new BrowserWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 540, backgroundColor: '#0b0c0e', autoHideMenuBar: true, title: 'City of Ruins - Extraction',
+  const win = new BrowserWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 540, backgroundColor: '#0b0c0e', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, title: 'City of Ruins - Extraction',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false } });
   win.loadURL('app://game/index.html');
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
