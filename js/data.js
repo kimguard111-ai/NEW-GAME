@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && /hangang-test/.test(location.hostname);
-const GAME_VERSION = 'v2.0.39' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.0.40' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -38,6 +38,9 @@ const NEWS_V2 = { ver: 'v2.0', title: 'v2.0 「한강」 — 서울 편 마지�
 const SEASON2 = V2_READY || (typeof location !== 'undefined' && /[?&]s2(&|$)/.test(location.search));
 const V2_OPEN = V2_READY || TEST_BUILD || (typeof location !== 'undefined' && /[?&]v2(&|$)/.test(location.search)); // v1.98.29 시험판(hangang-test 주소)은 v2.0 전부 열림 (새 시즌 초기화는 안 켜짐)
 // 주소 끝 ?hangang = 한강 지도만 열림 (레벨 30 · 7장은 닫힌 채 — 그림 · 지도 테스트용)
+// v3.0 인천 편 (개발 중 · docs/INCHEON.md): 꺼진 동안 화면 · 세이브 · 밸런스는 그대로. 주소 끝에 ?v3 를 붙이면 미리 열림 (개발용) — 출시 때 V3_READY = true 한 줄
+const V3_READY = false;
+const V3_OPEN = V3_READY || (typeof location !== 'undefined' && /[?&]v3(&|$)/.test(location.search));
 const V2_MAP = TEST_BUILD || V2_OPEN || (typeof location !== 'undefined' && /[?&]hangang(&|$)/.test(location.search));
 const MAX_LEVEL = V2_OPEN ? 40 : 30; // 레벨 상한 (본편 Lv20 + 위협 등급 어설트) · v2.0 30 → 40 (한강 다리 Lv30~34 · 도전 던전 ~42)
 
@@ -344,6 +347,12 @@ const ZONES = [
     desc: '깊은 강은 다리로만 건넌다 · 물가에선 물귀신 변이체가 올라온다', packs: { drowned: [2, 4], zombie: [3, 5] },
     gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
 ];
+// v3.0 인천 편 지역 (V3_OPEN 일 때만 · 지역 번호 10~): 10 남동공단 · 소래포구
+if (V3_OPEN) ZONES.push(
+  { name: '남동공단 · 소래포구', maxDist: 999, lvl: [40, 44], dark: 0.55, tint: 'rgba(60,80,30,0.10)',
+    spawns: [['zombie', 26], ['raider', 16], ['brute', 12], ['merc', 14], ['spitter', 14], ['dog', 10]],
+    desc: '오염된 공장 지대와 갯벌 · 웅덩이를 조심하라', packs: { zombie: [3, 5], raider: [2, 3] },
+    gear: ['rifle', 'lmg', 'axe', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·도끼·외골격' });
 // v2.0: 지역 특산의 외골격 → 그 지역 단계 방어구로 (외골격은 Lv60)
 if (V2_OPEN) for (const z of ZONES) if (z.gear) {
   const a = gearTier(ARMORS, z.lvl[1])[0], h = gearTier(HELMETS, z.lvl[1])[0];
@@ -365,6 +374,8 @@ const MAPS = {
   hangang:    { name: '한강 다리', zone: 9, size: 140, seed: 1909, landmark: 'pump', chapter: 6, river: true, endRow: true, short: '다리로만 건너는 강 · 물귀신' }, // endRow: 출격 지도 아래 엔드게임 줄 (연구소 · 타워와 함께) // v2.0 7장 · 깊은 강 + 다리 3개 (하나는 끊김)
   lab:        { name: '여의도 지하 연구소', zone: 5, size: 66, seed: 1505, lab: true, short: '5층 · 내려갈수록 강해짐 · B5 키메라', card: 'card_lab.png', /* v1.83 출격 카드 그림 */ minLv: 30, lock: 'Lv30부터' }, // v1.5 실내 던전 (출격마다 구조가 바뀜) · v1.77 5층 도전 던전 (Lv30+)
 };
+// v3.0 인천 편 맵 (V3_OPEN 일 때만 생김 · 꺼져 있으면 MAPS · 출격 지도 · 세이브 모두 그대로)
+if (V3_OPEN) MAPS.namdong = { name: '남동공단 · 소래포구', zone: 10, size: 120, seed: 2010, landmark: 'pump', minLv: 40, needSeoul: true, short: '인천 편 · 오염된 공단과 포구' }; // 임시 랜드마크 그림 (한강 펌프장)
 // v1.77 여의도 지하 연구소 = 5층 도전: B1 Lv30 → B5 Lv38 · B1~B4 는 승강기로 내려감 · B5 격리실에 키메라 · 어느 층이든 비상 계단으로 탈출
 // v2.x 엔드게임 다시 맞춤 (v2.0 잠금이 풀릴 때 같이 켜짐 · V2_OPEN): 연구소 B1~B5 Lv34 → 42 · 타워 Lv38 → 46 (적 레벨만 +4 — 배율까지 올리면 봇 사망률 100%) · 연구소 몹 수 +20% (pop.js) · 보스 레벨 +4 (bosses.js)
 const LAB_FLOORS = 5, labFloorLv = f => (V2_OPEN ? 32 : 28) + 2 * f;
@@ -374,6 +385,7 @@ const DUNGEONS = {
   tower: { floors: 5, lv: f => (V2_OPEN ? 36 : 32) + 2 * f, hpM: f => 2 + 0.3 * (f - 1), dmgM: f => 1.35 + 0.1 * (f - 1), label: f => f >= 5 ? '옥상' : `${f * 20}층`, extra: { f: 2, spawn: ['guardbot', 24] }, /* v1.83 */ lift: '위층 계단', arrow: '▲', verb: '올라가기', col: '#ffd76a', best: 'towerBest', bossRoom: '옥상' },
 };
 const MAP_ORDER = ['myeongdong', 'jongno', 'yongsan', 'yeouido', 'gangnam', 'jamsil', 'hangang', 'lab', 'tower'].filter(id => V2_MAP || id !== 'hangang'); // v1.77 연구소는 도전이라 맨 뒤 // 출격 지도 표시 순서
+if (V3_OPEN) MAP_ORDER.splice(MAP_ORDER.indexOf('lab'), 0, 'namdong'); // v3.0 인천 편은 서울 지역들 뒤 · 도전 던전 앞
 const CHAPTER_MAP = ['myeongdong', 'jongno', 'yongsan', 'yeouido', 'gangnam', 'jamsil', 'hangang'].filter(id => V2_OPEN || id !== 'hangang'); // v1.6 장 번호 → 그 장의 맵
 
 // 지역 랜드마크 (v0.6). tx,ty: 좌상단 타일, size: 한 변 타일 수, base: 그림 기준 크기(v0.13 확대 전). 처음 가까이 가면 발견 보상
