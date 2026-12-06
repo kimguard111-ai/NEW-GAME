@@ -162,7 +162,7 @@ const UI = {
     UI.html('hud-buffs', buffs.map(b => `<span class="bf">${b}</span>`).join(' &nbsp;'));
     const z = ZONES[G.zone];
     UI.html('hud-zone', (G.zone === 0 ? z.name : `${z.name}${World.def && World.def.lab && DUNGEONS[World.map] ? ' ' + DUNGEONS[World.map].label(World.labFloor || 1) : ''}  ·  Lv${z.lvl[0]}~${z.lvl[1]}<div class="zone-sub">${World.def && World.def.lab ? z.desc : `${z.desc} · 특산 ${z.gearText}`}</div>`)
-      + (p.inRad ? `<div class="zone-rad">${ICON('rad')} 방사능 피폭 중! 웅덩이에서 벗어나세요</div>` : ''));
+      + (p.inRad ? `<div class="zone-rad">${ICON('rad')} ${p.radKind === 'toxic' ? '오염수 중독 중' : '방사능 피폭 중'}! 웅덩이에서 벗어나세요</div>` : ''));
 
     const w = curWeapon();
     if (IS_TOUCH) { const gb = document.querySelector('#touch-side .gl'), L = glOf(w); if (gb) { gb.classList.toggle('hidden', !L); if (L) { $('gl-n').textContent = w.glCd > 0 ? Math.ceil(w.glCd) : '●'; gb.classList.toggle('off', glLeft(w) < 1); } } } // v1.52 OX-20 유탄 버튼

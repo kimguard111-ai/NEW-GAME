@@ -104,6 +104,23 @@ const CHAPTERS = [
     ] },
 ];
 if (!V2_OPEN) CHAPTERS.length = 6; // v2.0 잠금 (7장)
+// v3.0 인천 편 8장 (V3_OPEN 일 때만 · 서울 편 끝 = quest.ch 7 → 이 장이 이어서 열림)
+if (V3_OPEN) {
+  ELITES.sludge = { name: '폐수 군주', base: 'brute', art: 'sumun', level: 44, at: 'soraebridge', hpMul: 18, dmgMul: 1.4, scale: 1.8, speedMul: 1.0, patterns: ['quake', 'dash', 'glutton', 'brood'] }; // 그림은 수문장을 빌림 (인천 편 보스 그림이 오면 교체)
+  CHAPTERS.push({ title: '제8장 · 서쪽으로 가는 길', minLevel: 40,
+    intro: '펌프장 통신기에 잡힌 신호, 서쪽이라 했지. 한강을 건너 인천 남동공단으로 가 보게. 공장들이 20년째 오염수를 뿜고 있어서 웅덩이가 널렸네 — 방독면이 없으면 피해서 걷게. 블랙선 잔당이 공장에서 부품을 빼돌린다는 소문도 있어.',
+    outro: '폐수 군주가 쓰러지자 소래포구 쪽 해저 케이블이 드러났네. 신호는 바다 밑 케이블을 타고 오고 있었어. 다음은 항구 앞 골목이야 — 거기 사람이 살고 있다더군.',
+    steps: [
+      { type: 'kill', target: 'zombie', count: 15, text: '남동공단의 오염된 감염자를 처치하라.',
+        reward: { exp: 80000, credits: 12000 } },
+      { type: 'collect', from: 'merc', zone: 10, item: '빼돌린 공장 부품', count: 5, chance: 0.4, text: '공장에서 부품을 빼돌리는 블랙선 잔당에게서 부품을 회수하라.',
+        reward: { exp: 90000, credits: 14000 } },
+      { type: 'reach', landmark: 'soraebridge', text: '소래포구의 낡은 철교로 가라. (해저 케이블 단서)',
+        reward: { exp: 70000, credits: 10000 } },
+      { type: 'hunt', elite: 'sludge', text: '철교 아래 오염수를 뒤집어쓴 「폐수 군주」를 처치하라.',
+        reward: { exp: 200000, credits: 55000 } },
+    ] });
+}
 
 function radio(msg) { log(`${ICON('radio')} 한씨: "${msg}"`, '#8cf'); }
 

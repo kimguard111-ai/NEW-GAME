@@ -200,6 +200,20 @@ const World = {
       if (this.hazards.some(h => Math.hypot(h.x - px, h.y - py) < 260)) continue;
       this.hazards.push({ x: px, y: py, r: 40 + hr() * 40 });
     }
+    // v3.0 남동공단 · 소래포구: 안쪽(서쪽) 공단엔 오염 웅덩이(독 · 방독면이 막음), 바깥(동쪽) 포구엔 갯벌(느려짐 · 피해 없음)
+    for (const [kind, n, lo, hi, rr] of def.zones3 || []) {
+      let made = 0;
+      for (let tries = 0; tries < 6000 && made < n; tries++) {
+        const tx = 2 + Math.floor(hr() * (W - 4)), ty = 2 + Math.floor(hr() * (H - 4)), fx = tx / W;
+        if (fx < lo || fx > hi) continue;
+        const px = tx * TILE + 16, py = ty * TILE + 16;
+        if (SOLID.has(this.tiles[ty * W + tx]) || this.bid[ty * W + tx] >= 0) continue;
+        if (bt && Math.hypot(tx - bt.x, ty - bt.y) < 9) continue;
+        if (Math.hypot(tx - W / 2, ty - H / 2) < 9) continue;
+        if (this.hazards.some(h => Math.hypot(h.x - px, h.y - py) < 230)) continue;
+        this.hazards.push({ x: px, y: py, r: rr[0] + hr() * (rr[1] - rr[0]), kind }); made++;
+      }
+    }
 
     // 외곽 벽
     for (let i = 0; i < W; i++) { set(i, 0, T.BUILDING); set(i, H - 1, T.BUILDING); }
@@ -501,7 +515,7 @@ const World = {
 
   distTiles(px, py) { return Math.hypot(px / TILE - this.cx, py / TILE - this.cy); },
   zoneIndex() { return this.def ? this.def.zone : 0; }, // v1.3: 맵 하나 = 지역 하나
-  slow(px, py) { return this.tileAt(Math.floor(px / TILE), Math.floor(py / TILE)) === T.WATER ? 0.6 : 1; }, // v1.6 물속 이동 배율
+  slow(px, py) { if (this.tileAt(Math.floor(px / TILE), Math.floor(py / TILE)) === T.WATER) return 0.6; for (const h of this.hazards) if (h.kind === 'mud' && Math.hypot(px - h.x, py - h.y) < h.r) return 0.62; return 1; }, // v3.0 갯벌 // v1.6 물속 이동 배율
   inSafe(px, py) { return this.map === 'camp' && this.distTiles(px, py) < this.safeR + 1.5; },
   campCenter() { return { x: this.cx * TILE + TILE / 2, y: this.cy * TILE + TILE / 2 }; },
 

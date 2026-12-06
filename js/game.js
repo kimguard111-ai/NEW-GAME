@@ -1165,8 +1165,8 @@ function updateLandmarks() {
 // 방사능 웅덩이 안에 있으면 0.5초마다 최대 체력의 1.5% 피해 (방어력 무시)
 function updateRadiation(dt) {
   const p = G.player;
-  const inside = World.hazards.some(h => Math.hypot(p.x - h.x, p.y - h.y) < h.r);
-  p.inRad = inside;
+  const hz = World.hazards.find(h => h.kind !== 'mud' && Math.hypot(p.x - h.x, p.y - h.y) < h.r), inside = !!hz; // v3.0 갯벌(mud)은 느려질 뿐 피해 없음
+  p.inRad = inside; p.radKind = hz && hz.kind;
   if (!inside) { p.radT = 0; return; }
   p.radT -= dt;
   if (p.radT > 0) return;
@@ -1175,7 +1175,7 @@ function updateRadiation(dt) {
   const hel = p.equip.helmet, res = hel ? HELMETS[hel.key].radRes || 0 : 0; // 방독면
   const d = Math.max(1, Math.round(PlayerStats.maxHp(p) * 0.015 * (1 - res)));
   p.hp -= d;
-  hurtLog(d, '방사능'); floatText(p.x, p.y - 20, `방사능 -${d}`, '#ffb040', 13); // v1.66 받는 피해 = 주황
+  const tox = p.radKind === 'toxic'; hurtLog(d, tox ? '오염수' : '방사능'); floatText(p.x, p.y - 20, `${tox ? '오염수' : '방사능'} -${d}`, tox ? '#8fe060' : '#ffb040', 13); // v1.66 받는 피해 = 주황
   if (p.hp <= 0) playerDie();
 }
 

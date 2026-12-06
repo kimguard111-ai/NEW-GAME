@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && /hangang-test/.test(location.hostname);
-const GAME_VERSION = 'v2.0.40' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.0.41' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -375,7 +375,9 @@ const MAPS = {
   lab:        { name: '여의도 지하 연구소', zone: 5, size: 66, seed: 1505, lab: true, short: '5층 · 내려갈수록 강해짐 · B5 키메라', card: 'card_lab.png', /* v1.83 출격 카드 그림 */ minLv: 30, lock: 'Lv30부터' }, // v1.5 실내 던전 (출격마다 구조가 바뀜) · v1.77 5층 도전 던전 (Lv30+)
 };
 // v3.0 인천 편 맵 (V3_OPEN 일 때만 생김 · 꺼져 있으면 MAPS · 출격 지도 · 세이브 모두 그대로)
-if (V3_OPEN) MAPS.namdong = { name: '남동공단 · 소래포구', zone: 10, size: 120, seed: 2010, landmark: 'pump', minLv: 40, needSeoul: true, short: '인천 편 · 오염된 공단과 포구' }; // 임시 랜드마크 그림 (한강 펌프장)
+if (V3_OPEN) { // 안쪽(서쪽) 공단 = 오염 웅덩이 · 바깥(동쪽) 포구 = 갯벌 (느려짐) · 가운데 소래철교
+  MAPS.namdong = { name: '남동공단 · 소래포구', zone: 10, size: 120, seed: 2010, landmark: 'soraebridge', minLv: 40, needSeoul: true, short: '인천 편 · 오염된 공단과 포구', zones3: [['toxic', 14, 0.04, 0.52, [42, 78]], ['mud', 12, 0.56, 0.96, [60, 110]]] };
+}
 // v1.77 여의도 지하 연구소 = 5층 도전: B1 Lv30 → B5 Lv38 · B1~B4 는 승강기로 내려감 · B5 격리실에 키메라 · 어느 층이든 비상 계단으로 탈출
 // v2.x 엔드게임 다시 맞춤 (v2.0 잠금이 풀릴 때 같이 켜짐 · V2_OPEN): 연구소 B1~B5 Lv34 → 42 · 타워 Lv38 → 46 (적 레벨만 +4 — 배율까지 올리면 봇 사망률 100%) · 연구소 몹 수 +20% (pop.js) · 보스 레벨 +4 (bosses.js)
 const LAB_FLOORS = 5, labFloorLv = f => (V2_OPEN ? 32 : 28) + 2 * f;
@@ -398,6 +400,8 @@ const LANDMARKS = [
   { id: 'lotte', name: '스카이타워 잔해', zone: 7, tx: 0, ty: 0, size: 7, base: 4, exp: 14000, credits: 6000 },
   { id: 'pump', name: '한강 배수 펌프장', zone: 9, tx: 0, ty: 0, size: 7, base: 4, exp: 22000, credits: 8000 }, // v2.0 (그림 전에는 코드 그림)
 ];
+
+if (V3_OPEN) LANDMARKS.push({ id: 'soraebridge', name: '소래철교', zone: 10, tx: 0, ty: 0, size: 7, base: 4, exp: 30000, credits: 10000 }); // v3.0 임시: 코드 그림 (인천 편 그림이 오면 교체)
 
 const SKILLS = [
 // stat: 스킬을 강화하는 능력치 (v0.3)

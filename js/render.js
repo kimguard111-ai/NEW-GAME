@@ -1601,12 +1601,12 @@ function render() {
     ctx.fillStyle = d.drop ? 'rgba(110,12,12,0.6)' : 'rgba(90,10,10,0.45)';
     ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.6, d.a, 0, TAU); ctx.fill();
   }
-  for (const h of World.hazards) { // 방사능 웅덩이
-    const pul = 0.75 + Math.sin(G.time * 2.5 + h.x) * 0.15;
+  for (const h of World.hazards) { // 방사능 웅덩이 · v3.0 오염수(초록) · 갯벌(갈색)
+    const pul = 0.75 + Math.sin(G.time * 2.5 + h.x) * 0.15, c = h.kind === 'toxic' ? [[120, 235, 70], [60, 170, 40], [20, 90, 10], '255,60,40'] : h.kind === 'mud' ? [[150, 120, 80], [110, 85, 55], [60, 45, 25], ''] : [[255, 215, 60], [240, 150, 30], [160, 70, 10], '255,60,40'];
     const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, h.r);
-    g.addColorStop(0, `rgba(255,215,60,${0.5 * pul})`); g.addColorStop(0.7, `rgba(240,150,30,${0.32 * pul})`); g.addColorStop(1, 'rgba(160,70,10,0)'); // v1.64 초록 → 방사능 노랑·주황 + 빨간 점선 테두리
+    g.addColorStop(0, `rgba(${c[0]},${0.5 * pul})`); g.addColorStop(0.7, `rgba(${c[1]},${0.32 * pul})`); g.addColorStop(1, `rgba(${c[2]},0)`); // v1.64 초록 → 방사능 노랑·주황 + 빨간 점선 테두리
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill();
-    ctx.strokeStyle = `rgba(255,60,40,${0.45 * pul})`; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    if (c[3]) { ctx.strokeStyle = `rgba(${c[3]},${0.45 * pul})`; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; }
   }
   for (const f of G.fires) { // v1.11 소이탄 불길
     const a = Math.min(1, (f.life - f.t) / 0.6), fl = 0.85 + Math.sin(G.time * 13 + f.x) * 0.15;
@@ -1826,7 +1826,7 @@ function render() {
   for (const ef of G.effects) if (ef.type === 'boom') addLight(Iso.sx(ef.x, ef.y), Iso.sy(ef.x, ef.y), ef.r * 2.4 * (1 - ef.t / ef.life), 1, 'rgba(255,150,50,A)');
   for (const b of G.bullets) if (b.from === 'e') addLight(Iso.sx(b.x, b.y), Iso.sy(b.x, b.y, 22), 36, 0.6, b.r > 4 ? 'rgba(255,150,50,A)' : 'rgba(255,90,60,A)');
   for (const s of G.strikes) addLight(Iso.sx(s.x, s.y), Iso.sy(s.x, s.y), s.r * 1.8, 0.5 + 0.4 * s.t / s.delay, s.pool ? 'rgba(255,130,40,A)' : 'rgba(255,90,50,A)');
-  for (const h of World.hazards) addLight(Iso.sx(h.x, h.y), Iso.sy(h.x, h.y), h.r * 2.6, 0.75, 'rgba(255,200,60,A)');
+  for (const h of World.hazards) if (h.kind !== 'mud') addLight(Iso.sx(h.x, h.y), Iso.sy(h.x, h.y), h.r * 2.6, 0.75, h.kind === 'toxic' ? 'rgba(120,255,80,A)' : 'rgba(255,200,60,A)');
   for (const l of World.landmarks) {
     const lc = { cathedral: 'rgba(255,190,120,A)', bosingak: 'rgba(255,90,60,A)', base: 'rgba(230,240,255,A)', tower63: 'rgba(255,210,100,A)', coex: 'rgba(255,80,140,A)', lotte: 'rgba(200,120,255,A)' }[l.id];
     addLight(Iso.sx(l.x, l.y), Iso.sy(l.x, l.y, 20), l.size * 70, 0.8, lc);
@@ -2134,7 +2134,7 @@ function drawMinimapIso(mm) {
   RaidEvents.minimap(g); // v1.10 사건
   Pop.minimap(g); // v1.17 마지막 적들
   if (Math.sin(G.time * 4) > -0.5) for (const e of G.exits || []) { g.strokeStyle = e.locked ? '#ffaa3c' : Settings.cb ? '#50c8ff' : '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(e.x / TILE, e.y / TILE, 3, 0, TAU); g.stroke(); } // 탈출 지점
-  for (const h of World.hazards) dot(h.x, h.y, 'rgba(255,190,50,0.7)', 3); // v1.64 방사능 = 노랑
+  for (const h of World.hazards) dot(h.x, h.y, h.kind === 'toxic' ? 'rgba(130,240,80,0.75)' : h.kind === 'mud' ? 'rgba(150,120,80,0.7)' : 'rgba(255,190,50,0.7)', 3); // v1.64 방사능 = 노랑
   for (const l of World.landmarks) dot(l.x, l.y, p.found.includes(l.id) ? '#ffd76a' : '#888', 5);
   const tg = Story.target(p); // 현재 목표 (깜빡임)
   if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = 0.8; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4, 0, TAU); g.stroke(); }
