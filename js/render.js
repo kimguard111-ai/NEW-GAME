@@ -2217,7 +2217,8 @@ function drawMinimapIso(mm) {
   const px = p.x / TILE, py = p.y / TILE;
   g.setTransform(k, k / 2, -k, k / 2, mm.width / 2 - (px - py) * k, mm.height / 2 - (px + py) * k / 2);
   g.imageSmoothingEnabled = false;
-  g.drawImage(World.minimapBase, 0, 0);
+  const ib = G.inside && G.inside.inst ? G.inside : null; // v2.0.81 위험 건물 내부는 내부 지도
+  g.drawImage(ib ? (ib.mm || (ib.mm = World.mmCanvas())) : World.minimapBase, 0, 0);
   const dot = (x, y, c, r) => { g.fillStyle = c; g.fillRect(x / TILE - r / 2, y / TILE - r / 2, r, r); };
   for (const n of G.npcs) dot(n.x, n.y, '#ffd76a', 3);
   for (const e of G.enemies) if (!enemyCloaked(e)) dot(e.x, e.y, e.def.boss ? '#d4f' : '#f44', e.def.boss ? 6 : 2.5); // 은신 중이면 미니맵에도 없음
@@ -2234,7 +2235,11 @@ function drawMinimapIso(mm) {
   if (Math.sin(G.time * 4) > -0.5) for (const e of G.exits || []) { g.strokeStyle = e.locked ? '#ffaa3c' : Settings.cb ? '#50c8ff' : '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(e.x / TILE, e.y / TILE, 3, 0, TAU); g.stroke(); } // 탈출 지점
   for (const h of World.hazards) dot(h.x, h.y, h.kind === 'toxic' ? 'rgba(130,240,80,0.75)' : h.kind === 'mud' ? 'rgba(150,120,80,0.7)' : 'rgba(255,190,50,0.7)', 3); // v1.64 방사능 = 노랑
   for (const l of World.landmarks) dot(l.x, l.y, p.found.includes(l.id) ? '#ffd76a' : '#888', 5);
-  for (const b of World.buildings) if (b.dg) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
+  if (ib) { // 내부: 입구(초록) · 안 연 보급 상자(노랑 · 큰 상자는 주황)
+    if (Math.sin(G.time * 4) > -0.5) { g.strokeStyle = '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(ib.doorX / TILE, ib.doorY / TILE, 3, 0, TAU); g.stroke(); }
+    for (const c of ib.crates) if (G.time - c.openT > CRATE_RESTOCK) dot(c.x, c.y, c.big ? '#ff9a3a' : '#e0c070', c.big ? 5 : 3);
+  }
+  for (const b of World.buildings) if (b.dg && !b.inst) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
   const tg = Story.target(p); // 현재 목표 (깜빡임)
   if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = 0.8; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4, 0, TAU); g.stroke(); }
   dot(p.x, p.y, '#fff', 4);

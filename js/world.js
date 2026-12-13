@@ -635,7 +635,8 @@ const World = {
   inSafe(px, py) { return this.map === 'camp'; }, // v2.0.55 벙커 안은 전부 안전,
   campCenter() { return { x: this.cx * TILE + TILE / 2, y: this.cy * TILE + TILE / 2 }; },
 
-  buildMinimap() {
+  buildMinimap() { this.minimapBase = this.mmCanvas(); },
+  mmCanvas() { // v2.0.81 지금 타일로 미니맵 그림 (위험 건물 내부는 확장된 구역을 따로 그림)
     const c = document.createElement('canvas');
     c.width = this.W; c.height = this.H;
     const g = c.getContext('2d');
@@ -651,7 +652,7 @@ const World = {
       img.data[i * 4] = c3[0]; img.data[i * 4 + 1] = c3[1]; img.data[i * 4 + 2] = c3[2]; img.data[i * 4 + 3] = 255;
     }
     g.putImageData(img, 0, 0);
-    this.minimapBase = c;
+    return c;
   },
 };
 
