@@ -872,3 +872,11 @@ body, #quest-tracker, .panel, .overlay, #toast, #tip, #sms, .modal, .muted, .mc-
   text-wrap: pretty;
 }
 .tut-now, #toast-title, .panel-head, .mc-name { text-wrap: balance; }
+
+/* v2.0.55 재장전 게이지 (무기 상자 안) */
+#reload-gauge { position: relative; height: 14px; margin-top: 4px; background: #000; border: 1px solid #000; box-shadow: 0 0 0 1px var(--edge, #5a5548); }
+#reload-gauge.hidden { display: none; }
+#reload-gauge .rg-win { position: absolute; top: 0; bottom: 0; background: rgba(255,200,50,.55); }
+#reload-gauge .rg-fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: #e8e4d8; }
+#reload-gauge span { position: absolute; inset: 0; text-align: center; font: 10px/14px 'Typer', monospace; color: #fff; mix-blend-mode: difference; }
+#hud-credits .cr { display: inline-flex; align-items: center; gap: 3px; } #hud-credits .cr .ico { width: 14px; height: 14px; }

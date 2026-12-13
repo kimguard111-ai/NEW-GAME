@@ -145,7 +145,7 @@ const UI = {
     $('hp-text').textContent = `${Math.ceil(Math.max(0, p.hp))} / ${mh}`;
     $('exp-fill').style.width = (100 * p.exp / next) + '%';
     $('exp-text').textContent = p.level >= MAX_LEVEL ? `최대 레벨 (Lv${MAX_LEVEL})` : `EXP ${fmt(p.exp)} / ${fmt(next)} (${(100 * p.exp / next).toFixed(1)}%)`;
-    UI.html('hud-credits', `<span class="cr">₵ ${fmt(p.credits)}</span>` + (p.statPoints ? ` <span class="pt">${ICON('star')} ${p.statPoints}</span>` : '') + (p.sp ? ` <span class="pt" style="color:#5aa8ff">SP ${p.sp}</span>` : '')
+    UI.html('hud-credits', `<span class="cr">${ICON('credits')} ${fmt(p.credits)}</span>` + (p.statPoints ? ` <span class="pt">${ICON('star')} ${p.statPoints}</span>` : '') + (p.sp ? ` <span class="pt" style="color:#5aa8ff">SP ${p.sp}</span>` : '')
       + (p.mats.scrap || p.mats.chip ? ` <span class="mt">${ICON('scrap')}${p.mats.scrap} ${ICON('chip')}${p.mats.chip}</span>` : ''));
     const buffs = [];
     if (p.buffs.rapid > 0) buffs.push(`${ICON('rapid')}집중 사격 ${p.buffs.rapid.toFixed(1)}s`);
@@ -172,6 +172,7 @@ const UI = {
       $('weapon-ammo').innerHTML = b.melee ? '<small>근접</small>' : p.reloadT > 0 ? '<small>재장전…</small>' : `${w.loaded} <small>/ ${b.infinite ? '∞' : fmt(p.ammo[b.ammo] || 0)} ${b.ammo ? ICON('ammo_' + b.ammo) : ''}${b.gl && !IS_TOUCH ? ` · 유탄 ${w.glCd > 0 ? w.glCd.toFixed(1) + '초' : '준비'} [${keyLabel(keyOf('gl'))}]` : ''}</small>`;
       if (UI.iconFor !== w || UI.iconPlus !== w.plus) { UI.iconFor = w; UI.iconPlus = w.plus; drawWeaponIcon($('weapon-icon'), w); }
       $('weapon-role').textContent = `${b.role} · DPS ${Math.round(weaponDps(p, w))}`;
+      { const rg = $('reload-gauge'), on = !b.melee && p.reloadT > 0; rg.classList.toggle('hidden', !on); if (on) { const k = clamp(1 - p.reloadT / (p.reloadMax || 1), 0, 1); rg.firstChild.style.cssText = `left:${AR_WIN[0] * 100}%;width:${(AR_WIN[1] - AR_WIN[0]) * 100}%;display:${p.arTried ? 'none' : 'block'}`; rg.children[1].style.width = (k * 100) + '%'; rg.lastChild.textContent = (k >= AR_WIN[0] && k <= AR_WIN[1] && !p.arTried) ? '지금!' : `재장전 ${p.reloadT.toFixed(1)}초`; } }
     } else { $('weapon-name').textContent = '맨손'; $('weapon-ammo').textContent = '-'; $('weapon-role').textContent = ''; drawWeaponIcon($('weapon-icon'), null); UI.iconFor = null; }
 
     for (const el of document.querySelectorAll('#hotbar [data-medcd]')) el.style.height = (100 * Math.max(0, (p.medCd || 0) - G.time) / MED_CD) + '%'; // v1.57

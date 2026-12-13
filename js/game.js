@@ -372,6 +372,7 @@ function startReload() {
   SFX.reload(wbase(w.key), p.reloadMax); // v1.35 무기별 장전 소리
 }
 
+const BLOOM = { smg: 2.0, rifle: 1.5, lmg: 0.9, pistol: 0.4 }; // v2.0.55 연사 퍼짐: 최대치에서 기본 퍼짐의 몇 배가 더해지나
 const AR_WIN = [0.42, 0.62]; // v1.65 액티브 재장전 금색 칸 (장전 진행 비율)
 function finishReload() {
   const p = G.player, w = curWeapon();
@@ -471,7 +472,8 @@ function playerAttack() {
   if (wbase(w.key) === 'lmg') p.heat = w.unique === 'titan' ? 1 : Math.min(1, (p.heat || 0) + 0.04); // v1.12 타이탄 심장포: 항상 예열
   const frag = w.unique === 'raven' && (p.ravenN = (p.ravenN || 0) + 1) % 3 === 0; // v1.12 레이븐: 3발째 파편
   p.lastShot = G.time;
-  const spread = b.spread * adsSpreadMul(w) * attMul(w, 'spread') * (rapid ? attMul(w, 'autoSpread') : 1) * (1 - gearBonus(p, 'accuracy', w)) * (wbase(w.key) === 'lmg' ? 1 - 0.55 * (p.heat || 0) : 1) * (first ? (IS_TOUCH && !Pad.on ? 0.15 : 0.15 + 0.85 * (1 - ADS.k)) : 1), pierce = (b.pierce || 0) + gearBonus(p, 'pierce', w) + (w.unique === 'hawk' ? 2 : 0);
+  const spread = b.spread * adsSpreadMul(w) * attMul(w, 'spread') * (rapid ? attMul(w, 'autoSpread') : 1) * (1 - gearBonus(p, 'accuracy', w)) * (wbase(w.key) === 'lmg' ? 1 - 0.55 * (p.heat || 0) : 1) * (1 + (p.bloom || 0) * (BLOOM[wbase(w.key)] || 0)) * (first ? (IS_TOUCH && !Pad.on ? 0.15 : 0.15 + 0.85 * (1 - ADS.k)) : 1), pierce = (b.pierce || 0) + gearBonus(p, 'pierce', w) + (w.unique === 'hawk' ? 2 : 0);
+  p.bloom = Math.min(1, (p.bloom || 0) + 0.11 * attMul(w, 'autoSpread')); // v2.0.55 연사할수록 벌어짐 (보정기 · 수직 손잡이가 줄여 줌)
   const mz = gunMuzzle(p, w), mx = mz.x, my = mz.y, aim0 = mz.a;
   const life = b.range / b.speed;
   const sid = (G.shotId = (G.shotId || 0) + 1); // v1.40 같은 한 발(산탄 여러 알) 표시
@@ -1450,6 +1452,7 @@ function update(dt) {
     }
     p.aim = Math.atan2(aimAt.y - p.y, aimAt.x - p.x); p.aimPt = aimAt; p.aimPtT = G.time;
     if (input.down && !(p.rollT > 0)) playerAttack();
+    p.bloom = Math.max(0, (p.bloom || 0) - dt * 1.5);
     if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) { p.reloadT = 0; finishReload(); } }
     glRecharge(p, dt); // v1.52 OX-20 유탄
     // 캠프 안에서는 천천히 회복

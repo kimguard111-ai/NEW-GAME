@@ -111,6 +111,7 @@ const City = {
     // v1.10 캠프 소품: NPC마다 일하는 자리 + 모닥불 · 천막 · 발전기 (장식, 충돌 없음)
     if (World.map === 'camp') {
       const c = World.campCenter(), C = (type, dx, dy, extra) => add(type, c.x + dx, c.y + dy, extra);
+      this.props = this.props.filter(q => Math.abs(q.x - c.x) < 11 * TILE && Math.abs(q.y - c.y) < 10 * TILE); // v2.0.55 벙커 밖 소품 제거
       C('campfire', 40, 10);
       C('tent', -260, -110, { medic: true }); C('tent', -160, -215, {}); C('tent', 215, -170, { color: 1 }); C('tent', -10, -255, { color: 2 });
       C('crates', -175, -120, { n: 3 }); C('crates', 70, -190, { n: 4 }); C('crates', -60, -175, { n: 2 });

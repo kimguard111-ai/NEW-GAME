@@ -1137,7 +1137,7 @@ function drawTexBuilding(tx, ty, x0, y0, x1, y1, ht, sz, ez, v, shade, front) {
     const [rx, ry, rw, rh] = r.rect || [0, 0, r.img.width, r.img.height], q = 4, z = ZOOM * RES; // 질감 하나를 4×4칸에 걸쳐 펼침
     ctx.save(); ctx.setTransform(ISO_K * z, ISO_K / 2 * z, -ISO_K * z, ISO_K / 2 * z, -G.cam.x * z, (-G.cam.y - ht * ISO_K) * z);
     ctx.drawImage(r.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x0, y0, TILE + 0.5, TILE + 0.5);
-    ctx.fillStyle = `rgba(0,0,0,${0.05 + dk})`; ctx.fillRect(x0, y0, TILE + 0.5, TILE + 0.5);
+    ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.fillRect(x0, y0, TILE + 0.5, TILE + 0.5); // v2.0.55 칸마다 달랐던 어둡기(바둑판 무늬) → 옥상 전체 같은 어둡기
     ctx.restore();
   } else {
     const b = 72 + Math.floor(shade * 38);
@@ -1824,7 +1824,10 @@ function render() {
   }
   if (p.recoilT > 0) addLight(psx + Math.cos(p.aim) * 20, psy - 6, 150, 0.9, 'rgba(255,200,110,A)');
   const cc = World.campCenter();
-  if (World.map === 'camp') addLight(Iso.sx(cc.x, cc.y), Iso.sy(cc.x, cc.y), 420, 0.8); // 캠프 조명 (넓어서 색 번짐은 생략)
+  if (World.map === 'camp') { // v2.0.55 벙커 조명: 천장 형광등 줄 (하나는 깜빡임) + 가운데 모닥불 따뜻한 빛
+    addLight(Iso.sx(cc.x, cc.y), Iso.sy(cc.x, cc.y), 260, 0.7, 'rgba(255,170,90,A)');
+    for (let i = 0; i < 12; i++) { const lx = cc.x + ((i % 4) - 1.5) * 190, ly = cc.y + (Math.floor(i / 4) - 1) * 220, fl = i === 5 ? (Math.sin(G.time * 17 + 1) > -0.3 ? 1 : 0.25) : 1; addLight(Iso.sx(lx, ly), Iso.sy(lx, ly, 70), 190, 0.5 * fl, 'rgba(205,225,235,A)'); }
+  }
   for (const e of G.exits || []) if (!e.locked) addLight(Iso.sx(e.x, e.y), Iso.sy(e.x, e.y), 160, 0.9, Settings.cb ? 'rgba(80,200,255,A)' : 'rgba(110,240,130,A)'); // 탈출 지점
   for (const f of G.fires) addLight(Iso.sx(f.x, f.y), Iso.sy(f.x, f.y), f.r * 2.2, 0.8, 'rgba(255,130,50,A)'); // v1.11 불길
   for (const ef of G.effects) if (ef.type === 'boom') addLight(Iso.sx(ef.x, ef.y), Iso.sy(ef.x, ef.y), ef.r * 2.4 * (1 - ef.t / ef.life), 1, 'rgba(255,150,50,A)');
@@ -1837,8 +1840,8 @@ function render() {
   }
   if (G.boss) addLight(Iso.sx(G.boss.x, G.boss.y), Iso.sy(G.boss.x, G.boss.y), 230, 0.7, 'rgba(90,255,100,A)');
   for (const d of G.drops) if (d.kind === 'item' && (d.item.rarity || 0) >= 2) addLight(Iso.sx(d.x, d.y), Iso.sy(d.x, d.y), 70, 0.8, RARITIES[d.item.rarity].color.replace(/^#(..)(..)(..)$/, (m, r, g, b) => `rgba(${parseInt(r, 16)},${parseInt(g, 16)},${parseInt(b, 16)},A)`));
-  renderLighting(Math.min(0.9, G.darkness + 0.32));
-  if (!(World.def && World.def.lab)) Ash.draw(); // v1.2 재 날림 (지하는 없음)
+  renderLighting(World.map === 'camp' ? 0.8 : Math.min(0.9, G.darkness + 0.32)); // v2.0.55 벙커는 낮에도 어둡게 (형광등 · 모닥불)
+  if (!(World.def && World.def.lab) && World.map !== 'camp') Ash.draw(); // v1.2 재 날림 (지하는 없음)
   drawLootGlints(); // v1.95 주울 것 · 뒤질 곳 반짝임 (조명 위 — 어두운 데서도)
   drawPlayerStatus(); // v1.94 캐릭터 옆 상태 (조명 위에 — 어두운 맵에서도 보이게)
   const tint = ZONES[G.zone].tint;

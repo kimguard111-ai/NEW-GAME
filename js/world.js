@@ -129,6 +129,13 @@ const World = {
         if (x < 0 || y < 0 || x >= W || y >= H || this.tiles[y * W + x] !== T.BUILDING) continue;
         if ((x - this.cx) + (y - this.cy) > 2) this.height[y * W + x] = Math.min(this.height[y * W + x], FLOOR_H * 2);
       }
+      // v2.0.55 캠프를 지하 대합실(벙커)로: 네모난 홀 + 두꺼운 콘크리트 벽, 바깥 폐허는 없앰 (하늘이 안 보임)
+      const HX = 11, HY = 10;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, dx = Math.abs(x - this.cx), dy = Math.abs(y - this.cy);
+        if (dx <= HX && dy <= HY) { this.tiles[i] = T.CAMP; this.height[i] = 0; this.shade[i] = 0.5; continue; }
+        this.tiles[i] = T.LWALL; this.height[i] = (dx <= HX + 2 && dy <= HY + 2) ? 58 : 0; this.shade[i] = 0.5;
+      }
     }
 
     // v1.6 석촌호수 (잠실): 맵 남동쪽 타원 호수 + 물가 산책로. 걸쳐진 상가는 validateShops 가 잔해로 바꿈
@@ -516,7 +523,7 @@ const World = {
   distTiles(px, py) { return Math.hypot(px / TILE - this.cx, py / TILE - this.cy); },
   zoneIndex() { return this.def ? this.def.zone : 0; }, // v1.3: 맵 하나 = 지역 하나
   slow(px, py) { if (this.tileAt(Math.floor(px / TILE), Math.floor(py / TILE)) === T.WATER) return 0.6; for (const h of this.hazards) if (h.kind === 'mud' && Math.hypot(px - h.x, py - h.y) < h.r) return 0.62; return 1; }, // v3.0 갯벌 // v1.6 물속 이동 배율
-  inSafe(px, py) { return this.map === 'camp' && this.distTiles(px, py) < this.safeR + 1.5; },
+  inSafe(px, py) { return this.map === 'camp'; }, // v2.0.55 벙커 안은 전부 안전,
   campCenter() { return { x: this.cx * TILE + TILE / 2, y: this.cy * TILE + TILE / 2 }; },
 
   buildMinimap() {
