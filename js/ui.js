@@ -485,49 +485,49 @@ const UI = {
     const page = (id, h) => `<div class="set-page${id === tab ? '' : ' hidden'}" data-page="${id}">${h}</div>`;
     $('settings-body').innerHTML = `<div class="set-tabs">${[["screen", "화면"], ["play", "전투"], ["sound", "소리"], ["keys", "조작"], ["data", "저장 · 기타"]].map(([id, n]) => `<button class="set-tab${id === tab ? ' on' : ''}" data-tab="${id}">${n}</button>`).join('')}</div>`
       + page('screen', ''
-        + `<div class="set-row"><b>글자 크기</b> <span class="muted">화면 글씨 · 창 글씨</span><br>${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, n]) => `<button class="ts-btn${Math.abs(textScale() - v) < 0.01 ? ' on' : ''}" data-ts="${v}">${n}</button>`).join(' ')}</div>` // v1.64
+        + `<div class="set-row"><b>글자 크기</b> <span class="muted">화면 · 창 글씨</span><br>${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, n]) => `<button class="ts-btn${Math.abs(textScale() - v) < 0.01 ? ' on' : ''}" data-ts="${v}">${n}</button>`).join(' ')}</div>` // v1.64
         + `<div class="set-row"><b>화면 확대</b> <span id="zoom-val">${ZOOM.toFixed(1)}배</span><br><input type="range" id="zoom-range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="0.1" value="${ZOOM}"></div>`
-        + `<div class="set-row"><b>화면 해상도</b> <span class="muted">낮추면 덜 선명하고 훨씬 가벼움 · 자동 = 버벅이면 알아서 내림 (지금 ${['높음', '보통', '낮음'][resLevel()]})</span><br>${[['auto', '자동'], ['0', '높음'], ['1', '보통'], ['2', '낮음']].map(([v, n]) => `<button class="res-btn${Settings.resMode === v ? ' on' : ''}" data-res="${v}">${n}</button>`).join(' ')}</div>`
-        + (window.desktop ? (() => { const di = window.desktop.info || {}, mx = di.maxW || 1920; return `<div class="set-row"><b>화면 모드</b> <span class="muted">Alt+Enter 로도 바꿈 · 창 크기를 누르면 그 크기의 창 모드로</span><br><button class="disp-btn${Settings.pcFull ? ' on' : ''}" data-full="1">전체 화면</button> ${[1280, 1600, 1920, 2560].filter(w => w <= mx).map(w => `<button class="disp-btn${!Settings.pcFull && Settings.winW === w ? ' on' : ''}" data-w="${w}">${w}×${Math.round(w * 9 / 16)}</button>`).join(' ')}</div>`; })() : '')
-        + opt('light', '조명 효과', '끄면 가벼워짐 (저사양·모바일 권장)')
-        + opt('detail', '세부 묘사', '옥상·1층·도로·차 디테일 (끄면 가벼워짐)')
+        + `<div class="set-row"><b>화면 해상도</b> <span class="muted">낮추면 가벼움 · 지금 ${['높음', '보통', '낮음'][resLevel()]}</span><br>${[['auto', '자동'], ['0', '높음'], ['1', '보통'], ['2', '낮음']].map(([v, n]) => `<button class="res-btn${Settings.resMode === v ? ' on' : ''}" data-res="${v}">${n}</button>`).join(' ')}</div>`
+        + (window.desktop ? (() => { const di = window.desktop.info || {}, mx = di.maxW || 1920; return `<div class="set-row"><b>화면 모드</b> <span class="muted">Alt+Enter로 전환</span><br><button class="disp-btn${Settings.pcFull ? ' on' : ''}" data-full="1">전체 화면</button> ${[1280, 1600, 1920, 2560].filter(w => w <= mx).map(w => `<button class="disp-btn${!Settings.pcFull && Settings.winW === w ? ' on' : ''}" data-w="${w}">${w}×${Math.round(w * 9 / 16)}</button>`).join(' ')}</div>`; })() : '')
+        + opt('light', '조명 효과', '끄면 가벼움')
+        + opt('detail', '세부 묘사', '옥상 · 도로 · 차 디테일')
         + `<div class="set-row"><button id="btn-lowspec">저사양 모드 (한 번에 가볍게)</button> <span class="muted">조명 · 세부 묘사 · 울림 · 환경음 끔</span></div>`
-        + opt('fps', '프레임 표시', '화면 왼쪽 아래에 초당 프레임 (폰이 버벅이는지 잴 때)')
-        + (IS_TOUCH ? opt('fullscreen', '전체 화면', '화면을 누르면 주소창 없이 전체 화면으로 (아이폰은 「홈 화면에 추가」로 열어야 전체 화면)') : '')
-        + opt('cb', '색약 모드', '탈출 지점 초록 → 하늘색 · 위험 원에 흰 테두리 · 비교 파랑/주황 · 칸에 등급 이름 (v1.92)')
+        + opt('fps', '프레임 표시', '왼쪽 아래에 초당 프레임')
+        + (IS_TOUCH ? opt('fullscreen', '전체 화면', '누르면 주소창 없는 전체 화면 (아이폰은 홈 화면에 추가)') : '')
+        + opt('cb', '색약 모드', '탈출 지점 하늘색 · 위험 원 흰 테두리 · 등급 이름 표시')
       )
       + page('play', ''
-        + `<div class="set-row"><b>화면 흔들림</b> <span id="shk-val">${Math.round(Settings.shakeAmt * 100)}%</span> <span class="muted">타격 · 폭발 · 사격 반동 (0% = 끔)</span><br><input type="range" id="shk-range" min="0" max="1" step="0.1" value="${Settings.shakeAmt}"></div>`
-        + ((IS_TOUCH && typeof navigator.vibrate === 'function') || Pad.on ? opt('vibrate', '진동', '맞을 때 · 보스 큰 공격 · 전설 획득 · 쓰러질 때 (v1.90)') : '')
-        + opt('nearHud', '캐릭터 옆 상태', '맞으면 머리 위 체력 · 구르면 발밑 회피 막대 · 탄이 적으면 옆에 숫자 · 버프 남은 초 (필요할 때만 뜸)')
-        + opt('dmgNum', '피해 숫자', '적에게 준 피해 표시')
-        + opt('xray', '가려진 적 윤곽', '건물 뒤에 있는 적을 붉은 윤곽으로 보여 줌')
-        + `<div class="set-row"><b>적 표시</b> <span class="muted">기본은 표시 없음 · 어두운 곳에서 구분이 어려우면 켜기</span><br>${[['none', '기본'], ['ring', '발밑 작은 빨간 원'], ['outline', '빨간 테두리']].map(([v, n]) => `<button class="foe-btn${Settings.foeMark === v ? ' on' : ''}" data-foe="${v}">${n}</button>`).join(' ')}</div>`
-        + opt('camLead', '조준 방향 시야', '마우스 쪽으로 화면이 조금 따라감 (어지러우면 끄기)')
-        + (IS_TOUCH ? '' : opt('rmbAim', '오른쪽 클릭 조준', '누르고 있으면 정확하게 · 느리게 · 멀리 봄 (끄면 오른쪽 클릭 = 회피)'))
-        + (IS_TOUCH ? opt('autoFire', '자동 공격', '쫓아오는 적 · 가까운 적을 알아서 쏨 (화면 오른쪽 「자동」 버튼과 같음 · 탄을 쓰니 주의)') : '')
-        + opt('bagPause', '창 열면 멈춤', '출격 중 가방 · 능력치 · 스킬 · 임무 · 설정 창을 열면 게임이 멈춤 (v1.96)')
-        + opt('tips', '도움말 팁', '처음 겪는 상황에서 한 번씩 안내')
+        + `<div class="set-row"><b>화면 흔들림</b> <span id="shk-val">${Math.round(Settings.shakeAmt * 100)}%</span> <span class="muted">0% = 끔</span><br><input type="range" id="shk-range" min="0" max="1" step="0.1" value="${Settings.shakeAmt}"></div>`
+        + ((IS_TOUCH && typeof navigator.vibrate === 'function') || Pad.on ? opt('vibrate', '진동', '맞을 때 · 큰 공격 · 전설 획득') : '')
+        + opt('nearHud', '캐릭터 옆 상태', '머리 위 체력 · 회피 막대 · 탄 숫자 (필요할 때만)')
+        + opt('dmgNum', '피해 숫자', '준 피해를 숫자로')
+        + opt('xray', '가려진 적 윤곽', '벽 뒤 적을 붉은 윤곽으로')
+        + `<div class="set-row"><b>적 표시</b> <span class="muted">어두운 곳에서 구분이 어려우면</span><br>${[['none', '기본'], ['ring', '발밑 작은 빨간 원'], ['outline', '빨간 테두리']].map(([v, n]) => `<button class="foe-btn${Settings.foeMark === v ? ' on' : ''}" data-foe="${v}">${n}</button>`).join(' ')}</div>`
+        + opt('camLead', '조준 방향 시야', '마우스 쪽으로 시야 이동')
+        + (IS_TOUCH ? '' : opt('rmbAim', '오른쪽 클릭 조준', '누르면 정밀 조준 (끄면 회피)'))
+        + (IS_TOUCH ? opt('autoFire', '자동 공격', '가까운 적을 알아서 사격 (탄 소모)') : '')
+        + opt('bagPause', '창 열면 멈춤', '창을 열면 게임이 멈춤')
+        + opt('tips', '도움말 팁', '처음 겪는 상황을 안내')
       )
       + page('sound', ''
-        + opt('sound', '효과음', '총소리·타격·획득 소리')
-        + opt('bgm', '배경 음악', '맵 분위기 음악 · 적이 쫓아오면 전투 음악 (v1.17)')
+        + opt('sound', '효과음', '총소리 · 타격음')
+        + opt('bgm', '배경 음악', '맵 음악 · 전투 음악')
         + `<div class="set-row"><b>음악 음량</b> <span id="mus-val">${Math.round((Settings.musicVol ?? 0.5) * 100)}%</span><br><input type="range" id="mus-range" min="0" max="1" step="0.05" value="${Settings.musicVol ?? 0.5}"></div>`
         + `<div class="set-row"><b>음량</b> <span id="vol-val">${Math.round(Settings.volume * 100)}%</span><br><input type="range" id="vol-range" min="0" max="1" step="0.05" value="${Settings.volume}"></div>`
-        + opt('reverb', '울림', '바깥 메아리 · 실내 울림 (끄면 가벼워짐, 모바일은 기본 끔)')
-        + opt('ambient', '환경음', '바람 · 먼 총성 · 사이렌 같은 맵 분위기 소리')
+        + opt('reverb', '울림', '메아리 (끄면 가벼움)')
+        + opt('ambient', '환경음', '바람 · 사이렌 같은 분위기 소리')
       )
       + page('keys', ''
-        + (IS_TOUCH ? '' : `<b>조작 키</b> <span class="muted">누르고 새 키 입력. 겹치면 서로 바뀜, ESC는 고정</span><div class="key-grid">${Object.keys(KEY_DEFAULTS).map(a => `<span class="key-row">${KEY_NAMES[a]} <button class="key-btn" data-key="${a}">${keyLabel(keyOf(a))}</button></span>`).join('')}</div><button id="btn-keyreset">기본 키로</button>`)
-        + `<b>게임패드</b> <span class="muted">${Pad.get() ? '연결됨' : '연결하고 아무 버튼이나 누르면 켜짐'}</span><div class="muted" style="line-height:1.6">왼쪽 스틱 이동 · 오른쪽 스틱 조준 · ${Pad.label('fire')} 사격 · ${Pad.label('aim')} 정밀 조준 · ${Pad.label('dodge')} 회피 · ${Pad.label('interact')} 상호작용 · ${Pad.label('reload')} 재장전 · ${Pad.label('swap')} 무기 교체 · ${Pad.label('useMed')} 구급상자 · ${Pad.label('throw')} 투척물 · 십자키 스킬 1~4 · L3 유탄 · R3 동료 명령 · ${Pad.label('settings')} 일시정지 · ${Pad.label('inventory')} 가방<br>창에서는 커서: 왼쪽 스틱으로 옮기고 ${Pad.label('dodge')} 누르기 · 오른쪽 스틱 스크롤 · ${Pad.label('interact')} 닫기</div>`
+        + (IS_TOUCH ? '' : `<b>조작 키</b> <span class="muted">누르고 새 키 입력 · ESC 고정</span><div class="key-grid">${Object.keys(KEY_DEFAULTS).map(a => `<span class="key-row">${KEY_NAMES[a]} <button class="key-btn" data-key="${a}">${keyLabel(keyOf(a))}</button></span>`).join('')}</div><button id="btn-keyreset">기본 키로</button>`)
+        + `<b>게임패드</b> <span class="muted">${Pad.get() ? '연결됨' : '아무 버튼이나 누르면 켜짐'}</span><div class="muted" style="line-height:1.6">왼쪽 스틱 이동 · 오른쪽 스틱 조준 · ${Pad.label('fire')} 사격 · ${Pad.label('aim')} 정밀 조준 · ${Pad.label('dodge')} 회피 · ${Pad.label('interact')} 상호작용 · ${Pad.label('reload')} 재장전 · ${Pad.label('swap')} 무기 교체 · ${Pad.label('useMed')} 구급상자 · ${Pad.label('throw')} 투척물 · 십자키 스킬 1~4 · L3 유탄 · R3 동료 명령 · ${Pad.label('settings')} 일시정지 · ${Pad.label('inventory')} 가방<br>창에서는 커서: 왼쪽 스틱으로 옮기고 ${Pad.label('dodge')} 누르기 · 오른쪽 스틱 스크롤 · ${Pad.label('interact')} 닫기</div>`
       )
       + page('data', ''
-        + `<b>세이브 백업</b> <span class="muted">다른 기기·브라우저로 옮길 때</span><br>`
+        + `<b>세이브 백업</b> <span class="muted">다른 기기로 옮길 때</span><br>`
         + `<button id="btn-export">세이브 코드 만들기</button> <button id="btn-import">세이브 코드 불러오기</button><br>`
-        + `<b>테스트 피드백</b> <span class="muted">기기 · 프레임 · 진행 · 오류를 한 번에 복사 → 댓글에 붙여 넣기 (어디로도 보내지 않음)</span><br><button id="btn-feedback">피드백 복사</button>`
-        + `<br><b>내 데이터 삭제</b> <span class="muted">이 기기에 저장된 세이브 · 설정을 모두 지움 (되돌릴 수 없음 · 세이브 코드를 먼저 만들어 두세요)</span><br><button id="btn-wipe">내 데이터 전부 삭제</button><br>`
+        + `<b>테스트 피드백</b> <span class="muted">진행 정보를 복사 · 어디로도 안 보냄</span><br><button id="btn-feedback">피드백 복사</button>`
+        + `<br><b>내 데이터 삭제</b> <span class="muted">세이브 · 설정 모두 삭제 · 되돌릴 수 없음</span><br><button id="btn-wipe">내 데이터 전부 삭제</button><br>`
         + `<textarea id="save-code" class="hidden" rows="3" spellcheck="false"></textarea>`
-        + `<div class="muted">${IS_TOUCH ? '확대는 오른쪽 ＋/－ 버튼으로도 조절됩니다.' : '확대는 마우스 휠로도 조절됩니다.'} 설정은 이 기기에 저장됩니다. · ${GAME_VERSION} · <a href="privacy.html" target="_blank" rel="noopener" style="color:#9fd0ff">개인정보처리방침</a></div>`
+        + `<div class="muted">${IS_TOUCH ? '확대: 오른쪽 ＋/－' : '확대: 마우스 휠'} · 이 기기에 저장 · ${GAME_VERSION} · <a href="privacy.html" target="_blank" rel="noopener" style="color:#9fd0ff">개인정보처리방침</a></div>`
       );
     $('settings-body').querySelectorAll('.set-tab').forEach(b => { b.onclick = () => { UI.setTab = b.dataset.tab; $('settings-body').querySelectorAll('.set-tab').forEach(x => x.classList.toggle('on', x === b)); $('settings-body').querySelectorAll('.set-page').forEach(pg => pg.classList.toggle('hidden', pg.dataset.page !== UI.setTab)); SFX.play('ui'); }; });
     $('settings-body').querySelectorAll('input[data-set]').forEach(el => { el.onchange = () => { Settings[el.dataset.set] = el.checked; Settings.save(); if (el.dataset.set === 'autoFire') Touch.autoBtn(); if (el.dataset.set === 'cb') { document.body.classList.toggle('cb', Settings.cb); UI.refreshInventory(); } if (el.dataset.set === 'vibrate' && el.checked) Haptic.pulse(40, 0); SFX.setVolume(); if (el.dataset.set === 'detail') GroundCache.clear(); }; });

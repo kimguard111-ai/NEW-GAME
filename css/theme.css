@@ -861,3 +861,14 @@ input[type=range]::-moz-range-thumb { width: 8px; height: 16px; border-radius: 0
 .panel, .summary-box { box-shadow: 0 0 0 1px var(--edge), inset 0 0 0 1px rgba(255,255,255,.04), inset 0 0 22px rgba(0,0,0,.35), 6px 6px 0 rgba(0,0,0,.55) !important; }
 /* 입력 · 선택 상자도 같은 재질 */
 select, input[type=text], textarea { background: #0d0c09; color: #e6dfcc; border: 2px solid #000; border-radius: 0; box-shadow: 0 0 0 1px var(--edge); }
+
+/* v2.0.55 글자 줄바꿈 정리: 한글은 단어 단위로 줄바꿈, 마지막 줄에 한 글자만 남는 것 방지 */
+body, #quest-tracker, .panel, .overlay, #toast, #tip, #sms, .modal, .muted, .mc-desc {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.tut-now, .tut-how, .mc-desc, .muted, .set-row small, .panel p, #toast-sub, #tip, .ach, .ch-row {
+  text-wrap: pretty;
+}
+.tut-now, #toast-title, .panel-head, .mc-name { text-wrap: balance; }
