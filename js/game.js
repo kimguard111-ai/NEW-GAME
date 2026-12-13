@@ -75,12 +75,12 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------------- 공용 ----------------
 function log(msg, color = '#ddd') { UI.log(msg, color); if (color === '#f88' && typeof SFX !== 'undefined') SFX.play('error'); } // v1.35 안 되는 일: 낮은 삐-삐
-function floatText(x, y, text, color = '#fff', size = 14) {
+function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0.53 icon: 글자 왼쪽에 아이콘 (탄약 획득)
   // v1.47.1 글씨가 겹쳐 난잡하던 것: 0.35초 안에 근처(28px)에 뜬 같은 색 피해 숫자는 하나로 합침 · 한 화면 최대 18개
   const n = typeof text === 'number' ? text : /^-?\d+$/.test(text) ? +text : null;
   // v2.0.37 피해 숫자는 합치지 않고 하나씩 (한 화면 최대 24개)
   if (G.texts.length >= 24) G.texts.shift();
-  G.texts.push({ x: x + rand(-6, 6), y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n });
+  G.texts.push({ x: x + rand(-6, 6), y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n, icon });
 }
 function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) {
   for (let i = 0; i < n; i++) {
@@ -1396,7 +1396,7 @@ function updateDrops(dt) {
     if (dd < 24 && !d.noPick) {
       if (d.kind === 'credits' && p.raid) p.raid.credits += d.amount; // 탈출해야 확정
       if (d.kind === 'credits') { p.credits += d.amount; floatText(p.x, p.y - 26, `+${d.amount}₵`, '#ffd76a', 12); d.gone = true; SFX.play('coin'); }
-      else if (d.kind === 'ammo') { const t = d.ammo || ammoPick(p), n = addAmmo(p, t, d.amount * AMMO[t].k); floatText(p.x, p.y - 26, n ? `${AMMO[t].name} +${n}` : `${AMMO[t].name} 가득 (${ammoCap(p, t)})`, n ? AMMO[t].color : '#999', 12); d.gone = true; SFX.play('ammo'); }
+      else if (d.kind === 'ammo') { const t = d.ammo || ammoPick(p), n = addAmmo(p, t, d.amount * AMMO[t].k); floatText(p.x, p.y - 26, n ? `+${n}` : `가득 (${ammoCap(p, t)})`, n ? AMMO[t].color : '#999', 12, 'ammo_' + t); d.gone = true; SFX.play('ammo'); }
       else if (d.kind === 'item' && (G.stackFull = null, !pickupItem(d))) { if (G.stackFull) { if (!d.warned) { d.warned = true; floatText(p.x, p.y - 30, `${CONSUMABLES[G.stackFull].name} 최대 ${consCap(G.stackFull)}개`, '#aaa', 12); } } else BagSwap.offer(d); } // v1.88 꽉 찼으면 「바꾸기」 카드 (예전: 「인벤토리가 가득 찼습니다」 한 줄)
     }
     if (d.t > 120) d.gone = true;

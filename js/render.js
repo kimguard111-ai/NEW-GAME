@@ -1890,6 +1890,7 @@ function render() {
     ctx.font = t.size >= 14 ? `${t.size}px BlackHan, sans-serif` : `bold ${t.size}px "Malgun Gothic", sans-serif`; ctx.lineJoin = 'round'; // v1.39 포스터 글꼴 + 외곽선 (v1.40.1 작은 글씨는 일반 굵은 글꼴)
     ctx.lineWidth = t.size >= 14 ? 3 : 2; ctx.strokeStyle = '#0c0b08'; ctx.strokeText(t.text, sx, sy); ctx.lineWidth = 1;
     ctx.fillStyle = t.color; ctx.fillText(t.text, sx, sy);
+    if (t.icon) { const w = ctx.measureText(t.text).width, s = t.size + 8; Icons.draw(t.icon, sx - w / 2 - s / 2 - 2, sy - t.size * 0.35, s); } // v2.0.53 글자 왼쪽 아이콘
   }
   ctx.globalAlpha = 1;
 }
@@ -2099,8 +2100,7 @@ function drawDrop(d) {
     ctx.strokeStyle = '#a07a10'; ctx.stroke();
   } else if (d.kind === 'ammo') {
     if (!d.ammo) d.ammo = ammoPick(G.player); // v1.33 떨어질 때 종류가 정해짐 (색으로 구분)
-    ctx.fillStyle = '#4a4a2a'; ctx.fillRect(sx - 6, sy - 5, 12, 8);
-    ctx.fillStyle = AMMO[d.ammo].color; ctx.fillRect(sx - 4, sy - 3, 8, 3);
+    Icons.draw('ammo_' + d.ammo, sx, sy - 7, 22); // v2.0.53 바닥에 떨어진 탄약: 종류별 아이콘 (권총탄 상자 · 소총 탄창 · 산탄)
   } else {
     const r = d.item.rarity || 0, c = RARITIES[r].color;
     if (r >= 2 && d.landed) { // 희귀 이상: 멀리서도 보이는 빛기둥 (착지 후)
