@@ -399,6 +399,9 @@ function shopRoofTex(tx, ty, x0, y0, ht) { // v2.0.69 상가 지붕: 단색 + �
   ctx.save(); ctx.setTransform(ISO_K * z, ISO_K / 2 * z, -ISO_K * z, ISO_K / 2 * z, -G.cam.x * z, (-G.cam.y - ht * ISO_K) * z);
   ctx.drawImage(r.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x0, y0, TILE + 0.5, TILE + 0.5); ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.fillRect(x0, y0, TILE + 0.5, TILE + 0.5); ctx.restore();
 }
+const SHOP_ALT = { 카페: ['sh_cafetable', 'sh_cafetable', 'sh_cafetable', 'sh_cafecounter', 'sh_boxes', 'sh_cart'], 분식집: ['sh_food', 'sh_cafetable', 'sh_boxes', 'sh_cafecounter'], 노래방: ['sh_karaoke', 'sh_karaoke', 'sh_cafetable', 'sh_boxes'],
+  미용실: ['sh_salon', 'sh_salon', 'sh_cafecounter', 'sh_boxes'], 서점: ['sh_books', 'sh_books', 'sh_boxes'], 마트: ['sh_mart', 'sh_mart', 'sh_cart', 'sh_boxes', 'sh_checkout'], 약국: ['sh_cabinet', 'sh_cabinet', 'sh_boxes'],
+  병원: ['sh_bed', 'sh_bed', 'sh_cabinet'], 학원: ['sh_school', 'sh_school', 'sh_books', 'sh_boxes'], 세탁소: ['sh_washer', 'sh_boxes'], PC방: ['sh_pc', 'sh_pc', 'sh_boxes'], 은행: ['sh_bank', 'sh_cabinet', 'sh_boxes'], 파출소: ['sh_police', 'sh_cabinet', 'sh_boxes'] }; // v2.0.83 홀로 놓인 소품 변형
 function drawSolidTile(o) {
   const { tx, ty, t } = o, x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE;
   const h = hash2(tx, ty);
@@ -427,7 +430,9 @@ function drawSolidTile(o) {
     const ak = ART.shopArt[bd.name] && ART.shopArt[bd.name].obj;
     if (ak && propArt(ak)) { // v1.25 실내 소품 그림: 같은 건물 소품이 좌우(x)로 이어지면 그대로, 위아래(y)로 이어지면 뒤집음
       const runY = World.tileAt(tx, ty - 1) === T.PROP || World.tileAt(tx, ty + 1) === T.PROP, runX = World.tileAt(tx - 1, ty) === T.PROP || World.tileAt(tx + 1, ty) === T.PROP;
-      drawPropArt(ak, Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), runY && !runX);
+      let key = ak, fl = runY && !runX;
+      if (!runX && !runY && SHOP_ALT[bd.name]) { const hh = hash2(tx * 7 + 3, ty * 5 + 1), L = SHOP_ALT[bd.name]; key = L[Math.floor(hh * L.length)]; fl = hh * 10 % 1 > 0.5; } // v2.0.83 줄이 아닌 홀로 놓인 소품은 종류·방향을 섞음
+      drawPropArt(propArt(key) ? key : ak, Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), fl);
       ctx.globalAlpha = 1; return;
     }
     const ins = bd.style === 'table' || bd.style === 'washer' ? 5 : 2; // 식탁·세탁기는 한 칸 안에서 작게
@@ -1811,6 +1816,7 @@ function render() {
   }
   for (const o of solids) {
     if (o.t !== T.BUILDING && o.t !== T.LWALL && !SHOP_TILES.has(o.t)) continue;
+    if (World.part.has(o.ty * World.W + o.tx) || (o.t === T.PROP && insideBid(o.tx, o.ty))) continue; // v2.0.83 낮은 칸막이 · 실내 소품은 반투명하게 안 함 (가까이 가면 사라져서 왜 막혔는지 몰랐음)
     const cx = o.tx * TILE + 16, cy = o.ty * TILE + 16;
     const sx = Iso.sx(cx, cy), ht = tileHeight(o.tx, o.ty), top = Iso.sy(cx, cy, ht) - 20, bot = Iso.sy(cx, cy) + 20;
     for (const v of watch) if (o.d > v.d + 0.3 && Math.abs(sx - v.sx) < v.w && v.sy > top && v.sy < bot) { o.fade = true; if (v.ent) v.ent.occl = true; else break; }
@@ -1841,7 +1847,7 @@ function render() {
     else { drawSolidTile(o); if (o.t === T.CAR && isBurningCar(o.tx, o.ty) && !City.carSkip.has(o.ty * World.W + o.tx)) burnFx(o.tx, o.ty); }
   }
 
-  drawShopSigns();
+  drawShopSigns(); drawDgMarks();
   drawXray();
   drawThrown();
 
@@ -2096,6 +2102,7 @@ function floorTex(tx, ty, x, y) {
   if (!tex || !tex.ready) return false;
   const [rx, ry, rw, rh] = tex.rect || [0, 0, tex.img.width, tex.img.height], hw = rw / 2, hh = rh / 2;
   ctx.drawImage(tex.img, rx + (tx & 1) * hw, ry + (ty & 1) * hh, hw, hh, x, y, TILE + 0.6, TILE + 0.6);
+  ctx.fillStyle = 'rgba(12,18,30,0.34)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); // v2.0.83 바닥을 차갑게 눌러 가구(같은 갈색)와 구분
   return true;
 }
 // v1.25 실내 장식: 바닥 칸에 드물게 (넘어진 의자 · 상자 · 잔해 · 상가별 장식). 그림이 있는 것만 · 충돌 없음
@@ -2130,6 +2137,19 @@ function drawCrate(c) {
 // v1.47 가게 종류 → 문 위 판 (0 노란 철판 · 1 관공서 파랑·흰색 · 2 초록+차양 · 3 나무)
 const DOOR_SIGN = { 파출소: 1, 병원: 1, 은행: 1, 약국: 1, 카페: 3, 서점: 3, 분식집: 2, 세탁소: 2, 마트: 2, PC방: 0, 전자상가: 0, 편의점: 0, 노래방: 0, 미용실: 3, 학원: 1 };
 function doorSignVar(name) { return DOOR_SIGN[name] ?? 0; }
+// v2.0.83 입장 가능한 위험 건물 표시: 가까워지면 문 앞 바닥에 주황 불빛 + 「▼ [E] 입장」 (처음 가까이 가면 미니맵에도 표시)
+function drawDgMarks() {
+  const p = G.player; if (G.inside) return;
+  for (const b of World.buildings) {
+    if (!b.sealed) continue;
+    const d = Math.hypot(p.x - b.outX, p.y - b.outY); if (d > 700) continue;
+    if (d < 520) b.found = true;
+    const sx = Iso.sx(b.outX, b.outY), sy = Iso.sy(b.outX, b.outY), pu = 0.5 + Math.sin(G.time * 4) * 0.5;
+    ctx.save(); ctx.globalAlpha = 0.25 + pu * 0.3; ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffb060'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 34 + pu * 6, 17 + pu * 3, 0, 0, TAU); ctx.stroke(); ctx.restore();
+    if (d < 400) nameTag(sx, sy - 56 - pu * 4, '▼ [E] 위험 건물 입장', '#ffb060', 'bold 13px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+  }
+}
 // 상가 이름 (바깥에서 가까이 가면 출입문 위에 표시)
 function drawShopSigns() {
   const p = G.player;
@@ -2240,7 +2260,7 @@ function drawMinimapIso(mm) {
     for (const c of ib.crates) if (G.time - c.openT > CRATE_RESTOCK) dot(c.x, c.y, c.big ? (ib.keyGot ? '#ff9a3a' : '#996a40') : (c.tier >= 2 ? '#ffd76a' : '#e0c070'), c.big ? 5 : 3);
     for (const e of G.enemies) if (e.instBld === ib && e.hp > 0) dot(e.x, e.y, '#d4f', 6); // 열쇠를 든 엘리트
   }
-  for (const b of World.buildings) if (b.dg && !b.inst) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
+  for (const b of World.buildings) if (b.dg && !b.inst && b.found) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
   const tg = Story.target(p); // 현재 목표 (깜빡임)
   if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = 0.8; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4, 0, TAU); g.stroke(); }
   dot(p.x, p.y, '#fff', 4);

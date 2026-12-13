@@ -286,6 +286,7 @@ const World = {
       const i = y * W + x;
       if (this.tiles[i] === T.BUILDING && !this.height[i]) this.height[i] = 60;
     }
+    this.pickDanger(); // v2.0.83
     this.makeEdgePoints();
     City.generate(seed); // v1.2 간판·거리 소품·버스
 
@@ -437,7 +438,7 @@ const World = {
     const wall = (x, y) => { if (x > x0 && x < x1 && y > y0 && y < y1) { put(x, y, T.WALL); const i = y * W + x; this.part.add(i); this.partKind.set(i, pk); if (pk === 2 || pk === 5) this.glass.add(i); else this.glass.delete(i); } };
     const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng();
     // v2.0.78 던전 건물: 큰 상가(안쪽 9칸 이상) 중 번갈아 하나씩, 맵당 최대 2채 — 복도형 방 구조 고정 · 적 많음 · 안쪽에 큰 보상 상자 (rng 를 더 쓰지 않아 맵 배치는 그대로)
-    const dg = !!opts.inst || (iw >= 9 && ih >= 9 && (this.dgSeen = (this.dgSeen || 0) + 1) % 2 === 1 && (this.dgN || 0) < 2); if (dg && !opts.inst) this.dgN++;
+    const dg = !!opts.inst; // v2.0.83 바깥의 위험 건물 선정은 지도가 다 만들어진 뒤 pickDanger() 가 함 (외딴 건물 우선)
     const kind = dg ? 0 : this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
     if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
       const hall = south ? Math.floor((x0 + x1) / 2) : Math.floor((y0 + y1) / 2); // 복도 시작 칸 (출입문 두 칸과 같은 줄)
@@ -498,11 +499,22 @@ const World = {
     this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style, dg,
       doorX: (door[0][0] + door[1][0] + 1) / 2 * TILE, doorY: (door[0][1] + door[1][1] + 1) / 2 * TILE, spawnT: -1e9,
       cx: (x0 + x1 + 1) / 2 * TILE, cy: (y0 + y1 + 1) / 2 * TILE });
-    if (dg && !opts.inst) { // v2.0.79 위험 건물 바깥 문은 막고 [E] 로 별도 내부에 입장 (내부는 Interiors.build)
-      const b = this.buildings[this.buildings.length - 1];
-      for (const [x, y] of door) put(x, y, T.WALL);
-      b.sealed = true; b.crates = [];
-      b.outX = south ? (door[0][0] + 1) * TILE : (x1 + 1.5) * TILE; b.outY = south ? (y1 + 1.5) * TILE : (door[0][1] + 1) * TILE;
+  },
+  // v2.0.83 위험 건물(별도 내부로 [E] 입장): 다른 건물과 멀리 떨어진 · 가장자리에서 먼 큰 상가 1~2채 (찾아다니는 재미) — 바깥 문은 막음
+  pickDanger() {
+    const W = this.W, H = this.H, big = this.buildings.filter(b => !b.inst && b.x1 - b.x0 - 1 >= 9 && b.y1 - b.y0 - 1 >= 9);
+    const ctr = b => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+    const score = b => { const [cx, cy] = ctr(b); let nn = 30; for (const o of this.buildings) if (o !== b) { const [ox, oy] = ctr(o); nn = Math.min(nn, Math.hypot(cx - ox, cy - oy)); } return nn + 0.6 * Math.min(30, cx, cy, W - cx, H - cy); };
+    const margin = b => { const [cx, cy] = ctr(b); return Math.min(cx, cy, W - cx, H - cy); };
+    const inner = big.filter(b => margin(b) >= 12); if (inner.length) big.splice(0, big.length, ...inner); // 가장자리(시작·탈출 자리)에서 먼 건물만 — 있으면
+    big.sort((a, b) => score(b) - score(a));
+    const want = this.buildings.length >= 5 ? 2 : 1; // 상가가 적은 맵은 1채만 (일반 상가도 남김)
+    const picks = big.slice(0, 1); const first = picks[0];
+    if (first) { const [fx, fy] = ctr(first), sec = big.slice(1).find(b => { const [x, y] = ctr(b); return Math.hypot(x - fx, y - fy) >= 26; }); if (sec && want > 1) picks.push(sec); }
+    for (const b of picks) {
+      for (const [x, y] of b.door) { const i = y * W + x; this.tiles[i] = T.WALL; }
+      b.dg = true; b.sealed = true; b.crates = [];
+      b.outX = b.south ? (b.door[0][0] + 1) * TILE : (b.x1 + 1.5) * TILE; b.outY = b.south ? (b.y1 + 1.5) * TILE : (b.door[0][1] + 1) * TILE;
     }
   },
   placeProps(id, x0, y0, x1, y1, door, style, rng, roofH) {
