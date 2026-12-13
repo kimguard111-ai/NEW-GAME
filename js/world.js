@@ -48,8 +48,10 @@ const World = {
     const RW = this.ROADW, L0 = RW + 1, L1 = B - 2, bigLots = [];
     this.river = null; this.lots = new Set(); // v1.58 주차장 블록 (바닥 그림)
     // v1.50.8 랜드마크(어설트) 둘레 8칸 안에 걸치는 부지는 건물 없이 광장으로 (건물이 붙어 있어 싸우기·찾기 힘들던 것)
+    const RR = def.river ? (() => { const r0 = Math.floor(H * (def.riverAt || 0.16)), r1 = r0 + (def.riverW || 29) - 1; return { r0, r1 }; })() : null; // v2.0.69 강 위치 · 폭은 지도 설정으로
+    const lmCY = RR ? Math.floor((RR.r1 + 4 + H - 2) / 2) : Math.floor(H / 2); // 한강: 랜드마크는 강 가운데가 아니라 시작쪽(남쪽) 둔치에
     const LM = LANDMARKS.find(l => l.id === def.landmark), LMP = 8;
-    const lmRect = LM ? { x0: Math.floor(W / 2 - LM.size / 2) - LMP, y0: Math.floor(H / 2 - LM.size / 2) - LMP, x1: Math.floor(W / 2 - LM.size / 2) + LM.size + LMP, y1: Math.floor(H / 2 - LM.size / 2) + LM.size + LMP } : null;
+    const lmRect = LM ? { x0: Math.floor(W / 2 - LM.size / 2) - LMP, y0: Math.floor(lmCY - LM.size / 2) - LMP, x1: Math.floor(W / 2 - LM.size / 2) + LM.size + LMP, y1: Math.floor(lmCY - LM.size / 2) + LM.size + LMP } : null;
     for (let by = 0; by < Math.ceil(H / B); by++) {
       for (let bx = 0; bx < Math.ceil(W / B); bx++) {
         const ox = bx * B, oy = by * B;
@@ -194,7 +196,7 @@ const World = {
     // v2.0 한강 (def.river): 맵 위쪽을 가로지르는 깊은 강 (29칸 — 다리를 한참 건너야 함 · v1.98.8 22 → 29) + 양쪽 둔치(한강공원 풀밭 · 산책로) + 다리 3개
     // 가운데 = 넓은 대교 (10칸 · 한가운데 전망 쉼터로 양옆이 넓어짐) · 서쪽 = 6칸 다리 · 동쪽 = 6칸이지만 가운데가 끊김
     if (def.river) {
-      const r0 = Math.floor(H * 0.16), r1 = r0 + 28, mid = (r0 + r1) >> 1, B = [[Math.floor(W * 0.16), 6, false], [(W >> 1) - 5, 10, false], [Math.floor(W * 0.8), 6, true]];
+      const r0 = RR.r0, r1 = RR.r1, mid = (r0 + r1) >> 1, B = [[Math.floor(W * 0.16), 6, false], [(W >> 1) - 5, 10, false], [Math.floor(W * 0.8), 6, true]];
       this.river = { r0, r1, mid, bridges: B.map(([x, w, broken]) => ({ x0: x, x1: x + w - 1, broken, cx: x + w / 2 })) };
       for (let y = r0 - 3; y <= r1 + 3; y++) for (let x = 1; x < W - 1; x++) {
         const i = y * W + x; if (y < 1 || y >= H - 1) continue;
@@ -228,7 +230,7 @@ const World = {
     // 랜드마크: 자리와 주변 2칸을 비우고 발판을 고체 타일로
     // 맵의 랜드마크 하나를 맵 가운데에
     this.landmarks = LANDMARKS.filter(l => l.id === def.landmark).map(l => {
-      const tx = Math.floor(W / 2 - l.size / 2), ty = Math.floor(H / 2 - l.size / 2);
+      const tx = Math.floor(W / 2 - l.size / 2), ty = Math.floor((RR ? lmCY : H / 2) - l.size / 2);
       return { ...l, tx, ty, x: (tx + l.size / 2) * TILE, y: (ty + l.size / 2) * TILE };
     });
     for (const l of this.landmarks) {
@@ -395,7 +397,8 @@ const World = {
     const W = this.W, H = this.H;
     this.edgePts = [];
     if (this.map === 'camp') return;
-    for (const [tx, ty, side] of [[W >> 1, 3, 'N'], [W - 4, H >> 1, 'E'], [W >> 1, H - 4, 'S'], [3, H >> 1, 'W']]) {
+    const EP = this.river ? [[W >> 1, H - 4, 'S'], [W >> 2, H - 4, 'S'], [(W * 3) >> 2, H - 4, 'S'], [W >> 1, 3, 'N'], [W >> 2, 3, 'N'], [(W * 3) >> 2, 3, 'N']] : [[W >> 1, 3, 'N'], [W - 4, H >> 1, 'E'], [W >> 1, H - 4, 'S'], [3, H >> 1, 'W']]; // v2.0.69 한강: 시작은 남쪽 둔치 · 탈출은 강 건너 북쪽 둔치
+    for (const [tx, ty, side] of EP) {
       for (let y = ty - 1; y <= ty + 1; y++) for (let x = tx - 1; x <= tx + 1; x++) {
         const i = y * W + x;
         if (SOLID.has(this.tiles[i]) || this.bid[i] >= 0) { this.tiles[i] = T.ROAD; this.bid[i] = -1; }

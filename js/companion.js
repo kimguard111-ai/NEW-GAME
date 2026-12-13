@@ -70,7 +70,7 @@ const Companion = {
   gunStats(p, d) {
     const g = this.data().gun, wb = g && WEAPONS[g.key], m = this.dmgMul();
     if (!wb) return { dmg: d.dmg * (1 + (p.level - 1) * 0.14) * m, rate: d.rate, spread: d.spread, speed: d.speed, range: d.range, pellets: 1, pierce: d.pierce || 0, snd: d.snd, gun: d.gun };
-    return { dmg: g.dmg * plusMul(g) * 0.7 * m, rate: wb.rate * 1.25, spread: wb.spread * 1.2, speed: wb.speed, range: Math.min(wb.range, 720), pellets: wb.pellets || 1, pierce: wb.pierce || 0, falloff: wb.falloff,
+    return { dmg: g.dmg * plusMul(g) * dmgComp(g.key) * 0.7 * m, rate: wb.rate * 1.25, spread: wb.spread * 1.2, speed: wb.speed, range: Math.min(wb.range, 720), pellets: wb.pellets || 1, pierce: wb.pierce || 0, falloff: wb.falloff,
       snd: { smg: 'smg', rifle: 'rifle', lmg: 'lmg', shotgun: 'shotgun', sniper: 'sniper' }[wbase(g.key)] || 'pistol', gun: wb.mag > 20 ? 20 : wb.pellets ? 16 : 12 };
   },
 
@@ -78,7 +78,7 @@ const Companion = {
   dps(id, gun) {
     const p = G.player, d = COMPANIONS[id], cd = this.data(id), m = 1 + 0.06 * (cd.lv - 1), wb = gun && WEAPONS[gun.key];
     if (!wb) return d.dmg * (1 + (p.level - 1) * 0.14) * m / d.rate;
-    return gun.dmg * plusMul(gun) * 0.7 * m * (wb.pellets || 1) / (wb.rate * 1.25);
+    return gun.dmg * plusMul(gun) * dmgComp(gun.key) * 0.7 * m * (wb.pellets || 1) / (wb.rate * 1.25);
   },
   // v1.59 총 쥐여 주기 창: 가방에서 따로 「동료에게 주기」를 찾아야 해서 몰랐던 것 → 동료 창에서 바로 고름
   pickGun() {

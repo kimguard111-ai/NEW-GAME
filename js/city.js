@@ -293,7 +293,7 @@ const City = {
         const wide = b.x1 - b.x0 >= 9, gapNear = y => b.broken && Math.abs(y - RV.mid) <= 4;
         // 대교 옆 아치 (br_side · 51-5c): 쉼터 위 · 아래 반쪽마다 아치 2개씩 이어서 양쪽 난간에 (그림 1개 = 8칸 → 길이에 맞춰 k 배) · 이음매마다 경고등 기둥
         if (wide && has('br_side')) for (const [ya, yb] of [[RV.r0, RV.mid - 3], [RV.mid + 3, RV.r1]]) for (const side of [0, 1]) {
-          const lx = side ? (b.x1 + 1) * TILE - 3 : b.x0 * TILE + 3, L = yb - ya + 1, n = Math.max(1, Math.round(L / 7)), Ls = L / n;
+          const lx = side ? (b.x1 + 1) * TILE - 11 : b.x0 * TILE + 11, /* v2.0.69 아치 · 기둥을 안쪽으로 */  L = yb - ya + 1, n = Math.max(1, Math.round(L / 7)), Ls = L / n;
           for (let i = 0; i < n; i++) add('deco', lx, (ya + (i + 0.5) * Ls) * TILE, { key: rng() < 0.2 ? 'br_side2' : 'br_side', k: Ls / 8, noShadow: true });
           for (let i = 0; i <= n; i++) add('deco', lx, (ya + i * Ls) * TILE + 2, { key: 'br_post', k: Math.min(1, Ls / 8 + 0.2) });
           for (let yy = ya; yy <= yb; yy++) occ.add(yy * W + (side ? b.x1 : b.x0)); // 그 자리에 가로등 안 겹치게

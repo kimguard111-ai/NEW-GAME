@@ -84,8 +84,8 @@ const Raid = {
     if (MAPS[id].lab) this.labFloor(1, id); // v1.77 첫 층부터 (v1.78 타워 포함)
     World.generate(id);
     this.resetWorld();
-    const pts = World.edgePts, start = pts[Math.floor(Math.random() * pts.length)];
-    G.exits = pts.filter(q => q !== start);
+    const pts = World.edgePts, sp = World.river ? pts.filter(q => q.side === 'S') : pts, start = sp[Math.floor(Math.random() * sp.length)];
+    G.exits = World.river ? pts.filter(q => q.side === 'N') : pts.filter(q => q !== start); // v2.0.69 한강은 무조건 강 건너 탈출
     if (MAPS[id].lab) G.exits = [dunExitPick(G.exits, start)];
     else { const n = FirstRun.rookie() ? 2 : Math.random() < 0.5 ? 1 : 2; G.exits = G.exits.sort(() => Math.random() - 0.5).slice(0, n); } // v1.82 일반 맵 탈출 지점 3 → 1~2 (첫 출격은 2) // v1.81 도전 던전: 탈출구 하나 (시작 자리에서 가장 먼 방)
     p.x = start.x; p.y = start.y;

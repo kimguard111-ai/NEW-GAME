@@ -162,7 +162,10 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null) {
 
 // 강화 단계가 반영된 이름 / 수치
 function itemName(it) { return it.plus ? `+${it.plus} ${it.name}` : it.name; }
-function plusMul(it) { return 1 + (it.plus || 0) * ENHANCE.step; }
+// v2.0.69 총기 피해를 크게 낮추고(GUN_SCALE) 대신 강화 한 단계의 효과를 키움 — 강화가 성장의 중심 (총 +10 = 기본 ×2.4 → 예전 총보다 약 1.4배) · 방어구 · 근접은 예전 곡선에 가깝게
+const GUN_SCALE = 0.6, ENH_STEP = { gun: 0.14, melee: 0.1, other: 0.08 };
+function plusMul(it) { const k = it.kind === 'weapon' && WEAPONS[it.key] ? (WEAPONS[it.key].melee ? 'melee' : 'gun') : 'other'; return 1 + (it.plus || 0) * ENH_STEP[k]; }
+function dmgComp(key) { const b = WEAPONS[key]; return (RATE_COMP[wbase(key)] || 1) * (b && !b.melee ? GUN_SCALE : 1); }
 function armorDef(arm) { return arm ? Math.round(arm.def * plusMul(arm)) : 0; }
 function itemSellPrice(it) { return Math.max(1, Math.floor((it.value || 0) * ECON.sell * /* v1.25 0.3 → 0.2 */ (1 + (it.plus || 0) * 0.25))) * (it.count || 1); }
 
@@ -181,7 +184,7 @@ function itemReqLevel(it) {
 function itemDesc(it) {
   if (it.kind === 'weapon') {
     const b = WEAPONS[it.key];
-    let s = `피해 ${Math.round(it.dmg * (RATE_COMP[wbase(it.key)] || 1) * plusMul(it) * 10) / 10}${b.pellets ? ' x' + b.pellets : ''} · 공격간격 ${b.rate}s`;
+    let s = `피해 ${Math.round(it.dmg * dmgComp(it.key) * plusMul(it) * 10) / 10}${b.pellets ? ' x' + b.pellets : ''} · 공격간격 ${b.rate}s`;
     s += b.melee ? ` · 근접 · 한 번에 최대 ${meleeTargets(it, false)}마리 (3타 ${meleeTargets(it, true)})` : ` · 탄창 ${b.mag} · 사거리 ${b.range}`; // v1.50
     if (b.pierce) s += ' · 관통';
     return s + ` · 요구 Lv${b.lvl}`;
@@ -328,7 +331,7 @@ function meleeReach(w) { const b = WEAPONS[w.key], r = gearBonus(G.player, 'reac
 function magSize(w) { const b = WEAPONS[w.key]; return Math.round(b.mag * (1 + gearBonus(G.player, 'mag', w)) * (perk('bulletStorm') ? 1.3 : 1) * attMul(w, 'mag')); } // v1.50 탄창 부품
 // v1.50.7 연사가 너무 빨라 감당이 안 되던 것: 연사 간격을 늘린 만큼 한 발 피해를 올림 (초당 피해 유지 · 저장된 총에도 적용)
 const RATE_COMP = { smg: 1.2, rifle: 1.2, lmg: 1.28 }; // 재장전 비중이 줄어든 만큼 덜 올림 → 초당 피해가 전과 같게
-function weaponDmg(w) { return w.dmg * (RATE_COMP[wbase(w.key)] || 1) * plusMul(w) * (1 + gearBonus(G.player, 'dmg', w)); }
+function weaponDmg(w) { return w.dmg * dmgComp(w.key) * plusMul(w) * (1 + gearBonus(G.player, 'dmg', w)); }
 
 // 현재 능력치 기준 무기의 실제 초당 피해 (재장전 시간 포함). 장비 비교와 HUD에 사용
 function weaponDps(p, w) {
@@ -337,7 +340,7 @@ function weaponDps(p, w) {
   const mul = (b.melee ? PlayerStats.meleeMul(p) : PlayerStats.gunMul(p)) * plusMul(w) * (1 + gearBonus(p, 'dmg', w));
   const cc = Math.min(1, PlayerStats.crit(p, w));
   const interval = Math.max(b.melee ? 0 : MIN_FIRE, b.rate * PlayerStats.rateMul(p, w)); // v1.50.7 (예전 rapid ×2 는 rateMul 과 겹쳐 있던 것)
-  let dps = w.dmg * (RATE_COMP[wbase(w.key)] || 1) * ((b.pellets || 1) + gearBonus(p, 'pellets', w)) * mul * (1 + cc * (PlayerStats.critMul(p, w) - 1)) / interval;
+  let dps = w.dmg * dmgComp(w.key) * ((b.pellets || 1) + gearBonus(p, 'pellets', w)) * mul * (1 + cc * (PlayerStats.critMul(p, w) - 1)) / interval;
   if (!b.melee) {
     const mag = Math.round(b.mag * (1 + gearBonus(p, 'mag', w)));
     const rl = b.reload / (1 + Math.max(0, p.stats.dex - 5) * 0.015 + gearBonus(p, 'reload', w));

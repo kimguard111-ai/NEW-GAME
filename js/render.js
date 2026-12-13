@@ -19,8 +19,9 @@ function applyRes() {
 const partCap = () => [500, 360, 240][resLevel()]; // 입자 상한도 단계에 맞춰
 applyRes();
 const ZOOM_MAX = 2.6; // v1.50.10 최대 확대 2.2 → 2.6
-let ZOOM = IS_TOUCH ? clamp(Math.round(Math.min(window.innerWidth, window.innerHeight) / 560 * 1.75 * 10) / 10, 0.9, 2.1) : 1.9; // v1.50.10 기본 확대 ↑ (PC 1.6 → 1.9 · 모바일 ×1.5 → ×1.75) // v1.45.2 모바일 기본 확대 ×1.15 → ×1.5 (캐릭터가 너무 작게 보이던 것) // v1.21 캐릭터가 작아진 만큼 기본 확대 ↑
+let ZOOM = IS_TOUCH ? clamp(Math.round(Math.min(window.innerWidth, window.innerHeight) / 560 * 1.75 * 10) / 10, 0.9, 2.1) : 2.5; // v2.0.69 PC 기본 확대 1.9 → 2.5 // v1.50.10 기본 확대 ↑ (PC 1.6 → 1.9 · 모바일 ×1.5 → ×1.75) // v1.45.2 모바일 기본 확대 ×1.15 → ×1.5 (캐릭터가 너무 작게 보이던 것) // v1.21 캐릭터가 작아진 만큼 기본 확대 ↑
 try { const z = +localStorage.getItem('seoul2049-zoom'); if (z) ZOOM = clamp(localStorage.getItem('seoul2049-zoom121') ? z : z * 1.15, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom121', '1'); if (IS_TOUCH && z && !localStorage.getItem('seoul2049-zoom1452')) ZOOM = clamp(ZOOM * 1.3, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom1452', '1'); if (z && !localStorage.getItem('seoul2049-zoom1510')) ZOOM = clamp(ZOOM * 1.2, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom1510', '1'); /* v1.50.10 저장된 확대도 한 번 ×1.2 */ } catch (e) { /* 저장 불가 */ } // v1.21 저장된 확대도 한 번 ×1.15
+try { if (!IS_TOUCH && !localStorage.getItem('seoul2049-zoom25')) { ZOOM = 2.5; localStorage.setItem('seoul2049-zoom25', '1'); localStorage.setItem('seoul2049-zoom', ZOOM); } } catch (e) { /* 저장 불가 */ } // v2.0.69 PC: 새 기본 배율 2.5 로 한 번 맞춤 (이후 사용자가 바꾼 값은 그대로)
 
 const Iso = {
   sx: (x, y) => (x - y) * ISO_K - G.cam.x,
@@ -386,6 +387,12 @@ function tileHeight(tx, ty) {
   return 0;
 }
 
+function shopRoofTex(tx, ty, x0, y0, ht) { // v2.0.69 상가 지붕: 단색 + 회색 상자 대신 옥상 질감 (건물 옥상과 같은 후보)
+  const roofs = ['r_concrete', 'r_gravel', 'r_tar', 'r_seoul1', 'r_seoul2', 'r_seoul3'].filter(k => ART.tex[k] && ART.tex[k].ready); if (!roofs.length) return;
+  const r = ART.tex[roofs[Math.floor(hash2(Math.floor(tx / World.BLOCK) * 5 + 1, Math.floor(ty / World.BLOCK) * 3 + 7) * roofs.length)]], [rx, ry, rw, rh] = r.rect || [0, 0, r.img.width, r.img.height], q = 4, z = ZOOM * RES;
+  ctx.save(); ctx.setTransform(ISO_K * z, ISO_K / 2 * z, -ISO_K * z, ISO_K / 2 * z, -G.cam.x * z, (-G.cam.y - ht * ISO_K) * z);
+  ctx.drawImage(r.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x0, y0, TILE + 0.5, TILE + 0.5); ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.fillRect(x0, y0, TILE + 0.5, TILE + 0.5); ctx.restore();
+}
 function drawSolidTile(o) {
   const { tx, ty, t } = o, x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE;
   const h = hash2(tx, ty);
@@ -443,7 +450,7 @@ function drawSolidTile(o) {
       drawBox(x0, y0, x1, y1, ht, top, south, east, tileHeight(tx, ty + 1), tileHeight(tx + 1, ty), tx * 977 + ty);
     } else if (t === T.FLOOR || t === T.PROP) { // 지붕 (바깥에서만)
       drawBox(x0, y0, x1, y1, ht, `rgb(${b - 20},${b - 26},${b - 32})`, south, east, -1, -1, 0);
-      if (h < 0.05) drawBox(x0 + 8, y0 + 8, x1 - 8, y1 - 8, ht + 10, '#4a4a4e', '#2e2e32', '#3a3a3e', ht, ht, 0); // 옥상 실외기
+      shopRoofTex(tx, ty, x0, y0, ht); if (Settings.detail) drawRoof(tx, ty, x0, y0, x1, y1, ht, b, h, false, null); else if (h < 0.05) drawBox(x0 + 8, y0 + 8, x1 - 8, y1 - 8, ht + 10, '#4a4a4e', '#2e2e32', '#3a3a3e', ht, ht, 0); // v2.0.69 들어갈 수 있는 상가 옥상도 일반 건물처럼 옥상 그림 + 난간 + 실외기 · 물탱크 그림
     } else if (cut) { // v1.49.11 안에 있을 때 출입문: 문턱만 (낮아진 앞벽 위에 문틀·간판이 떠 있지 않게)
       const S = Iso.sx, Y = Iso.sy; poly([S(x0, y0), Y(x0, y0, 0), S(x1, y0), Y(x1, y0, 0), S(x1, y1), Y(x1, y1, 0), S(x0, y1), Y(x0, y1, 0)], 'rgba(30,26,22,0.55)');
     } else { // 출입문: 위쪽 문틀만, 아래는 어두운 입구
