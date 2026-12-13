@@ -1792,6 +1792,24 @@ Match the art style of the attached images (use them only as style and scale ref
 ```
 (받으면 칸막이 틈 양옆에 기둥을 세우고, 두 장 모두 `art_raw/new/`에 올려 주세요: `tex_partition.png` · `tex_partition2.png` · `tex_partition_post.png`)
 
+## 65. 가게 안 소품 · 종류별 전용 소품 18종 · 2장 (3×3 × 2) · v2.0.78 예정
+
+지금 가게 안 소품(진열대·책상·창구·세탁기)은 **단색 상자**로 그려집니다. 이 그림이 오면 가게 종류마다 어울리는 전용 소품이 놓입니다. 사진처럼 그리지 말고 **기존 소품 시트와 같은 그림체**로 만들어 주세요.
+📐 **16:9** · 📎 스크린샷 1장(가게 안이 보이는 것) + 기존 소품 시트 1장(예: `assets/props_jongno.png`) · 🎨 배경 마젠타 · 글자 · 상표 없음
+연결될 자리(코드): 병원 · 약국 · 은행 · 파출소 · PC방 · 세탁소 · 노래방 · 미용실 · 학원 · 서점 · 카페 · 분식집 · 편의점 · 마트
+
+### 65-1 · 가게 소품 A (병원 · 약국 · 은행 · 파출소 · PC방 · 세탁소 · 노래방 · 미용실 · 학원) · `props_shop1.png`
+```
+Match the art style of the attached images (one in-game screenshot and one existing prop sheet); use them only as style and scale references, do not copy their layout. Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a desk is 0.75 meters tall, a chair seat 0.45 meters, a hospital bed 0.6 meters. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate indoor furniture objects from different ruined shops, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), objects seen from the front-left so they read clearly. In order, left to right, top to bottom: a hospital bed with a stained mattress and a bent IV stand; a glass medicine cabinet with empty shelves and a few broken bottles; a bank teller counter with a cracked glass screen and a small slot; a police station reception desk with a dusty radio and a stack of papers; a gaming PC desk with two dark monitors and a tilted chair; a row of two industrial washing machines with open doors; a karaoke booth bench with a small table and a dead screen; a barber chair with a mirror stand and a rusty sink; a school desk with a chair and a tilted chalkboard stand. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no logos or brand marks.
+```
+
+### 65-2 · 가게 소품 B (서점 · 카페 · 분식집 · 편의점 · 마트 · 공통) · `props_shop2.png`
+```
+Match the art style of the attached images (one in-game screenshot and one existing prop sheet); use them only as style and scale references, do not copy their layout. Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a shelf is 1.6 meters tall, a table 0.75 meters, a chair seat 0.45 meters, a crate 0.6 meters. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate indoor furniture objects from ruined shops, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), objects seen from the front-left so they read clearly. In order, left to right, top to bottom: a tall bookshelf with fallen books and a ladder; a cafe table with two chairs and a cracked cup; a cafe counter with an old espresso machine; a street-food counter with a rusty steel pot and a stack of paper bowls; a convenience store drink cooler with a cracked glass door and a few cans; a supermarket shelf with torn boxes and a tipped basket; a checkout counter with a dead cash register and a conveyor belt; a shopping cart tipped on its side with a broken wheel; a cardboard box stack with a plastic crate and a mop bucket. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no logos or brand marks.
+```
+
+**등록할 때:** `art_raw/new/` 에 `props_shop1.png` · `props_shop2.png` 로 올려 주세요. 제가 18개를 잘라 가게 종류별로 연결합니다 (배치 규칙은 지금 칸 그대로 · 소품 크기만 그림에 맞춤).
+
 ## 결과가 이상할 때
 
 | 증상 | 해결 |
