@@ -53,6 +53,7 @@ const GROUND_TEX = { [T.ROAD]: 'gr_asphalt', [T.CAR]: 'gr_asphalt', [T.WALK]: 'g
 function groundTex(tx, ty, t, x, y) {
   let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t];
   { const gz = ART.groundZone && ART.groundZone[World.zoneIndex()], zk = gz && (t === T.ROAD || t === T.CAR ? gz.road : t === T.WALK ? gz.walk : t === T.RUBBLE ? gz.rubble : null); if (zk && ART.tex[zk] && ART.tex[zk].ready) k = zk; } // v3.0 지역 전용 바닥 (인천 편 · 그림이 준비됐을 때만) // v1.79 던전 바닥
+  if (t === T.CAMP && World.map === 'camp') { const cf = ['cpf1', 'cpf2', 'cpf3'].filter(q => ART.tex[q] && ART.tex[q].ready); if (cf.length) k = cf; } // v2.0.60 벙커 전용 바닥 (tex_camp_floor.png 가 등록되면)
   if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
   const a = ART.tex && ART.tex[k]; if (!a || !a.ready) return false;
   const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], q = 4;
@@ -1159,7 +1160,8 @@ function drawPropArt(key, sx, sy, flip = false, k = 1) {
 
 // v1.79 던전 벽 그림 (40-2 · 44-2): 드러난 면(남 · 동)에 세로 3:5 판 하나씩 · 2×2칸마다 같은 종류
 function dunWallTex(tx, ty, ht) {
-  const keys = World.def && World.def.tower ? ['tw_w_glass', 'tw_w_office', 'tw_w_glass', 'tw_w_roots'] : ['lab_w_concrete', 'lab_w_concrete', 'lab_w_white', 'lab_w_bulk'];
+  const campK = World.map === 'camp' ? ['cpw1', 'cpw2', 'cpw3'].filter(k => ART.tex[k] && ART.tex[k].ready) : []; // v2.0.60 벙커 전용 벽 (tex_camp_wall.png 가 등록되면 — 없으면 연구소 벽)
+  const keys = campK.length ? campK : World.def && World.def.tower ? ['tw_w_glass', 'tw_w_office', 'tw_w_glass', 'tw_w_roots'] : ['lab_w_concrete', 'lab_w_concrete', 'lab_w_white', 'lab_w_bulk'];
   const a = ART.tex[keys[Math.floor(hash2(tx >> 1, ty >> 1) * keys.length)]]; if (!a || !a.ready || !ht) return false;
   const [rx, ry, rw, rh] = a.rect;
   for (const f of ['s', 'e']) {
