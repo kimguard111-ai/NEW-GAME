@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.0.48' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.0.49' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -396,6 +396,7 @@ const DUNGEONS = {
 const MAP_ORDER = ['myeongdong', 'jongno', 'yongsan', 'yeouido', 'gangnam', 'jamsil', 'hangang', 'lab', 'tower'].filter(id => V2_MAP || id !== 'hangang'); // v1.77 연구소는 도전이라 맨 뒤 // 출격 지도 표시 순서
 if (V3_OPEN) MAP_ORDER.splice(MAP_ORDER.indexOf('lab'), 0, 'namdong', 'chinatown'); // v3.0 인천 편은 서울 지역들 뒤 · 도전 던전 앞
 const CHAPTER_MAP = ['myeongdong', 'jongno', 'yongsan', 'yeouido', 'gangnam', 'jamsil', 'hangang'].filter(id => V2_OPEN || id !== 'hangang'); // v1.6 장 번호 → 그 장의 맵
+if (V3_OPEN) CHAPTER_MAP.push('namdong', 'chinatown'); // v3.0 8장 · 9장의 출격 지역 (없으면 장이 시작 전일 때 임무 표시줄이 오류)
 
 // 지역 랜드마크 (v0.6). tx,ty: 좌상단 타일, size: 한 변 타일 수, base: 그림 기준 크기(v0.13 확대 전). 처음 가까이 가면 발견 보상
 const LANDMARKS = [
@@ -409,6 +410,12 @@ const LANDMARKS = [
 ];
 
 if (V3_OPEN) LANDMARKS.push({ id: 'paifang', name: '차이나타운 패루', zone: 11, tx: 0, ty: 0, size: 7, base: 4, exp: 40000, credits: 14000 }, { id: 'soraebridge', name: '소래철교', zone: 10, tx: 0, ty: 0, size: 7, base: 4, exp: 30000, credits: 10000 }); // v3.0 임시: 코드 그림 (인천 편 그림이 오면 교체)
+
+// v2.0.49 파트: PART 1 = 서울 (1~7장) · PART 2 = 인천 (8장~). 새 도시가 생기면 PARTS 에 한 줄 더
+const PARTS = [{ n: 1, name: '서울' }, { n: 2, name: '인천' }];
+const partOfChapter = i => (i >= 7 ? 2 : 1);
+const partOfMap = id => { const d = MAPS[id]; return d && !d.lab && d.zone >= 10 ? 2 : 1; };
+const partLabel = n => { const q = PARTS.find(x => x.n === n); return q ? `PART ${q.n} · ${q.name}` : ''; };
 
 const SKILLS = [
 // stat: 스킬을 강화하는 능력치 (v0.3)

@@ -49,7 +49,9 @@ const Raid = {
     else if (TAB === 'chal') h += `<div class="sum-head">서울 · 여의도 지하 · 스카이타워 <span class="muted">층마다 강해지는 도전 · 클리어하면 하드</span></div><div class="map-grid dun chal">${chal.map(card).join('')}</div>`
       + `<div class="sum-head">다른 도시 <span class="muted">새 도시가 열리면 여기에 도전이 하나씩 생겨</span></div><div class="map-grid dun chal">${soon('??? 도전', '인천 편에서 공개')}${soon('??? 도전', '부산 편에서 공개')}</div>`;
     else { const fe = norm.includes(rec) && this.unlocked(rec) ? rec : null; // v2.0.5 지금 갈 곳 추천 1개를 위에 크게 + 나머지 6개를 3×2 (지역 7곳 = 이야기 7장 — 지울 수 없어 배치로 맞춤)
-      h += (fe ? `<div class="map-grid one">${card(fe, true)}</div>` : '') + `<div class="map-grid">${norm.filter(id => id !== fe).map(id => card(id)).join('')}</div>`; }
+      const rest = norm.filter(id => id !== fe);
+      if (V3_OPEN) h += (fe ? `<div class="map-grid one">${card(fe, true)}</div>` : '') + PARTS.map(P => { const ids = rest.filter(id => partOfMap(id) === P.n); return ids.length ? `<div class="sum-head part-sum">${partLabel(P.n)}</div><div class="map-grid">${ids.map(id => card(id)).join('')}</div>` : ''; }).join(''); // v2.0.49 인천 편이 열리면 파트별로
+      else h += (fe ? `<div class="map-grid one">${card(fe, true)}</div>` : '') + `<div class="map-grid">${rest.map(id => card(id)).join('')}</div>`; }
     btns.push(['닫기', () => UI.close('dialog')]);
     UI.dialog('작전 장교 윤씨', h, btns); $('panel-dialog').classList.add('mapdlg');
     $('dialog-text').querySelectorAll('[data-map]').forEach(r => { r.onclick = () => { UI.close('dialog'); FirstRun.rules(() => this.deploy(r.dataset.map)); }; }); // v1.22 맵 이름을 눌러 바로 출격

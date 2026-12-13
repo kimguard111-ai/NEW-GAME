@@ -819,3 +819,8 @@ body.touch #panel-enhance #enh-detail .btns, body.touch #panel-enhance .btns { p
 body.touch #quest-tracker:not(.min) { max-height: calc(100vh - 150px) !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
 body.touch #hud-name { display: block !important; font-size: 9px !important; letter-spacing: 0; margin: 0 0 1px !important; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.touch .title-main #version-label { top: 6px !important; bottom: auto !important; right: 10px !important; }
+/* v2.0.49 파트 표기 */
+.title-part { margin: 8px 0 8px; color: #d9c9a0; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 13px; letter-spacing: .18em; text-align: center; opacity: .9; white-space: pre; }
+.part-head { margin: 10px 0 4px; padding: 2px 6px; color: #e0b23a; background: rgba(224,178,58,.1); border-left: 3px solid #e0b23a; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 12px; letter-spacing: .12em; }
+.sum-head.part-sum { margin: 8px 0 3px; font-size: 12px; letter-spacing: .12em; border-left: 3px solid #e0b23a; padding-left: 6px; }
+body.touch .title-part { font-size: 11px; margin: 4px 0 4px; }

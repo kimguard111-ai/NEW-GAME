@@ -1648,6 +1648,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   }
   if (document.fonts) for (const f of ['12px BlackHan', '12px Typer', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
   Sprites.loadAll();
+  { const tp = document.getElementById('title-part'); if (tp) tp.textContent = (V3_OPEN ? PARTS.map(x => partLabel(x.n)).join('   ') : partLabel(1)); } // v2.0.49 타이틀 파트 표기
   document.getElementById('version-label').textContent = GAME_VERSION + (/\.vercel\.app$/.test(location.hostname) ? ' · ' + location.hostname : ''); // v1.83.1 접속 주소도 (기기마다 같은 주소인지 확인용)
   // v1.83.1 저장은 「주소마다」 따로 — 배포마다 바뀌는 임시 주소(…-a1b2c3d4e-….vercel.app)로 들어오면 매 패치 저장이 비어 보임 → 알림
   if (/\.vercel\.app$/.test(location.hostname) && !/-git-/.test(location.hostname) && /-(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{9}-/.test(location.hostname)) {
