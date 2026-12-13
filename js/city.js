@@ -117,15 +117,15 @@ const City = {
       // v2.0.57 벙커 구역 배치: 거주(서쪽 벽) · 보급 · 모닥불 광장 · 정비(남서) · 개찰구 출입(남동) · 발전 · 무전(동쪽)
       C('campfire', 40, 10); C('deco', -45, 60, { key: 'chairs' }); C('deco', 125, -5, { key: 'chairs', flip: true });
       C('tent', -285, -175, { medic: true });
-      for (const [key, dx, dy, flip] of [['cb_bunk', -300, -75], ['cb_bunk', -300, 5, true], ['cb_bunk', -300, 85], ['cb_curtain', -240, -25], ['cb_line', -200, 55, true]]) C('deco', dx, dy, { key, flip: !!flip });   // 거주 구역 (서쪽 벽): 이층침대 · 칸막이 · 빨랫줄
+      for (const [key, dx, dy, flip] of [['cb_bunk', -332, -75], ['cb_bunk', -332, 5, true], ['cb_bunk', -332, 85], ['cb_curtain', -268, -25], ['cb_line', -225, 55, true]]) C('deco', dx, dy, { key, flip: !!flip });   // 거주 구역 (서쪽 벽): 이층침대 · 칸막이 · 빨랫줄
       C('crates', -230, -105, { n: 2 }); C('crates', -175, -120, { n: 3 });
-      C('crates', 70, -190, { n: 4 }); C('crates', -60, -175, { n: 2 }); C('crates', 140, -255, { n: 3 });   // 보급 구역 (북쪽)
-      C('bench', -215, 185); C('deco', -300, 235, { key: 'cb_tank' });                                                                                    // 정비 구역 (남서)
+      C('crates', 70, -190, { n: 4 }); C('crates', -60, -175, { n: 2 }); C('crates', 150, -300, { n: 3 });   // 보급 구역 (북쪽)
+      C('bench', -215, 185); C('deco', -335, 215, { key: 'cb_tank' });                                                                                    // 정비 구역 (남서)
       C('maptable', 205, 110); C('radio', 250, -150); C('generator', 318, 30); C('crates', 318, 160, { n: 2 });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
       // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
-      for (const [key, dx, dy, flip] of [['gates', 215, 262], ['ticketm', 160, 290], ['ticketm', 275, 215, true], ['screendoor', -190, -296, true], ['screendoor', 40, -296], ['linemap', -330, 235],
-        ['firebox', 335, -90], ['cb_shelf', 20, -292], ['cb_shelf', 95, -292, true], ['cb_board', -75, -300], ['cb_pipe', -95, 150], ['cb_pipe', 240, 60], ['cb_table', 75, 130], ['cb_memorial', -135, -292], ['stationkiosk', 255, -270, true], ['sandlamp', 335, 100, true], ['sandlamp', -330, -250]]) C('deco', dx, dy, { key, flip: !!flip });
+      for (const [key, dx, dy, flip] of [['gates', 215, 262], ['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
+        ['firebox', 352, -90], ['cb_shelf', 30, -322], ['cb_shelf', 105, -322, true], ['cb_board', -80, -330], ['cb_pipe', -95, 150], ['cb_pipe', 240, 60], ['cb_table', 75, 130], ['cb_memorial', -170, -322], ['stationkiosk', 255, -315, true], ['sandlamp', 345, 100, true], ['sandlamp', -345, -250]]) C('deco', dx, dy, { key, flip: !!flip });
     }
     // 간판: 길가 건물의 남쪽·동쪽 벽 (화면에 보이는 면)
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
