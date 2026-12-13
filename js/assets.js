@@ -107,8 +107,6 @@ const ART = {
     tw2_reception: { file: 'props_tower2.png', rect: [4, 4, 262, 139] }, tw2_vending: { file: 'props_tower2.png', rect: [270, 4, 201, 172] }, tw2_revolve: { file: 'props_tower2.png', rect: [475, 4, 178, 164] }, tw2_server: { file: 'props_tower2.png', rect: [657, 4, 133, 176] }, tw2_trophy: { file: 'props_tower2.png', rect: [794, 4, 154, 177] }, tw2_cubicles: { file: 'props_tower2.png', rect: [4, 185, 314, 170] }, tw2_ceiling: { file: 'props_tower2.png', rect: [322, 185, 240, 127] }, tw2_window: { file: 'props_tower2.png', rect: [566, 185, 125, 175] }, tw2_cocoon: { file: 'props_tower2.png', rect: [695, 185, 209, 168] },
     // v2.0.12 지역 특색 소품 · props_hangang2.png (docs 54·55절)
     hg2_angler: { file: 'props_hangang2.png', rect: [4, 4, 229, 161] }, hg2_gym: { file: 'props_hangang2.png', rect: [237, 4, 191, 170] }, hg2_noodle: { file: 'props_hangang2.png', rect: [432, 4, 263, 172] }, hg2_valve: { file: 'props_hangang2.png', rect: [699, 4, 97, 159] }, hg2_lifebuoy: { file: 'props_hangang2.png', rect: [800, 4, 85, 160] }, hg2_pontoon: { file: 'props_hangang2.png', rect: [4, 180, 278, 179] }, hg2_tent: { file: 'props_hangang2.png', rect: [286, 180, 287, 161] }, hg2_gantry: { file: 'props_hangang2.png', rect: [577, 180, 192, 170] }, hg2_boat: { file: 'props_hangang2.png', rect: [773, 180, 244, 156] },
-    // v3.0 남동공단 · 소래포구 소품 · props_namdong.png (docs 60절)
-    nd_drums: { file: 'props_namdong.png', rect: [4, 4, 198, 209] }, nd_tank: { file: 'props_namdong.png', rect: [206, 4, 222, 257] }, nd_pipes: { file: 'props_namdong.png', rect: [432, 4, 223, 194] }, nd_crates: { file: 'props_namdong.png', rect: [659, 4, 225, 196] }, nd_forklift: { file: 'props_namdong.png', rect: [4, 265, 245, 230] }, nd_netrack: { file: 'props_namdong.png', rect: [253, 265, 224, 242] }, nd_boat: { file: 'props_namdong.png', rect: [481, 265, 252, 185] }, nd_salt: { file: 'props_namdong.png', rect: [737, 265, 266, 200] }, nd_sign: { file: 'props_namdong.png', rect: [4, 511, 121, 240] },
     // props_street.png
     barrel: { file: 'props_street.png', rect: [489, 4, 84, 146] },
     bench: { file: 'props_street.png', rect: [304, 184, 168, 164], mirror: true },
@@ -368,7 +366,6 @@ const ART = {
     coex: { file: 'coex.png' },
     lotte: { file: 'lotte.png' },
     pump: { file: 'pump.png' }, // v2.0 51-2 한강 배수 펌프장
-    soraebridge: { file: 'sorae.png' }, // v3.0 59-1 소래철교 (남동공단)
   },
   sprites: {
     // 예시 (도구가 만들어 주는 형식):
@@ -510,4 +507,19 @@ for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eod
 
 
 // v2.0.33 지역별 감염자: 맵 → 감염자 그림 키. 그림이 없으면(잠실 등) 기본 감염자 그대로
+// v3.0 인천 편 그림 (V3_OPEN 일 때만 등록 → 꺼진 동안은 파일을 아예 불러오지 않음 · docs/INCHEON.md · GEMINI_PROMPTS 59~61절)
+if (typeof V3_OPEN !== 'undefined' && V3_OPEN) {
+  for (const [k, r] of [['nd_drums', [4, 4, 198, 209]], ['nd_tank', [206, 4, 222, 257]], ['nd_pipes', [432, 4, 223, 194]], ['nd_crates', [659, 4, 225, 196]], ['nd_forklift', [4, 265, 245, 230]], ['nd_netrack', [253, 265, 224, 242]], ['nd_boat', [481, 265, 252, 185]], ['nd_salt', [737, 265, 266, 200]], ['nd_sign', [4, 511, 121, 240]]]) ART.props[k] = { file: 'props_namdong.png', rect: r }; // 60절 소품 9종
+  ART.landmarks.soraebridge = { file: 'sorae.png' }; // 59-1 소래철교
+  // 61절 질감: 그림 파일이 아직 없으면 등록만 해 두고(준비 안 됨) 기존 그림을 그대로 씀 — 그림이 오면 rect 만 맞추면 됨
+  Object.assign(ART.tex, {
+    d10_factory: { file: 'tex_dist10.png', rect: [3, 3, 330, 566] }, d10_chem: { file: 'tex_dist10.png', rect: [347, 3, 330, 566] }, d10_market: { file: 'tex_dist10.png', rect: [691, 3, 330, 566] }, // 61-1 외벽
+    gr_nd_asphalt: { file: 'tex_ground_namdong.png', rect: [0, 0, 330, 330] }, gr_nd_yard: { file: 'tex_ground_namdong.png', rect: [340, 0, 330, 330] }, gr_nd_mud: { file: 'tex_ground_namdong.png', rect: [680, 0, 330, 330] }, // 61-2 바닥
+    r_nd_rust: { file: 'tex_roof_namdong.png', rect: [0, 0, 330, 330] }, r_nd_concrete: { file: 'tex_roof_namdong.png', rect: [350, 0, 330, 330] }, r_nd_tin: { file: 'tex_roof_namdong.png', rect: [700, 0, 330, 330] }, // 61-3 옥상
+  });
+  ART.texZones[10] = ['f_brick', 'f_brick2', 'f_office2', 'f_burnt', 'd10_factory', 'd10_factory', 'd10_chem', 'd10_chem', 'd10_market', 'd10_market']; // 그림이 오면 d10_ 이 대부분 · 없으면 앞의 기존 벽
+  ART.groundZone = { 10: { road: 'gr_nd_asphalt', walk: 'gr_nd_yard', rubble: 'gr_nd_mud' } }; // render.js groundTex
+  ART.roofZone = { 10: ['r_nd_rust', 'r_nd_concrete', 'r_nd_tin'] }; // render.js 옥상
+}
+
 const ZONE_ZOMBIE = { myeongdong: 'zombie_myeongdong', jongno: 'zombie_jongno', yongsan: 'zombie_yongsan', yeouido: 'zombie_yeouido', gangnam: 'zombie_gangnam', jamsil: 'zombie_jamsil' };

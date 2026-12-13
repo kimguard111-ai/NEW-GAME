@@ -51,7 +51,8 @@ const TILE_COLORS = {
 // v1.31.2 바닥 질감 (프롬프트 16번): 있으면 바탕색 대신 그림 — 그림 하나를 4×4칸에 걸쳐 펼침. 차선·횡단보도·풀 포기 같은 코드 디테일은 그 위에 그대로
 const GROUND_TEX = { [T.ROAD]: 'gr_asphalt', [T.CAR]: 'gr_asphalt', [T.WALK]: 'gr_sidewalk', [T.GRASS]: ['gr_grass', 'gr_grass2'], [T.RUBBLE]: 'gr_dirt', [T.WATER]: 'gr_water', [T.DEEP]: 'gr_water', [T.CAMP]: ['cp_tile', 'cp_tile', 'cp_tile', 'cp_tile', 'cp_concrete', 'cp_concrete', 'cp_rubber', 'cp_tarp', 'cp_pallet', 'gr_plaza'], [T.BARRICADE]: ['cp_gravel', 'gr_plaza'], /* v1.79 캠프 바닥 (43절) */ [T.LANDMARK]: 'gr_dirt' };
 function groundTex(tx, ty, t, x, y) {
-  let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t]; // v1.79 던전 바닥
+  let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t];
+  { const gz = ART.groundZone && ART.groundZone[World.zoneIndex()], zk = gz && (t === T.ROAD || t === T.CAR ? gz.road : t === T.WALK ? gz.walk : t === T.RUBBLE ? gz.rubble : null); if (zk && ART.tex[zk] && ART.tex[zk].ready) k = zk; } // v3.0 지역 전용 바닥 (인천 편 · 그림이 준비됐을 때만) // v1.79 던전 바닥
   if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
   const a = ART.tex && ART.tex[k]; if (!a || !a.ready) return false;
   const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], q = 4;
@@ -1129,6 +1130,7 @@ function drawTexBuilding(tx, ty, x0, y0, x1, y1, ht, sz, ez, v, shade, front) {
   const roofs = ['r_concrete', 'r_gravel', 'r_tar'].filter(k => ART.tex[k] && ART.tex[k].ready);
   const rk = World.bid[ty * World.W + tx] >= 0 ? null : roofKind(tx, ty, ht, v.startsWith('f_glass'), v), rs = rk && ART.tex['r_' + rk]; // v1.58 기와·초록 방수페인트·함석
   if (rs && rs.ready) roofs.splice(0, roofs.length, 'r_' + rk);
+  { const zr = ART.roofZone && ART.roofZone[World.zoneIndex(tx * TILE, ty * TILE)]; if (zr) { const rr = zr.filter(k => ART.tex[k] && ART.tex[k].ready); if (rr.length) roofs.splice(0, roofs.length, ...rr); } } // v3.0 지역 전용 옥상
   if (roofs.length) {
     const r = ART.tex[roofs.length === 1 ? roofs[0] : roofs[Math.floor(hash2(Math.floor(tx / World.BLOCK) * 5 + 1, Math.floor(ty / World.BLOCK) * 3 + 7) * roofs.length)]];
     const [rx, ry, rw, rh] = r.rect || [0, 0, r.img.width, r.img.height], q = 4, z = ZOOM * RES; // 질감 하나를 4×4칸에 걸쳐 펼침
