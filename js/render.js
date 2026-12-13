@@ -361,10 +361,16 @@ function cutWallH(tx, ty) {
   const bd = World.buildings[World.bid[ty * World.W + tx]]; if (!bd) return CUT_H;
   if (ty === bd.y1 || tx === bd.x1) return 9;
   if (ty === bd.y0 || tx === bd.x0) return 38;
-  return 22;
+  return 24; // v2.0.74 칸막이 높이 24 (그림 4:3 = 32×24)
 }
 const PLASTER = [[125, 116, 102], [108, 120, 114], [122, 108, 96], [116, 110, 104], [98, 106, 118]];
 // 실내 벽면 한 면: 회벽 + 아래 징두리(어두운 판) + 걸레받이 + 가끔 얼룩·벽보
+function partFace(a, face, px, py, len, ht, flip, dark) { // v2.0.74 칸막이 한 면에 그림 한 장 (그림 전체 = 한 칸)
+  const K = ISO_K, [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height];
+  ctx.save(); ctx.translate(Iso.sx(px, py), Iso.sy(px, py, ht)); ctx.transform(K, face === 's' ? K / 2 : -K / 2, 0, K, 0, 0);
+  if (flip) { ctx.translate(len, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(a.img, rx, ry, rw, rh, 0, 0, len, ht); ctx.fillStyle = `rgba(0,0,0,${dark})`; ctx.fillRect(0, 0, len, ht); ctx.restore();
+}
 function drawInnerFace(ax, ay, bx, by, h, bd, hs) {
   const S = Iso.sx, Y = Iso.sy, c = PLASTER[bd.id % PLASTER.length], f = (k, d) => `rgb(${c[0] * k + d | 0},${c[1] * k + d | 0},${c[2] * k + d | 0})`;
   const quad = (z0, z1, col) => poly([S(ax, ay), Y(ax, ay, z0), S(bx, by), Y(bx, by, z0), S(bx, by), Y(bx, by, z1), S(ax, ay), Y(ax, ay, z1)], col);
@@ -445,7 +451,12 @@ function drawSolidTile(o) {
       const isW = (dx, dy) => World.tileAt(tx + dx, ty + dy) === T.WALL && World.bid[(ty + dy) * Wd + tx + dx] === World.bid[i], isP = (dx, dy) => World.part.has((ty + dy) * Wd + tx + dx), ex = (dx, dy) => (isW(dx, dy) && !isP(dx, dy) ? 20 : 0);
       const hz = isW(-1, 0) || isW(1, 0), vt = isW(0, -1) || isW(0, 1), parts = [];
       if (hz) parts.push([x0 - ex(-1, 0), y0 + 12, x1 + ex(1, 0), y0 + 20]); if (vt) parts.push([x0 + 12, y0 - ex(0, -1), x0 + 20, y1 + ex(0, 1)]); if (!hz && !vt) parts.push([x0 + 10, y0 + 10, x0 + 22, y0 + 22]);
-      for (const [a0, b0, a1, b1] of parts) drawBox(a0, b0, a1, b1, ht, f(0.62), f(0.78), f(0.66), 0, 0, 0);
+      for (const [a0, b0, a1, b1] of parts) {
+        drawBox(a0, b0, a1, b1, ht, f(0.62), f(0.78), f(0.66), 0, 0, 0);
+        const pk = ['pt1', 'pt2', 'pt3'].filter(k => ART.tex[k] && ART.tex[k].ready); // v2.0.74 칸막이 그림(64절)이 등록되면 양면에 입힘 — 같은 줄은 같은 그림, 이웃 칸은 좌우 뒤집어 이음매가 이어짐
+        if (pk.length && b1 - b0 <= 12 && a1 - a0 > 12) partFace(ART.tex[pk[Math.floor(hash2(bd.id * 7 + 1, ty) * pk.length)]], 's', a0, b1, a1 - a0, ht, tx & 1, 0.12 + (b0 > y0 ? 0 : 0));
+        else if (pk.length && a1 - a0 <= 12 && b1 - b0 > 12) partFace(ART.tex[pk[Math.floor(hash2(bd.id * 7 + 2, tx) * pk.length)]], 'e', a1, b1, b1 - b0, ht, ty & 1, 0.28);
+      }
     }
     else if (t === T.WALL && cut) { // v1.49.11 잘린 벽 · v2.0.70 얇게: 칸 전체가 아니라 바깥쪽 가장자리 12px 만 벽 (안쪽 공간이 넓어 보임)
       const bd = World.buildings[World.bid[i]], sz = tileHeight(tx, ty + 1), ez = tileHeight(tx + 1, ty), S = Iso.sx, Y = Iso.sy, TH = 12;
