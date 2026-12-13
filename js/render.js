@@ -2237,7 +2237,8 @@ function drawMinimapIso(mm) {
   for (const l of World.landmarks) dot(l.x, l.y, p.found.includes(l.id) ? '#ffd76a' : '#888', 5);
   if (ib) { // 내부: 입구(초록) · 안 연 보급 상자(노랑 · 큰 상자는 주황)
     if (Math.sin(G.time * 4) > -0.5) { g.strokeStyle = '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(ib.doorX / TILE, ib.doorY / TILE, 3, 0, TAU); g.stroke(); }
-    for (const c of ib.crates) if (G.time - c.openT > CRATE_RESTOCK) dot(c.x, c.y, c.big ? '#ff9a3a' : '#e0c070', c.big ? 5 : 3);
+    for (const c of ib.crates) if (G.time - c.openT > CRATE_RESTOCK) dot(c.x, c.y, c.big ? (ib.keyGot ? '#ff9a3a' : '#996a40') : (c.tier >= 2 ? '#ffd76a' : '#e0c070'), c.big ? 5 : 3);
+    for (const e of G.enemies) if (e.instBld === ib && e.hp > 0) dot(e.x, e.y, '#d4f', 6); // 열쇠를 든 엘리트
   }
   for (const b of World.buildings) if (b.dg && !b.inst) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
   const tg = Story.target(p); // 현재 목표 (깜빡임)

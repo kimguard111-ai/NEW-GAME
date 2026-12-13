@@ -30,7 +30,17 @@ const Interiors = {
         G.enemies.push(e); i++;
       }
     }
-    if (b.dg && !b.dgSeen) { b.dgSeen = true; UI.toast(`위험 건물 · ${b.name}`, '적이 많다 · 가장 안쪽 방에 큰 보급 상자'); }
+    if (b.inst && b.keyAt && !b.eliteMade) { // v2.0.82 가장 안쪽에 열쇠를 가진 엘리트 (잡아야 큰 상자가 열림)
+      b.eliteMade = true;
+      for (let tries = 0; tries < 40; tries++) {
+        const x = b.keyAt.x + rand(-90, 90), y = b.keyAt.y + rand(-90, 90), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+        if (World.tileAt(tx, ty) !== T.FLOOR || World.bid[ty * World.W + tx] !== b.id) continue;
+        const type = weighted(zone.spawns.filter(s => s[0] !== 'drone')) || 'zombie', lvl = zone.lvl[1] + 2, e = makeEnemy(type, x, y, lvl);
+        if (World.circleBlocked(x, y, e.r)) continue;
+        Monsters.makeElite(e, Monsters.rollAffix(type)); e.keyCarrier = true; e.evGuard = true; e.instBld = b; G.enemies.push(e); break;
+      }
+    }
+    if (b.dg && !b.dgSeen) { b.dgSeen = true; UI.toast(`위험 건물 · ${b.name}`, b.inst ? '가장 안쪽 엘리트가 열쇠를 가졌다 · 안쪽 방일수록 좋은 상자' : '적이 많다 · 가장 안쪽 방에 큰 보급 상자'); }
     log(`${ICON('door')} ${b.name}${b.dg ? ' (위험 건물)' : ''} 안으로 들어왔다.${ready ? ` 보급 상자 ${ready}개` : ''}`, '#c9b27a');
   },
 
@@ -75,9 +85,22 @@ const Interiors = {
     for (let y = by0 - PAD; y <= by1 + PAD; y++) for (let x = x0 - PAD; x <= x1 + PAD; x++) { const i = y * W + x; if (World.bid[i] < 0) { World.tiles[i] = T.BUILDING; World.height[i] = 60; } } // 바깥 한 바퀴는 벽
     const ib = World.buildings[n0]; if (!ib || World.buildings.length === n0) return null;
     ib.inst = true; ib.dg = true; ib.ret = ob;
+    // v2.0.82 출입문에서의 걸음 수(깊이)로 보급 상자 배치 · 안쪽일수록 좋은 보상(tier 0~2) · 가장 먼 곳 큰 상자는 잠금 (안쪽 엘리트의 열쇠)
+    const dist = new Map(), q = [[ib.door[0][0] + (ib.south ? 0 : -1), ib.door[0][1] + (ib.south ? -1 : 0)]]; dist.set(q[0][1] * W + q[0][0], 0);
+    for (let qi = 0; qi < q.length; qi++) { const [cx, cy] = q[qi], d = dist.get(cy * W + cx); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + ax, ny = cy + ay, k = ny * W + nx; if (dist.has(k) || World.bid[k] !== ib.id || World.tiles[k] !== T.FLOOR) continue; dist.set(k, d + 1); q.push([nx, ny]); } }
+    const maxD = Math.max(1, ...dist.values()), cand = [...dist.entries()].filter(([k, d]) => d >= 5 && !World.part.has(k)).sort(() => rng() - 0.5), crates = [];
+    for (const [k, d] of cand) { const x = k % W, y = Math.floor(k / W); if (crates.length >= 8) break; if (crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 7)) continue; crates.push({ tx: x, ty: y, x: x * TILE + 16, y: y * TILE + 16, openT: -1e9, tier: d / maxD < 0.45 ? 0 : d / maxD < 0.8 ? 1 : 2 }); }
+    let far = null, fd = -1; for (const [k, d] of dist) if (d > fd && World.tiles[k] === T.FLOOR) { fd = d; far = k; }
+    if (far !== null) { const x = far % W, y = Math.floor(far / W); for (let i = crates.length - 1; i >= 0; i--) if (Math.abs(crates[i].tx - x) + Math.abs(crates[i].ty - y) < 4) crates.splice(i, 1); crates.push({ tx: x, ty: y, x: x * TILE + 16, y: y * TILE + 16, openT: -1e9, big: true, locked: true, tier: 3 }); ib.keyAt = { x: x * TILE + 16, y: y * TILE + 16 }; }
+    ib.crates = crates;
     return ib;
   },
 
+  onKeyKill(e) {
+    const b = e.instBld; if (!b || b.keyGot) return;
+    b.keyGot = true; floatText(e.x, e.y - 40, '열쇠 획득', '#ffd76a', 18);
+    log(`${ICON('door')} 열쇠를 손에 넣었다. 안쪽의 큰 보급 상자를 열 수 있다.`, '#ffd76a');
+  },
   nearCrate() {
     const p = G.player, b = G.inside;
     if (!b || p.dead) return null;
@@ -87,16 +110,18 @@ const Interiors = {
 
   openCrate(c) {
     const p = G.player, b = G.inside, z = Math.max(1, World.zoneIndex(b.cx, b.cy)), zone = ZONES[z];
+    if (c.locked && !b.keyGot) { log('잠겨 있다. 가장 안쪽의 엘리트가 열쇠를 가지고 있다.', '#ff8a5a'); return; }
     c.openT = G.time;
     const lvl = Math.max(p.level, zone.lvl[0]);
     const drop = (kind, extra) => G.drops.push({ x: c.x + rand(-18, 18), y: c.y + rand(-18, 18), kind, t: 0, ...extra });
     const big = !!c.big; // v2.0.78 던전 건물의 큰 상자: 크레딧 ×4 · 장비 2개 · 부품 · 구급상자 확정
-    drop('credits', { amount: Math.round(zone.lvl[1] * rand(8, 16)) * (big ? 4 : 1) });
+    const tm = 1 + 0.6 * Math.min(2, c.tier || 0); // v2.0.82 깊을수록 보상 ×1 · ×1.6 · ×2.2
+    drop('credits', { amount: Math.round(zone.lvl[1] * rand(8, 16) * tm) * (big ? 4 : 1) });
     if (big) { drop('item', { item: randomGear(lvl + 1, 1, 0, zone.gear) }); drop('item', { item: randomGear(lvl, 0.95, 0, zone.gear) }); drop('item', { item: randomAttach(lvl) }); drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); }
     if (Math.random() < 0.6) drop('ammo', { amount: randInt(20, 45) });
     if (Math.random() < 0.1) drop('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 30% → 10%
-    if (Math.random() < 0.07 * ECON.gear) drop('item', { item: randomGear(lvl, 0.9, 0, zone.gear) }); // v1.7.1 0.12 → 0.07
-    if (Math.random() < 0.06) drop('item', { item: randomAttach(lvl) }); // v1.50 부품: 건물 안 보급 상자 · v1.51 15% → 6%
+    if (Math.random() < 0.07 * ECON.gear * tm) drop('item', { item: randomGear(lvl, 0.9, 0, zone.gear) }); // v1.7.1 0.12 → 0.07
+    if (Math.random() < 0.06 * tm) drop('item', { item: randomAttach(lvl) }); // v1.50 부품: 건물 안 보급 상자 · v1.51 15% → 6%
     Workshop.gain(randInt(2, 4), Math.random() < 0.15 ? 1 : 0);
     floatText(c.x, c.y - 30, big ? '큰 보급 상자' : '보급 상자', '#e0c070', 14);
     burst(c.x, c.y, '#c9a24a', 10, 100, 0.4);

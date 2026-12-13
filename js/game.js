@@ -934,6 +934,7 @@ function killEnemy(e) {
     return;
   }
   if (e.minion) return;
+  if (e.instBld) Interiors.onKeyKill(e); // v2.0.82 위험 건물 열쇠
   if (e.fieldBoss) Bosses.onFieldKill(e, dropAt);
   if (e.labBoss) Bosses.onLabKill(e, dropAt);
   RaidEvents.onKill(e, dropAt); // v1.10 둥지
