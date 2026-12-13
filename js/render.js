@@ -811,6 +811,12 @@ function heldBody(p, w, strict) {
   if (grp && Sprites.get(base + '_' + grp)) return base + '_' + grp;
   return strict ? null : base + '_' + grp;
 }
+// v2.0.72 소품 접지 그림자: 딱 떨어지는 동그란 타원 대신 가장자리가 번지는 납작한 그림자 (물체가 바닥에서 떠 보이던 것) — 중심이 가장자리에서 옅어짐
+function drawSoftShadow(sx, sy, r, a = 0.5) {
+  const rx = r * ISO_K * 1.0, ry = r * ISO_K * 0.42; ctx.save(); ctx.translate(sx, sy); ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
+}
 function drawShadow(sx, sy, r) {
   ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.beginPath(); ctx.ellipse(sx, sy, r * ISO_K * 1.05, r * ISO_K * 0.55, 0, 0, TAU); ctx.fill();

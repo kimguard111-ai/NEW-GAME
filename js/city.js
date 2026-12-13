@@ -533,7 +533,7 @@ function drawCityProp(o) {
   if (ak && propArt(ak)) { // v1.18 그림
     let px = sx, py = sy;
     if (o.type === 'police') { const tx = Math.floor(o.x / TILE) * TILE + 16, ty = Math.floor(o.y / TILE) * TILE + 16; px = Iso.sx(tx, ty); py = Iso.sy(tx, ty); }
-    { const ft = ART.propFit[ak] || { w: 40 }; if (!o.noShadow && !ft.ns) drawShadow(px, py - (ft.sy || 0) * ISO_K, o.type === 'lamp' || o.type === 'signal' ? 9 : o.type === 'pole' ? 7 : ft.w * (ft.sr || 0.4) * (o.k || 1)); } // v2.0.64 sr 그림자 크기 · sy 위로 올림 · ns 없음(벽걸이) // v2.0.13 가느다란 기둥은 작은 그림자 (가로등 밑에 큰 검은 타원이 깔리던 것)
+    { const ft = ART.propFit[ak] || { w: 40 }; if (!o.noShadow && !ft.ns) { const r0 = o.type === 'lamp' || o.type === 'signal' ? 9 : o.type === 'pole' ? 7 : ft.w * (ft.sr || 0.4) * (o.k || 1); drawSoftShadow(px, py - (ft.sy ?? r0 * 0.3) * ISO_K, r0 * 0.9); } } // v2.0.64 sr 그림자 크기 · sy 위로 올림 · ns 없음(벽걸이) // v2.0.13 가느다란 기둥은 작은 그림자 (가로등 밑에 큰 검은 타원이 깔리던 것)
     const fw = (ART.propFit[ak] || { w: 40 }).w;
     const fade = o.type === 'tree' ? Behind.alpha(o, px, py, fw * (o.s || 1), fw * (o.s || 1) * 1.6) // v1.46
       : o.type === 'deco' && fw >= 200 ? Behind.big(o, px, py, fw, fw * 0.6) : o.type === 'deco' && fw >= 70 ? Behind.alpha(o, px, py, fw, fw * 1.2) // v1.58 큰 소품(회전목마·탱크 등) 뒤도 반투명
