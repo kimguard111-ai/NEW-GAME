@@ -5,7 +5,8 @@ const APP = path.join(__dirname, 'app');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 const TEST = process.argv.includes('--test'); // 테스트판: 저장 · 세이브를 따로 쓰고, 주소 끝에 ?test&v3 (만렙 테스트 계정 · 인천 편 열림)
 if (TEST) app.setPath('userData', app.getPath('userData') + '-test');
-if (!app.requestSingleInstanceLock()) app.quit();
+const LAUNCHER = process.argv.includes('--launcher'); // v2.0.63 업데이트 런처 (게임 창 대신 런처 창)
+if (!LAUNCHER && !app.requestSingleInstanceLock()) app.quit();
 
 const saveFile = () => path.join(app.getPath('userData'), 'saves.json');
 const readSaves = () => { try { return JSON.parse(fs.readFileSync(saveFile(), 'utf8')); } catch (e) { return {}; } };
@@ -46,6 +47,7 @@ app.whenReady().then(() => {
     if (!f.startsWith(APP)) return new Response('forbidden', { status: 403 });
     return net.fetch(pathToFileURL(f).toString());
   });
+  if (LAUNCHER) { require('./launcher/launcher.js').create(); return; }
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });

@@ -1,0 +1,47 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>폐허의 도시 · 런처</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0c0e;color:#e6dfcc;font-family:"Malgun Gothic",sans-serif;overflow:hidden;user-select:none}
+#bg{position:fixed;inset:0;background:#0b0c0e url("../../assets/title.webp") center/cover;filter:brightness(.38) saturate(.8)}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.85) 0,rgba(11,12,14,.35) 60%,rgba(11,12,14,.9) 100%)}
+#wrap{position:relative;display:flex;height:100%}
+#left{flex:1;padding:26px 24px 20px 30px;display:flex;flex-direction:column;min-width:0}
+h1{margin:0;font-size:26px;letter-spacing:3px;color:#efe6cf;text-shadow:0 2px 0 #000}h1 small{display:block;font-size:12px;letter-spacing:5px;color:#9a8f78;margin-top:4px}
+#news{margin-top:16px;flex:1;overflow:auto;margin-bottom:22px;padding-right:8px;border-top:1px solid #3a3730}
+#news h3{margin:14px 0 4px;font-size:14px;color:#e0b23a}#news li{font-size:12.5px;line-height:1.6;color:#c9c2ad;margin-left:16px}
+#news::-webkit-scrollbar{width:8px}#news::-webkit-scrollbar-thumb{background:#4a463c}
+#right{width:290px;padding:26px 30px 20px 10px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end}
+#ver{font-size:13px;color:#b9b19a;text-align:right}#state{font-size:13px;text-align:right;min-height:34px;color:#9fbf6a}#state.warn{color:#e0a060}
+button{font:inherit;cursor:pointer;border:2px solid #000;background:#3a3730;color:#efe6cf;padding:11px;font-size:15px;box-shadow:0 0 0 1px #5a5548,3px 3px 0 rgba(0,0,0,.6)}
+button:hover:not(:disabled){background:#4a463c}button:disabled{opacity:.45;cursor:default}
+#play{font-size:22px;padding:18px;background:#7a6320;border-color:#000;letter-spacing:4px;color:#fff}#play:hover:not(:disabled){background:#9a7d28}
+#upd.hot{background:#2f5a35;animation:p 1.4s infinite}@keyframes p{50%{background:#3f7a48}}
+#log:empty{display:none}#log::-webkit-scrollbar{width:8px}#log::-webkit-scrollbar-thumb{background:#4a463c}#log::-webkit-scrollbar-track{background:#14130f}#log{height:74px;overflow:auto;font:11px/1.4 monospace;color:#8f8875;background:rgba(0,0,0,.45);padding:6px;border:1px solid #2a2820;white-space:pre-wrap}
+label{font-size:12px;color:#9a8f78;display:flex;gap:6px;align-items:center;cursor:pointer}
+#foot{position:absolute;left:30px;bottom:10px;font-size:11px;color:#6f6a5a}
+</style></head><body><div id="bg"></div>
+<div id="wrap"><div id="left"><h1>폐허의 도시<small>CITY OF RUINS · EXTRACTION</small></h1><div id="news"></div></div>
+<div id="right"><div id="ver">버전 …</div><div id="state">확인하는 중…</div><div id="log"></div>
+<button id="upd" disabled>업데이트 확인</button><button id="test">테스트 버전 시작 (만렙 · 인천 열림)</button><button id="play">게임 시작</button>
+<label><input type="checkbox" id="auto"> 새 소식이 있으면 자동으로 업데이트</label></div></div>
+<div id="foot">테스트 채널 · 업데이트는 인터넷 연결이 필요합니다</div>
+<script>
+const $=id=>document.getElementById(id);const clean=t=>t.replace(/\*\*|`/g,'').replace(/</g,'&lt;');let st=null,busy=false;
+const log=l=>{const e=$('log');e.textContent+=l+'\n';e.scrollTop=e.scrollHeight};window.launcher.onLog(log);
+function render(){ if(!st)return; $('ver').textContent='버전 '+st.version;
+  $('news').innerHTML=st.notes.map(n=>'<h3>'+clean(n.title)+'</h3><ul>'+n.lines.map(l=>'<li>'+clean(l)+'</li>').join('')+'</ul>').join('');
+  const s=$('state'),u=$('upd'); u.classList.remove('hot'); s.className='';
+  if(!st.git){s.textContent='업데이트 기능을 쓸 수 없습니다 (깃 저장소가 아님)';s.className='warn';u.disabled=true;u.textContent='업데이트 불가';}
+  else if(!st.online){s.textContent='업데이트 서버에 연결하지 못했습니다. 그대로 시작할 수 있어요.';s.className='warn';u.disabled=false;u.textContent='다시 확인';}
+  else if(st.behind){s.textContent='새 업데이트 '+st.behind+'개가 있습니다';s.className='warn';u.disabled=false;u.textContent='지금 업데이트';u.classList.add('hot');}
+  else{s.textContent='최신 버전입니다 ✓';u.disabled=false;u.textContent='업데이트 확인';}
+  $('auto').checked=st.auto; }
+async function check(){ if(busy)return; busy=true; $('state').textContent='확인하는 중…'; $('upd').disabled=true; st=await window.launcher.status(); busy=false; render();
+  if(st.behind&&st.auto&&st.online) doUpdate(); }
+async function doUpdate(){ if(busy)return; busy=true; ['upd','play','test'].forEach(i=>$(i).disabled=true); $('state').textContent='업데이트 중…'; $('state').className='';
+  const r=await window.launcher.update(); busy=false; ['play','test'].forEach(i=>$(i).disabled=false);
+  if(r.ok){ log('→ '+r.version); await check(); } else { $('state').textContent=r.msg; $('state').className='warn'; $('upd').disabled=false; } }
+$('upd').onclick=()=>{ if(st&&st.behind&&st.online) doUpdate(); else check(); };
+async function play(m){ if(busy)return; busy=true; $('state').textContent='게임을 시작하는 중…'; const r=await window.launcher.play(m); if(!r.ok){busy=false;$('state').textContent=r.msg;$('state').className='warn';} }
+$('play').onclick=()=>play('normal'); $('test').onclick=()=>play('test'); $('auto').onchange=e=>window.launcher.setAuto(e.target.checked);
+check();
+</script></body></html>
