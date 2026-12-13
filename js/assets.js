@@ -521,6 +521,9 @@ for (const [k, o] of Object.entries({ cb_bunk: { sr: .3, sy: 6 }, cb_line: { ns:
   md2_rack: { sr: .25, sy: 6 }, md2_sign: { sr: .2, sy: 4 }, md2_cart: { sr: .3, sy: 8 }, md2_scooters: { sr: .3, sy: 8 }, md2_kiosk: { sr: .2, sy: 6 }, md2_column: { sr: .3, sy: 10 }, md2_bags: { sr: .3, sy: 6 }, md2_booth: { sr: .3, sy: 10 }, md2_cones: { sr: .3, sy: 8 } })) Object.assign(ART.propFit[k], o);
 // v2.0.70 서울 공통 바닥 (63-10): 광장 큰 판석 · 보도 (맨 위 노란 점자블록 띠는 잘라냄) · 도로 아스팔트 → 기존 그림과 섞어 반복 줄임
 ART.tex.gr_plaza2 = { file: 'tex_ground_seoul.png', rect: [0, 0, 330, 330] }; ART.tex.gr_walk2 = { file: 'tex_ground_seoul.png', rect: [340, 46, 330, 284] }; ART.tex.gr_road2 = { file: 'tex_ground_seoul.png', rect: [680, 0, 330, 330] };
+// v2.0.74 칸막이 그림 (64절): 칸막이 6종 · 끝 기둥 3종
+for (const [k, f, r] of [['pt1', 'tex_partition.png', [4, 4, 256, 192]], ['pt2', 'tex_partition.png', [268, 4, 256, 192]], ['pt3', 'tex_partition.png', [532, 4, 256, 192]], ['pt4', 'tex_partition2.png', [4, 4, 256, 192]], ['pt5', 'tex_partition2.png', [268, 4, 256, 192]], ['pt6', 'tex_partition2.png', [532, 4, 256, 192]],
+  ['pp1', 'tex_partition_post.png', [4, 4, 115, 306]], ['pp2', 'tex_partition_post.png', [123, 4, 86, 306]], ['pp3', 'tex_partition_post.png', [213, 4, 74, 304]]]) ART.tex[k] = { file: f, rect: r };
 ART.texZones[3].push('d3b_barracks', 'd3b_barracks', 'd3b_hangar', 'd3b_hangar', 'd3b_guard', 'd3b_barracks', 'd3b_hangar'); ART.texZones[7].push('d7b_slab', 'd7b_slab', 'd7b_corridor', 'd7b_panel', 'd7b_slab', 'd7b_panel');
 
 // v3.0 인천 편 그림 (V3_OPEN 일 때만 등록 → 꺼진 동안은 파일을 아예 불러오지 않음 · docs/INCHEON.md · GEMINI_PROMPTS 59~61절)
