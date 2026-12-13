@@ -112,15 +112,17 @@ const City = {
     if (World.map === 'camp') {
       const c = World.campCenter(), C = (type, dx, dy, extra) => add(type, c.x + dx, c.y + dy, extra);
       this.props = this.props.filter(q => Math.abs(q.x - c.x) < 11 * TILE && Math.abs(q.y - c.y) < 10 * TILE); // v2.0.55 벙커 밖 소품 제거
-      C('campfire', 40, 10);
-      C('tent', -260, -110, { medic: true }); C('tent', -160, -215, {}); C('tent', 215, -170, { color: 1 }); C('tent', -10, -255, { color: 2 });
-      C('crates', -175, -120, { n: 3 }); C('crates', 70, -190, { n: 4 }); C('crates', -60, -175, { n: 2 });
-      C('bench', -200, 95); C('maptable', 205, 110); C('radio', 175, -120); C('generator', 255, 30);
-      C('crates', 245, 160, { n: 2 });
+      // v2.0.57 벙커 구역 배치: 거주(서쪽 벽) · 보급 · 모닥불 광장 · 정비(남서) · 개찰구 출입(남동) · 발전 · 무전(동쪽)
+      C('campfire', 40, 10); C('deco', -45, 60, { key: 'chairs' }); C('deco', 125, -5, { key: 'chairs', flip: true });
+      C('tent', -285, -175, { medic: true }); C('tent', -285, -40, {}); C('tent', -285, 95, { color: 2 });   // 거주 · 의무 구역 (서쪽 벽)
+      C('crates', -230, -105, { n: 2 }); C('crates', -175, -120, { n: 3 });
+      C('crates', 70, -190, { n: 4 }); C('crates', -60, -175, { n: 2 }); C('crates', 140, -255, { n: 3 });   // 보급 구역 (북쪽)
+      C('bench', -215, 185);                                                                                    // 정비 구역 (남서)
+      C('maptable', 205, 110); C('radio', 250, -150); C('generator', 318, 30); C('crates', 318, 160, { n: 2 });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
-      // v1.58 시청역 대합실 흔적 (프롬프트 28절): 개찰구 · 발권기 · 스크린도어 조각 · 노선도 · 대합실 의자 · 소화전함 · 역 매점 · 모래주머니+작업등 · 녹슨 미니버스
-      for (const [key, dx, dy, flip] of [['gates', 20, 290], ['ticketm', -40, 300], ['screendoor', -230, -235, true], ['linemap', -315, -60], ['chairs', -125, 165], ['firebox', 300, -50],
-        ['stationkiosk', 255, -225, true], ['sandlamp', 300, 120, true], ['minibus', -300, 245]]) C('deco', dx, dy, { key, flip: !!flip });
+      // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
+      for (const [key, dx, dy, flip] of [['gates', 215, 262], ['ticketm', 160, 290], ['ticketm', 275, 215, true], ['screendoor', -190, -296, true], ['screendoor', 40, -296], ['linemap', -330, 235],
+        ['firebox', 335, -90], ['stationkiosk', 255, -270, true], ['sandlamp', 335, 100, true], ['sandlamp', -330, -250]]) C('deco', dx, dy, { key, flip: !!flip });
     }
     // 간판: 길가 건물의 남쪽·동쪽 벽 (화면에 보이는 면)
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {

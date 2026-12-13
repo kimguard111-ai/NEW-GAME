@@ -169,7 +169,7 @@ function setupCampNpcs() {
     { id: 'merchant', name: '암시장 상인 박씨', x: c.x - 120, y: c.y - 70, color: '#c9a227' },
     { id: 'captain', name: '생존자 대장 한씨', x: c.x + 120, y: c.y - 70, color: '#4f7fbf' },
     { id: 'medic', name: '의무병 이씨', x: c.x, y: c.y + 110, color: '#e8e8e8' },
-    { id: 'mechanic', name: '정비공 최씨', x: c.x - 140, y: c.y + 60, color: '#888' },
+    { id: 'mechanic', name: '정비공 최씨', x: c.x - 170, y: c.y + 150, color: '#888' },
     { id: 'deploy', name: '작전 장교 윤씨', x: c.x + 150, y: c.y + 70, color: '#6a8a5a' },
     { id: 'stash', name: '창고 관리인 정씨', x: c.x, y: c.y - 140, color: '#8a6a4a' },
   ];
