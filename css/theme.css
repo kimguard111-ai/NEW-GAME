@@ -830,3 +830,34 @@ body.touch .title-part { font-size: 11px; margin: 4px 0 4px; }
 .seal-tag .ico { width: 1.05em; height: 1.05em; vertical-align: -0.2em; }
 #btn-tester .ico { width: 1.1em; height: 1.1em; }
 #sms .sms-h .ico { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
+
+/* ===== v2.0.54 패널 재질 통일: 브라우저 기본 부품(체크박스 · 슬라이더 · 스크롤바)을 철판 · 종이 재질로, 창 머리표에 테이프 · 리벳 ===== */
+:root { --paperline: rgba(216,204,170,.16); }
+/* 스크롤바: 가늘고 각진 철 */
+* { scrollbar-width: thin; scrollbar-color: #5a5040 #12110d; }
+::-webkit-scrollbar { width: 9px; height: 9px; background: #12110d; }
+::-webkit-scrollbar-thumb { background: #5a5040; border: 1px solid #000; }
+::-webkit-scrollbar-thumb:hover { background: #7a6a4c; }
+::-webkit-scrollbar-corner { background: #12110d; }
+/* 체크박스: 각진 상자 + 체크하면 종이색 칠 + 먹색 ✕ */
+input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0 6px 0 0; vertical-align: -3px; flex: none;
+  background: #0d0c09; border: 2px solid #000; box-shadow: 0 0 0 1px var(--edge), inset 0 1px 3px rgba(0,0,0,.8); cursor: pointer; position: relative; }
+input[type=checkbox]:hover { box-shadow: 0 0 0 1px var(--acc), inset 0 1px 3px rgba(0,0,0,.8); }
+input[type=checkbox]:checked { background: var(--tape), var(--paper); }
+input[type=checkbox]:checked::after { content: ''; position: absolute; inset: 1px; background: linear-gradient(45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%); }
+/* 슬라이더: 어두운 홈 + 종이 손잡이 */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 8px; background: linear-gradient(#0a0907, #1b1912); border: 2px solid #000; box-shadow: 0 0 0 1px var(--edge); cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; background: transparent; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 20px; margin-top: -8px; background: var(--tape), var(--paper); border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+input[type=range]::-moz-range-track { height: 8px; background: transparent; }
+input[type=range]::-moz-range-thumb { width: 8px; height: 16px; border-radius: 0; background: var(--paper); border: 2px solid #000; }
+/* 창 머리표: 종이에 테이프 두 조각 + 리벳 — 안쪽에만 (머리표가 잘린 모양이라 바깥으로 나가면 안 보임) */
+.panel-head::before, .panel-head::after { content: ''; position: absolute; top: 0; height: 7px; background: rgba(150,128,82,.38); border-left: 1px dashed rgba(0,0,0,.22); border-right: 1px dashed rgba(0,0,0,.22); pointer-events: none; }
+.panel-head::before { left: 14px; width: 34px; transform: skewX(-18deg); }
+.panel-head::after { right: 46px; width: 26px; transform: skewX(16deg); }
+/* 창 안쪽: 종이 줄처럼 옅은 점선 구분선 (설정 · 목록 줄) */
+.set-row, .step-row, .ach, .ch-row { border-bottom: 1px dashed var(--paperline); padding-bottom: 3px; }
+/* 창 바깥 테두리: 닳은 가장자리(안쪽 밝은 선 + 바깥 먹선) */
+.panel, .summary-box { box-shadow: 0 0 0 1px var(--edge), inset 0 0 0 1px rgba(255,255,255,.04), inset 0 0 22px rgba(0,0,0,.35), 6px 6px 0 rgba(0,0,0,.55) !important; }
+/* 입력 · 선택 상자도 같은 재질 */
+select, input[type=text], textarea { background: #0d0c09; color: #e6dfcc; border: 2px solid #000; border-radius: 0; box-shadow: 0 0 0 1px var(--edge); }
