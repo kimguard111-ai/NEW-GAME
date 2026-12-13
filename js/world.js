@@ -172,6 +172,14 @@ const World = {
         if (dx <= HX && dy <= HY) { this.tiles[i] = T.CAMP; this.height[i] = 0; this.shade[i] = 0.5; continue; }
         this.tiles[i] = T.LWALL; this.height[i] = (dx <= HX + 2 && dy <= HY + 2) ? 58 : 0; this.shade[i] = 0.5;
       }
+      // v2.0.84 쉘터 방 나누기: 얇은 칸막이로 의무실(북서) · 생활(서) · 정비(남서) · 보급(북)을 구분 — 소품 · 사람 자리(1.2칸 안)는 칸막이를 비워 틈으로 둠
+      { const cx = this.cx, cy = this.cy, pts = [[1.3, .3], [-1.4, 1.9], [3.9, -.2], [-8.9, -5.5], [-8.4, -.8], [-7, 1.7], [-7.2, -3.3], [-5.5, -3.7], [2.2, -5.9], [-1.9, -5.5], [4.7, -9.4], [-6.7, 5.8], [-10.5, 6.7], [6.4, 3.4], [7.8, -4.7], [9.9, .9], [-7.8, -6.7], [-1.9, 7.5], [1.9, -8], [-8.3, 6.7], [8.4, -6.2], [-3, 4.7], [2.3, 4.1], [-3.7, -2.2], [3.8, -2.2], [0, 3.4], [-5.3, 4.7], [4.7, 2.2], [0, -4.4], [0, 0], [-10.4, -2.3], [-10.4, .2], [-10.4, 2.7], [-5.3, -10.1], [.9, -10.1], [3.3, -10.1], [-2.5, -10.3]];
+        const seg = (x0, y0, x1, y1, kind, gaps = []) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const v = x0 === x1 ? y : x; if (gaps.some(([a, b]) => v >= a && v <= b) || pts.some(([px, py]) => Math.hypot(px - x, py - y) < 1.2)) continue;
+          const i = (cy + y) * W + cx + x; this.tiles[i] = T.WALL; this.height[i] = 24; this.shade[i] = 0.5; this.part.add(i); this.partKind.set(i, kind); if (kind === 2 || kind === 5) this.glass.add(i); } };
+        seg(-11, -3, -7, -3, 3); seg(-6, -2, -6, 4, 3, [[0, 1]]); seg(-11, 4, -4, 4, 6); seg(-4, 4, -4, 10, 6, [[6, 7]]);
+        seg(-4, -10, -4, -3, 5, [[-7, -6]]); seg(-4, -3, 6, -3, 6, [[-1, 1]]); seg(6, -10, 6, -3, 2, [[-7, -6]]);
+        for (const i of [...this.part]) { const nb = [i - 1, i + 1, i - W, i + W]; if (!nb.some(k => this.part.has(k))) { this.part.delete(i); this.partKind.delete(i); this.glass.delete(i); this.tiles[i] = T.CAMP; this.height[i] = 0; } } } // 홀로 남은 칸은 기둥처럼 보여 지움
     }
 
     // v1.6 석촌호수 (잠실): 맵 남동쪽 타원 호수 + 물가 산책로. 걸쳐진 상가는 validateShops 가 잔해로 바꿈

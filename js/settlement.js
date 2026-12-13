@@ -41,7 +41,7 @@ const Settlement = {
   },
 
   // ---------- 캠프에서 ----------
-  homes() { const c = World.campCenter(), rs = this.residents(); return rs.map((r, i) => { const a = i / Math.max(1, rs.length) * TAU + 0.4, rr = 190 + (i % 3) * 35; return { x: c.x + Math.cos(a) * rr, y: c.y + Math.sin(a) * rr * 0.85 }; }); },
+  homes() { const c = World.campCenter(), rs = this.residents(); return rs.map((r, i) => { const a = i / Math.max(1, rs.length) * TAU + 0.4, rr = 190 + (i % 3) * 35; let x = c.x + Math.cos(a) * rr, y = c.y + Math.sin(a) * rr * 0.85; for (let k = 0; k < 30 && World.circleBlocked(x, y, 12); k++) { x += (c.x - x) * 0.08; y += (c.y - y) * 0.08; } return { x, y }; }); }, // v2.0.84 칸막이 안에 갇히지 않게 중앙 쪽으로 밀어냄
   update(dt) {
     if (World.map !== 'camp') { this.list = []; return; }
     const rs = this.residents(), hs = this.homes(), p = G.player;
