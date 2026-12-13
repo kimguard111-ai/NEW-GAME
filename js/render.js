@@ -1129,7 +1129,7 @@ function drawTexBuilding(tx, ty, x0, y0, x1, y1, ht, sz, ez, v, shade, front) {
   };
   face('s', sz); face('e', ez);
   // 옥상
-  const roofs = ['r_concrete', 'r_gravel', 'r_tar'].filter(k => ART.tex[k] && ART.tex[k].ready);
+  const roofs = ['r_concrete', 'r_gravel', 'r_tar', 'r_seoul1', 'r_seoul2', 'r_seoul3'].filter(k => ART.tex[k] && ART.tex[k].ready);
   const rk = World.bid[ty * World.W + tx] >= 0 ? null : roofKind(tx, ty, ht, v.startsWith('f_glass'), v), rs = rk && ART.tex['r_' + rk]; // v1.58 기와·초록 방수페인트·함석
   if (rs && rs.ready) roofs.splice(0, roofs.length, 'r_' + rk);
   { const zr = ART.roofZone && ART.roofZone[World.zoneIndex(tx * TILE, ty * TILE)]; if (zr) { const rr = zr.filter(k => ART.tex[k] && ART.tex[k].ready); if (rr.length) roofs.splice(0, roofs.length, ...rr); } } // v3.0 지역 전용 옥상

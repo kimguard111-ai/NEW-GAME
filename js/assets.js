@@ -507,6 +507,18 @@ for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eod
 
 
 // v2.0.33 지역별 감염자: 맵 → 감염자 그림 키. 그림이 없으면(잠실 등) 기본 감염자 그대로
+// v2.0.61 서울 첫인상 그림 (63절): 벙커 캠프 벽·바닥·소품 · 용산/잠실 외벽 · 서울 공통 옥상 · 명동 소품 2
+for (const [k, f, r] of [['cpw1', 'tex_camp_wall.png', [3, 3, 330, 566]], ['cpw2', 'tex_camp_wall.png', [347, 3, 330, 566]], ['cpw3', 'tex_camp_wall.png', [691, 3, 330, 566]],
+  ['cpf1', 'tex_camp_floor.png', [0, 0, 330, 330]], ['cpf2', 'tex_camp_floor.png', [340, 0, 330, 330]], ['cpf3', 'tex_camp_floor.png', [680, 0, 330, 330]],
+  ['d3b_barracks', 'tex_dist3b.png', [3, 3, 330, 566]], ['d3b_hangar', 'tex_dist3b.png', [347, 3, 330, 566]], ['d3b_guard', 'tex_dist3b.png', [691, 3, 330, 566]],
+  ['d7b_slab', 'tex_dist7b.png', [3, 3, 330, 566]], ['d7b_corridor', 'tex_dist7b.png', [347, 3, 330, 566]], ['d7b_panel', 'tex_dist7b.png', [691, 3, 330, 566]],
+  ['r_seoul1', 'tex_roof_seoul.png', [0, 0, 330, 330]], ['r_seoul2', 'tex_roof_seoul.png', [340, 0, 330, 330]], ['r_seoul3', 'tex_roof_seoul.png', [680, 0, 330, 330]]]) ART.tex[k] = { file: f, rect: r };
+for (const [k, f, r, w, y] of [['cb_bunk', 'props_camp2.png', [4, 4, 143, 166], 52, 6], ['cb_line', 'props_camp2.png', [151, 4, 145, 157], 62, 6], ['cb_board', 'props_camp2.png', [300, 4, 122, 159], 40, 6], ['cb_tank', 'props_camp2.png', [426, 4, 118, 138], 36, 6],
+  ['cb_shelf', 'props_camp2.png', [548, 4, 122, 172], 40, 6], ['cb_curtain', 'props_camp2.png', [674, 4, 137, 170], 50, 6], ['cb_pipe', 'props_camp2.png', [815, 4, 116, 161], 28, 6], ['cb_table', 'props_camp2.png', [4, 180, 190, 128], 64, 6], ['cb_memorial', 'props_camp2.png', [198, 180, 86, 125], 28, 6],
+  ['md2_rack', 'props_myeongdong2.png', [4, 4, 130, 161], 46, 4], ['md2_sign', 'props_myeongdong2.png', [138, 4, 158, 139], 36, 4], ['md2_cart', 'props_myeongdong2.png', [300, 4, 163, 164], 62, 4], ['md2_scooters', 'props_myeongdong2.png', [467, 4, 184, 162], 54, 4],
+  ['md2_kiosk', 'props_myeongdong2.png', [655, 4, 86, 163], 30, 4], ['md2_column', 'props_myeongdong2.png', [745, 4, 186, 136], 46, 4], ['md2_bags', 'props_myeongdong2.png', [4, 172, 177, 133], 44, 4], ['md2_booth', 'props_myeongdong2.png', [185, 172, 131, 164], 40, 4], ['md2_cones', 'props_myeongdong2.png', [320, 172, 178, 123], 46, 4]]) { ART.props[k] = { file: f, rect: r }; ART.propFit[k] = { w, y }; }
+ART.texZones[3].push('d3b_barracks', 'd3b_barracks', 'd3b_hangar', 'd3b_hangar', 'd3b_guard', 'd3b_barracks', 'd3b_hangar'); ART.texZones[7].push('d7b_slab', 'd7b_slab', 'd7b_corridor', 'd7b_panel', 'd7b_slab', 'd7b_panel');
+
 // v3.0 인천 편 그림 (V3_OPEN 일 때만 등록 → 꺼진 동안은 파일을 아예 불러오지 않음 · docs/INCHEON.md · GEMINI_PROMPTS 59~61절)
 if (typeof V3_OPEN !== 'undefined' && V3_OPEN) {
   for (const [k, r] of [['nd_drums', [4, 4, 198, 209]], ['nd_tank', [206, 4, 222, 257]], ['nd_pipes', [432, 4, 223, 194]], ['nd_crates', [659, 4, 225, 196]], ['nd_forklift', [4, 265, 245, 230]], ['nd_netrack', [253, 265, 224, 242]], ['nd_boat', [481, 265, 252, 185]], ['nd_salt', [737, 265, 266, 200]], ['nd_sign', [4, 511, 121, 240]]]) ART.props[k] = { file: 'props_namdong.png', rect: r }; // 60절 소품 9종
