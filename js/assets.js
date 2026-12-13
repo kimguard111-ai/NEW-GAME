@@ -107,6 +107,8 @@ const ART = {
     tw2_reception: { file: 'props_tower2.png', rect: [4, 4, 262, 139] }, tw2_vending: { file: 'props_tower2.png', rect: [270, 4, 201, 172] }, tw2_revolve: { file: 'props_tower2.png', rect: [475, 4, 178, 164] }, tw2_server: { file: 'props_tower2.png', rect: [657, 4, 133, 176] }, tw2_trophy: { file: 'props_tower2.png', rect: [794, 4, 154, 177] }, tw2_cubicles: { file: 'props_tower2.png', rect: [4, 185, 314, 170] }, tw2_ceiling: { file: 'props_tower2.png', rect: [322, 185, 240, 127] }, tw2_window: { file: 'props_tower2.png', rect: [566, 185, 125, 175] }, tw2_cocoon: { file: 'props_tower2.png', rect: [695, 185, 209, 168] },
     // v2.0.12 지역 특색 소품 · props_hangang2.png (docs 54·55절)
     hg2_angler: { file: 'props_hangang2.png', rect: [4, 4, 229, 161] }, hg2_gym: { file: 'props_hangang2.png', rect: [237, 4, 191, 170] }, hg2_noodle: { file: 'props_hangang2.png', rect: [432, 4, 263, 172] }, hg2_valve: { file: 'props_hangang2.png', rect: [699, 4, 97, 159] }, hg2_lifebuoy: { file: 'props_hangang2.png', rect: [800, 4, 85, 160] }, hg2_pontoon: { file: 'props_hangang2.png', rect: [4, 180, 278, 179] }, hg2_tent: { file: 'props_hangang2.png', rect: [286, 180, 287, 161] }, hg2_gantry: { file: 'props_hangang2.png', rect: [577, 180, 192, 170] }, hg2_boat: { file: 'props_hangang2.png', rect: [773, 180, 244, 156] },
+    // v3.0 남동공단 · 소래포구 소품 · props_namdong.png (docs 60절)
+    nd_drums: { file: 'props_namdong.png', rect: [4, 4, 198, 209] }, nd_tank: { file: 'props_namdong.png', rect: [206, 4, 222, 257] }, nd_pipes: { file: 'props_namdong.png', rect: [432, 4, 223, 194] }, nd_crates: { file: 'props_namdong.png', rect: [659, 4, 225, 196] }, nd_forklift: { file: 'props_namdong.png', rect: [4, 265, 245, 230] }, nd_netrack: { file: 'props_namdong.png', rect: [253, 265, 224, 242] }, nd_boat: { file: 'props_namdong.png', rect: [481, 265, 252, 185] }, nd_salt: { file: 'props_namdong.png', rect: [737, 265, 266, 200] }, nd_sign: { file: 'props_namdong.png', rect: [4, 511, 121, 240] },
     // props_street.png
     barrel: { file: 'props_street.png', rect: [489, 4, 84, 146] },
     bench: { file: 'props_street.png', rect: [304, 184, 168, 164], mirror: true },
@@ -230,6 +232,7 @@ const ART = {
     js_booth: { w: 40, y: 4 }, js_balloon: { w: 52, y: 4 }, js_cotton: { w: 46, y: 4 }, js_horse: { w: 34, y: 4 }, js_turnstile: { w: 54, y: 4 }, js_mascot: { w: 44, y: 4 }, js_swanrack: { w: 58, y: 4 }, js_lampbench: { w: 46, y: 4 }, js_fireworks: { w: 44, y: 4 },
     lab_jars: { w: 46, y: 4 }, lab_hazmat: { w: 46, y: 4 }, lab_shower: { w: 40, y: 4 }, lab_barrels: { w: 42, y: 4 }, lab_centrifuge: { w: 48, y: 4 }, lab_gurney: { w: 54, y: 4 }, lab_rail: { w: 54, y: 4 }, lab_cell: { w: 44, y: 4 }, lab_power: { w: 40, y: 4 },
     tw2_reception: { w: 66, y: 4 }, tw2_vending: { w: 46, y: 4 }, tw2_revolve: { w: 44, y: 4 }, tw2_server: { w: 28, y: 4 }, tw2_trophy: { w: 38, y: 4 }, tw2_cubicles: { w: 76, y: 4 }, tw2_ceiling: { w: 60, y: 4 }, tw2_window: { w: 28, y: 4 }, tw2_cocoon: { w: 50, y: 4 },
+    nd_drums: { w: 36, y: 4 }, nd_tank: { w: 54, y: 4 }, nd_pipes: { w: 58, y: 4 }, nd_crates: { w: 44, y: 4 }, nd_forklift: { w: 64, y: 4 }, nd_netrack: { w: 62, y: 4 }, nd_boat: { w: 76, y: 4 }, nd_salt: { w: 56, y: 4 }, nd_sign: { w: 24, y: 4 }, // v3.0
     hg2_angler: { w: 56, y: 4 }, hg2_gym: { w: 46, y: 4 }, hg2_noodle: { w: 62, y: 4 }, hg2_valve: { w: 22, y: 4 }, hg2_lifebuoy: { w: 18, y: 4 }, hg2_pontoon: { w: 74, y: 4 }, hg2_tent: { w: 66, y: 4 }, hg2_gantry: { w: 52, y: 4 }, hg2_boat: { w: 84, y: 4 },
     // v1.79
     lab_tank: { w: 30, y: 4 }, lab_bench: { w: 44, y: 4 }, lab_server: { w: 28, y: 4 }, lab_cryo: { w: 44, y: 4 }, lab_cage: { w: 40, y: 4 }, lab_drums: { w: 32, y: 4 }, lab_surgery: { w: 44, y: 4 }, lab_term: { w: 28, y: 4 }, lab_term2: { w: 30, y: 4 }, lab_shelf: { w: 38, y: 4 }, tw_desk: { w: 46, y: 4 }, tw_cabinet: { w: 34, y: 4 }, tw_meeting: { w: 50, y: 4 }, tw_cooler: { w: 18, y: 4 }, tw_plant: { w: 16, y: 4 }, tw_copier: { w: 32, y: 4 }, tw_boxes: { w: 40, y: 4 }, tw_roots: { w: 52, y: 4 }, tw_door: { w: 36, y: 4 }, tw_elev: { w: 30, y: 4 }, cf_target: { w: 20, y: 4 }, cf_locker: { w: 24, y: 4 }, cf_sandbag: { w: 76, y: 4 }, cf_booth: { w: 58, y: 4 }, cf_bench: { w: 60, y: 4 }, cf_drill: { w: 22, y: 4 }, cf_crane: { w: 50, y: 4 }, cf_crane2: { w: 50, y: 4 }, cf_cot: { w: 54, y: 4 }, cf_clinic: { w: 92, y: 4 }, cf_forklift: { w: 48, y: 4 }, dx_lift: { w: 62, y: 4 }, dx_labexit: { w: 62, y: 4 }, dx_up: { w: 56, y: 4 }, dx_twexit: { w: 62, y: 4 },
@@ -365,6 +368,7 @@ const ART = {
     coex: { file: 'coex.png' },
     lotte: { file: 'lotte.png' },
     pump: { file: 'pump.png' }, // v2.0 51-2 한강 배수 펌프장
+    soraebridge: { file: 'sorae.png' }, // v3.0 59-1 소래철교 (남동공단)
   },
   sprites: {
     // 예시 (도구가 만들어 주는 형식):

@@ -192,7 +192,12 @@ const City = {
         [['gn_clinic', 0, 0], ['gn_led', 1, 0], ['gn_tea', 2, 0], ['gn_window', 4, 0]]],
       jamsil: [[['js_booth', 0, 0, 1], ['js_turnstile', 1, 0], ['js_balloon', 3, 0], ['js_cotton', 4, 0], ['js_lampbench', 5, 0]],
         [['js_swanrack', 0, 0], ['js_fireworks', 2, 0], ['js_lampbench', 3, 0], ['js_mascot', 4, 0]],
-        [['js_horse', 0, 0], ['js_mascot', 1, 0], ['bikes', 2, 0], ['parasol', 3, 0], ['kiosk', 4, 0]]] }[map] || [];
+        [['js_horse', 0, 0], ['js_mascot', 1, 0], ['bikes', 2, 0], ['parasol', 3, 0], ['kiosk', 4, 0]]],
+      // v3.0 남동공단 · 소래포구: 공단(오염 드럼 · 배관 · 탱크 · 지게차) + 포구(그물 건조대 · 어시장 상자 · 배 · 소금)
+      namdong: [[['nd_drums', 0, 0], ['nd_pipes', 2, 0], ['nd_tank', 4, 0, 1], ['nd_sign', 6, 0]],
+        [['nd_forklift', 0, 0], ['nd_crates', 2, 0], ['nd_drums', 4, 0], ['trashpile', 5, 0]],
+        [['nd_netrack', 0, 0], ['nd_crates', 2, 0], ['nd_salt', 4, 0], ['barrel', 6, 0]],
+        [['nd_boat', 0, 0], ['nd_salt', 2, 0], ['nd_sign', 4, 0], ['trashpile', 5, 0]]] }[map] || [];
     const ROADK = new Set(['ys_barrier', 'ys_wire', 'ys_jeep', 'yd_newsvan', 'gn_coupe']);
     const tight = (key, px, py, solid, extra, ts) => { // 이웃 칸과 붙여 놓는 배치 (칸 하나만 차지) · ts = 놓을 수 있는 바닥 (기본 보도)
       const t = at(px, py), i = py * W + px;
