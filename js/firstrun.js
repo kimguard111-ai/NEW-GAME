@@ -53,7 +53,7 @@ const Tut = {
       if (p.tutGuide || !p.raid || G.fade || UI.anyOpen()) return;
       p.tutGuide = true; this.gT = 0; this.g0 = { x: p.x, y: p.y, shot: p.lastShot || 0 };
       el.innerHTML = IS_TOUCH
-        ? '<div class="cg-l"><div class="cg-ring">✋</div><b>왼쪽을 끌면</b><span>이동</span></div><div class="cg-r"><div class="cg-ring">✋</div><b>오른쪽을 끌면</b><span>그쪽으로 조준하며 사격<br>손을 떼면 멈춤</span></div><div class="cg-x">해 보면 사라진다</div>'
+        ? '<div class="cg-l"><div class="cg-ring">' + ICON('hand') + '</div><b>왼쪽을 끌면</b><span>이동</span></div><div class="cg-r"><div class="cg-ring">' + ICON('hand') + '</div><b>오른쪽을 끌면</b><span>그쪽으로 조준하며 사격<br>손을 떼면 멈춤</span></div><div class="cg-x">해 보면 사라진다</div>'
         : `<div class="cg-pc"><b>기본 조작</b><span>${FirstRun.keyCap('up')}${FirstRun.keyCap('left')}${FirstRun.keyCap('down')}${FirstRun.keyCap('right')} 이동</span><span>${FirstRun.keyCap('mouse')} 조준 · 클릭 사격 · 오른쪽 클릭 정밀 조준</span><span>${FirstRun.keyCap('dodge')} 회피</span><span>${FirstRun.keyCap('reload')} 재장전</span><span>${FirstRun.keyCap('interact')} 뒤지기·말 걸기</span><i>해 보면 사라진다</i></div>`;
       el.classList.remove('hidden'); return;
     }
@@ -141,7 +141,7 @@ const FirstRun = {
     if (p.hints.includes('rules')) return go();
     p.hints.push('rules');
     UI.dialog('작전 장교 윤씨', `"딱 세 가지만 기억해."<div class="rules3">`
-      + `<div class="r3">${ICON('box')}<b>1. 줍는다</b><span>밖에서 주운 건 가방에 <i class="tag-raid">미확정</i> 표시. 아직 네 것이 아니야. <b style="color:#c77dff">영웅 이상 🔒</b>은 탈출해야 낄 수 있다.</span></div>`
+      + `<div class="r3">${ICON('box')}<b>1. 줍는다</b><span>밖에서 주운 건 가방에 <i class="tag-raid">미확정</i> 표시. 아직 네 것이 아니야. <b style="color:#c77dff">영웅 이상 ${ICON('lock')}</b>은 탈출해야 낄 수 있다.</span></div>`
       + `<div class="r3-arrow">→</div><div class="r3"><span class="r3-ring">◎</span><b>2. 탈출한다</b><span>맵 끝 <b style="color:#6ef082">초록 ◎</b>에 5초 서 있으면 확정. 미니맵에도 보인다.</span></div>`
       + `<div class="r3-arrow">→</div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 그 자리 <b style="color:#ff8a8a">시체 가방</b>에 — 같은 맵에서 [E]로 되찾는다. 이번에 번 크레딧은 <b style="color:#ff8a8a">사라진다</b>.</span></div>`
       + `</div><span class="muted">캠프에서 들고 나간 장비, 창고에 맡긴 물건은 죽어도 안 잃는다.</span>`,

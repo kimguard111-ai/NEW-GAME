@@ -145,7 +145,7 @@ const UI = {
     $('hp-text').textContent = `${Math.ceil(Math.max(0, p.hp))} / ${mh}`;
     $('exp-fill').style.width = (100 * p.exp / next) + '%';
     $('exp-text').textContent = p.level >= MAX_LEVEL ? `최대 레벨 (Lv${MAX_LEVEL})` : `EXP ${fmt(p.exp)} / ${fmt(next)} (${(100 * p.exp / next).toFixed(1)}%)`;
-    UI.html('hud-credits', `<span class="cr">₵ ${fmt(p.credits)}</span>` + (p.statPoints ? ` <span class="pt">★ ${p.statPoints}</span>` : '') + (p.sp ? ` <span class="pt" style="color:#5aa8ff">SP ${p.sp}</span>` : '')
+    UI.html('hud-credits', `<span class="cr">₵ ${fmt(p.credits)}</span>` + (p.statPoints ? ` <span class="pt">${ICON('star')} ${p.statPoints}</span>` : '') + (p.sp ? ` <span class="pt" style="color:#5aa8ff">SP ${p.sp}</span>` : '')
       + (p.mats.scrap || p.mats.chip ? ` <span class="mt">${ICON('scrap')}${p.mats.scrap} ${ICON('chip')}${p.mats.chip}</span>` : ''));
     const buffs = [];
     if (p.buffs.rapid > 0) buffs.push(`${ICON('rapid')}집중 사격 ${p.buffs.rapid.toFixed(1)}s`);
@@ -155,7 +155,7 @@ const UI = {
     if (p.buffs.stim > 0) buffs.push(`${ICON('stim')}자극제 ${p.buffs.stim.toFixed(1)}s`);
     if (p.plate > 0) buffs.push(`${ICON('plate')}방탄판 ${Math.ceil(p.plate)}`);
     if (p.sp > 0) buffs.push(`<b style="color:#7fc8ff">${ICON('rapid')}스킬 포인트 ${p.sp}${IS_TOUCH ? '' : ' (K)'}</b>`); // v1.97 남은 스킬 포인트도 능력치처럼 알림 (폰은 위 메뉴 버튼에 점)
-    if (p.statPoints > 0) buffs.push(`<b style="color:#ffd76a">★ 능력치 ${p.statPoints}${IS_TOUCH ? '' : ' (C)'}</b>`);
+    if (p.statPoints > 0) buffs.push(`<b style="color:#ffd76a">${ICON('star')} 능력치 ${p.statPoints}${IS_TOUCH ? '' : ' (C)'}</b>`);
     { const m = document.querySelector('#menu-buttons [data-panel="skills"]'), s = document.querySelector('#menu-buttons [data-panel="stats"]'); if (m) m.classList.toggle('alert', p.sp > 0); if (s) s.classList.toggle('alert', p.statPoints > 0 || PERK_TIERS.some((t, i) => p.level >= t.lvl && !p.perks[i])); } // 메뉴 버튼에 반짝이는 점
     if (PERK_TIERS.some((t, i) => p.level >= t.lvl && !p.perks[i])) buffs.push(`<b style="color:#ffd76a">${ICON('tip')}특성 선택${IS_TOUCH ? '' : ' 가능 (C)'}</b>`); // v1.98.18 폰엔 C 키가 없어 줄이 넘침
     if (World.inSafe(p.x, p.y)) buffs.push(`${ICON('shield')} 안전 지대${IS_TOUCH ? '' : ' (체력 회복)'}`);
@@ -339,7 +339,7 @@ const UI = {
     const cmp = UI.cmpHtml(it, equippedSlot); // v1.92 PC 마우스 설명에도 같이
     const req = itemReqLevel(it);
     box.innerHTML = `<b class="r${it.rarity || 0}">${itemIcon(it)} ${itemName(it)}</b> ${it.ilvl ? `<span class="muted">(아이템 Lv${it.ilvl})</span>` : ''}`
-      + (req > p.level ? ` <span style="color:#f66">요구 Lv${req}</span>` : '') + (isSealed(it) ? ' <span class="seal-tag">🔒 봉인 · 탈출하면 착용 가능</span>' : '') + `<br>${itemHtml(it, true)}${cmp}<div class="btns"></div>`; // v1.50 부품은 아래 부품 칸에서
+      + (req > p.level ? ` <span style="color:#f66">요구 Lv${req}</span>` : '') + (isSealed(it) ? ` <span class="seal-tag">${ICON('lock')} 봉인 · 탈출하면 착용 가능</span>` : '') + `<br>${itemHtml(it, true)}${cmp}<div class="btns"></div>`; // v1.50 부품은 아래 부품 칸에서
     const btns = box.querySelector('.btns');
     if (it.kind === 'weapon' && !WEAPONS[it.key].melee) Attach.panel(box, it); // v1.50 부품 칸
     if (IS_TOUCH) box.prepend(btns); // v2.0.37 폰: 장착·판매 버튼을 맨 위 (옵션이 길어도 스크롤 없이)
@@ -350,11 +350,11 @@ const UI = {
       add('장착 해제', () => UI.unequip(equippedSlot));
       return;
     }
-    if (it.kind === 'weapon') { add(isSealed(it) ? '🔒 탈출 후 착용' : '주무기로 장착', () => UI.equip(it, 'w1')); add(isSealed(it) ? '🔒 탈출 후 착용' : '보조무기로 장착', () => UI.equip(it, 'w2')); }
+    if (it.kind === 'weapon') { add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '주무기로 장착', () => UI.equip(it, 'w1')); add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '보조무기로 장착', () => UI.equip(it, 'w2')); }
     if (Companion.canGive(it) && !it.locked) add(`${COMPANIONS[G.player.comp].name}에게 주기`, () => Companion.give(it)); // v1.44
-    if (it.kind === 'armor') add(isSealed(it) ? '🔒 탈출 후 착용' : '장착', () => UI.equip(it, 'armor'));
-    if (it.kind === 'helmet') add(isSealed(it) ? '🔒 탈출 후 착용' : '장착', () => UI.equip(it, 'helmet'));
-    if (it.kind === 'belt') add(isSealed(it) ? '🔒 탈출 후 착용' : '차기', () => { UI.equip(it, 'belt'); UI.buildHotbar(); }); // 칸이 늘면 못 넣었던 스킬을 채움
+    if (it.kind === 'armor') add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '장착', () => UI.equip(it, 'armor'));
+    if (it.kind === 'helmet') add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '장착', () => UI.equip(it, 'helmet'));
+    if (it.kind === 'belt') add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '차기', () => { UI.equip(it, 'belt'); UI.buildHotbar(); }); // 칸이 늘면 못 넣었던 스킬을 채움
     if (it.kind === 'cons') add('사용', () => useItem(it));
     if (it.kind === 'att') Attach.partButtons(add, it); // v1.50
     if (it.locked) return; // 잠긴 장비는 판매·버리기 버튼 없음
@@ -366,7 +366,7 @@ const UI = {
   equip(it, slot) {
     const p = G.player;
     if (p.level < itemReqLevel(it)) { log(`레벨이 부족합니다. (요구 Lv${itemReqLevel(it)})`, '#f88'); return; }
-    if (isSealed(it)) { log('🔒 봉인된 장비입니다. 탈출에 성공하면 착용할 수 있습니다.', '#c77dff'); SFX.play('ui'); return; } // v2.0.35
+    if (isSealed(it)) { log(`${ICON('lock')} 봉인된 장비입니다. 탈출에 성공하면 착용할 수 있습니다.`, '#c77dff'); SFX.play('ui'); return; } // v2.0.35
     const idx = p.inventory.indexOf(it);
     if (idx < 0) return; // v1.96.3 이미 장착했거나 가방에 없는 것 (두 번 눌림)
     const old = p.equip[slot];
@@ -444,7 +444,7 @@ const UI = {
       R += `<div class="pk-row${open ? '' : ' locked'}"><span class="tag">Lv${t.lvl}</span>${k ? `<b title="${k.desc}">${k.name}</b> <span class="muted">${k.desc}</span>` : open ? `<button data-perkpick="${i}">3개 중 하나 고르기</button>` : '<span class="muted">잠김</span>'}</div>`;
     });
     { // v1.23 단련 · 갈래 보너스 요약
-      const own = Object.values(PASSIVES).flat().filter(n => pas(n.id)).map(n => n.name), bon = Object.keys(PASSIVE_BRANCHES).filter(branchOn).map(b2 => `<span style="color:${PASSIVE_BRANCHES[b2].color}">★ ${PASSIVE_BRANCHES[b2].name}</span>`);
+      const own = Object.values(PASSIVES).flat().filter(n => pas(n.id)).map(n => n.name), bon = Object.keys(PASSIVE_BRANCHES).filter(branchOn).map(b2 => `<span style="color:${PASSIVE_BRANCHES[b2].color}">${ICON('star')} ${PASSIVE_BRANCHES[b2].name}</span>`);
       if (own.length || bon.length) R += `<div class="stat-eff">${own.length ? '단련: ' + own.join(' · ') : ''}${bon.length ? ' ' + bon.join(' ') : ''}</div>`;
     }
     const learned = SKILLS.filter(s2 => p.skills[s2.id]);
@@ -820,7 +820,7 @@ const UI = {
     let h = `<div class="st-head"><span class="muted">₵${fmt(p.credits)} 보유 · <b>큰 칸 = 특성</b> (Lv5마다 한 단계에서 하나, 무료) · <b>작은 칸 = 단련</b> (크레딧, 캠프에서 위부터) · 같은 갈래 특성 3개 → 갈래 보너스</span></div><div class="stree pt">`;
     for (const b of Object.keys(PASSIVE_BRANCHES)) {
       const B = PASSIVE_BRANCHES[b], n = p.perks.filter(id => id && PERK_BRANCH[id] === b).length;
-      h += `<div class="st-col"><div class="st-title" style="color:${B.color}"><b>${B.name}</b> · 특성 ${n}/6</div><div class="pt-bonus${n >= 3 ? ' on' : ''}" title="같은 갈래 특성 3개">${n >= 3 ? '★' : '☆'} ${B.bonus}</div>`;
+      h += `<div class="st-col"><div class="st-title" style="color:${B.color}"><b>${B.name}</b> · 특성 ${n}/6</div><div class="pt-bonus${n >= 3 ? ' on' : ''}" title="같은 갈래 특성 3개">${n >= 3 ? ICON('star') : ICON('star', 'dim')} ${B.bonus}</div>`;
       for (let i = 0; i < PERK_TIERS.length; i++) {
         for (const kind of i < PASSIVES[b].length ? ['k', 'm'] : ['k']) {
           const o = this.ptNode(b, kind, i), key = `${b}:${kind}:${i}`;

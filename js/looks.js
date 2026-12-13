@@ -28,8 +28,8 @@ const Looks = {
   // 잠긴 항목 밑줄: 조건 · (광고/구매가 켜져 있으면) 얻는 방법
   lab(p, d, on) {
     if (on) return d.name;
-    let t = '🔒 ' + d.desc;
-    if (Unlocks.canAd(d)) t += `<br>📺 ${Unlocks.adCount(p, d.id)}/${d.ad}`;
+    let t = ICON('lock') + ' ' + d.desc;
+    if (Unlocks.canAd(d)) t += `<br>${ICON('tv')} ${Unlocks.adCount(p, d.id)}/${d.ad}`;
     if (Unlocks.canBuy(d)) t += `${Unlocks.canAd(d) ? ' · ' : '<br>'}${d.price || '구매'}`;
     return t;
   },

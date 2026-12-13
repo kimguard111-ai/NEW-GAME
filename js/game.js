@@ -1643,7 +1643,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
       try { for (const n of [1, 2, 3]) for (const sfx of ['', '-bak']) { const k = slotKey(n) + sfx, raw = localStorage.getItem(k); if (!raw) continue; had = true; if (!localStorage.getItem('seoul2049-s1-' + n + sfx)) localStorage.setItem('seoul2049-s1-' + n + sfx, raw); localStorage.removeItem(k); }
         localStorage.setItem('seoul2049-season', '2'); localStorage.setItem('seoul2049-news', NEWS_V2.ver); } catch (e) { /* 막힘 */ }
       if (had) { const b = document.getElementById('season-body'), sc = document.getElementById('season-screen'); // v1.98.39 타이틀 위에 안내 (대화창은 타이틀에선 안 보였음)
-        b.innerHTML = `<p style="line-height:1.7">서울 편 마지막 장이 열리면서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작합니다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 초기화돼요 (설정은 그대로). 그동안 밸런스를 크게 바꿔서 다 같이 새로 출발하는 게 맞다고 봤어요. 양해 부탁드려요 🙏</span></p><div class="cr-head">v2.0 에서 달라진 것</div><ul class="news">${NEWS_V2.items.filter(t => !t.includes('새 시즌')).map(t => `<li>${t}</li>`).join('')}</ul>`;
+        b.innerHTML = `<p style="line-height:1.7">서울 편 마지막 장이 열리면서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작합니다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 초기화돼요 (설정은 그대로). 그동안 밸런스를 크게 바꿔서 다 같이 새로 출발하는 게 맞다고 봤어요. 양해 부탁드려요 </span></p><div class="cr-head">v2.0 에서 달라진 것</div><ul class="news">${NEWS_V2.items.filter(t => !t.includes('새 시즌')).map(t => `<li>${t}</li>`).join('')}</ul>`;
         sc.classList.remove('hidden'); document.getElementById('btn-season-close').onclick = () => sc.classList.add('hidden'); } }
   }
   if (document.fonts) for (const f of ['12px BlackHan', '12px Typer', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
@@ -1653,7 +1653,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   // v1.83.1 저장은 「주소마다」 따로 — 배포마다 바뀌는 임시 주소(…-a1b2c3d4e-….vercel.app)로 들어오면 매 패치 저장이 비어 보임 → 알림
   if (/\.vercel\.app$/.test(location.hostname) && !/-git-/.test(location.hostname) && /-(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{9}-/.test(location.hostname)) {
     const w = document.getElementById('addr-warn'); w.classList.remove('hidden');
-    w.textContent = '⚠ 지금 주소는 패치마다 바뀌는 임시 주소예요. 저장은 주소마다 따로 남아서, 다음 패치 땐 비어 보입니다. 늘 같은 주소(즐겨찾기 · 홈 화면)로 들어오고, 옮길 땐 설정 → 세이브 코드를 쓰세요.';
+    w.innerHTML = ICON('warn') + ' 지금 주소는 패치마다 바뀌는 임시 주소예요. 저장은 주소마다 따로 남아서, 다음 패치 땐 비어 보입니다. 늘 같은 주소(즐겨찾기 · 홈 화면)로 들어오고, 옮길 땐 설정 → 세이브 코드를 쓰세요.';
   }
   { // v1.49 첫 로딩: 그림을 다 받을 때까지 진행 막대 (느린 회선에서 빈 화면처럼 보이던 것)
     const bar = document.createElement('div'); bar.id = 'load-bar'; bar.innerHTML = '<div class="lb-fill"></div><span>그림 불러오는 중…</span>';

@@ -824,3 +824,9 @@ body.touch .title-main #version-label { top: 6px !important; bottom: auto !impor
 .part-head { margin: 10px 0 4px; padding: 2px 6px; color: #e0b23a; background: rgba(224,178,58,.1); border-left: 3px solid #e0b23a; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 12px; letter-spacing: .12em; }
 .sum-head.part-sum { margin: 8px 0 3px; font-size: 12px; letter-spacing: .12em; border-left: 3px solid #e0b23a; padding-left: 6px; }
 body.touch .title-part { font-size: 11px; margin: 4px 0 4px; }
+/* v2.0.51 이모지 → 픽셀 아이콘: 꺼진 별(미달성) */
+.ico.dim { filter: grayscale(1) brightness(.55); opacity: .8; }
+.cg-ring .ico { width: 1.6em; height: 1.6em; vertical-align: middle; }
+.seal-tag .ico { width: 1.05em; height: 1.05em; vertical-align: -0.2em; }
+#btn-tester .ico { width: 1.1em; height: 1.1em; }
+#sms .sms-h .ico { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }

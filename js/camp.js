@@ -31,7 +31,7 @@ const Camp = {
     if (World.map !== 'camp' || !G.running || G.paused) return;
     if ((this.paT -= dt) > 0) return;
     this.paT = 110 + Math.random() * 60;
-    log(`📢 ${pick(CAMP_PA)}`, '#b9c7d6'); SFX.play('ui', 0.5);
+    log(`${ICON('megaphone')} ${pick(CAMP_PA)}`, '#b9c7d6'); SFX.play('ui', 0.5);
   },
   lv(id) { const p = G.player; return (p && p.camp && p.camp[id]) || 0; },
 

@@ -135,7 +135,7 @@ const Workshop = {
     let s = 0, c = 0; const by = [0, 0, 0, 0, 0, 0];
     for (const it of list) { const y = this.salvageYield(it); s += y.scrap; c += y.chip; by[it.rarity]++; }
     const names = RARITIES.map((r, i) => by[i] ? `${r.name} ${by[i]}` : '').filter(Boolean).join(' · '), hi = by[3] + by[4] + by[5];
-    if (!Ask.ok(`잠금하지 않은 장비 ${list.length}개 (${names})를 모두 분해할까요?\n고철 ${s}${c ? ` · 전자 부품 ${c}` : ''}을 얻습니다.${hi ? `\n⚠ 영웅 이상 ${hi}개가 들어 있어요. 아끼는 건 먼저 잠그세요.` : ''}\n되돌릴 수 없습니다.`, () => this.bulkSalvageAll())) return;
+    if (!Ask.ok(`잠금하지 않은 장비 ${list.length}개 (${names})를 모두 분해할까요?\n고철 ${s}${c ? ` · 전자 부품 ${c}` : ''}을 얻습니다.${hi ? `\n주의: 영웅 이상 ${hi}개가 들어 있어요. 아끼는 건 먼저 잠그세요.` : ''}\n되돌릴 수 없습니다.`, () => this.bulkSalvageAll())) return;
     for (const it of list) removeItem(it);
     this.gain(s, c, `장비 ${list.length}개 전부 분해`);
     this.sel = null; this.after();
@@ -166,7 +166,7 @@ const Workshop = {
         + `<button data-i="${i}" data-full="0" ${this.canPay(val) ? '' : 'disabled'}>수치 재조정 ${this.costText(val)}</button> `
         + `<button data-i="${i}" data-full="1" ${this.canPay(full) ? '' : 'disabled'}>옵션 변경 ${this.costText(full)}</button></div>`;
     });
-    if (it.legend) h += `<span class="legend">★ ${LEGENDARY[it.legend].name}: ${LEGENDARY[it.legend].desc}</span> <span class="muted">(고유 효과는 바뀌지 않음)</span>`;
+    if (it.legend) h += `<span class="legend">${ICON('star')} ${LEGENDARY[it.legend].name}: ${LEGENDARY[it.legend].desc}</span> <span class="muted">(고유 효과는 바뀌지 않음)</span>`;
     if (it.unique) h += `<span class="unique">◈ ${UNIQUES[it.unique].desc}</span> <span class="muted">(고유 효과는 바뀌지 않음)</span>`; // v1.12
     box.innerHTML = h;
     box.querySelectorAll('button[data-i]').forEach(b => { b.onclick = () => this.reroll(it, +b.dataset.i, b.dataset.full === '1'); });

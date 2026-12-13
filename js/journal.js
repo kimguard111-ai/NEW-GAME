@@ -198,7 +198,7 @@ const Journal = {
       let h = this.bonusLine(p) + '<div class="muted">조건을 채우면 자동으로 보상을 받습니다.</div>';
       for (const a of ACHIEVEMENTS) {
         const ok = p.ach[a.id], rw = [a.r.credits ? `${fmt(a.r.credits)}₵` : '', a.r.chip ? `전자 부품 ${a.r.chip}` : ''].filter(Boolean).join(' · ');
-        h += `<div class="ach${ok ? ' ok' : ''}">${ok ? '★' : '☆'} <b>${a.name}</b> <span class="muted">${a.desc} (${rw})</span></div>`;
+        h += `<div class="ach${ok ? ' ok' : ''}">${ok ? ICON('star') : ICON('star', 'dim')} <b>${a.name}</b> <span class="muted">${a.desc} (${rw})</span></div>`;
       }
       return h;
     }

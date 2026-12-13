@@ -190,7 +190,7 @@ const Raid = {
     const unsealed = items.filter(isSealed); // v2.0.35 봉인 해제(개봉) 목록
     for (const it of items) delete it.raid;
     this.lastUnsealed = unsealed;
-    if (unsealed.length) { UI.toast('🔓 봉인 해제', unsealed.map(itemName).join(' · ')); SFX.play('item', 4); log(`🔓 봉인 해제: ${unsealed.map(itemName).join(', ')} — 이제 착용할 수 있다.`, '#c77dff'); }
+    if (unsealed.length) { UI.toast('봉인 해제', unsealed.map(itemName).join(' · ')); SFX.play('item', 4); log(`${ICON('unlock')} 봉인 해제: ${unsealed.map(itemName).join(', ')} — 이제 착용할 수 있다.`, '#c77dff'); }
     const firstExtract = !(p.rec && p.rec.extracts) && !p.smgGift; // v2.0.23 첫 탈출 → 정찰조 기관단총 지급
     Journal.onExtract(r, r.credits); // v1.15 기록
     p.raid = null;
@@ -237,7 +237,7 @@ const Raid = {
 
   // 출격 결과 (탈출 성공 / 사망)
   summary(ok, r, items) {
-    const li = items.length ? items.map(it => `<div class="r${it.rarity || 0}">${ok && (this.lastUnsealed || []).includes(it) ? '🔓 ' : ''}${itemIcon(it)} ${itemName(it)}</div>`).join('') : '<span class="muted">없음</span>';
+    const li = items.length ? items.map(it => `<div class="r${it.rarity || 0}">${ok && (this.lastUnsealed || []).includes(it) ? ICON('unlock') + ' ' : ''}${itemIcon(it)} ${itemName(it)}</div>`).join('') : '<span class="muted">없음</span>';
     $('summary-title').textContent = ok ? '탈출 성공' : '사망';
     $('summary-title').className = ok ? 'ok' : 'bad';
     const myth = ok ? items.filter(it => it.rarity === 5) : (this.lastDeath && this.lastDeath.kept) || [], mc = RARITIES[5].color; // v1.63 신화 확보는 결과 카드 맨 위에
@@ -247,7 +247,7 @@ const Raid = {
       + `<div class="sum-row"><span>처치</span><b>${r.kills || 0}</b></div>`
       + `<div class="sum-row"><span>${ok ? '확보한 크레딧' : '잃은 크레딧 (회수 불가)'}</span><b>₵${fmt(ok ? r.credits : this.lastDeath.credits)}</b></div>`
       + `<div class="sum-head">${ok ? '가져온 장비' : '시체 가방에 남은 장비'} (${items.length})</div><div class="sum-items">${li}</div>`
-      + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>🔓 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">장비는 다음에 「${MAPS[r.map].name}」에 출격하면 쓰러진 자리(미니맵 붉은 ✚)에서 회수할 수 있습니다. 크레딧은 회수할 수 없습니다. 다시 죽으면 새 가방으로 바뀝니다.</div>`);
+      + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>${ICON('unlock')} 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">장비는 다음에 「${MAPS[r.map].name}」에 출격하면 쓰러진 자리(미니맵 붉은 ✚)에서 회수할 수 있습니다. 크레딧은 회수할 수 없습니다. 다시 죽으면 새 가방으로 바뀝니다.</div>`);
     $('raid-summary').classList.toggle('ok', !!ok); $('raid-summary').classList.toggle('bad', !ok); // v1.83 50절 배경 그림
     $('raid-summary').classList.remove('hidden');
   },
