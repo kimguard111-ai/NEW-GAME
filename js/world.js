@@ -41,7 +41,7 @@ const World = {
     this.shade = new Float32Array(W * H);
     this.height = new Float32Array(W * H);
     this.bid = new Int16Array(W * H).fill(-1); // 들어갈 수 있는 건물 번호
-    this.buildings = [];
+    this.buildings = []; this.part = new Set(); // v2.0.71 안쪽 칸막이 칸
     const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) this.tiles[y * W + x] = t; };
 
     // 도로와 블록 (v0.13: 블록 18칸 = 4차선 도로 + 보도 1칸 + 건물 부지 12×12)
@@ -427,14 +427,31 @@ const World = {
     const h = FLOOR_H * (2 + Math.floor(rng() * 2));
     const put = (x, y, t) => { const i = y * W + x; this.tiles[i] = t; this.bid[i] = id; this.height[i] = h; this.shade[i] = shade; };
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, x === x0 || x === x1 || y === y0 || y === y1 ? T.WALL : T.FLOOR);
-    // 칸막이: 가운데 세로 벽 + 한쪽 방에 가로 벽 (각각 2칸 통로)
-    const mx = x0 + 4 + Math.floor(rng() * (x1 - x0 - 7)), gy = y0 + 2 + Math.floor(rng() * (y1 - y0 - 4));
-    for (let y = y0 + 1; y < y1; y++) if (y !== gy && y !== gy + 1) put(mx, y, T.WALL);
-    const left = rng() < 0.5, my = y0 + 4 + Math.floor(rng() * (y1 - y0 - 7));
-    const ax = left ? x0 + 1 : mx + 1, bx2 = left ? mx - 1 : x1 - 1, gx = ax + Math.floor(rng() * Math.max(1, bx2 - ax - 1));
-    for (let x = ax; x <= bx2; x++) if (x !== gx && x !== gx + 1) put(x, my, T.WALL);
+    // v2.0.71 칸막이 (방 나누기): 건물 크기에 따라 ① 복도형 (출입문에서 이어지는 2칸 복도 + 양옆 방 · 방마다 문 2칸) ② 두 방+한 방 ③ 트인 한 방. 칸막이는 얇게 그려짐 (render.js)
+    const south = southOK && eastOK ? rng() < 0.5 : southOK; // 출입문 방향을 먼저 정함 (복도가 출입문에 이어지게)
+    const wall = (x, y) => { if (x > x0 && x < x1 && y > y0 && y < y1) { put(x, y, T.WALL); this.part.add(y * W + x); } };
+    const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng(), kind = this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
+    if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
+      const hall = south ? Math.floor((x0 + x1) / 2) : Math.floor((y0 + y1) / 2); // 복도 시작 칸 (출입문 두 칸과 같은 줄)
+      const lo = south ? y0 + 1 : x0 + 1, hi = south ? y1 - 3 : x1 - 3; // 복도 칸막이가 이어지는 구간 (문 쪽 2칸은 로비로 비움)
+      for (const side of [-1, 1]) { // 복도 양옆 칸막이 줄 (hall - 1 · hall + 2)
+        const line = side < 0 ? hall - 1 : hall + 2, near = side < 0 ? (south ? x0 : y0) : (south ? x1 : y1); // 바깥벽 칸
+        const roomLo = side < 0 ? near + 1 : line + 1, roomHi = side < 0 ? line - 1 : near - 1; if (roomHi - roomLo < 2) continue; // 방 폭이 3칸 미만이면 건너뜀
+        const mid = Math.floor((lo + hi) / 2); // 방을 둘로 나누는 가로 벽 (칸막이 줄에서 바깥벽까지) — 통로 없음
+        for (let q = roomLo; q <= roomHi; q++) south ? wall(q, mid) : wall(mid, q);
+        const gap = (from, to) => from + Math.floor(rng() * Math.max(1, to - from - 1)); // 방마다 문 2칸
+        const g1 = gap(lo, mid - 1), g2 = gap(mid + 1, hi);
+        for (let q = lo; q <= hi; q++) { if (q === mid) { south ? wall(line, q) : wall(q, line); continue; } if ((q >= g1 && q <= g1 + 1 && q < mid) || (q >= g2 && q <= g2 + 1 && q > mid)) continue; south ? wall(line, q) : wall(q, line); }
+      }
+    } else if (iw >= 8 && ih >= 8 && kind < 0.85) { // 가운데 세로 벽 + 한쪽 방에 가로 벽 (각각 2칸 통로)
+      const mx = x0 + 4 + Math.floor(rng() * (x1 - x0 - 7)), gy = y0 + 2 + Math.floor(rng() * (y1 - y0 - 4));
+      for (let y = y0 + 1; y < y1; y++) if (y !== gy && y !== gy + 1) wall(mx, y);
+      const left = rng() < 0.5, my = y0 + 4 + Math.floor(rng() * (y1 - y0 - 7));
+      const ax = left ? x0 + 1 : mx + 1, bx2 = left ? mx - 1 : x1 - 1, gx = ax + Math.floor(rng() * Math.max(1, bx2 - ax - 1));
+      for (let x = ax; x <= bx2; x++) if (x !== gx && x !== gx + 1) wall(x, my);
+    }
     // 출입문: 화면에서 보이는 남쪽 또는 동쪽 벽 가운데
-    const south = southOK && eastOK ? rng() < 0.5 : southOK, door = [];
+    const door = [];
     if (south) { const dx = Math.floor((x0 + x1) / 2); door.push([dx, y1], [dx + 1, y1]); }
     else { const dy = Math.floor((y0 + y1) / 2); door.push([x1, dy], [x1, dy + 1]); }
     for (const [x, y] of door) {

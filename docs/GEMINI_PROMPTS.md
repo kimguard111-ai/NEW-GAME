@@ -1771,6 +1771,14 @@ Match the art style of the attached images (the concept image and the in-game sc
 
 **등록할 때:** `art_raw/new/` 에 파일 이름대로 올려 주세요. 1·5번은 기준 그림이라 게임에 안 넣고 **2~4번 · 6번을 만들 때 첨부**합니다. 순서는 1 → 2·3·4, 5 → 6 → 7·8 → 9·10.
 
+## 64. 건물 안 칸막이 그림 (v2.0.71 · 얇은 칸막이용) · 3종 · `tex_partition.png`
+게임 안 건물 내부가 **얇은 칸막이로 방이 나뉘게** 바뀌었습니다 (복도형 · 두 방형). 지금은 단색 회벽으로 그려지고, 이 그림이 오면 칸막이 양면에 입혀집니다. 칸막이는 **허리~가슴 높이(약 1.2m)**, 두께는 얇은 판 하나입니다.
+📎 첨부: 벙커 또는 명동 스크린샷 1장 (그림체 기준) · 📐 16:9 · 마젠타 배경 · 글자 · 로고 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent of emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 3 separate flat interior partition wall panels side by side, separated by thin vertical solid #FF00FF magenta stripes. Each panel is a FLAT FRONT ORTHOGRAPHIC view (no perspective, no depth, no thickness shown) of a single low interior partition, about 1.2 meters tall and 1.6 meters wide, shown as a horizontal rectangle with width to height ratio 4:3 filling most of its cell, with plain empty magenta above it. The panel's left and right edges must be plain (no end caps) so that panels can be placed side by side. From left to right: 1) a cheap plasterboard partition in dirty cream paint with a darker lower wainscot band, a few cracks, peeling patches and a dark baseboard; 2) a glass shopfront partition: a thin dark metal frame holding two large panes, one pane cracked and dusty, the other with a faded translucent film, no text; 3) a wooden office partition made of vertical planks with a mid rail, scratched and water-stained, one plank missing. Evenly lit, no cast shadows, no people, no objects. No text, no letters, no numbers, no logos. Do not use pink or magenta inside the panels.
+```
+(받으면 `tex_partition.png` → 칸막이 3종으로 등록하고, 칸막이 칸마다 섞어 입힙니다. 유리 칸막이는 나중에 **총알은 막고 시야는 통과**하는 별도 종류로 확장할 수 있습니다.)
+
 ## 결과가 이상할 때
 
 | 증상 | 해결 |

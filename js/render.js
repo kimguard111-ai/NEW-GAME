@@ -102,6 +102,7 @@ function groundTex2(tx, ty, t, x, y) {
   ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, -TILE / 2 - 0.3, -TILE / 2 - 0.3, TILE + 0.6, TILE + 0.6); ctx.restore(); return true;
 }
 function drawGroundTile(tx, ty, t) {
+  if (t === T.WALL && World.bid && World.bid[ty * World.W + tx] >= 0) t = T.FLOOR; // v2.0.71 상가 벽 · 칸막이 칸도 바닥을 깔아 둠 (얇은 벽 옆이 검게 비어 굵어 보이던 것)
   const x = tx * TILE, y = ty * TILE, h = hash2(tx, ty);
   const bt = World.river && bridgeTex(tx, ty, t, x, y), g2 = bt || groundTex2(tx, ty, t, x, y); // v2.0 다리 그림 · v1.58 이 그림이 깔리면 아래 코드 보도블록으로 덮지 않음
   const g1 = !g2 && groundTex(tx, ty, t, x, y); if (g1 && t === T.WALK && World.map !== 'camp') walkWear(x, y, tx, ty); // v2.0.65  // v1.79 그림이 깔리면 아래 코드 무늬(캠프 판자 · 던전 바닥)는 건너뜀
@@ -436,8 +437,16 @@ function drawSolidTile(o) {
     const i = ty * World.W + tx, s = World.shade[i], cut = insideBid(tx, ty), ht = tileHeight(tx, ty);
     const b = 92 + Math.floor(s * 30);
     const top = `rgb(${b + 6},${b - 10},${b - 26})`, south = `rgb(${b - 40},${b - 52},${b - 62})`, east = `rgb(${b - 24},${b - 36},${b - 46})`;
-    const sf = t === T.WALL && !cut && shopFront(i); // v1.31.1 들어갈 수 있는 상가 외벽 그림 (가게 앞모습 + 위층 외벽)
+    const isPart = t === T.WALL && World.part && World.part.has(i); // v2.0.71 안쪽 칸막이
+    const sf = t === T.WALL && !cut && !isPart && shopFront(i); // v1.31.1 들어갈 수 있는 상가 외벽 그림 (가게 앞모습 + 위층 외벽)
     if (sf) drawTexBuilding(tx, ty, x0, y0, x1, y1, ht, tileHeight(tx, ty + 1), tileHeight(tx + 1, ty), sf.upper, s, sf.front);
+    else if (isPart && cut) { // 얇은 칸막이: 칸 가운데 8px 짜리 띠 (이웃 벽 방향으로 이어짐 · 바깥벽에 닿는 쪽은 20px 더 늘려 틈 메움)
+      const bd = World.buildings[World.bid[i]], c = PLASTER[bd.id % PLASTER.length], f = (k, d = 0) => `rgb(${c[0] * k + d | 0},${c[1] * k + d | 0},${c[2] * k + d | 0})`, Wd = World.W;
+      const isW = (dx, dy) => World.tileAt(tx + dx, ty + dy) === T.WALL && World.bid[(ty + dy) * Wd + tx + dx] === World.bid[i], isP = (dx, dy) => World.part.has((ty + dy) * Wd + tx + dx), ex = (dx, dy) => (isW(dx, dy) && !isP(dx, dy) ? 20 : 0);
+      const hz = isW(-1, 0) || isW(1, 0), vt = isW(0, -1) || isW(0, 1), parts = [];
+      if (hz) parts.push([x0 - ex(-1, 0), y0 + 12, x1 + ex(1, 0), y0 + 20]); if (vt) parts.push([x0 + 12, y0 - ex(0, -1), x0 + 20, y1 + ex(0, 1)]); if (!hz && !vt) parts.push([x0 + 10, y0 + 10, x0 + 22, y0 + 22]);
+      for (const [a0, b0, a1, b1] of parts) drawBox(a0, b0, a1, b1, ht, f(0.62), f(0.78), f(0.66), 0, 0, 0);
+    }
     else if (t === T.WALL && cut) { // v1.49.11 잘린 벽 · v2.0.70 얇게: 칸 전체가 아니라 바깥쪽 가장자리 12px 만 벽 (안쪽 공간이 넓어 보임)
       const bd = World.buildings[World.bid[i]], sz = tileHeight(tx, ty + 1), ez = tileHeight(tx + 1, ty), S = Iso.sx, Y = Iso.sy, TH = 12;
       const strips = [];
@@ -451,9 +460,9 @@ function drawSolidTile(o) {
         poly([S(a0, b0), Y(a0, b0, ht), S(a1, b0), Y(a1, b0, ht), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], '#4a443b'); // 벽 윗면 (얇은 띠)
         ctx.strokeStyle = 'rgba(210,190,160,0.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S(a0, b1), Y(a0, b1, ht)); ctx.lineTo(S(a1, b1), Y(a1, b1, ht)); ctx.lineTo(S(a1, b0), Y(a1, b0, ht)); ctx.stroke();
       }
-    } else if (t === T.WALL) {
+    } else if (t === T.WALL && !isPart) {
       drawBox(x0, y0, x1, y1, ht, top, south, east, tileHeight(tx, ty + 1), tileHeight(tx + 1, ty), tx * 977 + ty);
-    } else if (t === T.FLOOR || t === T.PROP) { // 지붕 (바깥에서만)
+    } else if (t === T.FLOOR || t === T.PROP || isPart) { // 지붕 (바깥에서만 · 칸막이 위도 같은 지붕)
       drawBox(x0, y0, x1, y1, ht, `rgb(${b - 20},${b - 26},${b - 32})`, south, east, -1, -1, 0);
       shopRoofTex(tx, ty, x0, y0, ht); if (Settings.detail) drawRoof(tx, ty, x0, y0, x1, y1, ht, b, h, false, null); else if (h < 0.05) drawBox(x0 + 8, y0 + 8, x1 - 8, y1 - 8, ht + 10, '#4a4a4e', '#2e2e32', '#3a3a3e', ht, ht, 0); // v2.0.69 들어갈 수 있는 상가 옥상도 일반 건물처럼 옥상 그림 + 난간 + 실외기 · 물탱크 그림
     } else if (cut) { // v1.49.11 안에 있을 때 출입문: 문턱만 (낮아진 앞벽 위에 문틀·간판이 떠 있지 않게)
