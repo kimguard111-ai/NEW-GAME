@@ -104,12 +104,12 @@ const City = {
     // v1.21 지하철 입구: 교차로 근처 보도에 맵마다 3~5곳 (역 이름 · 노선 색)
     if (World.map !== 'camp') {
       const st = SUBWAY[World.map] || SUBWAY.myeongdong;
-      for (let n = 0, tries = 0; n < 4 && tries < 400; tries++) {
+      for (let n = 0, tries = 0, rel = 0; n < 4 && tries < 1800; tries++) { if (tries === 900 && n < 2) rel = 1; // 절반 지나도 2곳 미만이면 조건을 완화
         const bx = Math.floor(rng() * (W / B)) * B, by = Math.floor(rng() * (H / B)) * B, x = bx + RW + 1 + Math.floor(rng() * 3), y = by + RW;
-        if (at(x, y) !== T.WALK || near(x, y) || this.props.some(p => Math.hypot(p.x - (x * TILE + 16), p.y - (y * TILE + 16)) < 60)) continue;
+        if (at(x, y) !== T.WALK || near(x, y) || (rel ? [-1, 0, 1] : [-2, -1, 0, 1, 2]).some(d => at(x + d, y) !== T.WALK) || this.props.some(p => p.type !== 'subway' ? Math.hypot(p.x - (x * TILE + 16), p.y - (y * TILE + 16)) < (rel ? 48 : 80) : Math.hypot(p.x - (x * TILE + 16), p.y - (y * TILE + 16)) < (rel ? 6 : 9) * TILE)) continue; // v2.0.66 입구끼리 9칸 이상 · 양옆 2칸 보도 · 다른 소품과 80px
         add('subway', x * TILE + 16, y * TILE + 16, { name: st[0], line: st[1], color: st[2] }); n++;
       }
-    } else { const c = World.campCenter(); add('subway', c.x + 300, c.y + 230, { name: '시청', line: '1', color: '#0052a4', line2: '2', color2: '#00a84d' }); }
+    } else { const c = World.campCenter(); add('subway', c.x + 240, c.y + 285, { name: '시청', line: '1', color: '#0052a4', line2: '2', color2: '#00a84d', signOnly: true }); }
     // v1.10 캠프 소품: NPC마다 일하는 자리 + 모닥불 · 천막 · 발전기 (장식, 충돌 없음)
     if (World.map === 'camp') {
       const c = World.campCenter(), C = (type, dx, dy, extra) => add(type, c.x + dx, c.y + dy, extra);
@@ -528,6 +528,7 @@ function drawBusSlice(o, k) {
 }
 function drawCityProp(o) {
   const sx = Iso.sx(o.x, o.y), sy = Iso.sy(o.x, o.y), K = ISO_K;
+  if (o.signOnly) { subwaySign(o); return; } // v2.0.66 벙커(캠프)는 역 안 — 유리 지붕 입구 없이 역 이름 기둥만
   const ak = cityArt(o);
   if (ak && propArt(ak)) { // v1.18 그림
     let px = sx, py = sy;

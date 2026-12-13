@@ -599,8 +599,8 @@ function drawDongNo(tx, ty, ht, ez, h) {
 // v1.58 옥상 종류 (건물마다 같은 판정: 높이+명암으로 건물 구분) — 초록 방수페인트(빌라) · 기와(한옥 외벽) · 함석(낮은 건물 일부)
 function roofKind(tx, ty, ht, glass, v) {
   if (glass || World.map === 'camp' || ht > FLOOR_H * 5) return null;
-  if (v === 'd2_hanok') return 'giwa';
-  if (World.def && World.def.roof) return World.def.roof; // v3.0 지역 전용 옥상 (차이나타운 기와)
+  if (v === 'd2_hanok') return ht <= FLOOR_H * 2.2 ? 'giwa' : null; // v2.0.66 기와는 낮은 한옥에만 (3~4층 건물 위에 기와가 얹혀 어색하던 것)
+  if (World.def && World.def.roof && ht <= FLOOR_H * 3.2) return World.def.roof; // v3.0 지역 전용 옥상 (차이나타운 기와)
   const r = hash2(Math.round(ht), Math.round(World.shade[ty * World.W + tx] * 1000));
   return r < 0.45 ? 'green' : ht <= FLOOR_H * 3 && r > 0.82 ? 'tin' : null;
 }
@@ -1104,6 +1104,7 @@ function facadeVariant(tx, ty, glass, ht = 0) {
   if (glass) { const gl = ['f_glass', 'f_glass2'].filter(ok); if (gl.length) return gl[Math.floor(hash2(Math.floor(tx / World.BLOCK) * 5 + 1, Math.floor(ty / World.BLOCK) * 3 + 7) * gl.length)]; } // v1.31 유리 외벽 2종
   let list = (ART.texZones[World.zoneIndex(tx * TILE, ty * TILE)] || ART.texZones[1]).filter(ok);
   if (ht > FLOOR_H * 4.2) { const hi = list.filter(k => !LOW_ONLY.has(k)); if (hi.length) list = hi; }
+  if (ht > FLOOR_H * 2.2) { const nh = list.filter(k => k !== 'd2_hanok'); if (nh.length) list = nh; } // v2.0.66 한옥 외벽은 1~2층 건물에만
   if (!list.length) return null;
   return list[Math.floor(hash2(Math.floor(tx / World.BLOCK) * 7 + 3, Math.floor(ty / World.BLOCK) * 11 + 5) * list.length)]; // 같은 블록은 같은 외벽
 }
