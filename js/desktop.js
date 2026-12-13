@@ -15,4 +15,6 @@
     Storage.prototype.removeItem = function (k) { rm.call(this, k); if (this === localStorage && mirror(String(k))) put(String(k), null); };
     window.addEventListener('beforeunload', () => { if (timer) { clearTimeout(timer); flush(); } });
   } catch (e) { /* 저장 복사 실패해도 게임은 그대로 */ }
+  // v2.0.48 앱 창 상태가 바뀌면(Alt+Enter · F11 · 설정) 설정에 기억
+  if (D.onDisplay) D.onDisplay(o => { if (typeof Settings === 'undefined') return; Settings.pcFull = !!o.full; if (o.w) Settings.winW = o.w; Settings.save(); try { if (typeof UI !== 'undefined' && UI.isOpen && UI.isOpen('settings')) UI.refreshSettings(); } catch (e) { /* 무시 */ } });
 })();

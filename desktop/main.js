@@ -1,5 +1,5 @@
 // PC 앱 (스팀용 껍데기): 웹 게임을 app:// 주소로 열어 저장소 주소가 늘 같게 함 · 세이브는 파일에도 복사
-const { app, BrowserWindow, protocol, net, ipcMain, Menu, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, ipcMain, Menu, shell, screen } = require('electron');
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const APP = path.join(__dirname, 'app');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -14,12 +14,30 @@ ipcMain.on('save:write', (e, o) => { const s = readSaves(); for (const k of Obje
   try { const tmp = saveFile() + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(s)); fs.renameSync(tmp, saveFile()); } catch (er) { /* 디스크 문제는 무시 (브라우저 저장소가 본 저장) */ } });
 ipcMain.on('app:quit', () => app.quit());
 
+// v2.0.48 화면: 처음엔 전체 화면 · Alt+Enter(또는 F11)로 창 모드 ↔ 전체 화면 · 창 크기는 1280×720 기본 (설정에서 클릭으로 변경)
+const SIZES = [1280, 1600, 1920, 2560];
+function readDisplay() { try { const st = JSON.parse(readSaves()['seoul2049-settings'] || '{}'); return { full: st.pcFull !== false, w: SIZES.includes(+st.winW) ? +st.winW : 1280 }; } catch (e) { return { full: true, w: 1280 }; } }
+let disp = readDisplay(), mainWin = null;
+function applyDisplay(win, full, w) {
+  if (SIZES.includes(+w)) disp.w = +w;
+  disp.full = !!full;
+  if (disp.full) win.setFullScreen(true);
+  else {
+    const mw = screen.getPrimaryDisplay().workAreaSize.width, ww = Math.min(disp.w, mw), hh = Math.round(ww * 9 / 16);
+    const place = () => { win.setContentSize(ww, hh); win.center(); };
+    if (win.isFullScreen()) { win.once('leave-full-screen', () => setTimeout(place, 60)); win.setFullScreen(false); } else place();
+  }
+  win.webContents.send('display', { full: disp.full, w: disp.w });
+}
+ipcMain.on('display:set', (e, o) => { if (mainWin && o) applyDisplay(mainWin, !!o.full, o.w); });
+ipcMain.on('display:info', e => { const d = screen.getPrimaryDisplay(); e.returnValue = { maxW: d.size.width, maxH: d.size.height, full: disp.full, w: disp.w }; });
 function createWindow() {
   Menu.setApplicationMenu(null);
-  const win = new BrowserWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 540, backgroundColor: '#0b0c0e', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, title: TEST ? 'City of Ruins - TEST BUILD' : 'City of Ruins - Extraction',
+  const hh = Math.round(disp.w * 9 / 16);
+  const win = mainWin = new BrowserWindow({ width: disp.w, height: hh, useContentSize: true, fullscreen: disp.full, minWidth: 960, minHeight: 540, backgroundColor: '#0b0c0e', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, title: TEST ? 'City of Ruins - TEST BUILD' : 'City of Ruins - Extraction',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false } });
   win.loadURL('app://game/index.html' + (TEST ? '?test&v3' : ''));
-  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && (i.key === 'F11' || (i.alt && i.key === 'Enter'))) { applyDisplay(win, !win.isFullScreen(), disp.w); e.preventDefault(); } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); // 링크는 기본 브라우저로
 }
 app.whenReady().then(() => {

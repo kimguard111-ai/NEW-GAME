@@ -488,6 +488,7 @@ const UI = {
         + `<div class="set-row"><b>글자 크기</b> <span class="muted">화면 글씨 · 창 글씨</span><br>${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, n]) => `<button class="ts-btn${Math.abs(textScale() - v) < 0.01 ? ' on' : ''}" data-ts="${v}">${n}</button>`).join(' ')}</div>` // v1.64
         + `<div class="set-row"><b>화면 확대</b> <span id="zoom-val">${ZOOM.toFixed(1)}배</span><br><input type="range" id="zoom-range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="0.1" value="${ZOOM}"></div>`
         + `<div class="set-row"><b>화면 해상도</b> <span class="muted">낮추면 덜 선명하고 훨씬 가벼움 · 자동 = 버벅이면 알아서 내림 (지금 ${['높음', '보통', '낮음'][resLevel()]})</span><br>${[['auto', '자동'], ['0', '높음'], ['1', '보통'], ['2', '낮음']].map(([v, n]) => `<button class="res-btn${Settings.resMode === v ? ' on' : ''}" data-res="${v}">${n}</button>`).join(' ')}</div>`
+        + (window.desktop ? (() => { const di = window.desktop.info || {}, mx = di.maxW || 1920; return `<div class="set-row"><b>화면 모드</b> <span class="muted">Alt+Enter 로도 바꿈 · 창 크기를 누르면 그 크기의 창 모드로</span><br><button class="disp-btn${Settings.pcFull ? ' on' : ''}" data-full="1">전체 화면</button> ${[1280, 1600, 1920, 2560].filter(w => w <= mx).map(w => `<button class="disp-btn${!Settings.pcFull && Settings.winW === w ? ' on' : ''}" data-w="${w}">${w}×${Math.round(w * 9 / 16)}</button>`).join(' ')}</div>`; })() : '')
         + opt('light', '조명 효과', '끄면 가벼워짐 (저사양·모바일 권장)')
         + opt('detail', '세부 묘사', '옥상·1층·도로·차 디테일 (끄면 가벼워짐)')
         + `<div class="set-row"><button id="btn-lowspec">저사양 모드 (한 번에 가볍게)</button> <span class="muted">조명 · 세부 묘사 · 울림 · 환경음 끔</span></div>`
@@ -501,7 +502,7 @@ const UI = {
         + opt('nearHud', '캐릭터 옆 상태', '맞으면 머리 위 체력 · 구르면 발밑 회피 막대 · 탄이 적으면 옆에 숫자 · 버프 남은 초 (필요할 때만 뜸)')
         + opt('dmgNum', '피해 숫자', '적에게 준 피해 표시')
         + opt('xray', '가려진 적 윤곽', '건물 뒤에 있는 적을 붉은 윤곽으로 보여 줌')
-        + opt('outline', '적 테두리', '적 둘레에 붉은 테두리 (어두운 곳에서도 잘 보이게)')
+        + `<div class="set-row"><b>적 표시</b> <span class="muted">기본은 표시 없음 · 어두운 곳에서 구분이 어려우면 켜기</span><br>${[['none', '기본'], ['ring', '발밑 작은 빨간 원'], ['outline', '빨간 테두리']].map(([v, n]) => `<button class="foe-btn${Settings.foeMark === v ? ' on' : ''}" data-foe="${v}">${n}</button>`).join(' ')}</div>`
         + opt('camLead', '조준 방향 시야', '마우스 쪽으로 화면이 조금 따라감 (어지러우면 끄기)')
         + (IS_TOUCH ? '' : opt('rmbAim', '오른쪽 클릭 조준', '누르고 있으면 정확하게 · 느리게 · 멀리 봄 (끄면 오른쪽 클릭 = 회피)'))
         + (IS_TOUCH ? opt('autoFire', '자동 공격', '쫓아오는 적 · 가까운 적을 알아서 쏨 (화면 오른쪽 「자동」 버튼과 같음 · 탄을 쓰니 주의)') : '')
@@ -531,6 +532,8 @@ const UI = {
     $('settings-body').querySelectorAll('.set-tab').forEach(b => { b.onclick = () => { UI.setTab = b.dataset.tab; $('settings-body').querySelectorAll('.set-tab').forEach(x => x.classList.toggle('on', x === b)); $('settings-body').querySelectorAll('.set-page').forEach(pg => pg.classList.toggle('hidden', pg.dataset.page !== UI.setTab)); SFX.play('ui'); }; });
     $('settings-body').querySelectorAll('input[data-set]').forEach(el => { el.onchange = () => { Settings[el.dataset.set] = el.checked; Settings.save(); if (el.dataset.set === 'autoFire') Touch.autoBtn(); if (el.dataset.set === 'cb') { document.body.classList.toggle('cb', Settings.cb); UI.refreshInventory(); } if (el.dataset.set === 'vibrate' && el.checked) Haptic.pulse(40, 0); SFX.setVolume(); if (el.dataset.set === 'detail') GroundCache.clear(); }; });
     $('settings-body').querySelectorAll('.res-btn').forEach(b => { b.onclick = () => { Settings.resMode = b.dataset.res; Settings.save(); applyRes(); UI.refreshSettings(); }; }); // v1.93
+    $('settings-body').querySelectorAll('.foe-btn').forEach(b => { b.onclick = () => { Settings.foeMark = b.dataset.foe; Settings.save(); UI.refreshSettings(); }; }); // v2.0.48
+    $('settings-body').querySelectorAll('.disp-btn').forEach(b => { b.onclick = () => { const full = !!b.dataset.full, w = +b.dataset.w || Settings.winW; Settings.pcFull = full; if (!full) Settings.winW = w; Settings.save(); window.desktop.setDisplay({ full, w }); UI.refreshSettings(); }; }); // v2.0.48 PC 앱 화면 모드 · 창 크기
     $('settings-body').querySelectorAll('.ts-btn').forEach(b => { b.onclick = () => { Settings.textScale = +b.dataset.ts; Settings.save(); applyTextScale(); UI.refreshSettings(); }; }); // v1.64
     $('shk-range').oninput = e => { Settings.shakeAmt = +e.target.value; Settings.shake = Settings.shakeAmt > 0; Settings.save(); $('shk-val').textContent = Math.round(Settings.shakeAmt * 100) + '%'; G.shake = Math.max(G.shake, 8); }; // v1.90 움직이면 바로 흔들어 보여 줌
     $('mus-range').oninput = e => { Settings.musicVol = +e.target.value; Settings.save(); $('mus-val').textContent = Math.round(Settings.musicVol * 100) + '%'; };

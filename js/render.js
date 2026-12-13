@@ -1257,7 +1257,7 @@ function enemyCloaked(e) {
 // v1.32 맞은 반응: 휘청(맞은 쪽 반대로 기울었다 돌아옴) · 넘어짐(쓰러졌다가 일어남)
 // v1.46 적 표시: 작은 빛 (어두운 곳·어지러운 바닥에서도 보이게) · v1.98.8 발밑 붉은 고리는 뺌 (붉은 윤곽선과 겹쳐 오히려 바닥이 지저분해 보임 — 테스터 의견)
 function enemyMark(e, sx, sy, k, hz) {
-  if (Settings.outline === false) return;
+  if (Settings.foeMark === 'none') return;
   const ch = e.state === 'chase';
   if (Light.list.length < 90) addLight(sx, sy - 14 - (hz || 0), 52, ch ? 0.5 : 0.35);
 }
@@ -1315,9 +1315,10 @@ function drawEnemyBody(e) {
     const hz = e.def.flying ? (34 + Math.sin(G.time * 5 + e.x) * 4) * ISO_K : 0;
     drawShadow(sx, sy, e.r * (e.def.flying ? 0.8 : 1) / k);
     enemyMark(e, sx, sy, k, hz);
+    if (Settings.foeMark === 'ring' && !e.minion && e.hp > 0) { const rx = Math.max(9, Math.min(22, e.r * 0.75)), ch = e.state === 'chase'; ctx.save(); ctx.strokeStyle = `rgba(255,50,40,${ch ? 0.9 : 0.6})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.5, 0, 0, TAU); ctx.stroke(); ctx.restore(); } // v2.0.48 발밑 작은 빨간 원
     if (e.def.boss) { ctx.fillStyle = 'rgba(80,255,90,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7, e.r * 0.85, 0, 0, TAU); ctx.fill(); }
     const [anim, at] = animState(walk !== 0 && e.stunT <= 0, e.stunT > 0 ? Math.min(0.1, e.stunT) : e.hitT, e.lastAtk, ak);
-    Sprites.draw(ak, anim, at, sx, sy - hz, f, e.flashT > 0 ? 2 : flash, Settings.outline !== false && !e.minion ? (e.state === 'chase' ? 0.95 : 0.7) : 0); if (e.flashT > 0) e.flashT -= 1 / 60;
+    Sprites.draw(ak, anim, at, sx, sy - hz, f, e.flashT > 0 ? 2 : flash, Settings.foeMark === 'outline' && !e.minion ? (e.state === 'chase' ? 0.95 : 0.7) : 0); if (e.flashT > 0) e.flashT -= 1 / 60;
     topY = sy - hz - (ART.height[ak] || 44) * (ART.charScale || 1) - 6;
   } else switch (e.type) {
     case 'zombie':

@@ -16,7 +16,9 @@ const Settings = {
   reverb: !(('ontouchstart' in window) || navigator.maxTouchPoints > 0), // v1.37 울림 (모바일은 기본 끔 — CPU)
   ambient: true, // v1.37 환경음
   xray: true,    // v1.37 건물에 가려진 적 투시 윤곽
-  outline: true, // v1.46 적 붉은 윤곽선 (v1.98.8 발밑 고리는 뺌)
+  foeMark: 'none', // v2.0.48 적 표시: 'none' 기본 · 'ring' 발밑 작은 빨간 원 · 'outline' 빨간 테두리 (예전 「적 테두리」 켜짐이 기본이라 너무 캐주얼해 보였음)
+  pcFull: true, // v2.0.48 PC: 시작은 전체 화면 (Alt+Enter 로 창 모드)
+  winW: 1280, // v2.0.48 PC 창 모드 가로 크기 (1280 · 1600 · 1920 · 2560)
   mip: true,     // v1.49 그림 축소 캐시 (끄면 원본을 매번 줄여 그림 — 문제 확인용)
   keys: null,    // v1.37 조작 키 (null = 기본)
   textScale: null, // v1.64 글자 크기 (null = 기본: PC 1.15 · 모바일 1.0) — 「글자가 너무 작다」 피드백
@@ -35,6 +37,7 @@ const Settings = {
         const d = this[k], v = s[k];
         if (k === 'textScale') this.textScale = v === null ? null : Number.isFinite(+v) ? clamp(+v, 0.8, 1.6) : null;
         else if (k === 'keys') this.keys = v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+        else if (k === 'foeMark') this.foeMark = ['none', 'ring', 'outline'].includes(v) ? v : 'none';
         else if (typeof d === 'boolean') this[k] = !!v;
         else if (typeof d === 'number') { if (Number.isFinite(+v)) this[k] = /vol/i.test(k) ? clamp(+v, 0, 1) : +v; }
         else if (d === null || typeof d === typeof v) this[k] = v;
@@ -43,7 +46,7 @@ const Settings = {
       this.shakeAmt = clamp(+this.shakeAmt || 0, 0, 1); this.shake = this.shakeAmt > 0;
     } catch (e) { /* 저장 불가 */ }
   },
-  save() { try { localStorage.setItem('seoul2049-settings', JSON.stringify({ fps: this.fps, light: this.light, shake: this.shake, shakeAmt: this.shakeAmt, cb: this.cb, nearHud: this.nearHud, autoFire: this.autoFire, bagPause: this.bagPause, resMode: this.resMode, vibrate: this.vibrate, dmgNum: this.dmgNum, detail: this.detail, sound: this.sound, bgm: this.bgm, musicVol: this.musicVol, volume: this.volume, tips: this.tips, reverb: this.reverb, ambient: this.ambient, xray: this.xray, outline: this.outline, keys: this.keys, fullscreen: this.fullscreen, textScale: this.textScale, camLead: this.camLead, rmbAim: this.rmbAim, mip: this.mip })); } catch (e) { /* 저장 불가 */ } },
+  save() { try { localStorage.setItem('seoul2049-settings', JSON.stringify({ fps: this.fps, light: this.light, shake: this.shake, shakeAmt: this.shakeAmt, cb: this.cb, nearHud: this.nearHud, autoFire: this.autoFire, bagPause: this.bagPause, resMode: this.resMode, vibrate: this.vibrate, dmgNum: this.dmgNum, detail: this.detail, sound: this.sound, bgm: this.bgm, musicVol: this.musicVol, volume: this.volume, tips: this.tips, reverb: this.reverb, ambient: this.ambient, xray: this.xray, foeMark: this.foeMark, pcFull: this.pcFull, winW: this.winW, keys: this.keys, fullscreen: this.fullscreen, textScale: this.textScale, camLead: this.camLead, rmbAim: this.rmbAim, mip: this.mip })); } catch (e) { /* 저장 불가 */ } },
 };
 // v1.37 키 바꾸기: 행동 → 키 (소문자 e.key). 벨트 1~8 · ESC 는 고정
 const KEY_DEFAULTS = { up: 'w', left: 'a', down: 's', right: 'd', dodge: ' ', reload: 'r', swap: 'q', interact: 'e', inventory: 'i', stats: 'c', skills: 'k', quest: 'j', settings: 'o', belt: 'b', compCmd: 'f', useMed: 'x', gl: 'g' };
@@ -60,3 +63,5 @@ if (document.body) document.body.classList.toggle('cb', Settings.cb);
 function textScale() { return Settings.textScale || ((('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 1 : 1.15); }
 function applyTextScale() { const t = textScale(), r = document.documentElement.style; r.setProperty('--ts', t); r.setProperty('--tsp', 1 + (t - 1) * 0.6); }
 applyTextScale();
+// v2.0.48 웹(PC 브라우저)에서도 Alt+Enter = 전체 화면 ↔ 창 (PC 앱은 앱 쪽에서 처리)
+if (!window.desktop && !IS_TOUCH) window.addEventListener('keydown', e => { if (e.altKey && e.key === 'Enter') { e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } });
