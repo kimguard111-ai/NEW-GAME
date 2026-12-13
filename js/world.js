@@ -33,7 +33,7 @@ const World = {
     const size = def.lab && (this.labFloor || 1) < DUNGEONS[mapId].floors ? 50 : def.size; // v1.77 연구소 B1~B4 는 작게 (방 9개) · B5 는 원래 크기
     this.map = mapId; this.def = def; this.W = this.H = size; this.cx = this.cy = Math.floor(size / 2);
     this.bossTile = def.boss ? { x: 18, y: 18 } : null;
-    this.rooms = []; this.alarms = []; this.labBoss = null;
+    this.rooms = []; this.alarms = []; this.labBoss = null; this.dgSeen = 0; this.dgN = 0; // v2.0.78 던전 건물 후보 세기
     if (def.lab) return this.generateLab(def);
     const seed = def.seed, W = this.W, H = this.H, B = this.BLOCK;
     const rng = mulberry32(seed);
@@ -435,7 +435,10 @@ const World = {
     const pool = PKN[name] || PK[style] || [1]; let pk = pool[Math.floor(rng() * pool.length)];
     const newLine = () => { pk = pool[Math.floor(rng() * pool.length)]; };
     const wall = (x, y) => { if (x > x0 && x < x1 && y > y0 && y < y1) { put(x, y, T.WALL); const i = y * W + x; this.part.add(i); this.partKind.set(i, pk); if (pk === 2 || pk === 5) this.glass.add(i); else this.glass.delete(i); } };
-    const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng(), kind = this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
+    const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng();
+    // v2.0.78 던전 건물: 큰 상가(안쪽 9칸 이상) 중 번갈아 하나씩, 맵당 최대 2채 — 복도형 방 구조 고정 · 적 많음 · 안쪽에 큰 보상 상자 (rng 를 더 쓰지 않아 맵 배치는 그대로)
+    const dg = iw >= 9 && ih >= 9 && (this.dgSeen = (this.dgSeen || 0) + 1) % 2 === 1 && (this.dgN || 0) < 2; if (dg) this.dgN++;
+    const kind = dg ? 0 : this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
     if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
       const hall = south ? Math.floor((x0 + x1) / 2) : Math.floor((y0 + y1) / 2); // 복도 시작 칸 (출입문 두 칸과 같은 줄)
       const lo = south ? y0 + 1 : x0 + 1, hi = south ? y1 - 3 : x1 - 3; // 복도 칸막이가 이어지는 구간 (문 쪽 2칸은 로비로 비움)
@@ -487,7 +490,12 @@ const World = {
         const [cx, cy] = far[Math.floor(rng() * far.length)];
         crates.push({ tx: cx, ty: cy, x: cx * TILE + 16, y: cy * TILE + 16, openT: -1e9 });
       } }
-    this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style,
+    if (dg) { // 문에서 가장 먼 빈 바닥에 큰 보상 상자
+      let best = null, bd = -1; const q0 = door[0];
+      for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { if (this.tiles[y * W + x] !== T.FLOOR) continue; const dd = Math.hypot(x - q0[0], y - q0[1]); if (dd > bd && !crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 2)) { bd = dd; best = [x, y]; } }
+      if (best) crates.push({ tx: best[0], ty: best[1], x: best[0] * TILE + 16, y: best[1] * TILE + 16, openT: -1e9, big: true });
+    }
+    this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style, dg,
       doorX: (door[0][0] + door[1][0] + 1) / 2 * TILE, doorY: (door[0][1] + door[1][1] + 1) / 2 * TILE, spawnT: -1e9,
       cx: (x0 + x1 + 1) / 2 * TILE, cy: (y0 + y1 + 1) / 2 * TILE });
   },

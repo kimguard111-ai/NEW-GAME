@@ -2115,6 +2115,7 @@ function interiorDeco(b) {
 function drawCrate(c) {
   const x0 = c.x - 11, y0 = c.y - 9, x1 = c.x + 11, y1 = c.y + 9, open = G.time - c.openT <= CRATE_RESTOCK;
   drawShadow(Iso.sx(c.x, c.y), Iso.sy(c.x, c.y), 14);
+  if (c.big && !open) { ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(G.time * 3) * 0.15; ctx.fillStyle = '#ff9a3a'; ctx.beginPath(); ctx.ellipse(Iso.sx(c.x, c.y), Iso.sy(c.x, c.y), 26, 13, 0, 0, TAU); ctx.fill(); ctx.restore(); } // v2.0.78 큰 상자 불빛
   if (drawPropArt(open ? 'in_crate_open' : 'in_crate', Iso.sx(c.x, c.y), Iso.sy(c.x, c.y))) { // v1.25 그림
     if (!open) { ctx.fillStyle = '#e0c070'; ctx.globalAlpha = 0.5 + Math.sin(G.time * 4) * 0.3; ctx.beginPath(); ctx.arc(Iso.sx(c.x, c.y), Iso.sy(c.x, c.y, 26), 3, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     return;
@@ -2139,7 +2140,7 @@ function drawShopSigns() {
     ctx.save(); City.faceTransform(dx, dy, b.south ? 's' : 'e', 54 + 22); if (!b.south) ctx.translate(-TILE, 0);
     const da = City.signArt('door'); ctx.fillStyle = da ? da.ink[doorSignVar(b.name)] : '#2a1c08'; // v1.47 판 색에 맞는 글자색
     ctx.font = 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8); ctx.restore();
-    nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.name}${ready ? ' ·상자' : ''}`, '#e0c070', 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+    nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.dg ? '⚠ ' : ''}${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
   }
 }
 
@@ -2233,6 +2234,7 @@ function drawMinimapIso(mm) {
   if (Math.sin(G.time * 4) > -0.5) for (const e of G.exits || []) { g.strokeStyle = e.locked ? '#ffaa3c' : Settings.cb ? '#50c8ff' : '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(e.x / TILE, e.y / TILE, 3, 0, TAU); g.stroke(); } // 탈출 지점
   for (const h of World.hazards) dot(h.x, h.y, h.kind === 'toxic' ? 'rgba(130,240,80,0.75)' : h.kind === 'mud' ? 'rgba(150,120,80,0.7)' : 'rgba(255,190,50,0.7)', 3); // v1.64 방사능 = 노랑
   for (const l of World.landmarks) dot(l.x, l.y, p.found.includes(l.id) ? '#ffd76a' : '#888', 5);
+  for (const b of World.buildings) if (b.dg) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
   const tg = Story.target(p); // 현재 목표 (깜빡임)
   if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = 0.8; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4, 0, TAU); g.stroke(); }
   dot(p.x, p.y, '#fff', 4);
