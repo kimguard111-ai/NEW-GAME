@@ -365,11 +365,11 @@ function cutWallH(tx, ty) {
 }
 const PLASTER = [[125, 116, 102], [108, 120, 114], [122, 108, 96], [116, 110, 104], [98, 106, 118]];
 // 실내 벽면 한 면: 회벽 + 아래 징두리(어두운 판) + 걸레받이 + 가끔 얼룩·벽보
-function partFace(a, face, px, py, len, ht, flip, dark) { // v2.0.74 칸막이 한 면에 그림 한 장 (그림 전체 = 한 칸)
+function partFace(a, face, px, py, len, ht, flip, dark, alpha = 1) { // v2.0.74 칸막이 한 면에 그림 한 장 (그림 전체 = 한 칸)
   const K = ISO_K, [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height];
   ctx.save(); ctx.translate(Iso.sx(px, py), Iso.sy(px, py, ht)); ctx.transform(K, face === 's' ? K / 2 : -K / 2, 0, K, 0, 0);
   if (flip) { ctx.translate(len, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(a.img, rx, ry, rw, rh, 0, 0, len, ht); ctx.fillStyle = `rgba(0,0,0,${dark})`; ctx.fillRect(0, 0, len, ht); ctx.restore();
+  ctx.globalAlpha = alpha; ctx.drawImage(a.img, rx, ry, rw, rh, 0, 0, len, ht); ctx.fillStyle = `rgba(0,0,0,${dark})`; ctx.fillRect(0, 0, len, ht); ctx.restore();
 }
 function drawInnerFace(ax, ay, bx, by, h, bd, hs) {
   const S = Iso.sx, Y = Iso.sy, c = PLASTER[bd.id % PLASTER.length], f = (k, d) => `rgb(${c[0] * k + d | 0},${c[1] * k + d | 0},${c[2] * k + d | 0})`;
@@ -431,7 +431,12 @@ function drawSolidTile(o) {
       ctx.globalAlpha = 1; return;
     }
     const ins = bd.style === 'table' || bd.style === 'washer' ? 5 : 2; // 식탁·세탁기는 한 칸 안에서 작게
-    drawBox(x0 + ins, y0 + ins, x1 - ins, y1 - ins, ph, S.c[0], S.c[1], S.c[2], 0, 0, 0);
+    let bx0 = x0 + ins, by0 = y0 + ins, bx1 = x1 - ins, by1 = y1 - ins;
+    if (bd.style === 'counter' || bd.style === 'shelf' || bd.style === 'desk') { // v2.0.76 진열대 · 카운터 · 책상 줄은 한 칸 전체가 아니라 얇은 판으로 (줄 방향으로는 이어 붙임)
+      const Wd = World.W, nb = (dx, dy) => World.tileAt(tx + dx, ty + dy) === T.PROP && World.bid[(ty + dy) * Wd + tx + dx] === World.bid[ty * Wd + tx], rx = nb(-1, 0) || nb(1, 0), ry = nb(0, -1) || nb(0, 1), dep = bd.style === 'shelf' ? 12 : 15, m = (32 - dep) / 2;
+      if (rx && !ry) { bx0 = x0; bx1 = x1; by0 = y0 + m; by1 = y1 - m; } else if (ry && !rx) { by0 = y0; by1 = y1; bx0 = x0 + m; bx1 = x1 - m; }
+    }
+    drawBox(bx0, by0, bx1, by1, ph, S.c[0], S.c[1], S.c[2], 0, 0, 0);
     if (bd.style === 'shelf') { // 진열 상품 (색 점)
       for (let i = 0; i < 3; i++) { ctx.fillStyle = ['#c84a3a', '#d8b040', '#4a8ac8'][(tx + ty + i) % 3]; ctx.fillRect(Iso.sx(x0 + 8 + i * 8, y0 + 16) - 2, Iso.sy(x0 + 8 + i * 8, y0 + 16, ph) - 3, 4, 3); }
     } else if (bd.style === 'desk') { // 모니터 불빛
@@ -451,11 +456,13 @@ function drawSolidTile(o) {
       const isW = (dx, dy) => World.tileAt(tx + dx, ty + dy) === T.WALL && World.bid[(ty + dy) * Wd + tx + dx] === World.bid[i], isP = (dx, dy) => World.part.has((ty + dy) * Wd + tx + dx), ex = (dx, dy) => (isW(dx, dy) && !isP(dx, dy) ? 20 : 0);
       const hz = isW(-1, 0) || isW(1, 0), vt = isW(0, -1) || isW(0, 1), parts = [];
       if (hz) parts.push([x0 - ex(-1, 0), y0 + 12, x1 + ex(1, 0), y0 + 20]); if (vt) parts.push([x0 + 12, y0 - ex(0, -1), x0 + 20, y1 + ex(0, 1)]); if (!hz && !vt) parts.push([x0 + 10, y0 + 10, x0 + 22, y0 + 22]);
+      const S = Iso.sx, Y = Iso.sy, kind = World.partKind && World.partKind.get(i), isGlass = !!(World.glass && World.glass.has(i)), pt = kind && ART.tex['pt' + kind] && ART.tex['pt' + kind].ready ? ART.tex['pt' + kind] : null;
       for (const [a0, b0, a1, b1] of parts) {
-        drawBox(a0, b0, a1, b1, ht, f(0.62), f(0.78), f(0.66), 0, 0, 0);
-        const pk = ['pt1', 'pt2', 'pt3', 'pt4', 'pt5', 'pt6'].filter(k => ART.tex[k] && ART.tex[k].ready); // v2.0.74 칸막이 그림(64절)이 등록되면 양면에 입힘 — 같은 줄은 같은 그림, 이웃 칸은 좌우 뒤집어 이음매가 이어짐
-        if (pk.length && b1 - b0 <= 12 && a1 - a0 > 12) partFace(ART.tex[pk[Math.floor(hash2(bd.id * 7 + 1, ty) * pk.length)]], 's', a0, b1, a1 - a0, ht, tx & 1, 0.12 + (b0 > y0 ? 0 : 0));
-        else if (pk.length && a1 - a0 <= 12 && b1 - b0 > 12) partFace(ART.tex[pk[Math.floor(hash2(bd.id * 7 + 2, tx) * pk.length)]], 'e', a1, b1, b1 - b0, ht, ty & 1, 0.28);
+        if (isGlass && pt) poly([S(a0, b0), Y(a0, b0, ht), S(a1, b0), Y(a1, b0, ht), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], '#3d444c'); // v2.0.76 유리 칸막이: 속이 빈 틀 (뒤가 비쳐 보임)
+        else drawBox(a0, b0, a1, b1, ht, f(0.62), f(0.78), f(0.66), 0, 0, 0);
+        const pk = ['pt1', 'pt2', 'pt3', 'pt4', 'pt5', 'pt6'].filter(k => ART.tex[k] && ART.tex[k].ready), tx2 = pt || (pk.length ? ART.tex[pk[Math.floor(hash2(bd.id * 7 + 1, ty * 3 + tx) * pk.length)]] : null), al = isGlass ? 0.6 : 1; // 칸막이 그림(64절) — 줄마다 가게 종류에 맞는 재질
+        if (tx2 && b1 - b0 <= 12 && a1 - a0 > 12) partFace(tx2, 's', a0, b1, a1 - a0, ht, tx & 1, 0.12, al);
+        else if (tx2 && a1 - a0 <= 12 && b1 - b0 > 12) partFace(tx2, 'e', a1, b1, b1 - b0, ht, ty & 1, 0.28, al);
       }
       const pps = ['pp1', 'pp2', 'pp3'].filter(k => ART.tex[k] && ART.tex[k].ready); // 끝 기둥: 방 문 틈 양옆 (이웃 벽이 없는 쪽 끝)
       if (pps.length) { const post = (px, py) => { const a = ART.tex[pps[Math.floor(hash2(bd.id * 3 + 5, 1) * pps.length)]], [rx, ry, rw, rh] = a.rect, top = Iso.sy(px, py, ht + 3), H = Iso.sy(px, py, 0) - top, Wd = H * rw / rh; ctx.drawImage(a.img, rx, ry, rw, rh, Iso.sx(px, py) - Wd / 2, top, Wd, H); };

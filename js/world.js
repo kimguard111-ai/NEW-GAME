@@ -41,7 +41,7 @@ const World = {
     this.shade = new Float32Array(W * H);
     this.height = new Float32Array(W * H);
     this.bid = new Int16Array(W * H).fill(-1); // 들어갈 수 있는 건물 번호
-    this.buildings = []; this.part = new Set(); // v2.0.71 안쪽 칸막이 칸
+    this.buildings = []; this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
     const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) this.tiles[y * W + x] = t; };
 
     // 도로와 블록 (v0.13: 블록 18칸 = 4차선 도로 + 보도 1칸 + 건물 부지 12×12)
@@ -428,24 +428,31 @@ const World = {
     const put = (x, y, t) => { const i = y * W + x; this.tiles[i] = t; this.bid[i] = id; this.height[i] = h; this.shade[i] = shade; };
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, x === x0 || x === x1 || y === y0 || y === y1 ? T.WALL : T.FLOOR);
     // v2.0.71 칸막이 (방 나누기): 건물 크기에 따라 ① 복도형 (출입문에서 이어지는 2칸 복도 + 양옆 방 · 방마다 문 2칸) ② 두 방+한 방 ③ 트인 한 방. 칸막이는 얇게 그려짐 (render.js)
+    const name = SHOP_NAMES[Math.floor(rng() * SHOP_NAMES.length)], style = SHOP_STYLE_OF[name]; // v2.0.76 가게 종류를 칸막이보다 먼저 정함 (종류별 칸막이 재질)
     const south = southOK && eastOK ? rng() < 0.5 : southOK; // 출입문 방향을 먼저 정함 (복도가 출입문에 이어지게)
-    const wall = (x, y) => { if (x > x0 && x < x1 && y > y0 && y < y1) { put(x, y, T.WALL); this.part.add(y * W + x); } };
+    // v2.0.76 칸막이 재질: 가게 종류마다 어울리는 것 (1 회벽 · 2 유리 · 3 목재 · 4 병원 타일 · 5 반투명 유리 · 6 철판) — 줄(한 번에 긋는 벽)마다 하나 · 유리(2 · 5)는 시야가 통과 (총알은 막음)
+    const PK = { shelf: [1, 1, 1, 6, 6, 3, 2], table: [3, 3, 3, 5, 5, 5, 1, 1, 2], counter: [2, 2, 5, 5, 6, 6, 1], desk: [2, 2, 5, 1, 1, 6, 3] }, PKN = { 병원: [4, 4, 4, 4, 4, 5, 5, 1], 세탁소: [4, 4, 4, 6, 6, 6, 1] };
+    const pool = PKN[name] || PK[style] || [1]; let pk = pool[Math.floor(rng() * pool.length)];
+    const newLine = () => { pk = pool[Math.floor(rng() * pool.length)]; };
+    const wall = (x, y) => { if (x > x0 && x < x1 && y > y0 && y < y1) { put(x, y, T.WALL); const i = y * W + x; this.part.add(i); this.partKind.set(i, pk); if (pk === 2 || pk === 5) this.glass.add(i); else this.glass.delete(i); } };
     const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng(), kind = this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
     if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
       const hall = south ? Math.floor((x0 + x1) / 2) : Math.floor((y0 + y1) / 2); // 복도 시작 칸 (출입문 두 칸과 같은 줄)
       const lo = south ? y0 + 1 : x0 + 1, hi = south ? y1 - 3 : x1 - 3; // 복도 칸막이가 이어지는 구간 (문 쪽 2칸은 로비로 비움)
       for (const side of [-1, 1]) { // 복도 양옆 칸막이 줄 (hall - 1 · hall + 2)
+        newLine();
         const line = side < 0 ? hall - 1 : hall + 2, near = side < 0 ? (south ? x0 : y0) : (south ? x1 : y1); // 바깥벽 칸
         const roomLo = side < 0 ? near + 1 : line + 1, roomHi = side < 0 ? line - 1 : near - 1; if (roomHi - roomLo < 2) continue; // 방 폭이 3칸 미만이면 건너뜀
         const mid = Math.floor((lo + hi) / 2); // 방을 둘로 나누는 가로 벽 (칸막이 줄에서 바깥벽까지) — 통로 없음
         for (let q = roomLo; q <= roomHi; q++) south ? wall(q, mid) : wall(mid, q);
+        newLine();
         const gap = (from, to) => from + Math.floor(rng() * Math.max(1, to - from - 1)); // 방마다 문 2칸
         const g1 = gap(lo, mid - 1), g2 = gap(mid + 1, hi);
         for (let q = lo; q <= hi; q++) { if (q === mid) { south ? wall(line, q) : wall(q, line); continue; } if ((q >= g1 && q <= g1 + 1 && q < mid) || (q >= g2 && q <= g2 + 1 && q > mid)) continue; south ? wall(line, q) : wall(q, line); }
       }
     } else if (iw >= 8 && ih >= 8 && kind < 0.85) { // 가운데 세로 벽 + 한쪽 방에 가로 벽 (각각 2칸 통로)
       const mx = x0 + 4 + Math.floor(rng() * (x1 - x0 - 7)), gy = y0 + 2 + Math.floor(rng() * (y1 - y0 - 4));
-      for (let y = y0 + 1; y < y1; y++) if (y !== gy && y !== gy + 1) wall(mx, y);
+      newLine(); for (let y = y0 + 1; y < y1; y++) if (y !== gy && y !== gy + 1) wall(mx, y); newLine();
       const left = rng() < 0.5, my = y0 + 4 + Math.floor(rng() * (y1 - y0 - 7));
       const ax = left ? x0 + 1 : mx + 1, bx2 = left ? mx - 1 : x1 - 1, gx = ax + Math.floor(rng() * Math.max(1, bx2 - ax - 1));
       for (let x = ax; x <= bx2; x++) if (x !== gx && x !== gx + 1) wall(x, my);
@@ -459,7 +466,6 @@ const World = {
       for (let k = 1; k <= 2; k++) put(south ? x : x - k, south ? y - k : y, T.FLOOR); // 문 안쪽 2칸은 항상 비움 (칸막이와 겹침 방지)
     }
     // 실내 소품 (v0.15): 길을 막으면 그 줄은 취소
-    const name = SHOP_NAMES[Math.floor(rng() * SHOP_NAMES.length)], style = SHOP_STYLE_OF[name];
     this.placeProps(id, x0, y0, x1, y1, door, style, rng, h);
     // 보급 상자 2~3개 (출입문에서 먼 실내 바닥)
     const crates = [];
@@ -571,7 +577,13 @@ const World = {
   // v1.98.31 눈으로 보는 시야: 벽만 가림 (책상 · 장비 · 수조 같은 낮은 소품은 너머가 보임 — 총알 판정 lineOfSight 와 따로)
   sightLine(a, b) { // v1.98.34 양 끝(몸 반지름 안)은 안 봄 — 큰 보스는 몸 가운데가 벽 가장자리에 걸쳐 「벽 너머」로 숨던 것
     const d = dist(a, b), steps = Math.ceil(d / 12), t0 = Math.min(0.45, ((a.r || 12) + 4) / Math.max(1, d)), t1 = Math.max(0.55, 1 - ((b.r || 12) + 6) / Math.max(1, d));
-    for (let i = 1; i < steps; i++) { const t = i / steps; if (t < t0 || t > t1) continue; const tt = this.tileAt(Math.floor(lerp(a.x, b.x, t) / TILE), Math.floor(lerp(a.y, b.y, t) / TILE)); if (tt === T.LWALL || tt === T.WALL || tt === T.BUILDING) return false; }
+    for (let i = 1; i < steps; i++) { const t = i / steps; if (t < t0 || t > t1) continue; const tt = this.tileAt(Math.floor(lerp(a.x, b.x, t) / TILE), Math.floor(lerp(a.y, b.y, t) / TILE)); if ((tt === T.LWALL || tt === T.WALL || tt === T.BUILDING) && !(this.glass && this.glass.has(Math.floor(lerp(a.y, b.y, t) / TILE) * this.W + Math.floor(lerp(a.x, b.x, t) / TILE)))) return false; }
+    return true;
+  },
+  // v2.0.76 유리 칸막이 너머: 총알 · 공격은 막히지만 보임 (적이 유리 너머로 플레이어를 알아챔) — 솔리드 중 유리 칸만 통과 취급
+  glassSight(a, b) {
+    const d = dist(a, b), steps = Math.ceil(d / 12);
+    for (let i = 1; i < steps; i++) { const t = i / steps, x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t); if (this.solidAt(x, y) && !(this.glass && this.glass.has(Math.floor(y / TILE) * this.W + Math.floor(x / TILE)))) return false; }
     return true;
   },
   lineOfSight(a, b) {

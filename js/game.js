@@ -1062,7 +1062,7 @@ function updateEnemies(dt) {
       let moveA = a, spd = e.speed * Monsters.buff(e) * ((e.slowT || 0) > G.time ? 0.65 : 1) * ((e.tagT || 0) > G.time ? 0.8 : 1); // v1.12 독사 둔화
       const hold = !e.def.boss && Monsters.attack(e, dt, d, a); // v0.16 예고 공격 (예고·도약 중엔 정지)
       // 시야가 막혔으면 길찾기 지도를 따라 건물을 돌아서 접근 (드론은 날아서 직선)
-      const seen = e.def.flying || d < 70 || World.lineOfSight(e, p);
+      const seen = e.def.flying || d < 70 || World.lineOfSight(e, p) || World.glassSight(e, p); // v2.0.76 유리 칸막이 너머도 알아챔
       if (!seen) { const na = Nav.dir(e); if (na !== null) moveA = na; }
       if (e.def.ranged) {
         const los = World.lineOfSight(e, p);
