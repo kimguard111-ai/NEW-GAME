@@ -1634,6 +1634,31 @@ Match the art style of the attached concept images. Create ONE image with a 3 by
 
 **등록할 때:** `art_raw/new/` 에 파일 이름대로 올려 주세요. 제가 9개를 잘라 등록하고, 남동공단 맵 장면(`SCENES`)과 길가 비율에 연결합니다.
 
+## 61. 남동공단 · 소래포구 질감 3장 (외벽 · 바닥 · 옥상) · v3.0 · 59·60절 다음
+📎 **첨부**: ① `art_raw/done/incheon/concept_namdong.png` ② 기존 같은 종류 그림 한 장 (외벽은 `assets/tex_dist6.png`, 바닥은 `assets/tex_street.png`, 옥상은 `assets/tex_roof2.png`)
+결과는 `art_raw/new/` 에 파일 이름대로 올려 주세요. 제가 잘라서 등록하면 남동공단 맵의 **건물 벽 · 길바닥 · 지붕**이 서울 것 대신 이 그림으로 바뀝니다. (⚠ 글자 · 상표 없음)
+
+| 장 | 파일 이름 | 내용 | 방식 |
+|---|---|---|---|
+| 61-1 ★ | `tex_dist10.png` | 건물 외벽 3종 (공장 · 화학 플랜트 · 어시장) | 18/26절과 같은 **세로 3:5 패널 3개** |
+| 61-2 ★ | `tex_ground_namdong.png` | 바닥 3종 (공단 아스팔트 · 콘크리트 마당 · 갯벌) | 16-1과 같은 **정사각형 3개** |
+| 61-3 | `tex_roof_namdong.png` | 옥상 3종 (녹슨 골함석 · 콘크리트+배관 · 파란 함석) | 27절과 같은 **정사각형 3개** |
+
+### 61-1 ★ · 외벽 3종 · `tex_dist10.png`
+```
+Match the art style of the attached concept images. Create ONE wide 16:9 image containing exactly 3 separate TALL flat building wall texture panels side by side, each panel a tall rectangle with width to height ratio 3:5 that fills the full image height, separated by thin vertical solid #FF00FF magenta stripes. Each panel is a FLAT FRONT ORTHOGRAPHIC view (no perspective, no isometric angle, no depth) of exactly ONE storey and ONE narrow window bay of a building wall, designed to repeat seamlessly: the left edge matches the right edge and the top edge matches the bottom edge, no border, no frame, no outline. The single window sits in the middle with plenty of wall around it. From left to right: 1) a rusted corrugated sheet-metal factory wall with vertical ribs, riveted patches, one small dirty barred window high up and a faded yellow safety stripe along the bottom; 2) an old chemical-plant concrete and red brick wall streaked with green-yellow chemical stains and rust drips, one narrow steel-framed window with cracked glass and a pipe bracket along the side; 3) a fish-market building wall of weathered wooden planks patched with blue and green tin sheets, one wooden shutter window, hanging rope and a faded EMPTY blank sign board. Evenly lit, no cast shadows, no sky, no people. Detailed dark pixel art, desaturated colors with warm orange highlights. No text, no letters, no numbers, no logos. Do not use pink or magenta inside the panels.
+```
+
+### 61-2 ★ · 바닥 3종 · `tex_ground_namdong.png`
+```
+Match the art style of the attached concept images. Create ONE image with a 3 by 1 row of 3 separate SQUARE ground texture panels for a ruined industrial harbor area, each seen from DIRECTLY ABOVE (top-down, orthographic, no perspective, no shadows of objects), placed in its own equal cell with thin magenta gaps. Each panel fills its cell edge to edge and tiles SEAMLESSLY on all four sides. In order, left to right: 1) cracked dark industrial asphalt with oil stains, faint green-yellow chemical stains and small potholes (no lane markings); 2) a stained concrete factory yard with expansion joints, rusted metal floor plates, a few bolts and old yellow-black hazard paint worn away at the edges; 3) a wet grey-brown tidal mud flat with shallow water streaks, small shells, tiny puddles and a thin crust of white salt. Evenly lit, low contrast so characters stand out on top. Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background in the gaps. No text, no letters, no numbers, no logos, no border. Do not use pink or magenta inside the panels.
+```
+
+### 61-3 · 옥상 3종 · `tex_roof_namdong.png`
+```
+Match the art style of the attached concept images. Create ONE image with 3 separate square flat rooftop textures side by side for a ruined industrial harbor area, each a solid filled SQUARE seen from DIRECTLY ABOVE (top-down orthographic, no perspective), placed in its own equal cell with wide empty space between them. Each texture must tile seamlessly: the left edge matches the right edge and the top edge matches the bottom edge, no border, no frame. From left to right: 1) a rusted corrugated steel factory roof with patched sheets, bolts and a few holes; 2) a flat grey concrete industrial roof with rusted pipes, small vents and green chemical streaks; 3) a corrugated blue-and-green tin market roof, faded and patched, with a few weighted stones. Evenly lit, no shadows, no objects, no people. Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background in the gaps. No text, no letters, no numbers, no logos, no border. Do not use pink or magenta inside the textures.
+```
+
 ## 결과가 이상할 때
 
 | 증상 | 해결 |
