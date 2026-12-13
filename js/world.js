@@ -89,6 +89,24 @@ const World = {
           } else { // 폐수 처리장 · 폐허 터
             for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const edge = x === L0 || x === L1 || y === L0 || y === L1; set(ox + x, oy + y, rng() < (edge ? 0.3 : 0.05) ? T.BUILDING : T.RUBBLE); this.shade[(oy + y) * W + ox + x] = shade; this.height[(oy + y) * W + ox + x] = 10 + rng() * 30; }
           }
+        } else if (def.style === 'base' || def.style === 'complex') { // v2.0.59 용산(군 부지: 낮고 긴 막사 · 연병장) · 잠실(아파트 단지: 같은 높이 판상형 줄 + 잔디 · 상가동)
+          const fillF = (x0, y0, x1, y1, s, floors) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { set(ox + x, oy + y, T.BUILDING); if (ox + x < W && oy + y < H) { this.shade[(oy + y) * W + ox + x] = s; this.height[(oy + y) * W + ox + x] = FLOOR_H * floors; } } };
+          const lawn = () => { for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.GRASS); };
+          const flip = rng() < 0.5, R = (a, b, c, d) => flip ? [b, a, d, c] : [a, b, c, d]; // 가로 · 세로 방향 뒤집기
+          if (def.style === 'base') {
+            if (kind < 0.35) { for (let k = 0; k < 3; k++) fillF(...R(L0, L0 + k * 4, L1 - 1, L0 + k * 4 + 2), shade, 2); } // 막사 3동 줄
+            else if (kind < 0.52) fillF(L0 + 1, L0 + 1, L1 - 1, L1 - 2, shade, 3); // 대형 격납고
+            else if (kind < 0.74) { this.lots.add(by * 1000 + bx); for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, (x - L0) % 5 === 2 && (y - L0) % 4 === 1 && rng() < 0.5 ? T.CAR : T.WALK); } // 연병장 · 차량 정비장
+            else if (kind < 0.9) { for (const [a, b] of [[L0, L0], [L0 + 7, L0], [L0, L0 + 7], [L0 + 7, L0 + 7]]) fillF(a, b, a + 4, b + 4, rng(), 1 + Math.floor(rng() * 2)); } // 벙커 · 사무동 4동
+            else { for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const e = x === L0 || x === L1 || y === L0 || y === L1; set(ox + x, oy + y, rng() < (e ? 0.25 : 0.04) ? T.BUILDING : T.RUBBLE); this.shade[(oy + y) * W + ox + x] = shade; this.height[(oy + y) * W + ox + x] = 10 + rng() * 30; } }
+          } else {
+            const fl = 6 + Math.floor(rng() * 3); // 단지마다 같은 높이
+            if (kind < 0.5) { lawn(); fillF(...R(L0, L0, L0 + 3, L1), shade, fl); fillF(...R(L0 + 8, L0, L1, L1), shade, fl); } // 판상형 두 동 + 가운데 잔디
+            else if (kind < 0.68) { lawn(); for (const [a, b] of [[L0, L0], [L0 + 8, L0 + 3], [L0 + 2, L0 + 8]]) fillF(a, b, a + 3, b + 3, shade, fl + 3); } // 타워형 3동
+            else if (kind < 0.8) { fillF(L0, L0, L1, L0 + 3, rng(), 2); fillF(L0, L1 - 3, L1, L1, rng(), 2); for (let y = L0 + 4; y <= L1 - 4; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.WALK); } // 단지 상가동
+            else if (kind < 0.9) lawn(); // 단지 공원
+            else { this.lots.add(by * 1000 + bx); for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, (x - L0) % 4 === 1 && (y - L0) % 3 === 1 && rng() < 0.35 ? T.CAR : T.WALK); }
+          }
         } else if (kind < 0.14) {
           // 공원
           for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.GRASS);

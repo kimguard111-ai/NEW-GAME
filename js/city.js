@@ -57,7 +57,7 @@ const City = {
       } else if (t === T.RUBBLE && h > 0.9) add('deco', x * TILE + 16, y * TILE + 16, { key: ['rubble_a', 'rubble_b', 'slab', 'debris', 'tires'][Math.floor(h * 1000) % 5] }); // v1.18 잔해 장식 (그림이 있을 때만 보임)
       else if (t === T.WALK && h > 0.88 && h < 0.885) add('deco', x * TILE + 16, y * TILE + 16, { key: 'cart' });
       else if (t === T.GRASS && h < 0.12) add('tree', x * TILE + 16, y * TILE + 16, { dead: zone >= 3, s: 1 + h * 3 });
-      else if (t === T.ROAD && (h > 0.997 || (h > 0.9 && [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1]].some(([dx, dy]) => at(x + dx, y + dy) === T.CAR)))) add('cone', x * TILE + 16, y * TILE + 16); // 고깔은 사고 난 차 둘레에
+      else if (t === T.ROAD && (x % B < RW + 2 || x % B >= B - 2) && (y % B < RW + 2 || y % B >= B - 2) ? false : t === T.ROAD && (h > 0.997 || (h > 0.9 && [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1]].some(([dx, dy]) => at(x + dx, y + dy) === T.CAR)))) add('cone', x * TILE + 16, y * TILE + 16); // 고깔은 사고 난 차 둘레에
     }
     // 버스: 도로 한 차선 위 5칸 (v1.21 실제 스케일: 3칸 → 5칸 ≈ 8m · 막힌 칸으로 만들어 엄폐물이 됨)
     for (let n = 0, tries = 0; n < (World.def && World.def.factory ? 2 : 12) && tries < 600; tries++) { // v2.0.57 공단은 시내버스 거의 없음
@@ -72,12 +72,14 @@ const City = {
       add('bus', (Math.min(...xs) + fx + 1) / 2 * TILE, (Math.min(...ys) + fy + 1) / 2 * TILE, { vertical: vert, front: fx + fy, color: rng() < 0.6 ? 0 : 1, burnt: rng() < 0.3 });
       n++;
     }
+    const xwalk = (x, y) => { const lx = x % B, ly = y % B; return (lx < RW || ly < RW) && ((lx < RW && (ly < RW + 2 || ly >= B - 2)) || (ly < RW && (lx < RW + 2 || lx >= B - 2))); }; // 교차로 · 횡단보도 둘레
     // v1.21 승용차·경찰차: 폐차 칸을 차선 방향으로 2칸(≈3.4m)으로 늘려 소품으로 그림
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       const i = y * W + x;
       if (T_[i] !== T.CAR || this.carSkip.has(i)) continue;
+      if (xwalk(x, y)) { T_[i] = T.ROAD; continue; } // v2.0.59 교차로 · 횡단보도 위 폐차 없음 (차는 차선 가운데로만)
       const RVb = World.river && y >= World.river.r0 - 3 && y <= World.river.r1 + 3, vert = RVb || x % B < RW, nx = vert ? x : x + 1, ny = vert ? y + 1 : y, cells = [[x, y]];
-      if (at(nx, ny) === T.ROAD && !near(nx, ny)) { T_[ny * W + nx] = T.CAR; cells.push([nx, ny]); }
+      if (at(nx, ny) === T.ROAD && !near(nx, ny) && !xwalk(nx, ny)) { T_[ny * W + nx] = T.CAR; cells.push([nx, ny]); }
       for (const [cx, cy] of cells) this.carSkip.add(cy * W + cx);
       const h = hash2(x * 5 + 3, y * 9 + 1), zone = World.zoneIndex(x * TILE, y * TILE), [lx, ly] = cells[cells.length - 1];
       add('car', (x + lx + 1) / 2 * TILE, (y + ly + 1) / 2 * TILE, { vertical: vert, front: lx + ly, len: cells.length, h, police: h < 0.12 && zone >= 1, burnt: isBurningCar(x, y), tx: x, ty: y, cells });
@@ -127,6 +129,7 @@ const City = {
     // 간판: 길가 건물의 남쪽·동쪽 벽 (화면에 보이는 면)
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (at(x, y) !== T.BUILDING || World.height[y * W + x] < 70) continue;
+      if (World.def && (World.def.style === 'base' || (World.def.style === 'complex' && World.height[y * W + x] > FLOOR_H * 3))) continue; // v2.0.59 군 부지 · 아파트에는 가게 간판 없음
       const h = hash2(x * 13 + 1, y * 17 + 3), zone = Math.max(1, World.zoneIndex(x * TILE, y * TILE));
       const sOpen = at(x, y + 1) === T.WALK || at(x, y + 1) === T.ROAD, eOpen = at(x + 1, y) === T.WALK || at(x + 1, y) === T.ROAD;
       if ((!sOpen && !eOpen) || h > 0.2) continue;
@@ -137,6 +140,7 @@ const City = {
     // v1.56 현수막(1층 위 가로 천) · 전단지(눈높이 종이 몇 장) — 길가 벽, 간판과 겹치지 않는 자리
     if (World.map !== 'camp') for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (at(x, y) !== T.BUILDING || World.height[y * W + x] < 44 || this.signs.has(y * W + x)) continue;
+      if (World.def && (World.def.style === 'base' || (World.def.style === 'complex' && World.height[y * W + x] > FLOOR_H * 3))) continue;
       const h = hash2(x * 19 + 5, y * 23 + 7), zone = Math.max(1, World.zoneIndex(x * TILE, y * TILE));
       const sOpen = at(x, y + 1) === T.WALK, eOpen = at(x + 1, y) === T.WALK; if (!sOpen && !eOpen) continue;
       const face = sOpen && (!eOpen || h < 0.5) ? 's' : 'e';
