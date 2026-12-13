@@ -474,6 +474,19 @@ const World = {
       if (this.tiles[cy * W + cx] !== T.FLOOR || Math.hypot(cx - door[0][0], cy - door[0][1]) < 4 || crates.some(c => Math.abs(c.tx - cx) + Math.abs(c.ty - cy) < 3)) continue;
       crates.push({ tx: cx, ty: cy, x: cx * TILE + 16, y: cy * TILE + 16, openT: -1e9 });
     }
+    // v2.0.77 칸막이로 나뉜 방마다 보급 상자 하나 (문에서 먼 방일수록 보상) — 빈 방 없애기
+    { const seenR = new Set(), q0 = door[0];
+      const fl = (x, y) => this.bid[y * W + x] === id && this.tiles[y * W + x] === T.FLOOR;
+      for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) {
+        if (!fl(x, y) || seenR.has(y * W + x)) continue;
+        const comp = [], st = [[x, y]]; seenR.add(y * W + x);
+        while (st.length) { const [cx, cy] = st.pop(); comp.push([cx, cy]); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + ax, ny = cy + ay, k = ny * W + nx; if (fl(nx, ny) && !seenR.has(k)) { seenR.add(k); st.push([nx, ny]); } } }
+        if (comp.length < 6 || comp.some(([cx, cy]) => crates.some(c => c.tx === cx && c.ty === cy)) || crates.some(c => comp.some(([cx, cy]) => Math.abs(c.tx - cx) + Math.abs(c.ty - cy) < 3))) continue;
+        const far = comp.filter(([cx, cy]) => Math.hypot(cx - q0[0], cy - q0[1]) >= 4 && !this.part.has(cy * W + cx));
+        if (!far.length) continue;
+        const [cx, cy] = far[Math.floor(rng() * far.length)];
+        crates.push({ tx: cx, ty: cy, x: cx * TILE + 16, y: cy * TILE + 16, openT: -1e9 });
+      } }
     this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style,
       doorX: (door[0][0] + door[1][0] + 1) / 2 * TILE, doorY: (door[0][1] + door[1][1] + 1) / 2 * TILE, spawnT: -1e9,
       cx: (x0 + x1 + 1) / 2 * TILE, cy: (y0 + y1 + 1) / 2 * TILE });
@@ -481,6 +494,13 @@ const World = {
   placeProps(id, x0, y0, x1, y1, door, style, rng, roofH) {
     const W = this.W, S = SHOP_STYLES[style], runs = [];
     const nearDoor = (x, y) => door.some(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) <= 2);
+    // v2.0.77 칸막이 문(트인 자리)과 그 앞뒤 칸에는 소품을 안 놓음 — 가구가 방 입구를 막던 것
+    const isPart = (x, y) => this.part.has(y * W + x), clear = new Set();
+    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) {
+      if (this.tiles[y * W + x] !== T.FLOOR) continue;
+      if (isPart(x - 1, y) && isPart(x + 1, y)) { clear.add(y * W + x); clear.add((y - 1) * W + x); clear.add((y + 1) * W + x); }
+      if (isPart(x, y - 1) && isPart(x, y + 1)) { clear.add(y * W + x); clear.add(y * W + x - 1); clear.add(y * W + x + 1); }
+    }
     if (style === 'shelf') for (let y = y0 + 2; y < y1 - 1; y += 3) for (let x = x0 + 2; x < x1 - 2; x += 4) runs.push([[x, y], [x + 1, y], [x + 2, y]]);
     if (style === 'table') for (let y = y0 + 2; y < y1 - 1; y += 3) for (let x = x0 + 2; x < x1 - 1; x += 3) runs.push([[x, y]]);
     if (style === 'desk') for (let y = y0 + 2; y < y1 - 1; y += 2) for (let x = x0 + 2; x < x1 - 2; x += 4) runs.push([[x, y], [x + 1, y]]);
@@ -510,7 +530,7 @@ const World = {
       const run = runs[ri], isCounter = runs.counterAt !== undefined && ri >= runs.counterAt && ri < runs.counterAt + 4;
       if (isCounter && counterDone) continue;
       if (!isCounter && rng() < 0.15) continue; // 조금씩 비워 폐허 느낌
-      if (!run.every(([x, y]) => this.tiles[y * W + x] === T.FLOOR && this.bid[y * W + x] === id && !nearDoor(x, y))) continue;
+      if (!run.every(([x, y]) => this.tiles[y * W + x] === T.FLOOR && this.bid[y * W + x] === id && !nearDoor(x, y) && !clear.has(y * W + x))) continue;
       for (const [x, y] of run) { this.tiles[y * W + x] = T.PROP; this.height[y * W + x] = S.h; }
       if (!connected()) for (const [x, y] of run) { this.tiles[y * W + x] = T.FLOOR; this.height[y * W + x] = roofH; }
       else if (isCounter) counterDone = true;
