@@ -1284,7 +1284,7 @@ function makeTester() {
   const P = newPlayer('테스터'), L = 40;
   P.level = L; P.exp = 0; P.credits = 999999; P.statPoints = 0; P.sp = L; P.mapV = 4;
   P.stats = { str: 5 + 29, dex: 5 + 29, vit: 5 + 29, agi: 5 + 30 }; // 레벨마다 3점 = 117점을 고르게
-  P.quest = { ch: CHAPTERS.length, step: 0, active: false, progress: 0 }; // 이야기 끝 (모든 지역 열림)
+  P.quest = { ch: V3_OPEN ? 7 : CHAPTERS.length, step: 0, active: false, progress: 0 }; // 이야기 끝 (모든 지역 열림) · v2.0.42 인천 편이 열려 있으면 8장 직전(서울 편 끝)에서 시작
   P.labKills = 1; P.towerKills = 1; P.hellOpen = 1; P.god = true; P.tips = Object.keys(TIPS); P.hints = [];
   const w = (k, r) => { const it = makeWeapon(k, L, r); return it; };
   P.equip = { w1: w('rifle', 4), w2: w('shotgun', 4), armor: makeArmor('bsuit', L, 4), helmet: makeHelmet('bvisor', L, 4), belt: makeBelt(2) };

@@ -48,3 +48,4 @@ npm run dist         # (관리자 PowerShell) desktop\dist\win-unpacked 에 exe 
 - `run-game.bat` : 더블클릭 → 처음엔 패키지 설치 후 게임 창 실행 (Electron 설치 오류도 자동 복구)
 - `update.bat` : 더블클릭 → 최신 코드 받기 (끝나면 run-game.bat 실행)
 - `build-exe.bat` : **오른쪽 클릭 → 관리자 권한으로 실행** → `desktop\dist\win-unpacked` 에 exe 생성 (그 안의 exe 는 더블클릭만으로 실행됨)
+- `run-game-test.bat` : **테스트판** 실행 (만렙 테스트 계정 버튼 · 인천 편 열림 · 저장은 진짜와 따로)

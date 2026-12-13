@@ -3,6 +3,8 @@ const { app, BrowserWindow, protocol, net, ipcMain, Menu, shell } = require('ele
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const APP = path.join(__dirname, 'app');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
+const TEST = process.argv.includes('--test'); // 테스트판: 저장 · 세이브를 따로 쓰고, 주소 끝에 ?test&v3 (만렙 테스트 계정 · 인천 편 열림)
+if (TEST) app.setPath('userData', app.getPath('userData') + '-test');
 if (!app.requestSingleInstanceLock()) app.quit();
 
 const saveFile = () => path.join(app.getPath('userData'), 'saves.json');
@@ -14,9 +16,9 @@ ipcMain.on('app:quit', () => app.quit());
 
 function createWindow() {
   Menu.setApplicationMenu(null);
-  const win = new BrowserWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 540, backgroundColor: '#0b0c0e', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, title: 'City of Ruins - Extraction',
+  const win = new BrowserWindow({ width: 1280, height: 720, minWidth: 960, minHeight: 540, backgroundColor: '#0b0c0e', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, title: TEST ? 'City of Ruins - TEST BUILD' : 'City of Ruins - Extraction',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false } });
-  win.loadURL('app://game/index.html');
+  win.loadURL('app://game/index.html' + (TEST ? '?test&v3' : ''));
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); // 링크는 기본 브라우저로
 }

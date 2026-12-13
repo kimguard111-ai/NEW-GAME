@@ -10,7 +10,8 @@
   "scripts": {
     "prep": "node prep.js",
     "start": "node prep.js && electron .",
-    "dist": "node prep.js && electron-builder --win --x64 --dir"
+    "dist": "node prep.js && electron-builder --win --x64 --dir",
+    "start:test": "node prep.js && electron . --test"
   },
   "devDependencies": {
     "electron": "^33.0.0",
