@@ -43,3 +43,8 @@ npm run dist         # (관리자 PowerShell) desktop\dist\win-unpacked 에 exe 
   (원인: 아주 최신 Node.js 와 압축 해제 도구가 안 맞음. Node.js 22 LTS 를 쓰면 보통 생기지 않음)
 - `npm run dist` 가 `Cannot create symbolic link` 로 실패하면 **관리자 권한 PowerShell** 로 실행 (또는 윈도우 설정 → 개발자 모드 켜기)
 - 앱 서명 키 파일(`*.keystore`, `*.jks`, `signing-key-info.txt`)은 저장소에 올리지 않음 → 코드 폴더 밖(`C:\Dev\keys`)에 따로 보관
+
+## 더블클릭으로 실행 (PowerShell 없이)
+- `run-game.bat` : 더블클릭 → 처음엔 패키지 설치 후 게임 창 실행 (Electron 설치 오류도 자동 복구)
+- `update.bat` : 더블클릭 → 최신 코드 받기 (끝나면 run-game.bat 실행)
+- `build-exe.bat` : **오른쪽 클릭 → 관리자 권한으로 실행** → `desktop\dist\win-unpacked` 에 exe 생성 (그 안의 exe 는 더블클릭만으로 실행됨)
