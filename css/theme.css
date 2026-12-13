@@ -880,3 +880,7 @@ body, #quest-tracker, .panel, .overlay, #toast, #tip, #sms, .modal, .muted, .mc-
 #reload-gauge .rg-fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: #e8e4d8; }
 #reload-gauge span { position: absolute; inset: 0; text-align: center; font: 10px/14px 'Typer', monospace; color: #fff; mix-blend-mode: difference; }
 #hud-credits .cr { display: inline-flex; align-items: center; gap: 3px; } #hud-credits .cr .ico { width: 14px; height: 14px; }
+
+/* v2.0.71 출격 지도: PART 탭 */
+.ptabs { margin: 6px 0 4px; }
+.ptabs .jtab { letter-spacing: 1px; }

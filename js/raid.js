@@ -50,13 +50,18 @@ const Raid = {
       + `<div class="sum-head">다른 도시 <span class="muted">새 도시가 열리면 여기에 도전이 하나씩 생겨</span></div><div class="map-grid dun chal">${soon('??? 도전', '인천 편에서 공개')}${soon('??? 도전', '부산 편에서 공개')}</div>`;
     else { const fe = norm.includes(rec) && this.unlocked(rec) ? rec : null; // v2.0.5 지금 갈 곳 추천 1개를 위에 크게 + 나머지 6개를 3×2 (지역 7곳 = 이야기 7장 — 지울 수 없어 배치로 맞춤)
       const rest = norm.filter(id => id !== fe);
-      if (V3_OPEN) h += (fe ? `<div class="map-grid one">${card(fe, true)}</div>` : '') + PARTS.map(P => { const ids = rest.filter(id => partOfMap(id) === P.n); return ids.length ? `<div class="sum-head part-sum">${partLabel(P.n)}</div><div class="map-grid">${ids.map(id => card(id)).join('')}</div>` : ''; }).join(''); // v2.0.49 인천 편이 열리면 파트별로
+      if (V3_OPEN) { // v2.0.71 PART 1 · PART 2 를 탭으로 (한 번에 한 파트만 보임 · 기본은 추천 지역이 있는 파트)
+        const pt = this.partTab || partOfMap(rec), ids = rest.filter(id => partOfMap(id) === pt), fe2 = fe && partOfMap(fe) === pt ? fe : null;
+        h += `<div class="jtabs ptabs">${PARTS.map(P => `<button class="jtab${pt === P.n ? ' on' : ''}" data-ptab="${P.n}">${partLabel(P.n)}</button>`).join('')}</div>`
+          + (fe2 ? `<div class="map-grid one">${card(fe2, true)}</div>` : '') + `<div class="map-grid">${ids.map(id => card(id)).join('')}</div>`;
+      }
       else h += (fe ? `<div class="map-grid one">${card(fe, true)}</div>` : '') + `<div class="map-grid">${rest.map(id => card(id)).join('')}</div>`; }
     btns.push(['닫기', () => UI.close('dialog')]);
     UI.dialog('작전 장교 윤씨', h, btns); $('panel-dialog').classList.add('mapdlg');
     $('dialog-text').querySelectorAll('[data-map]').forEach(r => { r.onclick = () => { UI.close('dialog'); FirstRun.rules(() => this.deploy(r.dataset.map)); }; }); // v1.22 맵 이름을 눌러 바로 출격
     if (TAB === 'ops') p.opSeen = opList.slice(); // 작전 탭을 열면 새 작전 표시 끔
     Ops.bind($('dialog-text'));
+    $('dialog-text').querySelectorAll('[data-ptab]').forEach(b => { b.onclick = () => { this.partTab = +b.dataset.ptab; this.openMap(); }; });
     $('dialog-text').querySelectorAll('[data-mtab]').forEach(b => { b.onclick = () => { this.mapTab = b.dataset.mtab; this.openMap(); }; });
     $('dialog-text').querySelectorAll('[data-diff]').forEach(b => { b.onclick = ev => { ev.stopPropagation(); UI.close('dialog'); FirstRun.rules(() => this.deploy(b.closest('[data-map]').dataset.map, +b.dataset.diff)); }; }); // v1.66 난이도 골라 출격
     this.fitMap();
