@@ -1659,6 +1659,46 @@ Match the art style of the attached concept images. Create ONE image with a 3 by
 Match the art style of the attached concept images. Create ONE image with 3 separate square flat rooftop textures side by side for a ruined industrial harbor area, each a solid filled SQUARE seen from DIRECTLY ABOVE (top-down orthographic, no perspective), placed in its own equal cell with wide empty space between them. Each texture must tile seamlessly: the left edge matches the right edge and the top edge matches the bottom edge, no border, no frame. From left to right: 1) a rusted corrugated steel factory roof with patched sheets, bolts and a few holes; 2) a flat grey concrete industrial roof with rusted pipes, small vents and green chemical streaks; 3) a corrugated blue-and-green tin market roof, faded and patched, with a few weighted stones. Evenly lit, no shadows, no objects, no people. Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background in the gaps. No text, no letters, no numbers, no logos, no border. Do not use pink or magenta inside the textures.
 ```
 
+## 62. 차이나타운 그림 4장 (랜드마크 · 소품 · 외벽 · 바닥/옥상) · v3.0 · 61절과 같은 방식
+📎 **첨부**: ① `art_raw/done/incheon/concept_chinatown.png` ② 기존 같은 종류 그림 한 장 (소품 = `assets/props_jongno.png` · 외벽 = `assets/tex_dist2.png` · 바닥 = `assets/tex_street.png`)
+결과는 `art_raw/new/` 에 파일 이름대로 올려 주세요. 지금 차이나타운은 **종로 한옥 그림을 빌려 쓰는 중**이라, 이 그림이 오면 전용으로 바뀝니다. 📐 **전부 16:9** (랜드마크 59-2 는 1:1)
+| 장 | 파일 이름 | 내용 |
+|---|---|---|
+| 59-2 ★ | `landmark_paifang.png` | 패루 (59절 프롬프트 그대로 · 1:1) |
+| 62-1 ★ | `props_chinatown.png` | 지역 소품 9종 (3×3) |
+| 62-2 ★ | `tex_dist11.png` | 건물 외벽 3종 (세로 3:5 패널) |
+| 62-3 | `tex_ground_chinatown.png` | 바닥 3종 (정사각형) |
+
+### 62-1 ★ · 차이나타운 소품 9종 · `props_chinatown.png`
+```
+Match the art style of the attached concept images. Create ONE image with a 3 by 3 grid of 9 separate street objects from a ruined old Chinatown quarter of a port city, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), objects seen from the front-left so they read clearly. In order, left to right, top to bottom: a tall stack of bamboo dumpling steamer baskets on a wooden stand; a rusty cast-iron wok on a brick coal stove with a chimney pipe; a pair of faded red paper lanterns on a short wooden pole with a tangled string; a stone guardian lion statue on a square base, mossy and cracked; a wooden handcart loaded with rotten cabbages and cloth bundles; a large clay jar (kimchi-style fermentation pot) with a broken lid beside two smaller jars; a blank red-and-gold wooden shop signboard on a stand with a hanging faded cloth banner (no writing); a small incense burner shrine with candles and offering bowls; a delivery scooter with a rusted food box on the back. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors with red and warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no logos or brand marks.
+```
+
+### 62-2 ★ · 차이나타운 외벽 3종 · `tex_dist11.png`
+```
+Match the art style of the attached concept images. Create ONE wide 16:9 image containing exactly 3 separate TALL flat building wall texture panels side by side, each panel a tall rectangle with width to height ratio 3:5 that fills the full image height, separated by thin vertical solid #FF00FF magenta stripes. Each panel is a FLAT FRONT ORTHOGRAPHIC view (no perspective, no isometric angle, no depth) of exactly ONE storey and ONE narrow window bay of a building wall, designed to repeat seamlessly: the left edge matches the right edge and the top edge matches the bottom edge, no border, no frame, no outline. The single window sits in the middle with plenty of wall around it. From left to right: 1) a faded dark-red painted wooden shopfront with green-and-gold carved lattice window panels and a small EMPTY blank signboard above; 2) a weathered grey brick wall with a round moon-shaped window in a green frame, rust stains, moss and a hanging dead paper lantern; 3) a cracked beige plaster wall with a red-framed arched window, peeling paint exposing brick, and a faded bamboo awning above. Evenly lit, no cast shadows, no sky, no people. Detailed dark pixel art, desaturated colors with warm orange highlights. No text, no letters, no numbers, no logos. Do not use pink or magenta inside the panels.
+```
+
+### 62-3 · 차이나타운 바닥 3종 · `tex_ground_chinatown.png`
+```
+Match the art style of the attached concept images. Create ONE image with a 3 by 1 row of 3 separate SQUARE ground texture panels for a ruined old Chinatown alley, each seen from DIRECTLY ABOVE (top-down, orthographic, no perspective, no shadows of objects), placed in its own equal cell with thin magenta gaps. Each panel fills its cell edge to edge and tiles SEAMLESSLY on all four sides. In order, left to right: 1) cracked dark asphalt of a narrow alley with faded patches, puddles and scattered paper confetti; 2) old grey stone paving slabs of a Chinese-style street, mossy in the joints, a few red-painted slabs worn away; 3) damp dark cobblestone with scattered rotten vegetable leaves, small puddles and dropped red paper scraps. Evenly lit, low contrast so characters stand out on top. Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background in the gaps. No text, no letters, no numbers, no logos, no border. Do not use pink or magenta inside the panels.
+```
+
+## 63. 서울 1장 · 명동 다시 살리기 — 인천 편 수준으로 (제안) · 아트 4장
+인천 편 그림이 서울 초반(명동)보다 훨씬 풍부해져서, 처음 만나는 지역이 가장 밋밋해 보일 수 있습니다. **같은 순서(콘셉트 → 랜드마크/소품 → 질감)** 로 명동을 인천 편과 같은 수준으로 다시 그리는 제안입니다. 그림이 오면 지금 그림은 그대로 두고 새 그림으로 바꿔 끼웁니다 (키 이름 그대로 교체 · 코드 변경 없음). 📐 16:9 · 📎 `concept_namdong.png`(그림체 기준) + 기존 명동 그림 한 장
+| 장 | 파일 이름 | 내용 |
+|---|---|---|
+| 63-1 ★ | `concept_myeongdong.png` | 명동 분위기 기준 그림 (이게 먼저 · 이후 모든 명동 프롬프트에 첨부) |
+| 63-2 | `props_myeongdong2.png` | 명동 거리 소품 9종 (3×3) |
+| 63-3 | `tex_dist1.png` 다시 | 명동 외벽 3종 (26-1 프롬프트를 새 콘셉트에 맞춰) |
+| 63-4 | `cathedral.png` 다시 | 언덕 위 성당 랜드마크 (8-1 프롬프트를 새 콘셉트에 맞춰) |
+
+### 63-1 ★ · 명동 콘셉트 · `concept_myeongdong.png`
+```
+Match the art style of the attached concept image (the Namdong industrial scene). Create ONE wide isometric 3/4 top-down concept scene (camera about 35 degrees above, like a strategy game view) of a ruined Myeongdong shopping district in Seoul 20 years after a collapse: narrow crowded shopping streets with leaning multi-storey shop buildings covered in empty blank neon sign frames and faded banners, fallen street-food stalls with cracked umbrellas, tangled overhead cables, abandoned luggage and trolley bags, a few rusted cars, red-brick sidewalks, a ruined hilltop cathedral with broken gothic windows visible beyond the roofs, scattered survivors' barricades made from signboards, warm orange glow from a few burning barrels, cherry-tree branches overgrown over the street. All signboards are blank with no writing. Detailed dark pixel art, desaturated colors with warm orange highlights, moody dusk lighting. No text, no numbers, no logos or brand marks, no characters in the foreground, no border.
+```
+(63-2~4 프롬프트는 63-1 콘셉트가 오면 그 그림에 맞춰 제가 다시 써 드립니다.)
+
 ## 결과가 이상할 때
 
 | 증상 | 해결 |

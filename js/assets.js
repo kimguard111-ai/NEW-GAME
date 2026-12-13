@@ -518,6 +518,7 @@ if (typeof V3_OPEN !== 'undefined' && V3_OPEN) {
     r_nd_rust: { file: 'tex_roof_namdong.png', rect: [0, 0, 330, 330] }, r_nd_concrete: { file: 'tex_roof_namdong.png', rect: [350, 0, 330, 330] }, r_nd_tin: { file: 'tex_roof_namdong.png', rect: [700, 0, 330, 330] }, // 61-3 옥상
   });
   ART.texZones[10] = ['f_brick', 'f_brick2', 'f_office2', 'f_burnt', 'd10_factory', 'd10_factory', 'd10_chem', 'd10_chem', 'd10_market', 'd10_market']; // 그림이 오면 d10_ 이 대부분 · 없으면 앞의 기존 벽
+  ART.texZones[11] = ['d2_hanok', 'd2_hanok', 'd2_tile60', 'f_brick', 'f_brick2', 'f_tile', 'f_villa', 'f_signframe']; // 차이나타운 임시 외벽 (종로 한옥 · 타일 상가) — 전용 그림(d11_)이 오면 교체
   ART.groundZone = { 10: { road: 'gr_nd_asphalt', walk: 'gr_nd_yard', rubble: 'gr_nd_mud' } }; // render.js groundTex
   ART.roofZone = { 10: ['r_nd_rust', 'r_nd_concrete', 'r_nd_tin'] }; // render.js 옥상
 }

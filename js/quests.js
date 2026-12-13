@@ -106,6 +106,7 @@ const CHAPTERS = [
 if (!V2_OPEN) CHAPTERS.length = 6; // v2.0 잠금 (7장)
 // v3.0 인천 편 8장 (V3_OPEN 일 때만 · 서울 편 끝 = quest.ch 7 → 이 장이 이어서 열림)
 if (V3_OPEN) {
+  ELITES.cook = { name: '주방장 「철솥」', base: 'brute', art: 'butcher', level: 48, at: 'paifang', hpMul: 20, dmgMul: 1.4, scale: 1.5, speedMul: 1.0, patterns: ['dash', 'glutton', 'quake', 'glutton'] }; // 9장 보스 · 그림은 도살자(butcher)를 빌림 (전용 그림이 오면 교체)
   ELITES.sludge = { name: '폐수 군주', base: 'brute', art: 'sumun', level: 44, at: 'soraebridge', hpMul: 18, dmgMul: 1.4, scale: 1.8, speedMul: 1.0, patterns: ['quake', 'dash', 'glutton', 'brood'] }; // 그림은 수문장을 빌림 (인천 편 보스 그림이 오면 교체)
   CHAPTERS.push({ title: '제8장 · 서쪽으로 가는 길', minLevel: 40,
     intro: '펌프장 통신기에 잡힌 신호, 서쪽이라 했지. 한강을 건너 인천 남동공단으로 가 보게. 공장들이 20년째 오염수를 뿜고 있어서 웅덩이가 널렸네 — 방독면이 없으면 피해서 걷게. 블랙선 잔당이 공장에서 부품을 빼돌린다는 소문도 있어.',
@@ -119,6 +120,21 @@ if (V3_OPEN) {
         reward: { exp: 70000, credits: 10000 } },
       { type: 'hunt', elite: 'sludge', text: '철교 아래 오염수를 뒤집어쓴 「폐수 군주」를 처치하라.',
         reward: { exp: 200000, credits: 55000 } },
+    ] });
+  CHAPTERS.push({ title: '제9장 · 붉은 등불 골목', minLevel: 44,
+    intro: '항구 앞 오래된 골목에 사람이 살고 있다더군. 차이나타운이야. 상인들이 배를 내줄 수 있다는데, 그러려면 먼저 그들의 부탁부터 들어줘야 해. 식량과 약품이 바닥났다네. 골목이 좁아서 근접전이 많을 거야 — 산탄총이 쓸 만하겠지.',
+    outro: '주방장이 쓰러지자 골목에 불이 다시 켜졌네. 상인들이 약속대로 항구의 배 위치를 알려 줬어. 다음은 인천항 부두야 — 크레인이 서 있는 곳이지.',
+    steps: [
+      { type: 'kill', target: 'zombie', count: 18, text: '차이나타운 골목의 감염자를 처치하라.',
+        reward: { exp: 300000, credits: 20000 } },
+      { type: 'collect', from: 'zombie', zone: 11, item: '골목 상점의 식량', count: 8, chance: 0.35, text: '골목을 헤매는 감염자(옛 상인 · 요리사)에게서 식량을 되찾아라.',
+        reward: { exp: 330000, credits: 22000 } },
+      { type: 'collect', from: 'raider', zone: 11, item: '약탈당한 약품', count: 5, chance: 0.4, text: '골목을 점령한 약탈자에게서 약품을 되찾아라.',
+        reward: { exp: 350000, credits: 24000 } },
+      { type: 'reach', landmark: 'paifang', text: '생존자 공동체가 지키는 골목 한가운데, 패루로 가라.',
+        reward: { exp: 280000, credits: 18000 } },
+      { type: 'hunt', elite: 'cook', text: '골목의 주방을 차지한 「주방장 철솥」을 처치하라.',
+        reward: { exp: 800000, credits: 90000 } },
     ] });
 }
 

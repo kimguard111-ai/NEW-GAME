@@ -56,7 +56,7 @@ const World = {
         for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) {
           set(ox + x, oy + y, (x < RW || y < RW) ? T.ROAD : T.WALK);
         }
-        const kind = rng();
+        const kind = def.dense ? 0.3 + rng() * 0.7 : rng(); // v3.0 촘촘한 지역(차이나타운): 공원 · 주차장 · 붕괴 터를 줄이고 건물 위주
         const shade = rng();
         if (lmRect && ox + L1 >= lmRect.x0 && ox + L0 <= lmRect.x1 && oy + L1 >= lmRect.y0 && oy + L0 <= lmRect.y1) { // 랜드마크 광장: 보도 바닥 + 가장자리에 띄엄띄엄 엄폐물(버려진 차)
           for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const tx = ox + x, ty = oy + y, edge = tx < lmRect.x0 + 2 || tx > lmRect.x1 - 2 || ty < lmRect.y0 + 2 || ty > lmRect.y1 - 2; set(tx, ty, edge && rng() < 0.05 ? T.CAR : T.WALK); }
@@ -66,7 +66,7 @@ const World = {
         const bz = def.zone;
         const fillB = (x0, y0, x1, y1, s) => {
           const tall = def.tall ? rng() < def.tall[0] : (bz === 2 || bz === 3) && rng() < 0.3; // v1.6 강남: 유리 고층 빌딩 숲
-          const h = FLOOR_H * (tall ? (def.tall ? def.tall[1] + Math.floor(rng() * def.tall[2]) : 6 + Math.floor(rng() * 4)) : 3 + Math.floor(rng() * 4)); // v1.21 층이 높아진 만큼 고층 층수 ↓ (8~12 → 6~9)
+          const h = def.lowrise ? FLOOR_H * (def.lowrise[0] + Math.floor(rng() * def.lowrise[1])) : FLOOR_H * (tall ? (def.tall ? def.tall[1] + Math.floor(rng() * def.tall[2]) : 6 + Math.floor(rng() * 4)) : 3 + Math.floor(rng() * 4)); // v1.21 층이 높아진 만큼 고층 층수 ↓ (8~12 → 6~9)
           for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
             set(ox + x, oy + y, T.BUILDING);
             if (ox + x < W && oy + y < H) { this.shade[(oy + y) * W + ox + x] = s; this.height[(oy + y) * W + ox + x] = h; }

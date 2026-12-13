@@ -569,6 +569,7 @@ function drawDongNo(tx, ty, ht, ez, h) {
 function roofKind(tx, ty, ht, glass, v) {
   if (glass || World.map === 'camp' || ht > FLOOR_H * 5) return null;
   if (v === 'd2_hanok') return 'giwa';
+  if (World.def && World.def.roof) return World.def.roof; // v3.0 지역 전용 옥상 (차이나타운 기와)
   const r = hash2(Math.round(ht), Math.round(World.shade[ty * World.W + tx] * 1000));
   return r < 0.45 ? 'green' : ht <= FLOOR_H * 3 && r > 0.82 ? 'tin' : null;
 }
