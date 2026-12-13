@@ -1078,7 +1078,7 @@ function facadeVariant(tx, ty, glass, ht = 0) {
 }
 // v1.31.1 1층 상가 그림: 칸·면마다 다른 가게 (가게가 줄지어 있는 거리처럼). 유리 고층은 1층도 유리
 function groundVariant(tx, ty, f, v) {
-  if (v.startsWith('f_glass')) return null;
+  if (v.startsWith('f_glass') || (World.def && World.def.factory)) return null; // v2.0.57 공장은 1층 상가 없음
   if (!TexCache.gList || G.time - TexCache.gT > 2) { TexCache.gT = G.time; TexCache.gList = (ART.groundSet || ['f_shop']).filter(k => ART.tex[k] && ART.tex[k].ready); } // 2초마다만 다시 거름
   const list = TexCache.gList;
   if (!list.length) return null;

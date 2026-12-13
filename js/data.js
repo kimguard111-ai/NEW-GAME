@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.0.56' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.0.57' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -381,7 +381,7 @@ const MAPS = {
 };
 // v3.0 인천 편 맵 (V3_OPEN 일 때만 생김 · 꺼져 있으면 MAPS · 출격 지도 · 세이브 모두 그대로)
 if (V3_OPEN) { // 안쪽(서쪽) 공단 = 오염 웅덩이 · 바깥(동쪽) 포구 = 갯벌 (느려짐) · 가운데 소래철교
-  MAPS.namdong = { name: '남동공단 · 소래포구', zone: 10, size: 120, seed: 2010, landmark: 'soraebridge', minLv: 40, needSeoul: true, lock: 'PART 1 · 서울을 끝내고 Lv40부터', short: '인천 편 · 오염된 공단과 포구', zones3: [['toxic', 14, 0.04, 0.52, [42, 78]], ['mud', 12, 0.56, 0.96, [60, 110]]] };
+  MAPS.namdong = { name: '남동공단 · 소래포구', zone: 10, size: 120, seed: 2010, landmark: 'soraebridge', minLv: 40, needSeoul: true, lock: 'PART 1 · 서울을 끝내고 Lv40부터', short: '인천 편 · 오염된 공단과 포구', factory: true, creek: true, zones3: [['toxic', 14, 0.04, 0.52, [42, 78]], ['mud', 12, 0.56, 0.96, [60, 110]]] };
 }
 // v3.0 차이나타운: 작고 촘촘한 낮은 건물(dense · lowrise) · 기와 옥상(roof) · 좁은 골목 — 서울 종로의 한옥 그림을 임시로 빌림 (전용 그림이 오면 교체)
 if (V3_OPEN) MAPS.chinatown = { name: '인천 차이나타운', zone: 11, size: 80, seed: 2111, landmark: 'paifang', minLv: 44, needCh: 8, lock: '제8장을 끝내고 Lv44부터', dense: true, lowrise: [2, 2], roof: 'giwa', short: '인천 편 · 붉은 등불 골목 · 낮고 촘촘한 근접전' };

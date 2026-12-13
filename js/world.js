@@ -73,7 +73,23 @@ const World = {
           }
         };
         // v1.49.10 건물 블록 ↓ · 트인 블록 ↑ (공원 10→14% · 광장 주차장 새로 13% · 무너진 터 14→12% · 큰 건물 한 덩어리·상가 44→34%) — 빽빽해서 시야가 막히던 것
-        if (kind < 0.14) {
+        if (def.factory) { // v2.0.57 공장 부지: 낮고 넓은 공장동 · 창고 + 하역장 · 야적장 · 사일로(탱크) 블록
+          const fillF = (x0, y0, x1, y1, s, floors) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { set(ox + x, oy + y, T.BUILDING); if (ox + x < W && oy + y < H) { this.shade[(oy + y) * W + ox + x] = s; this.height[(oy + y) * W + ox + x] = FLOOR_H * floors; } } };
+          if (kind < 0.42) { // 대형 공장동 (한 덩어리 · 가장자리 한 칸은 하역 통로)
+            fillF(L0, L0, L1 - 1, L1 - 1, shade, 2 + Math.floor(rng() * 2));
+          } else if (kind < 0.64) { // 긴 창고 두 동 + 가운데 하역장
+            if (rng() < 0.5) { fillF(L0, L0, L1, L0 + 3, shade, 2); fillF(L0, L1 - 3, L1, L1, rng(), 2); }
+            else { fillF(L0, L0, L0 + 3, L1, shade, 2); fillF(L1 - 3, L0, L1, L1, rng(), 2); }
+          } else if (kind < 0.8) { // 야적장 · 주차장: 줄지어 선 트레일러 · 컨테이너(차 칸)
+            this.lots.add(by * 1000 + bx);
+            for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, (x - L0) % 3 === 1 && (y - L0) % 4 !== 3 && rng() < 0.6 ? T.CAR : T.WALK);
+          } else if (kind < 0.92) { // 사일로 · 저장 탱크 단지: 2×2 높은 건물이 격자로
+            for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.WALK);
+            for (const [sx0, sy0] of [[L0 + 1, L0 + 1], [L0 + 6, L0 + 1], [L0 + 1, L0 + 6], [L0 + 6, L0 + 6]]) if (rng() < 0.8) fillF(sx0, sy0, sx0 + 2, sy0 + 2, rng(), 5 + Math.floor(rng() * 2));
+          } else { // 폐수 처리장 · 폐허 터
+            for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const edge = x === L0 || x === L1 || y === L0 || y === L1; set(ox + x, oy + y, rng() < (edge ? 0.3 : 0.05) ? T.BUILDING : T.RUBBLE); this.shade[(oy + y) * W + ox + x] = shade; this.height[(oy + y) * W + ox + x] = 10 + rng() * 30; }
+          }
+        } else if (kind < 0.14) {
           // 공원
           for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.GRASS);
         } else if (kind < 0.27) {
@@ -145,6 +161,15 @@ const World = {
         const d = Math.hypot((x - lx) / rx, (y - ly) / ry);
         if (d < 1) { set(x, y, T.WATER); if (x >= 0 && y >= 0 && x < W && y < H) this.height[y * W + x] = 0; }
         else if (d < 1.28) set(x, y, T.WALK);
+      }
+    }
+
+    // v2.0.57 갯골 (def.creek): 소래철교 아래를 가로지르는 얕은 물길 (걸어서 건너도 느려짐) — 다리가 허공에 서 있던 것
+    if (def.creek) {
+      const cyy = Math.floor(H / 2), hw = 3;
+      for (let y = cyy - hw - 2; y <= cyy + hw + 2; y++) for (let x = 0; x < W; x++) {
+        if (y < 0 || y >= H) continue; const i = y * W + x, d = Math.abs(y - cyy);
+        this.height[i] = 0; this.tiles[i] = d <= hw ? T.WATER : T.WALK;
       }
     }
 

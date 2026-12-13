@@ -45,11 +45,11 @@ const City = {
         if (curb && (lx === RW ? y : x) % 7 === 0) add('lamp', x * TILE + 16, y * TILE + 16, { broken: h < 0.35, side: lx === RW ? 'x' : 'y' });
         else if (curb && h < 0.06) add('tree', x * TILE + 16, y * TILE + 16, { dead: zone >= 3 || h < 0.02, s: 0.8 + h * 4 });
         else if (curb && (lx === RW ? y : x) % 9 === 4 && lx !== ly && h > 0.25) add('pole', x * TILE + 16, y * TILE + 16, { side: lx === RW ? 'x' : 'y', tf: h > 0.8 }); // v1.21 전봇대 (전선은 다음 전봇대까지)
-        else if (curb && h > 0.6 && h < 0.615) add('busstop', x * TILE + 16, y * TILE + 16, { side: lx === RW ? 'x' : 'y', n: 100 + Math.floor(h * 9000) % 700 });
+        else if (curb && h > 0.6 && h < 0.615 && !(World.def && World.def.factory)) add('busstop', x * TILE + 16, y * TILE + 16, { side: lx === RW ? 'x' : 'y', n: 100 + Math.floor(h * 9000) % 700 });
         else if (!curb && h > 0.7 && h < 0.708 && (zone === 1 || zone === 2 || zone === 7) && !(World.lots && World.lots.has(Math.floor(y / B) * 1000 + Math.floor(x / B)))) add('pocha', x * TILE + 16, y * TILE + 16, { c: Math.floor(h * 1000) % 2 });
         else if (h > 0.5 && h < 0.507) add('scooter', x * TILE + 16, y * TILE + 16, { a: h * 40 });
         else if (lx === RW && ly === RW && h < 0.6) add('signal', x * TILE + 8, y * TILE + 8, { ph: h * 10 }); // v1.11 교차로 모서리 신호등
-        else if (curb && h > 0.3 && h < 0.33) add('bench', x * TILE + 16, y * TILE + 16, { side: lx === RW ? 'x' : 'y' });
+        else if (curb && h > 0.3 && h < 0.33 && !(World.def && World.def.factory)) add('bench', x * TILE + 16, y * TILE + 16, { side: lx === RW ? 'x' : 'y' });
         else if (curb && h > 0.4 && h < 0.415) add('hydrant', x * TILE + 16, y * TILE + 16);
         else if (junk && h > 0.86 && h < (curb ? 0.9 : 0.875)) add('paper', x * TILE + 16, y * TILE + 16, { s: h });
         else if (junk && h > (curb ? 0.9 : 0.955)) add('trash', x * TILE + rand2(h, 8, 24), y * TILE + rand2(h * 7, 8, 24), { n: 2 + Math.floor(h * 100) % 3 });
@@ -60,7 +60,7 @@ const City = {
       else if (t === T.ROAD && (h > 0.997 || (h > 0.9 && [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1]].some(([dx, dy]) => at(x + dx, y + dy) === T.CAR)))) add('cone', x * TILE + 16, y * TILE + 16); // 고깔은 사고 난 차 둘레에
     }
     // 버스: 도로 한 차선 위 5칸 (v1.21 실제 스케일: 3칸 → 5칸 ≈ 8m · 막힌 칸으로 만들어 엄폐물이 됨)
-    for (let n = 0, tries = 0; n < 12 && tries < 600; tries++) {
+    for (let n = 0, tries = 0; n < (World.def && World.def.factory ? 2 : 12) && tries < 600; tries++) { // v2.0.57 공단은 시내버스 거의 없음
       const vert = rng() < 0.5, bx = Math.floor(rng() * (W / B)) * B, by = Math.floor(rng() * (H / B)) * B;
       const lane = 1 + Math.floor(rng() * 2), off = RW + 3 + Math.floor(rng() * (B - RW - 9)); /* 교차로 횡단보도에서 한 칸 더 띄움 */
       // v1.47.1 버스 폭도 2칸 (그림이 2칸 폭이라 1칸만 막으면 옆구리로 파고들던 것)
