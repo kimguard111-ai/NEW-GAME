@@ -365,7 +365,7 @@ function startReload() {
   w.arBoost = false; p.arTried = false;
   if (!p.arTold && G.player.raid) { p.arTold = true; log(`재장전 중 막대가 금색 칸에 왔을 때 ${IS_TOUCH ? '장전 버튼' : keyLabel(keyOf('reload'))}을 한 번 더 → 완벽 장전 (즉시 · 이 탄창 피해 +20%). 빗나가면 조금 늦어짐.`, '#ffd76a'); } // v1.65
   if ((p.ammo[b.ammo] || 0) <= 0 && !b.infinite) {
-    if (G.noAmmoT <= 0) { log(`${AMMO[b.ammo].name}이 없습니다! 다른 총이나 근접 무기로 교체(Q)하거나 출격 지도에서 사세요.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
+    if (G.noAmmoT <= 0) { log(`${ICON('ammo_' + b.ammo)} ${AMMO[b.ammo].name}이 없습니다! 다른 총이나 근접 무기로 교체(Q)하거나 출격 지도에서 사세요.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
     return;
   }
   p.reloadT = p.reloadMax = b.reload * PlayerStats.reloadMul(p) * attMul(w, 'reload'); // v1.50 탄창 부품
@@ -592,8 +592,8 @@ function useItem(it) {
     p.hp = Math.min(mh, p.hp + amt);
     floatText(p.x, p.y - 30, '+' + amt, '#6f6', 16);
   } else if (it.key === 'ammo') {
-    const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)}) — 탄약 상자는 그대로`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
-    log(n ? `${AMMO[t].name} +${n}` : `${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)})`, '#cc8');
+    const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)}) — 탄약 상자는 그대로`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
+    log(n ? `${ICON('ammo_' + t)} ${AMMO[t].name} +${n}` : `${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)})`, '#cc8');
   } else if (CONSUMABLES[it.key].slot) { // v1.14 투척물·보조: 가방에서 누르면 그 칸에 선택
     const slot = CONSUMABLES[it.key].slot; p.gsel = p.gsel || {}; p.gsel[slot] = it.key;
     const on = Hotbar.autoAdd(it.key); log(`${it.name}${on ? `을(를) 벨트 ${G.player.hotbar.indexOf(it.key) + 1}번 칸에 올렸다.` : '. 벨트 칸이 가득 (B로 바꾸기)'}`, '#cfe'); // v1.50 벨트 = 소모품
