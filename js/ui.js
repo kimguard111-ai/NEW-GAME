@@ -41,8 +41,36 @@ const Pause = {
 const UI = {
   selected: null, hudT: 0, shopOpen: false,
 
+  // v2.0.68 창 옮기기: 제목줄을 끌어 옮김 · 누르면 맨 앞 · 더블클릭 = 원래 자리 · 열 때 이미 열린 창이 있으면 조금 비껴 열림 (PC만)
+  panelOrder: [], panelPos: {},
+  front(p) { UI.panelOrder = UI.panelOrder.filter(q => q !== p); UI.panelOrder.push(p); UI.panelOrder.forEach((q, i) => { q.style.zIndex = 20 + i; }); },
+  pin(p, l, t, z) { p.style.left = l / z + 'px'; p.style.top = t / z + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto'; p.style.transform = 'none'; p.style.margin = '0'; },
+  placePanel(name) {
+    const p = $('panel-' + name); if (document.body.classList.contains('touch') || name === 'dialog') return;
+    UI.front(p); const z = parseFloat(getComputedStyle(p).zoom) || 1, sp = UI.panelPos[name];
+    if (sp) { UI.pin(p, sp.l, sp.t, z); return; }
+    ['left', 'top', 'right', 'bottom', 'transform', 'margin'].forEach(k => { p.style[k] = ''; });
+    const n = UI.panelOrder.filter(q => q !== p && !q.classList.contains('hidden') && q.id !== 'panel-dialog').length;
+    if (n) { const r = p.getBoundingClientRect(); UI.pin(p, Math.min(r.left + 34 * n, innerWidth - 120), Math.min(r.top + 26 * n, innerHeight - 60), z); } // 겹쳐 열리면 제목줄이 보이게 비껴 놓음
+  },
+  initDrag() {
+    document.querySelectorAll('.panel').forEach(p => {
+      const name = p.id.replace('panel-', ''), head = p.querySelector('.panel-head'); if (!head || name === 'dialog') return;
+      p.addEventListener('pointerdown', () => { if (!document.body.classList.contains('touch')) UI.front(p); }, true);
+      head.style.cursor = 'move'; head.title = '끌어서 옮기기 · 더블클릭: 원래 자리로';
+      head.addEventListener('pointerdown', e => {
+        if (document.body.classList.contains('touch') || e.button !== 0 || e.target.closest('.close')) return;
+        const z = parseFloat(getComputedStyle(p).zoom) || 1, r = p.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+        UI.pin(p, r.left, r.top, z); try { head.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+        const mv = ev => { UI.pin(p, clamp(ev.clientX - ox, 0, innerWidth - 80), clamp(ev.clientY - oy, 0, innerHeight - 40), z); };
+        const up = ev => { head.removeEventListener('pointermove', mv); head.removeEventListener('pointerup', up); UI.panelPos[name] = { l: clamp(ev.clientX - ox, 0, innerWidth - 80), t: clamp(ev.clientY - oy, 0, innerHeight - 40) }; };
+        head.addEventListener('pointermove', mv); head.addEventListener('pointerup', up); e.preventDefault();
+      });
+      head.addEventListener('dblclick', e => { if (e.target.closest('.close')) return; delete UI.panelPos[name]; ['left', 'top', 'right', 'bottom', 'transform', 'margin'].forEach(k => { p.style[k] = ''; }); });
+    });
+  },
   init() {
-    Pause.init();
+    Pause.init(); UI.initDrag();
     document.querySelectorAll('.panel .close').forEach(el => {
       el.onclick = () => UI.close(el.closest('.panel').id.replace('panel-', ''));
     });
@@ -53,7 +81,7 @@ const UI = {
   isOpen(name) { return !$('panel-' + name).classList.contains('hidden'); },
   open(name) {
     if ($('panel-' + name).classList.contains('hidden') && name !== 'dialog') SFX.play('open'); // v1.35
-    $('panel-' + name).classList.remove('hidden');
+    $('panel-' + name).classList.remove('hidden'); UI.placePanel(name);
     if (name === 'inventory') { UI.refreshInventory(); const p = G.player; if (p && p.rec && p.rec.extracts && World.map === 'camp') p.tutEquip = true; } // v1.54 처음 할 일: 탈출 뒤 캠프에서 가방 열기
     if (name === 'stats') UI.refreshStats();
     if (name === 'quest') UI.refreshQuest();

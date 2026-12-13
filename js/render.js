@@ -2142,8 +2142,7 @@ function drawDrop(d) {
   const air = d.landed ? 0 : d.z || 0, sx = Iso.sx(d.x, d.y), sy = Iso.sy(d.x, d.y, 6 + (d.landed ? Math.sin(G.time * 4 + d.x) * 2 : 0) + air);
   if (air > 2) drawShadow(sx, Iso.sy(d.x, d.y), 5 * Math.max(0.4, 1 - air / 120)); // 공중: 바닥 그림자
   if (d.kind === 'credits') {
-    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.ellipse(sx, sy, 5, 5, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#a07a10'; ctx.stroke();
+    Icons.draw('credits', sx, sy - 5, 17); // v2.0.68 동전 대신 지폐 (두 장)
   } else if (d.kind === 'ammo') {
     if (!d.ammo) d.ammo = ammoPick(G.player); // v1.33 떨어질 때 종류가 정해짐 (색으로 구분)
     Icons.draw('ammo_' + d.ammo, sx, sy - 7, 22); // v2.0.53 바닥에 떨어진 탄약: 종류별 아이콘 (권총탄 상자 · 소총 탄창 · 산탄)
