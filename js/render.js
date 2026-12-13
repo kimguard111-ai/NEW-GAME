@@ -53,6 +53,7 @@ const GROUND_TEX = { [T.ROAD]: 'gr_asphalt', [T.CAR]: 'gr_asphalt', [T.WALK]: 'g
 function groundTex(tx, ty, t, x, y) {
   let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t];
   { const gz = ART.groundZone && ART.groundZone[World.zoneIndex()], zk = gz && (t === T.ROAD || t === T.CAR ? gz.road : t === T.WALK ? gz.walk : t === T.RUBBLE ? gz.rubble : null); if (zk && ART.tex[zk] && ART.tex[zk].ready) k = zk; } // v3.0 지역 전용 바닥 (인천 편 · 그림이 준비됐을 때만) // v1.79 던전 바닥
+  if (t === T.WALK && World.map !== 'camp' && ART.tex.gr_plaza && ART.tex.gr_plaza.ready && isPlazaTile(tx, ty) && !(World.lots && World.lots.has(Math.floor(ty / World.BLOCK) * 1000 + Math.floor(tx / World.BLOCK)))) k = 'gr_plaza'; // v2.0.66 넓은 보도는 광장 석재 바탕 (주차장 구획은 제외)
   if (t === T.CAMP && World.map === 'camp') { const cf = ['cpf1', 'cpf2', 'cpf3'].filter(q => ART.tex[q] && ART.tex[q].ready); if (cf.length) k = cf; } // v2.0.60 벙커 전용 바닥 (tex_camp_floor.png 가 등록되면)
   if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
   const a = ART.tex && ART.tex[k]; if (!a || !a.ready) return false;
@@ -138,7 +139,7 @@ function drawGroundTile(tx, ty, t) {
     if (lx === RW && ly < RW) for (let i = 0; i < 4; i++) ctx.fillRect(x + 5, y + 2 + i * 8, 22, 4);
     if (h < 0.06) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x + h * 200, y + 10, 10, 6); }
     if (Settings.detail) roadWear(x, y, h, tx, ty);
-  } else if (t === T.WALK && !g2) { // v1.10 보도블록: 칸마다 조금씩 다른 색 · 깨진 블록 · 틈새 풀
+  } else if (t === T.WALK && !g2 && !g1) { // v1.10 보도블록: 칸마다 조금씩 다른 색 · 깨진 블록 · 틈새 풀
     const v = Math.floor((hash2(tx * 5 + 1, ty * 3 + 2) - 0.5) * 10);
     ctx.fillStyle = `rgb(${69 + v},${70 + v},${75 + v})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
     ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
@@ -200,8 +201,17 @@ function drawGroundTile(tx, ty, t) {
 // v1.10 도로 마모: 갈라짐 · 움푹 팬 곳 · 기름 웅덩이 · 맨홀
 // v2.0.65 보도 · 광장 닳은 자국: 같은 그림이 격자로 반복돼 밋밋하던 것 — 넓은 얼룩 · 금 · 덧댄 콘크리트 · 잡초 · 기름 · 자갈 · 웅덩이를 칸마다 흩뿌림
 function smoothN(u, v, seed) { const x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0, s = t => t * t * (3 - 2 * t), a = hash2(x0 + seed, y0), b = hash2(x0 + 1 + seed, y0), c = hash2(x0 + seed, y0 + 1), d = hash2(x0 + 1 + seed, y0 + 1); return (a + (b - a) * s(fx)) + ((c + (d - c) * s(fx)) - (a + (b - a) * s(fx))) * s(fy); }
+function isPlazaTile(tx, ty) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (World.tileAt(tx + dx, ty + dy) !== T.WALK) return false; return true; }
+function plazaSlabs(x, y, tx, ty) { // v2.0.66 넓은 보도 · 광장: 2×2칸 큰 판석을 어긋나게 깔고, 판마다 명암 · 금
+  const row = Math.floor(ty / 2), off = row & 1, sx = Math.floor((tx + off) / 2), id = hash2(sx * 13 + 7, row * 17 + 3), jx = (tx + off) % 2 === 0, jy = ty % 2 === 0;
+  ctx.fillStyle = id < 0.5 ? `rgba(0,0,0,${0.06 + id * 0.3})` : `rgba(170,160,140,${(id - 0.5) * 0.28})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); // 판석 하나하나 다른 밝기
+  ctx.fillStyle = 'rgba(6,6,8,0.55)'; if (jx) ctx.fillRect(x, y, 2, TILE + 0.6); if (jy) ctx.fillRect(x, y, TILE + 0.6, 2); // 줄눈
+  ctx.fillStyle = 'rgba(190,180,160,0.12)'; if (jx) ctx.fillRect(x + 2, y, 1, TILE); if (jy) ctx.fillRect(x, y + 2, TILE, 1); // 줄눈 윗면 빛
+  if (id > 0.86) { ctx.strokeStyle = 'rgba(6,6,8,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); const q = hash2(tx * 3 + 5, ty * 7 + 1); ctx.moveTo(x + 2 + q * 8, y + 2); ctx.lineTo(x + 10 + q * 12, y + 14); ctx.lineTo(x + 6 + q * 18, y + TILE - 2); ctx.stroke(); } // 판석 균열
+}
 function walkWear(x, y, tx, ty) {
   const n = smoothN(tx / 5, ty / 5, 17), m = smoothN(tx / 2.3, ty / 2.3, 91); // 넓은 얼룩 (5칸) · 중간 얼룩 (2칸)
+  if (isPlazaTile(tx, ty)) plazaSlabs(x, y, tx, ty);
   { // 넓은 흙먼지 · 잔해 흩어짐: 다른 바닥 그림(흙)을 덩어리로 섞어 같은 보도 무늬의 반복을 끊음
     const dn = smoothN(tx / 3.2 + 40, ty / 3.2 + 40, 55), dt = ART.tex && ART.tex.gr_dirt;
     if (dn > 0.56 && dt && dt.ready) { const [rx, ry, rw, rh] = dt.rect, q = 4; ctx.globalAlpha = Math.min(0.75, (dn - 0.56) * 3); ctx.drawImage(dt.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); ctx.globalAlpha = 1; }
