@@ -414,7 +414,7 @@ const World = {
   },
 
   // 들어갈 수 있는 건물: 외벽(WALL) + 실내(FLOOR) + 출입문(DOOR, 남쪽 또는 동쪽 2칸) + 칸막이 벽
-  makeShop(x0, y0, x1, y1, shade, rng) {
+  makeShop(x0, y0, x1, y1, shade, rng, opts = {}) {
     const W = this.W, id = this.buildings.length;
     if (x1 >= W - 1 || y1 >= this.H - 1) return;
     // v2.0.17 출입문이 맵 끝(바깥은 허공)을 보면 못 들어가던 것 → 문 앞 2칸이 맵 안의 길(보도 · 도로 · 풀)인 쪽으로, 양쪽 다 아니면 상가를 안 만듦
@@ -428,7 +428,7 @@ const World = {
     const put = (x, y, t) => { const i = y * W + x; this.tiles[i] = t; this.bid[i] = id; this.height[i] = h; this.shade[i] = shade; };
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, x === x0 || x === x1 || y === y0 || y === y1 ? T.WALL : T.FLOOR);
     // v2.0.71 칸막이 (방 나누기): 건물 크기에 따라 ① 복도형 (출입문에서 이어지는 2칸 복도 + 양옆 방 · 방마다 문 2칸) ② 두 방+한 방 ③ 트인 한 방. 칸막이는 얇게 그려짐 (render.js)
-    const name = SHOP_NAMES[Math.floor(rng() * SHOP_NAMES.length)], style = SHOP_STYLE_OF[name]; // v2.0.76 가게 종류를 칸막이보다 먼저 정함 (종류별 칸막이 재질)
+    const nm0 = SHOP_NAMES[Math.floor(rng() * SHOP_NAMES.length)], name = opts.name || nm0, style = SHOP_STYLE_OF[name]; // v2.0.76 가게 종류를 칸막이보다 먼저 정함 (종류별 칸막이 재질)
     const south = southOK && eastOK ? rng() < 0.5 : southOK; // 출입문 방향을 먼저 정함 (복도가 출입문에 이어지게)
     // v2.0.76 칸막이 재질: 가게 종류마다 어울리는 것 (1 회벽 · 2 유리 · 3 목재 · 4 병원 타일 · 5 반투명 유리 · 6 철판) — 줄(한 번에 긋는 벽)마다 하나 · 유리(2 · 5)는 시야가 통과 (총알은 막음)
     const PK = { shelf: [1, 1, 1, 6, 6, 3, 2], table: [3, 3, 3, 5, 5, 5, 1, 1, 2], counter: [2, 2, 5, 5, 6, 6, 1], desk: [2, 2, 5, 1, 1, 6, 3] }, PKN = { 병원: [4, 4, 4, 4, 4, 5, 5, 1], 세탁소: [4, 4, 4, 6, 6, 6, 1] };
@@ -437,7 +437,7 @@ const World = {
     const wall = (x, y) => { if (x > x0 && x < x1 && y > y0 && y < y1) { put(x, y, T.WALL); const i = y * W + x; this.part.add(i); this.partKind.set(i, pk); if (pk === 2 || pk === 5) this.glass.add(i); else this.glass.delete(i); } };
     const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng();
     // v2.0.78 던전 건물: 큰 상가(안쪽 9칸 이상) 중 번갈아 하나씩, 맵당 최대 2채 — 복도형 방 구조 고정 · 적 많음 · 안쪽에 큰 보상 상자 (rng 를 더 쓰지 않아 맵 배치는 그대로)
-    const dg = iw >= 9 && ih >= 9 && (this.dgSeen = (this.dgSeen || 0) + 1) % 2 === 1 && (this.dgN || 0) < 2; if (dg) this.dgN++;
+    const dg = !!opts.inst || (iw >= 9 && ih >= 9 && (this.dgSeen = (this.dgSeen || 0) + 1) % 2 === 1 && (this.dgN || 0) < 2); if (dg && !opts.inst) this.dgN++;
     const kind = dg ? 0 : this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
     if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
       const hall = south ? Math.floor((x0 + x1) / 2) : Math.floor((y0 + y1) / 2); // 복도 시작 칸 (출입문 두 칸과 같은 줄)
@@ -490,7 +490,7 @@ const World = {
         const [cx, cy] = far[Math.floor(rng() * far.length)];
         crates.push({ tx: cx, ty: cy, x: cx * TILE + 16, y: cy * TILE + 16, openT: -1e9 });
       } }
-    if (dg) { // 문에서 가장 먼 빈 바닥에 큰 보상 상자
+    if (opts.inst) { // 던전 내부: 문에서 가장 먼 빈 바닥에 큰 보상 상자
       let best = null, bd = -1; const q0 = door[0];
       for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { if (this.tiles[y * W + x] !== T.FLOOR) continue; const dd = Math.hypot(x - q0[0], y - q0[1]); if (dd > bd && !crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 2)) { bd = dd; best = [x, y]; } }
       if (best) crates.push({ tx: best[0], ty: best[1], x: best[0] * TILE + 16, y: best[1] * TILE + 16, openT: -1e9, big: true });
@@ -498,6 +498,12 @@ const World = {
     this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style, dg,
       doorX: (door[0][0] + door[1][0] + 1) / 2 * TILE, doorY: (door[0][1] + door[1][1] + 1) / 2 * TILE, spawnT: -1e9,
       cx: (x0 + x1 + 1) / 2 * TILE, cy: (y0 + y1 + 1) / 2 * TILE });
+    if (dg && !opts.inst) { // v2.0.79 위험 건물 바깥 문은 막고 [E] 로 별도 내부에 입장 (내부는 Interiors.build)
+      const b = this.buildings[this.buildings.length - 1];
+      for (const [x, y] of door) put(x, y, T.WALL);
+      b.sealed = true; b.crates = [];
+      b.outX = south ? (door[0][0] + 1) * TILE : (x1 + 1.5) * TILE; b.outY = south ? (y1 + 1.5) * TILE : (door[0][1] + 1) * TILE;
+    }
   },
   placeProps(id, x0, y0, x1, y1, door, style, rng, roofH) {
     const W = this.W, S = SHOP_STYLES[style], runs = [];

@@ -18,8 +18,8 @@ const Interiors = {
     const ready = b.crates.filter(c => G.time - c.openT > CRATE_RESTOCK).length;
     if (!b.spawned && zone.spawns.length) { // 실내 적 (출입문에서 먼 곳) · v1.16 출격당 한 번 (재등장 없음)
       b.spawned = true; b.spawnT = G.time;
-      const n = b.dg ? 7 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); // v2.0.78 던전 건물은 적이 많음
-      for (let i = 0, tries = 0; i < n && tries < (b.dg ? 160 : 40); tries++) {
+      const n = b.inst ? 14 + Math.floor(Math.random() * 4) : b.dg ? 7 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); // v2.0.78 던전 건물은 적이 많음
+      for (let i = 0, tries = 0; i < n && tries < (b.inst ? 300 : b.dg ? 160 : 40); tries++) {
         const tx = b.x0 + 1 + Math.floor(Math.random() * (b.x1 - b.x0 - 1)), ty = b.y0 + 1 + Math.floor(Math.random() * (b.y1 - b.y0 - 1));
         const x = tx * TILE + 16, y = ty * TILE + 16;
         if (World.tileAt(tx, ty) !== T.FLOOR || Math.hypot(x - p.x, y - p.y) < 200) continue;
@@ -38,6 +38,44 @@ const Interiors = {
   sameSpace(e) {
     const b = World.buildingAt(e.x, e.y);
     return (b || null) === (G.inside || null);
+  },
+
+  // v2.0.79 위험 건물 입장/퇴장 ([E]) — 별도 내부는 맵 아래쪽에 이어 붙인 구역 (바깥 상태는 그대로 두고 위치만 옮김)
+  gate() {
+    const p = G.player; if (p.dead || !Raid.inRaid()) return null;
+    if (G.inside) return G.inside.inst && Math.hypot(p.x - G.inside.doorX, p.y - G.inside.doorY) < 80 ? { out: true, b: G.inside } : null;
+    for (const b of World.buildings) if (b.sealed && Math.hypot(p.x - b.outX, p.y - b.outY) < 64) return { b };
+    return null;
+  },
+  hint(g) { return g.out ? '밖으로 나가기' : '위험 건물 입장 (적 많음 · 큰 보상)'; },
+  useGate(g) {
+    const p = G.player;
+    if (g.out) { const o = g.b.ret; p.x = o.outX; p.y = o.outY; log(`${ICON('door')} ${o.name}에서 나왔다.`, '#c9b27a'); }
+    else {
+      const o = g.b; if (!o.inst) o.inst = this.build(o); if (!o.inst) return;
+      const ib = o.inst, [d0] = ib.door;
+      p.x = ib.south ? (d0[0] + 1) * TILE : (ib.x1 - 1) * TILE + 16; p.y = ib.south ? (ib.y1 - 1) * TILE + 16 : (d0[1] + 1) * TILE;
+    }
+    if (G.comp && G.comp.state !== 'gone' && G.comp.state !== 'down') { G.comp.x = p.x + 30; G.comp.y = p.y + 20; }
+    G.fade = { t: 0, life: 0.9, text: g.out ? '' : `${g.b.name} · 내부`, sub: g.out ? '' : '적 많음 · 가장 안쪽에 큰 보급 상자' };
+    this.update();
+  },
+  // 별도 내부 구역: 맵 아래에 행을 이어 붙여(배열 확장) 넓은 상가를 하나 만듦 — 문 밖은 막힌 벽
+  build(ob) {
+    const W = World.W, IW = 30, IH = 24, PAD = 2, rows = IH + 2 * PAD + 4, y0r = World.H, nH = y0r + rows;
+    if (W < IW + 8) return null;
+    const grow = (A, fill) => { const n = new A.constructor(W * nH); if (fill !== undefined) n.fill(fill); n.set(A); return n; };
+    World.tiles = grow(World.tiles, T.BUILDING); World.shade = grow(World.shade); World.height = grow(World.height); World.bid = grow(World.bid, -1);
+    World.H = nH; World.tiles.fill(T.BUILDING, W * y0r); World.height.fill(60, W * y0r);
+    const x0 = 4, x1 = x0 + IW - 1, by0 = y0r + PAD + 2, by1 = by0 + IH - 1;
+    for (let y = by0 - PAD; y <= by1 + PAD; y++) for (let x = x0 - PAD; x <= x1 + PAD; x++) World.tiles[y * W + x] = T.RUBBLE;
+    const rng = mulberry32(ob.id * 977 + 13 + W);
+    const n0 = World.buildings.length;
+    World.makeShop(x0, by0, x1, by1, ob.id * 0.37 % 1, rng, { name: ob.name, inst: true });
+    for (let y = by0 - PAD; y <= by1 + PAD; y++) for (let x = x0 - PAD; x <= x1 + PAD; x++) { const i = y * W + x; if (World.bid[i] < 0) { World.tiles[i] = T.BUILDING; World.height[i] = 60; } } // 바깥 한 바퀴는 벽
+    const ib = World.buildings[n0]; if (!ib || World.buildings.length === n0) return null;
+    ib.inst = true; ib.dg = true; ib.ret = ob;
+    return ib;
   },
 
   nearCrate() {

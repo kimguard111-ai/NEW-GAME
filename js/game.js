@@ -638,6 +638,8 @@ function interact() {
   if (Settlement.near(G.player)) { Settlement.take(); return; } // v1.43 캠프 사람들이 모아 둔 것
   const crate = Interiors.nearCrate();
   if (crate) { Interiors.openCrate(crate); return; }
+  const gate = Interiors.gate(); // v2.0.79 위험 건물 입장/퇴장
+  if (gate) { Interiors.useGate(gate); return; }
   const sc = Raid.inRaid() && Scavenge.near(); // v1.4 뒤지기 · 시체 가방
   if (sc) { Scavenge.start(sc); return; }
   if (BagSwap.key1()) return; // v1.88 꽉 찬 가방: 첫 후보와 바꾸기

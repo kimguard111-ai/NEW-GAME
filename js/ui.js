@@ -230,8 +230,8 @@ const UI = {
     } else $('boss-bar').classList.add('hidden');
 
     const npc = !p.dead && nearestNpc();
-    const gift = !npc && Settlement.near(p), crate = !npc && !gift && Interiors.nearCrate(), sc = !npc && !gift && !crate && Raid.inRaid() && !G.search && Scavenge.near(), asl = !npc && !gift && !crate && !sc && Assault.available();
-    if (npc || gift || crate || sc || asl) { $('interact-hint').classList.remove('hidden'); $('interact-hint').textContent = (npc ? `[${keyLabel(keyOf('interact'))}] ${npc.name}와(과) 대화` : gift ? Settlement.hint() : crate ? `[${keyLabel(keyOf('interact'))}] 보급 상자 열기` : sc ? Scavenge.hint(sc) : Assault.hint(asl)).replace('[E]', `[${keyLabel(keyOf('interact'))}]`); }
+    const gift = !npc && Settlement.near(p), crate = !npc && !gift && Interiors.nearCrate(), sc = !npc && !gift && !crate && Raid.inRaid() && !G.search && Scavenge.near(), gate = !npc && !gift && !crate && !sc && Interiors.gate(), asl = !npc && !gift && !crate && !sc && !gate && Assault.available();
+    if (npc || gift || crate || sc || asl || gate) { $('interact-hint').classList.remove('hidden'); $('interact-hint').textContent = (npc ? `[${keyLabel(keyOf('interact'))}] ${npc.name}와(과) 대화` : gift ? Settlement.hint() : crate ? `[${keyLabel(keyOf('interact'))}] 보급 상자 열기` : gate ? `[${keyLabel(keyOf('interact'))}] ${Interiors.hint(gate)}` : sc ? Scavenge.hint(sc) : Assault.hint(asl)).replace('[E]', `[${keyLabel(keyOf('interact'))}]`); }
     else $('interact-hint').classList.add('hidden');
     if (UI.shopOpen) UI.html('shop-cr', `내 돈 ₵${fmt(p.credits)}`); // v1.96.1 상점에 내 돈 (테스터: 거래 눌렀을 때 가진 돈이 안 보임)
     if (!IS_TOUCH && !UI.qtInit) { UI.qtInit = true; const qt = $('quest-tracker'); qt.addEventListener('click', () => { qt.classList.toggle('min'); try { localStorage.setItem('seoul2049-qtmin', qt.classList.contains('min') ? '1' : ''); } catch (e) { /* 무시 */ } }); try { if (localStorage.getItem('seoul2049-qtmin') === '1') qt.classList.add('min'); } catch (e) { /* 무시 */ } } // v1.97 PC 목표 창도 눌러서 접기
