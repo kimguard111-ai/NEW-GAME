@@ -1779,6 +1779,19 @@ Match the art style of the attached images (use them only as style and scale ref
 ```
 (받으면 `tex_partition.png` → 칸막이 3종으로 등록하고, 칸막이 칸마다 섞어 입힙니다. 유리 칸막이는 나중에 **총알은 막고 시야는 통과**하는 별도 종류로 확장할 수 있습니다.)
 
+### 64-2 · 칸막이 변형 3종 · `tex_partition2.png` · 📐 16:9 (64절 그림과 같은 방식 · 같은 비율)
+📎 첨부: 64절에서 만든 `tex_partition.png` + 스크린샷 1장 (그림체를 맞추기 위해)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent of emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 3 separate flat interior partition wall panels side by side, separated by thin vertical solid #FF00FF magenta stripes. Each panel is a FLAT FRONT ORTHOGRAPHIC view (no perspective, no depth, no thickness shown) of a single low interior partition, about 1.2 meters tall and 1.6 meters wide, shown as a horizontal rectangle with width to height ratio 4:3 filling most of the width of its cell, placed at the BOTTOM of its cell with plain empty magenta above it (same layout as the attached partition sheet). The panel's left and right edges must be plain (no end caps) so that panels can sit side by side. From left to right: 1) a hospital-style partition of dirty white glazed tiles on the lower half and pale green paint above, with cracked tiles, a dark grout grid and a few brown stains; 2) a clean-looking but dusty glass partition in a thin steel frame with ONE large pane covered by a frosted translucent film, scratched, with a small unfrosted clear patch in a corner, no text; 3) a riveted steel panel partition in dull grey-blue paint with horizontal ribs, rust streaks at the bottom, two bolted patch plates and one faded yellow-black hazard stripe near the bottom edge. Evenly lit, no cast shadows, no people, no objects. No text, no letters, no numbers, no logos. Do not use pink or magenta inside the panels.
+```
+
+### 64-3 · 칸막이 끝 기둥 3종 · `tex_partition_post.png` · 📐 16:9 (방 입구 양옆에 세우는 가는 기둥 — 문틀 대신)
+방 문(2칸 틈)이 지금은 그냥 뚫린 틈이라 방 입구로 읽히지 않습니다. 틈 양옆에 이 기둥을 세워 입구를 표시합니다.
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent of emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 3 separate flat posts side by side, separated by thin vertical solid #FF00FF magenta stripes. Each post is a FLAT FRONT ORTHOGRAPHIC view (no perspective, no depth) of a single slim vertical door post that stands at the end of a low interior partition: about 0.3 meters wide and 1.2 meters tall, shown as a tall narrow rectangle with width to height ratio 1:4, centered in its cell and standing at the BOTTOM of its cell, with plain empty magenta around it. From left to right: 1) a square steel post with a worn dark metal cap, bolted base plate and a thin strip of faded yellow-black hazard paint; 2) a square wooden post with a chipped flat cap, nail heads and scratches; 3) a concrete post with exposed rebar at the top, cracks and a green-grey stain. Evenly lit, no cast shadows, no people, no objects. No text, no letters, no numbers, no logos. Do not use pink or magenta inside the posts.
+```
+(받으면 칸막이 틈 양옆에 기둥을 세우고, 두 장 모두 `art_raw/new/`에 올려 주세요: `tex_partition.png` · `tex_partition2.png` · `tex_partition_post.png`)
+
 ## 결과가 이상할 때
 
 | 증상 | 해결 |
