@@ -1684,32 +1684,88 @@ Match the art style of the attached concept images. Create ONE wide 16:9 image c
 Match the art style of the attached concept images. Create ONE image with a 3 by 1 row of 3 separate SQUARE ground texture panels for a ruined old Chinatown alley, each seen from DIRECTLY ABOVE (top-down, orthographic, no perspective, no shadows of objects), placed in its own equal cell with thin magenta gaps. Each panel fills its cell edge to edge and tiles SEAMLESSLY on all four sides. In order, left to right: 1) cracked dark asphalt of a narrow alley with faded patches, puddles and scattered paper confetti; 2) old grey stone paving slabs of a Chinese-style street, mossy in the joints, a few red-painted slabs worn away; 3) damp dark cobblestone with scattered rotten vegetable leaves, small puddles and dropped red paper scraps. Evenly lit, low contrast so characters stand out on top. Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background in the gaps. No text, no letters, no numbers, no logos, no border. Do not use pink or magenta inside the panels.
 ```
 
-## 63. 서울 1장 · 명동 다시 살리기 — 인천 편 수준으로 (제안) · 아트 4장
-인천 편 그림이 서울 초반(명동)보다 훨씬 풍부해져서, 처음 만나는 지역이 가장 밋밋해 보일 수 있습니다. **같은 순서(콘셉트 → 랜드마크/소품 → 질감)** 로 명동을 인천 편과 같은 수준으로 다시 그리는 제안입니다. 그림이 오면 지금 그림은 그대로 두고 새 그림으로 바꿔 끼웁니다 (키 이름 그대로 교체 · 코드 변경 없음). 📐 16:9 · 📎 `concept_namdong.png`(그림체 기준) + 기존 명동 그림 한 장
-| 장 | 파일 이름 | 내용 |
-|---|---|---|
-| 63-1 ★ | `concept_myeongdong.png` | 명동 분위기 기준 그림 (이게 먼저 · 이후 모든 명동 프롬프트에 첨부) |
-| 63-2 | `props_myeongdong2.png` | 명동 거리 소품 9종 (3×3) |
-| 63-3 | `tex_dist1.png` 다시 | 명동 외벽 3종 (26-1 프롬프트를 새 콘셉트에 맞춰) |
-| 63-4 | `cathedral.png` 다시 | 언덕 위 성당 랜드마크 (8-1 프롬프트를 새 콘셉트에 맞춰) |
+## 63. 서울 첫인상 패키지 (최종 정리 · 63·64절을 이걸로 대체) · 아트 10장
+**왜 서울부터인가:** 처음 켜면 **캠프 → 명동 → 종로** 순서로 보게 됩니다. 인천은 천천히 해도, 이 세 곳이 첫인상을 정합니다. 게임이 이미 바뀐 것 (v2.0.56~59): 캠프는 **지하 벙커(대합실)**, 용산은 **낮은 막사 · 연병장**, 잠실은 **아파트 단지**.
 
-### 63-1 ★ · 명동 콘셉트 · `concept_myeongdong.png`
-```
-Match the art style of the attached concept image (the Namdong industrial scene). Create ONE wide isometric 3/4 top-down concept scene (camera about 35 degrees above, like a strategy game view) of a ruined Myeongdong shopping district in Seoul 20 years after a collapse: narrow crowded shopping streets with leaning multi-storey shop buildings covered in empty blank neon sign frames and faded banners, fallen street-food stalls with cracked umbrellas, tangled overhead cables, abandoned luggage and trolley bags, a few rusted cars, red-brick sidewalks, a ruined hilltop cathedral with broken gothic windows visible beyond the roofs, scattered survivors' barricades made from signboards, warm orange glow from a few burning barrels, cherry-tree branches overgrown over the street. All signboards are blank with no writing. Detailed dark pixel art, desaturated colors with warm orange highlights, moody dusk lighting. No text, no numbers, no logos or brand marks, no characters in the foreground, no border.
-```
-(63-2~4 프롬프트는 63-1 콘셉트가 오면 그 그림에 맞춰 제가 다시 써 드립니다.)
+### 순서 (★ = 먼저)
+| 순서 | 파일 이름 | 내용 | 바뀌는 곳 |
+|---|---|---|---|
+| 1 ★ | `concept_camp.png` | 지하 벙커 캠프 분위기 기준 그림 | (기준 · 이후 캠프 그림에 첨부) |
+| 2 ★ | `tex_camp_wall.png` | 벙커 벽 3종 (세로 패널) | 캠프 벽 (지금은 연구소 벽을 빌려 씀) |
+| 3 ★ | `tex_camp_floor.png` | 벙커 바닥 3종 | 캠프 바닥 (지금 천막 광장 바닥) |
+| 4 ★ | `props_camp2.png` | 벙커 생활 소품 9종 | 캠프 소품 (천막 · 상자 외에 더함) |
+| 5 ★ | `concept_myeongdong.png` | 명동 분위기 기준 그림 | (기준) |
+| 6 ★ | `props_myeongdong2.png` | 명동 소품 9종 (54-1과 안 겹치게) | 명동 거리 |
+| 7 | `tex_dist3b.png` | 용산 군 부지 외벽 3종 (막사 · 격납고 · 위병소) | 용산 낮은 건물 |
+| 8 | `tex_dist7b.png` | 잠실 아파트 단지 외벽 3종 | 잠실 판상형 아파트 |
+| 9 | `tex_roof_seoul.png` | 서울 공통 옥상 3종 (콘크리트 · 방수 페인트 · 자갈) | 모든 서울 지도 (지금 돌려쓰는 것 대체) |
+| 10 | `tex_ground_seoul.png` | 서울 공통 바닥 3종 (아스팔트 · 보도블록 · 맨홀 구역) | 모든 서울 지도 |
 
-## 64. 지역별 건물 양식 · 공통 타일 (제안 — 어떤 걸 할지 정해지면 프롬프트를 써 드립니다)
-| 지역 | 건물 양식 (코드 설정) | 필요한 그림 |
-|---|---|---|
-| 서울 공통 | — | 공통 바닥 타일(아스팔트 · 보도블록 · 맨홀) 1장 · 공통 옥상(콘크리트 · 방수 페인트) 1장 |
-| 종로 | 낮은 한옥 + 상가 혼합 (낮은 층 · 촘촘) | 한옥 외벽 · 기와 옥상 (차이나타운과 공유 가능) |
-| 용산 | 군용 부지: 낮고 넓은 막사 · 창고 + 철조망 | 콘크리트 막사 외벽 · 군용 바닥 |
-| 강남 | 유리 고층 숲 (이미 있음) | 유리 외벽 · 고층 옥상(헬기장) |
-| 잠실 | 대단지 아파트 (똑같은 판상형 줄지어) + 호수 | 아파트 외벽 · 단지 바닥 |
-| 여의도 | 방송국 · 금융 건물 + 둔치 | 유리 · 대리석 외벽 |
-| 남동공단 | 공장 부지 (적용됨) | 철판 외벽 · 하역 셔터 · 굴뚝 · 컨테이너 더미 |
-| 차이나타운 | 낮고 촘촘한 홍등 골목 (적용됨) | 전용 외벽(d11) · 기와 옥상 |
+### 이번에 고친 점 (이전 프롬프트의 문제)
+| 문제 | 고침 |
+|---|---|
+| 63-1이 "남동공단 그림을 따라"라고 써서 서울 분위기가 공단처럼 나올 수 있었음 | 서울 콘셉트는 **처음의 "최종 이 느낌" 그림 + 게임 스크린샷**을 첨부하도록 바꿈 |
+| 그림마다 밝기 · 채도가 달라 합치면 튐 | 모든 프롬프트에 **같은 색 규칙**(어두운 회색 바탕 + 주황 포인트 + 초록 비상등 한 가지)을 문장으로 넣음 |
+| 소품이 너무 커서 사람 옆에서 안 맞음 | **크기 기준 문장** 추가: 사람 키 = 소품 높이의 기준 (아래 공통 문장) |
+| 글자 · 로고가 가끔 섞여 나옴 | 모든 프롬프트 끝에 **NO text** 반복 + 간판은 "blank" |
+
+### 공통 문장 (모든 프롬프트 맨 앞에 붙임)
+```
+Match the art style of the attached images (the concept image and the in-game screenshot). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent of emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a door is 2 meters, a bench 0.5 meters, a crate 0.6 meters. Detailed dark pixel art, worn, dusty and abandoned.
+```
+(아래 프롬프트는 이 문장 뒤에 이어 붙이세요. 그림체 첨부 = 📎 ① 처음의 콘셉트 아트 ② 게임 스크린샷 한 장)
+
+### 63-1 ★ · 벙커 캠프 콘셉트 · `concept_camp.png` · 📐 16:9
+```
+Create ONE wide isometric 3/4 top-down concept scene (camera about 35 degrees above, strategy-game view) of a survivor camp inside a closed underground subway concourse of Seoul City Hall station, 20 years after the collapse. A rectangular hall with thick dirty concrete walls, ceiling pipes and cable bundles, flickering fluorescent tube lights, yellow-and-black hazard lines painted on the cracked tile floor, a faded blank subway line map on the wall, broken fare gates and ticket machines near the entrance, a small oil-drum fire in the middle with a few mismatched chairs around it, army tents and bunk beds along one wall, a medic corner with a white curtain, a workbench with tools, stacked supply crates, a diesel generator with fuel cans, a radio table with an antenna. Warm orange lamplight pools against a cold blue-grey dark hall. About eight small survivors going about their day. No sky, no sun. NO text, NO letters, NO logos anywhere (all signs blank). No magenta background needed (this is a reference picture).
+```
+
+### 63-2 ★ · 벙커 벽 3종 · `tex_camp_wall.png` · 📐 16:9
+```
+Create ONE wide 16:9 image containing exactly 3 separate TALL flat wall texture panels side by side, each a tall rectangle with width to height ratio 3:5 that fills the full image height, separated by thin vertical solid #FF00FF magenta stripes. Each panel is a FLAT FRONT ORTHOGRAPHIC view (no perspective, no depth) of an underground subway concourse wall, designed to repeat seamlessly: the left edge matches the right edge and the top edge matches the bottom edge, no border, no frame. From left to right: 1) dirty white glazed subway tile wall with a dark grime band, cracked tiles and a yellow-black hazard stripe along the bottom; 2) bare poured concrete wall with form-board marks, rusty water streaks, a bolted steel cable tray across the middle and a small caged emergency lamp; 3) a steel-plated bulkhead wall with big rivets, a painted-out blank panel and a dim green emergency light bar. Evenly lit, no cast shadows, no people. Dark pixel art matching the attached images. No text, no letters, no numbers, no logos. Do not use pink or magenta on the walls.
+```
+
+### 63-3 ★ · 벙커 바닥 3종 · `tex_camp_floor.png` · 📐 16:9
+```
+Create ONE image with a 3 by 1 row of 3 separate SQUARE ground texture panels for an underground subway concourse, each seen from DIRECTLY ABOVE (top-down, orthographic, no perspective, no objects), in its own equal cell with thin magenta #FF00FF gaps. Each panel fills its cell edge to edge and tiles SEAMLESSLY on all four sides. Left to right: 1) worn beige-grey square station floor tiles with grime, cracks and a few missing tiles; 2) dark concrete floor with oil stains, drag marks and faded yellow-black hazard paint worn away at the edges; 3) a metal diamond-plate floor with rust and bolts, partly covered by a thin dirty rubber mat. Evenly lit, low contrast so characters stand out on top. Dark pixel art matching the attached images. No text, no logos.
+```
+
+### 63-4 ★ · 벙커 생활 소품 9종 · `props_camp2.png` · 📐 16:9
+```
+Create ONE image with a 3 by 3 grid of 9 separate objects for an underground survivor camp, each centered in its own equal cell with wide empty space between them, every object upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above) seen from the front-left. In order, left to right, top to bottom: a double bunk bed with grey blankets and a hanging lamp; a clothes-drying line between two poles with rags; a wall-mounted blank notice board with paper scraps; a large blue plastic water tank with a tap and a few buckets; a stack of supply shelves with canned food and boxes; a canvas-curtain partition on a metal frame; a ceiling-pipe segment standing as a free post with hanging cables and a caged lamp; a shared dining table with benches and tin bowls; a small altar-like memorial shelf with candles and folded paper notes. NO text, NO logos. Plain solid magenta #FF00FF background, no shadows, no ground, no grid lines, leave the bottom-right corner empty.
+```
+
+### 63-5 ★ · 명동 콘셉트 · `concept_myeongdong.png` · 📐 16:9
+```
+Create ONE wide isometric 3/4 top-down concept scene (camera about 35 degrees above, strategy-game view) of Myeongdong, Seoul's crowded shopping street, abandoned 20 years after the collapse, at dusk. A narrow cracked road lined with tightly packed 4 to 7 storey shops with EMPTY blank signboard frames and torn striped awnings, dead street-food stalls, tilted cosmetics sandwich boards, abandoned tourist suitcases, a dented vending machine, broken neon tubes hanging from facades, and in the background a hill with a gothic brick cathedral with a broken spire catching the last orange light. Wet asphalt reflecting a few warm shop lights, scattered trash, a burnt-out taxi, a few infected shapes in the distance. Cold blue-grey shadows with warm orange accents. NO text, NO letters, NO logos or brand names (all signs blank). Reference picture, no magenta background.
+```
+
+### 63-6 ★ · 명동 소품 2 · `props_myeongdong2.png` · 📐 16:9 (54-1과 안 겹침)
+```
+Create ONE image with a 3 by 3 grid of 9 separate street objects from a ruined crowded Seoul shopping street (Myeongdong), each centered in its own equal cell with wide empty space between them, every object upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view seen from the front-left. In order, left to right, top to bottom: a tteokbokki and fish-cake street cart with a steam-stained cover and metal trays; a rack of abandoned souvenir hanbok costumes on a wheeled stand; a tilted drugstore blank A-frame sign with scattered sample jars; a row of dead electric scooters chained to a pole; a broken touchscreen tourist information kiosk with a cracked screen; a toppled blank advertising column with torn posters; a closed money-exchange booth with a bent grille; a heap of paper shopping bags and a toppled mannequin torso; a manhole with orange traffic cones and a hazard tape stand. NO text, NO logos. Plain solid magenta #FF00FF background, no shadows, no ground, no grid lines, leave the bottom-right corner empty.
+```
+
+### 63-7 · 용산 군 부지 외벽 3종 · `tex_dist3b.png` · 📐 16:9 (26-1의 공통 문장 사용)
+```
+1) a low military barracks wall of dull olive-grey painted concrete block with a small barred window and a stencil-style empty number plate area; 2) a large aircraft-hangar style corrugated steel wall with a big rolling door edge, rust streaks and a faded yellow stripe; 3) a guardhouse wall of reinforced concrete with a narrow slit window, sandbag base and a coil of rusty barbed wire along the top
+```
+
+### 63-8 · 잠실 아파트 단지 외벽 3종 · `tex_dist7b.png` · 📐 16:9 (26-1의 공통 문장 사용)
+```
+1) a plain 1990s Korean apartment block side wall of pale beige paint, cracked and streaked, with one small stairwell window and an EMPTY blank building-number area; 2) a corridor-type apartment front with a long orange railing, rows of closed doors and tiny windows (one storey, one bay); 3) a newer high-rise apartment wall of grey panels with a balcony window sealed with plastic and rusty air-conditioner brackets
+```
+
+### 63-9 · 서울 공통 옥상 3종 · `tex_roof_seoul.png` · 📐 16:9 (61-3과 같은 방식)
+```
+Create ONE image with 3 separate square flat rooftop textures side by side for a ruined Seoul city, each a solid filled SQUARE seen from DIRECTLY ABOVE (top-down orthographic), in its own equal cell with wide empty space between them. Each tiles seamlessly: left edge matches right edge, top edge matches bottom edge, no border. From left to right: 1) cracked grey concrete roof with puddle stains and a few vent scars; 2) peeling green waterproof paint roof with bare grey patches; 3) tar-and-gravel roof with dark patches and scattered pebbles. Evenly lit, no shadows, no objects, no people. Dark pixel art matching the attached images. Solid flat #FF00FF magenta between and around the three squares. No text.
+```
+
+### 63-10 · 서울 공통 바닥 3종 · `tex_ground_seoul.png` · 📐 16:9 (61-2와 같은 방식)
+```
+Create ONE image with a 3 by 1 row of 3 separate SQUARE ground texture panels for a ruined Seoul city, each seen from DIRECTLY ABOVE (top-down, orthographic, no objects), in its own equal cell with thin magenta #FF00FF gaps. Each fills its cell and tiles SEAMLESSLY on all four sides. Left to right: 1) cracked dark asphalt with patched repairs, oil stains and faint faded lane paint; 2) grey-brown sidewalk paving slabs with moss in the joints and a few missing slabs; 3) a mix of broken concrete chunks, dirt and small weeds (rubble ground). Evenly lit, low contrast. Dark pixel art matching the attached images. No text.
+```
+
+**등록할 때:** `art_raw/new/` 에 파일 이름대로 올려 주세요. 1·5번은 기준 그림이라 게임에 안 넣고 **2~4번 · 6번을 만들 때 첨부**합니다. 순서는 1 → 2·3·4, 5 → 6 → 7·8 → 9·10.
 
 ## 결과가 이상할 때
 
