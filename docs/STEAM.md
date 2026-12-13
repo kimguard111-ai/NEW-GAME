@@ -22,3 +22,24 @@ npm run dist       # desktop/dist/win-unpacked/ 에 exe 폴더 생성 (스팀에
 
 ## 수익 계획
 본편 무료 + 인천 확장 DLC(유료) + 외형 판매. 스팀판은 광고 보상형을 쓰지 않음 (MONEY 스위치는 꺼진 채)
+
+## 윈도우에서 새로 받을 때 (처음부터)
+```
+cd C:\Dev
+git clone https://github.com/kimguard111-ai/NEW-GAME.git city-of-ruins
+cd city-of-ruins
+git checkout claude/hangang-test
+cd desktop
+npm install
+npm start            # 게임 창이 뜨면 정상
+npm run dist         # (관리자 PowerShell) desktop\dist\win-unpacked 에 exe 생성
+```
+- `npm install` 뒤 `Electron failed to install correctly` 가 나오면: 받아 둔 압축 파일을 직접 풀기
+  ```
+  $z = (Get-ChildItem -Recurse "$env:LOCALAPPDATA\electron\Cache" -Filter "electron-v33.4.11-win32-x64.zip" | Select-Object -First 1).FullName
+  Expand-Archive -Force $z node_modules\electron\dist
+  Set-Content -NoNewline -Path node_modules\electron\path.txt -Value "electron.exe"
+  ```
+  (원인: 아주 최신 Node.js 와 압축 해제 도구가 안 맞음. Node.js 22 LTS 를 쓰면 보통 생기지 않음)
+- `npm run dist` 가 `Cannot create symbolic link` 로 실패하면 **관리자 권한 PowerShell** 로 실행 (또는 윈도우 설정 → 개발자 모드 켜기)
+- 앱 서명 키 파일(`*.keystore`, `*.jks`, `signing-key-info.txt`)은 저장소에 올리지 않음 → 코드 폴더 밖(`C:\Dev\keys`)에 따로 보관
