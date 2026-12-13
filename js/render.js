@@ -102,7 +102,7 @@ function groundTex2(tx, ty, t, x, y) {
 function drawGroundTile(tx, ty, t) {
   const x = tx * TILE, y = ty * TILE, h = hash2(tx, ty);
   const bt = World.river && bridgeTex(tx, ty, t, x, y), g2 = bt || groundTex2(tx, ty, t, x, y); // v2.0 다리 그림 · v1.58 이 그림이 깔리면 아래 코드 보도블록으로 덮지 않음
-  const g1 = !g2 && groundTex(tx, ty, t, x, y); // v1.79 그림이 깔리면 아래 코드 무늬(캠프 판자 · 던전 바닥)는 건너뜀
+  const g1 = !g2 && groundTex(tx, ty, t, x, y); if (g1 && t === T.WALK && World.map !== 'camp') walkWear(x, y, tx, ty); // v2.0.65  // v1.79 그림이 깔리면 아래 코드 무늬(캠프 판자 · 던전 바닥)는 건너뜀
   if (!g2 && !g1) { ctx.fillStyle = TILE_COLORS[t]; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); }
   if ((t === T.ROAD || t === T.CAR) && World.river) { // v2.0 다리 위: 양옆 난간 (깊은 물과 닿은 쪽) · 이음매
     const dl = World.tileAt(tx - 1, ty) === T.DEEP, dr = World.tileAt(tx + 1, ty) === T.DEEP;
@@ -198,6 +198,36 @@ function drawGroundTile(tx, ty, t) {
 }
 
 // v1.10 도로 마모: 갈라짐 · 움푹 팬 곳 · 기름 웅덩이 · 맨홀
+// v2.0.65 보도 · 광장 닳은 자국: 같은 그림이 격자로 반복돼 밋밋하던 것 — 넓은 얼룩 · 금 · 덧댄 콘크리트 · 잡초 · 기름 · 자갈 · 웅덩이를 칸마다 흩뿌림
+function smoothN(u, v, seed) { const x0 = Math.floor(u), y0 = Math.floor(v), fx = u - x0, fy = v - y0, s = t => t * t * (3 - 2 * t), a = hash2(x0 + seed, y0), b = hash2(x0 + 1 + seed, y0), c = hash2(x0 + seed, y0 + 1), d = hash2(x0 + 1 + seed, y0 + 1); return (a + (b - a) * s(fx)) + ((c + (d - c) * s(fx)) - (a + (b - a) * s(fx))) * s(fy); }
+function walkWear(x, y, tx, ty) {
+  const n = smoothN(tx / 5, ty / 5, 17), m = smoothN(tx / 2.3, ty / 2.3, 91); // 넓은 얼룩 (5칸) · 중간 얼룩 (2칸)
+  { // 넓은 흙먼지 · 잔해 흩어짐: 다른 바닥 그림(흙)을 덩어리로 섞어 같은 보도 무늬의 반복을 끊음
+    const dn = smoothN(tx / 3.2 + 40, ty / 3.2 + 40, 55), dt = ART.tex && ART.tex.gr_dirt;
+    if (dn > 0.56 && dt && dt.ready) { const [rx, ry, rw, rh] = dt.rect, q = 4; ctx.globalAlpha = Math.min(0.75, (dn - 0.56) * 3); ctx.drawImage(dt.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); ctx.globalAlpha = 1; }
+    const pl = ART.tex && ART.tex.gr_plaza; // 반대로 아주 낮은 곳은 광장 석재가 드러남
+    if (dn < 0.3 && pl && pl.ready) { const [rx, ry, rw, rh] = pl.rect, q = 4; ctx.globalAlpha = Math.min(0.7, (0.3 - dn) * 3); ctx.drawImage(pl.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); ctx.globalAlpha = 1; }
+  }
+  ctx.fillStyle = `rgba(8,8,10,${Math.max(0, n - 0.3) * 0.7})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
+  if (m > 0.62) { ctx.fillStyle = `rgba(150,140,120,${(m - 0.62) * 0.35})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } // 먼지가 쌓여 밝은 곳
+  const h = hash2(tx * 19 + 3, ty * 23 + 7), h2 = hash2(tx * 7 + 11, ty * 5 + 2), j = hash2(tx * 3 + 1, ty * 11 + 9); // j = 칸마다 밝기 흔들기 (같은 그림이 격자로 보이던 것)
+  if (j < 0.4) { ctx.fillStyle = `rgba(0,0,0,${0.04 + j * 0.2})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } else if (j > 0.82) { ctx.fillStyle = `rgba(190,180,160,${(j - 0.82) * 0.5})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); }
+  if (h < 0.1) { // 갈라진 금 (가지 하나)
+    ctx.strokeStyle = 'rgba(8,8,10,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); let px = x + 4 + h2 * 24, py = y + 1; ctx.moveTo(px, py);
+    for (let i = 1; i < 5; i++) { px += (hash2(tx + i * 3, ty - i) - 0.5) * 12; py += 7; ctx.lineTo(px, py); } ctx.stroke();
+    if (h2 > 0.5) { ctx.beginPath(); ctx.moveTo(px, py - 14); ctx.lineTo(px + 8, py - 9); ctx.stroke(); }
+  } else if (h < 0.15) { // 덧댄 콘크리트
+    const w = 12 + h2 * 12, hh = 8 + h * 80, ox = x + 3 + h2 * 8, oy = y + 4 + h * 60; ctx.fillStyle = 'rgba(96,94,90,0.55)'; ctx.fillRect(ox, oy, w, hh); ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.strokeRect(ox + 0.5, oy + 0.5, w, hh);
+  } else if (h < 0.22) { // 틈새 잡초
+    ctx.strokeStyle = 'rgba(80,106,52,0.85)'; ctx.lineWidth = 1; for (let i = 0; i < 5; i++) { const gx = x + (h2 > 0.5 ? 1 : 24) + i * 1.6 + h * 6, gy = y + 8 + hash2(tx + i, ty * 3) * 18; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 1.5, gy - 5 - i % 3); ctx.moveTo(gx, gy); ctx.lineTo(gx + 1.5, gy - 4); ctx.stroke(); }
+  } else if (h < 0.27) { // 기름 · 그을음
+    ctx.fillStyle = 'rgba(10,10,12,0.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 9 + h2 * 12, 6 + h2 * 6, h * 20, 0, TAU); ctx.fill();
+  } else if (h < 0.32) { // 자갈 · 부서진 조각
+    for (let i = 0; i < 6; i++) { const q = hash2(tx * 5 + i, ty * 3 - i); ctx.fillStyle = `rgba(${90 + q * 50},${88 + q * 46},${82 + q * 40},0.9)`; ctx.fillRect(x + 3 + hash2(tx - i, ty + i * 2) * 24, y + 3 + q * 24, 2 + q * 3, 2 + q * 2); }
+  } else if (h < 0.35) { // 고인 물
+    ctx.fillStyle = 'rgba(34,44,58,0.55)'; ctx.beginPath(); ctx.ellipse(x + 15, y + 17, 11, 6, h * 9, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(150,170,190,0.2)'; ctx.beginPath(); ctx.ellipse(x + 13, y + 15, 6, 3, h * 9, 0, Math.PI); ctx.stroke();
+  }
+}
 function roadWear(x, y, h, tx, ty) {
   const h2 = hash2(tx * 13 + 5, ty * 7 + 1);
   if (h2 < 0.12) { // 갈라진 금
