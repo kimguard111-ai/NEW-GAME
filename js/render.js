@@ -50,11 +50,11 @@ const TILE_COLORS = {
 
 // ---------------- 바닥 ----------------
 // v1.31.2 바닥 질감 (프롬프트 16번): 있으면 바탕색 대신 그림 — 그림 하나를 4×4칸에 걸쳐 펼침. 차선·횡단보도·풀 포기 같은 코드 디테일은 그 위에 그대로
-const GROUND_TEX = { [T.ROAD]: 'gr_asphalt', [T.CAR]: 'gr_asphalt', [T.WALK]: 'gr_sidewalk', [T.GRASS]: ['gr_grass', 'gr_grass2'], [T.RUBBLE]: 'gr_dirt', [T.WATER]: 'gr_water', [T.DEEP]: 'gr_water', [T.CAMP]: ['cp_tile', 'cp_tile', 'cp_tile', 'cp_tile', 'cp_concrete', 'cp_concrete', 'cp_rubber', 'cp_tarp', 'cp_pallet', 'gr_plaza'], [T.BARRICADE]: ['cp_gravel', 'gr_plaza'], /* v1.79 캠프 바닥 (43절) */ [T.LANDMARK]: 'gr_dirt' };
+const GROUND_TEX = { [T.ROAD]: ['gr_asphalt', 'gr_road2'], [T.CAR]: ['gr_asphalt', 'gr_road2'], [T.WALK]: ['gr_sidewalk', 'gr_walk2'], [T.GRASS]: ['gr_grass', 'gr_grass2'], [T.RUBBLE]: 'gr_dirt', [T.WATER]: 'gr_water', [T.DEEP]: 'gr_water', [T.CAMP]: ['cp_tile', 'cp_tile', 'cp_tile', 'cp_tile', 'cp_concrete', 'cp_concrete', 'cp_rubber', 'cp_tarp', 'cp_pallet', 'gr_plaza'], [T.BARRICADE]: ['cp_gravel', 'gr_plaza'], /* v1.79 캠프 바닥 (43절) */ [T.LANDMARK]: 'gr_dirt' };
 function groundTex(tx, ty, t, x, y) {
   let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t];
   { const gz = ART.groundZone && ART.groundZone[World.zoneIndex()], zk = gz && (t === T.ROAD || t === T.CAR ? gz.road : t === T.WALK ? gz.walk : t === T.RUBBLE ? gz.rubble : null); if (zk && ART.tex[zk] && ART.tex[zk].ready) k = zk; } // v3.0 지역 전용 바닥 (인천 편 · 그림이 준비됐을 때만) // v1.79 던전 바닥
-  if (t === T.WALK && World.map !== 'camp' && ART.tex.gr_plaza && ART.tex.gr_plaza.ready && isPlazaTile(tx, ty) && !(World.lots && World.lots.has(Math.floor(ty / World.BLOCK) * 1000 + Math.floor(tx / World.BLOCK)))) k = 'gr_plaza'; // v2.0.66 넓은 보도는 광장 석재 바탕 (주차장 구획은 제외)
+  if (t === T.WALK && World.map !== 'camp' && ART.tex.gr_plaza2 && ART.tex.gr_plaza2.ready && isPlazaTile(tx, ty) && !(World.lots && World.lots.has(Math.floor(ty / World.BLOCK) * 1000 + Math.floor(tx / World.BLOCK)))) k = 'gr_plaza2'; // v2.0.66 넓은 보도는 광장 석재 바탕 (주차장 구획은 제외)
   if (t === T.CAMP && World.map === 'camp') { const cf = ['cpf1', 'cpf2', 'cpf3'].filter(q => ART.tex[q] && ART.tex[q].ready); if (cf.length) k = cf; } // v2.0.60 벙커 전용 바닥 (tex_camp_floor.png 가 등록되면)
   if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
   const a = ART.tex && ART.tex[k]; if (!a || !a.ready) return false;
@@ -212,7 +212,6 @@ function plazaSlabs(x, y, tx, ty) { // v2.0.66 넓은 보도 · 광장: 2×2칸 
 }
 function walkWear(x, y, tx, ty) {
   const n = smoothN(tx / 5, ty / 5, 17), m = smoothN(tx / 2.3, ty / 2.3, 91); // 넓은 얼룩 (5칸) · 중간 얼룩 (2칸)
-  if (isPlazaTile(tx, ty)) plazaSlabs(x, y, tx, ty);
   { // 넓은 흙먼지 · 잔해 흩어짐: 다른 바닥 그림(흙)을 덩어리로 섞어 같은 보도 무늬의 반복을 끊음
     const dn = smoothN(tx / 3.2 + 40, ty / 3.2 + 40, 55), dt = ART.tex && ART.tex.gr_dirt;
     if (dn > 0.56 && dt && dt.ready) { const [rx, ry, rw, rh] = dt.rect, q = 4; ctx.globalAlpha = Math.min(0.75, (dn - 0.56) * 3); ctx.drawImage(dt.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); ctx.globalAlpha = 1; }
@@ -439,13 +438,19 @@ function drawSolidTile(o) {
     const top = `rgb(${b + 6},${b - 10},${b - 26})`, south = `rgb(${b - 40},${b - 52},${b - 62})`, east = `rgb(${b - 24},${b - 36},${b - 46})`;
     const sf = t === T.WALL && !cut && shopFront(i); // v1.31.1 들어갈 수 있는 상가 외벽 그림 (가게 앞모습 + 위층 외벽)
     if (sf) drawTexBuilding(tx, ty, x0, y0, x1, y1, ht, tileHeight(tx, ty + 1), tileHeight(tx + 1, ty), sf.upper, s, sf.front);
-    else if (t === T.WALL && cut) { // v1.49.11 잘린 벽: 안쪽을 보는 면은 실내 마감 · 바깥을 보는 면은 바깥벽 색 · 윗면은 잘린 단면
-      const bd = World.buildings[World.bid[i]], sz = tileHeight(tx, ty + 1), ez = tileHeight(tx + 1, ty), S = Iso.sx, Y = Iso.sy;
-      const sIn = ty !== bd.y1, eIn = tx !== bd.x1; // 남쪽 면이 실내를 보는가 (맨 아래 바깥벽이 아니면) · 동쪽 면도 같은 방식
-      if (sz >= 0 && sz < ht) { if (sIn) drawInnerFace(x0, y1, x1, y1, ht, bd, h); else poly([S(x0, y1), Y(x0, y1, sz), S(x1, y1), Y(x1, y1, sz), S(x1, y1), Y(x1, y1, ht), S(x0, y1), Y(x0, y1, ht)], south); }
-      if (ez >= 0 && ez < ht) { if (eIn) drawInnerFace(x1, y0, x1, y1, ht, bd, hash2(tx + 3, ty)); else poly([S(x1, y0), Y(x1, y0, ez), S(x1, y1), Y(x1, y1, ez), S(x1, y1), Y(x1, y1, ht), S(x1, y0), Y(x1, y0, ht)], east); }
-      poly([S(x0, y0), Y(x0, y0, ht), S(x1, y0), Y(x1, y0, ht), S(x1, y1), Y(x1, y1, ht), S(x0, y1), Y(x0, y1, ht)], '#34302b'); // 잘린 단면
-      ctx.strokeStyle = 'rgba(210,190,160,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S(x0, y1), Y(x0, y1, ht)); ctx.lineTo(S(x1, y1), Y(x1, y1, ht)); ctx.lineTo(S(x1, y0), Y(x1, y0, ht)); ctx.stroke();
+    else if (t === T.WALL && cut) { // v1.49.11 잘린 벽 · v2.0.70 얇게: 칸 전체가 아니라 바깥쪽 가장자리 12px 만 벽 (안쪽 공간이 넓어 보임)
+      const bd = World.buildings[World.bid[i]], sz = tileHeight(tx, ty + 1), ez = tileHeight(tx + 1, ty), S = Iso.sx, Y = Iso.sy, TH = 12;
+      const strips = [];
+      if (ty === bd.y1) strips.push([x0, y1 - TH, x1, y1, 's']); if (ty === bd.y0) strips.push([x0, y0, x1, y0 + TH, 'n']);
+      if (tx === bd.x1) strips.push([x1 - TH, y0, x1, y1, 'e']); if (tx === bd.x0) strips.push([x0, y0, x0 + TH, y1, 'w']);
+      if (!strips.length) strips.push([x0, y0, x1, y1, 'f']); // 안쪽 칸막이 (지금은 없음)
+      for (const [a0, b0, a1, b1, k] of strips) {
+        const sInner = k === 'n' || (k === 'f' && ty !== bd.y1), eInner = k === 'w' || (k === 'f' && tx !== bd.x1);
+        if (k === 'n' ? true : (sz >= 0 && sz < ht)) { if (sInner) drawInnerFace(a0, b1, a1, b1, ht, bd, h); else poly([S(a0, b1), Y(a0, b1, k === 'f' ? sz : 0), S(a1, b1), Y(a1, b1, k === 'f' ? sz : 0), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], south); }
+        if (k === 'w' ? true : (ez >= 0 && ez < ht)) { if (eInner) drawInnerFace(a1, b0, a1, b1, ht, bd, hash2(tx + 3, ty)); else poly([S(a1, b0), Y(a1, b0, k === 'f' ? ez : 0), S(a1, b1), Y(a1, b1, k === 'f' ? ez : 0), S(a1, b1), Y(a1, b1, ht), S(a1, b0), Y(a1, b0, ht)], east); }
+        poly([S(a0, b0), Y(a0, b0, ht), S(a1, b0), Y(a1, b0, ht), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], '#4a443b'); // 벽 윗면 (얇은 띠)
+        ctx.strokeStyle = 'rgba(210,190,160,0.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S(a0, b1), Y(a0, b1, ht)); ctx.lineTo(S(a1, b1), Y(a1, b1, ht)); ctx.lineTo(S(a1, b0), Y(a1, b0, ht)); ctx.stroke();
+      }
     } else if (t === T.WALL) {
       drawBox(x0, y0, x1, y1, ht, top, south, east, tileHeight(tx, ty + 1), tileHeight(tx + 1, ty), tx * 977 + ty);
     } else if (t === T.FLOOR || t === T.PROP) { // 지붕 (바깥에서만)

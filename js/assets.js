@@ -519,6 +519,8 @@ for (const [k, f, r, w, y] of [['cb_bunk', 'props_camp2.png', [4, 4, 143, 166], 
   ['md2_kiosk', 'props_myeongdong2.png', [655, 4, 86, 163], 30, 4], ['md2_column', 'props_myeongdong2.png', [745, 4, 186, 136], 46, 4], ['md2_bags', 'props_myeongdong2.png', [4, 172, 177, 133], 44, 4], ['md2_booth', 'props_myeongdong2.png', [185, 172, 131, 164], 40, 4], ['md2_cones', 'props_myeongdong2.png', [320, 172, 178, 123], 46, 4]]) { ART.props[k] = { file: f, rect: r }; ART.propFit[k] = { w, y }; }
 for (const [k, o] of Object.entries({ cb_bunk: { sr: .3, sy: 6 }, cb_line: { ns: 1 }, cb_board: { ns: 1 }, cb_tank: { sr: .3, sy: 4 }, cb_shelf: { ns: 1 }, cb_curtain: { sr: .18, sy: 3 }, cb_pipe: { sr: .15, sy: 2 }, cb_table: { sr: .3, sy: 8 }, cb_memorial: { ns: 1 },
   md2_rack: { sr: .25, sy: 6 }, md2_sign: { sr: .2, sy: 4 }, md2_cart: { sr: .3, sy: 8 }, md2_scooters: { sr: .3, sy: 8 }, md2_kiosk: { sr: .2, sy: 6 }, md2_column: { sr: .3, sy: 10 }, md2_bags: { sr: .3, sy: 6 }, md2_booth: { sr: .3, sy: 10 }, md2_cones: { sr: .3, sy: 8 } })) Object.assign(ART.propFit[k], o);
+// v2.0.70 서울 공통 바닥 (63-10): 광장 큰 판석 · 보도 (맨 위 노란 점자블록 띠는 잘라냄) · 도로 아스팔트 → 기존 그림과 섞어 반복 줄임
+ART.tex.gr_plaza2 = { file: 'tex_ground_seoul.png', rect: [0, 0, 330, 330] }; ART.tex.gr_walk2 = { file: 'tex_ground_seoul.png', rect: [340, 46, 330, 284] }; ART.tex.gr_road2 = { file: 'tex_ground_seoul.png', rect: [680, 0, 330, 330] };
 ART.texZones[3].push('d3b_barracks', 'd3b_barracks', 'd3b_hangar', 'd3b_hangar', 'd3b_guard', 'd3b_barracks', 'd3b_hangar'); ART.texZones[7].push('d7b_slab', 'd7b_slab', 'd7b_corridor', 'd7b_panel', 'd7b_slab', 'd7b_panel');
 
 // v3.0 인천 편 그림 (V3_OPEN 일 때만 등록 → 꺼진 동안은 파일을 아예 불러오지 않음 · docs/INCHEON.md · GEMINI_PROMPTS 59~61절)
