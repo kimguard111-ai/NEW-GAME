@@ -124,7 +124,7 @@ const City = {
       C('maptable', 205, 110); C('radio', 250, -150); C('generator', 318, 30); C('crates', 318, 160, { n: 2 });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
       // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
-      for (const [key, dx, dy, flip] of [['gates', 215, 262], ['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
+      for (const [key, dx, dy, flip] of [['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
         ['firebox', 352, -90], ['cb_shelf', 30, -322], ['cb_shelf', 105, -322, true], ['cb_board', -80, -330], ['cb_pipe', -95, 150], ['cb_pipe', 240, 60], ['cb_table', 75, 130], ['cb_memorial', -170, -322], ['stationkiosk', 255, -315, true], ['sandlamp', 345, 100, true], ['sandlamp', -345, -250]]) C('deco', dx, dy, { key, flip: !!flip });
     }
     // 간판: 길가 건물의 남쪽·동쪽 벽 (화면에 보이는 면)
@@ -532,7 +532,7 @@ function drawCityProp(o) {
   if (ak && propArt(ak)) { // v1.18 그림
     let px = sx, py = sy;
     if (o.type === 'police') { const tx = Math.floor(o.x / TILE) * TILE + 16, ty = Math.floor(o.y / TILE) * TILE + 16; px = Iso.sx(tx, ty); py = Iso.sy(tx, ty); }
-    if (!o.noShadow) drawShadow(px, py, o.type === 'lamp' || o.type === 'signal' ? 9 : o.type === 'pole' ? 7 : (ART.propFit[ak] || { w: 40 }).w * 0.4 * (o.k || 1)); // v2.0.13 가느다란 기둥은 작은 그림자 (가로등 밑에 큰 검은 타원이 깔리던 것)
+    { const ft = ART.propFit[ak] || { w: 40 }; if (!o.noShadow && !ft.ns) drawShadow(px, py - (ft.sy || 0) * ISO_K, o.type === 'lamp' || o.type === 'signal' ? 9 : o.type === 'pole' ? 7 : ft.w * (ft.sr || 0.4) * (o.k || 1)); } // v2.0.64 sr 그림자 크기 · sy 위로 올림 · ns 없음(벽걸이) // v2.0.13 가느다란 기둥은 작은 그림자 (가로등 밑에 큰 검은 타원이 깔리던 것)
     const fw = (ART.propFit[ak] || { w: 40 }).w;
     const fade = o.type === 'tree' ? Behind.alpha(o, px, py, fw * (o.s || 1), fw * (o.s || 1) * 1.6) // v1.46
       : o.type === 'deco' && fw >= 200 ? Behind.big(o, px, py, fw, fw * 0.6) : o.type === 'deco' && fw >= 70 ? Behind.alpha(o, px, py, fw, fw * 1.2) // v1.58 큰 소품(회전목마·탱크 등) 뒤도 반투명
