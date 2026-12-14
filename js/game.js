@@ -1537,8 +1537,8 @@ function update(dt) {
   if (Math.hypot(ctx0 - F.x, cty0 - F.y) > 300) { F.x = ctx0; F.y = cty0; } else { const k = 1 - Math.pow(0.00005, dt); F.x += (ctx0 - F.x) * k; F.y += (cty0 - F.y) * k; }
   const lead = Settings.camLead !== false && !p.dead && !UI.anyOpen() && !IS_TOUCH;
   const cw0 = curWeapon(); ADS.k = clamp(ADS.k + (adsOn() ? dt / (0.15 * attMul(cw0, 'adsTime')) : -dt / 0.12), 0, 1); // 0.15초에 들어가고 0.12초에 풀림
-  const far = (cw0 && wbase(cw0.key) === 'sniper' ? 1.6 : 1) * attMul(cw0, 'adsLead'), lm = 0.2 + 0.22 * ADS.k * far, lcx = 110 + 120 * ADS.k * far, lcy = 70 + 80 * ADS.k * far; // 조준하면 커서 쪽으로 더 멀리 (저격총은 더)
-  const lx = lead || ADS.k > 0 ? clamp((input.mx - VW / 2) * lm, -lcx, lcx) : 0, ly = lead || ADS.k > 0 ? clamp((input.my - VH / 2) * lm, -lcy, lcy) : 0, kl = 1 - Math.pow(0.02, dt);
+  const far = (cw0 && wbase(cw0.key) === 'sniper' ? 1.6 : 1) * attMul(cw0, 'adsLead'), lm = 0.07 + 0.35 * ADS.k * far, lcx = 40 + 190 * ADS.k * far, lcy = 26 + 124 * ADS.k * far; // 조준하면 커서 쪽으로 더 멀리 (저격총은 더)
+  const lx = lead || ADS.k > 0 ? clamp((input.mx - VW / 2) * lm, -lcx, lcx) : 0, ly = lead || ADS.k > 0 ? clamp((input.my - VH / 2) * lm, -lcy, lcy) : 0, kl = 1 - Math.pow(0.06, dt); // v2.0.105 평소엔 마우스를 따라 화면이 거의 안 밀리게 (조준할 때만 크게)
   L.x += (lx - L.x) * kl; L.y += (ly - L.y) * kl;
   const kd = Math.pow(0.0005, dt); KK.x *= kd; KK.y *= kd;
   const SA = Settings.shakeAmt; // v1.90 흔들림 세기 0~100% (반동 · 흔들림 둘 다)
