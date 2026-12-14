@@ -75,12 +75,12 @@ const ART = {
   // 예: lamp: { file: 'props_street.png', rect: [0, 0, 120, 300] },
   // v1.47 간판 판 (글자 없는 판 · 한글은 게임이 씀) — 가로 5 · 세로 5 · 문 위 4 · 고장 3
   signs: {
-    wide: { file: 'signs/sign_wide.png', rects: [[8,5,496,102],[11,113,490,97],[9,216,494,99],[10,321,493,92],[3,416,506,92]],
-      ink: ['#ff6a4a', '#2a2622', '#7af0ff', '#fff2e0', '#ffe27a'], glow: ['#ff5a3a', null, '#3bd6ff', null, '#ffd23b'] },
-    tall: { file: 'signs/sign_tall.png', rects: [[6,6,94,276],[109,4,92,276],[210,4,92,276],[312,4,92,278],[414,6,92,276]],
-      ink: ['#ff6a4a', '#2a2622', '#7af0ff', '#8aff8a', '#2a1c10'], glow: ['#ff5a3a', null, '#3bd6ff', '#5dff6a', null] },
-    door: { file: 'signs/sign_door.png', rects: [[8,3,496,104],[9,113,494,97],[6,216,498,178],[4,400,503,109]],
-      ink: ['#2a1c08', '#1a2a4a', '#f2ecd8', '#f2e2c0'], bh: [1, 1, 0.55, 1] }, // bh: 판 높이 비율 (3번은 아래 차양 포함)
+    wide: { file: 'signs/sign_wide.png', rects: [[8,5,496,102],[11,113,490,97],[9,216,494,99],[10,321,493,92],[3,416,506,92],[4,516,496,53],[4,573,496,51],[4,628,496,52],[4,684,496,52],[4,740,496,51]],
+      ink: ['#ff6a4a', '#2a2622', '#7af0ff', '#fff2e0', '#ffe27a', '#2a2622', '#f0dca8', '#7af0ff', '#1f1a14', '#8aff8a'], glow: ['#ff5a3a', null, '#3bd6ff', null, '#ffd23b', null, null, '#3bd6ff', null, '#5dff6a'] }, // v2.0.92 +5 (68-1)
+    tall: { file: 'signs/sign_tall.png', rects: [[6,6,94,276],[109,4,92,276],[210,4,92,276],[312,4,92,278],[414,6,92,276],[4,290,100,306],[108,290,97,306],[209,290,88,280],[301,290,98,306],[403,290,100,306]],
+      ink: ['#ff6a4a', '#2a2622', '#7af0ff', '#8aff8a', '#2a1c10', '#ff9a6a', '#f0dca8', '#7af0ff', '#ffe27a', '#8aff8a'], glow: ['#ff5a3a', null, '#3bd6ff', '#5dff6a', null, '#ff5a3a', null, '#3bd6ff', '#ffd23b', '#5dff6a'] }, // v2.0.92 +5 (68-2)
+    door: { file: 'signs/sign_door.png', rects: [[4,4,496,66],[4,74,496,66],[4,144,496,66],[4,214,494,64]],
+      ink: ['#2a1c08', '#1a2a4a', '#f2ecd8', '#f2e2c0'], bh: [1, 1, 0.6, 0.58] }, // bh: 판 높이 비율 (3번은 아래 차양 포함)
     broken: { file: 'signs/sign_broken.png', rects: [[4,98,162,102],[175,98,162,89],[346,84,162,112]], ink: ['#9a7a5a', '#8a9aa8', '#7a6a5a'] },
   },
   props: { // v1.31 Gemini 소품 8장 (64종) — 덩어리 추출로 자른 아틀라스 · mirror = 그림이 반대 방향이라 뒤집어 씀
@@ -359,6 +359,7 @@ const ART = {
 
   // 랜드마크 건물 그림 (가공 도구의 "랜드마크" 항목으로 가공). 없으면 코드로 그린 건물 사용
   vfx: { // v1.83 48절 전투 이펙트 (vfx_1.png 가로 아틀라스 · 칸마다 자기 크기)
+    mz_pistol: { file: 'vfx_2.png', rect: [4, 4, 102, 76] }, mz_rifle: { file: 'vfx_2.png', rect: [110, 4, 148, 84] }, mz_shotgun: { file: 'vfx_2.png', rect: [262, 4, 134, 108] }, mz_smg: { file: 'vfx_2.png', rect: [400, 4, 123, 85] }, hit_concrete: { file: 'vfx_2.png', rect: [527, 4, 125, 105] }, hit_metal: { file: 'vfx_2.png', rect: [656, 4, 121, 110] }, ricochet: { file: 'vfx_2.png', rect: [781, 4, 195, 97] }, casing: { file: 'vfx_2.png', rect: [980, 4, 59, 52] }, boom_ring: { file: 'vfx_2.png', rect: [1043, 4, 171, 102] }, deb_concrete: { file: 'vfx_3.png', rect: [4, 4, 164, 133] }, deb_wood: { file: 'vfx_3.png', rect: [172, 4, 146, 122] }, deb_glass: { file: 'vfx_3.png', rect: [322, 4, 143, 123] }, blood_s: { file: 'vfx_3.png', rect: [469, 4, 108, 82] }, blood_l: { file: 'vfx_3.png', rect: [581, 4, 158, 109] }, acid_splash: { file: 'vfx_3.png', rect: [743, 4, 145, 115] }, dust_puff: { file: 'vfx_3.png', rect: [892, 4, 147, 112] }, smoke_col: { file: 'vfx_3.png', rect: [1043, 4, 72, 112] }, ember: { file: 'vfx_3.png', rect: [1119, 4, 110, 111] }, // v2.0.92 70절 전투 이펙트 확장 (vfx_2 · vfx_3)
     flash: { file: 'vfx_1.png', rect: [0, 0, 107, 84] }, ball: { file: 'vfx_1.png', rect: [111, 0, 230, 167] }, ring: { file: 'vfx_1.png', rect: [345, 0, 220, 166] }, scorch: { file: 'vfx_1.png', rect: [571, 0, 220, 113] },
     acid: { file: 'vfx_1.png', rect: [795, 0, 207, 118] }, fire: { file: 'vfx_1.png', rect: [1006, 0, 171, 209] }, smoke: { file: 'vfx_1.png', rect: [1181, 0, 174, 173] }, blood: { file: 'vfx_1.png', rect: [1359, 0, 121, 65] },
   },

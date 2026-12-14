@@ -985,3 +985,39 @@ Match the art style of the attached images (one in-game screenshot and one exist
 Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: toxic green. Create ONE image with a 3 by 3 grid of 9 separate FLAT ground decals, each centered in its own equal cell with wide empty space between them, each decal seen from the same isometric top-down view as the ground of the game (flat on the floor, as if painted onto a tile, camera about 35 degrees above), no objects standing up, soft irregular edges that fade out. In order, left to right, top to bottom: a branching crack in asphalt; a large dried dark-red stain with a drag mark; an oil puddle with a faint rainbow sheen; scattered shattered glass shards; a pile of ash and burnt paper; a circular rusty drain grate with leaked brown water; a patch of dead moss and mud on concrete; tire skid marks curving across the ground; a splash of faded yellow paint with chipped edges. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no numbers, no logos, no ground tile outline.
 ```
 (받으면 `art_raw/new/` 에 `props_common1.png` · `props_common2.png` · `decals_common.png` 로 올려 주세요. 소품은 길가에 섞어 놓고, 데칼은 바닥 위에 무작위로 깔도록 등록합니다.)
+
+## 68. 간판 판 변형 · 빈 판 14종 (글자는 코드가 씀) · 3장 · v2.0.92 예정
+
+간판은 **빈 판 그림 위에 코드가 한글 글자와 네온 빛을 얹는 방식**입니다 (`ART.signs`: wide 5 · tall 5 · door 4). 판 모양이 5종뿐이라 같은 간판이 반복돼 보입니다. **글자가 없는 빈 판**을 더 만들어 주세요 (글자를 넣으면 겹쳐서 안 읽힙니다).
+📐 판 그림 3장 · 🎨 배경 마젠타 · 📎 기존 `assets/signs/sign_wide.png` 첨부
+
+### 68-1 · 가로 간판 빈 판 · `sign_wide2.png` (16:9)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 5 separate BLANK horizontal shop sign boards stacked vertically, separated by thin horizontal solid #FF00FF magenta stripes. Each board is a FLAT FRONT ORTHOGRAPHIC view of a long rectangular sign about 5 times wider than tall, filling the width of its row, with absolutely NO text, NO letters, NO symbols and NO logos on the face (the face is left empty and dark so text can be added later). From top to bottom: 1) a dented steel lightbox sign with a cracked translucent dark face and a rusty frame; 2) a dark wooden board with a carved border and peeling paint; 3) a flat black plastic panel sign with a thin bright border tube (unlit) and a few missing screws; 4) a corrugated metal sign with a bolted frame and rust streaks; 5) a glass-fronted lightbox sign with the glass shattered at one corner and a dead tube light inside. Evenly lit, no cast shadows, no people, no objects, no text.
+```
+
+### 68-2 · 세로 간판 빈 판 · `sign_tall2.png` (16:9)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 5 separate BLANK vertical shop sign boards side by side, separated by thin vertical solid #FF00FF magenta stripes. Each board is a FLAT FRONT ORTHOGRAPHIC view of a tall narrow sign about 3 times taller than wide, with absolutely NO text, NO letters, NO symbols and NO logos on the face (face left empty and dark). From left to right: 1) a tall steel lightbox with a bent corner and a dead tube; 2) a narrow wooden plank sign with a rope hanging from the top; 3) a tall black plastic panel with a chipped white border; 4) a rusty perforated metal board with a mounting bracket on its side; 5) a vertical glass lightbox with a crack running down it. Evenly lit, no cast shadows, no people, no objects, no text.
+```
+
+### 68-3 · 문 위 판 + 차양 · `sign_door2.png` (16:9)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 4 separate BLANK shop door-header boards stacked vertically, separated by thin horizontal solid #FF00FF magenta stripes. Each is a FLAT FRONT ORTHOGRAPHIC view of a wide short board that hangs above a shop entrance, about 5 times wider than tall, with absolutely NO text, NO letters, NO symbols. From top to bottom: 1) a plain yellow-ochre steel plate with bolts and faded edges; 2) a blue-and-white government style plate with a slim frame; 3) a faded green plate with a torn striped fabric awning hanging below it; 4) a dark wooden plank with a small tiled roof lip above it. Evenly lit, no cast shadows, no objects, no text.
+```
+
+## 70. 전투 이펙트 확장 · 2장 (3×3) · `vfx_2.png` · `vfx_3.png` · v2.0.92 예정
+
+지금 이펙트는 8종(flash · ball · ring · scorch · acid · fire · smoke · blood)입니다. 총 종류별 화염과 피격 불꽃 · 파편 · 탄피 · 피 변형을 추가합니다. **빛나는 이펙트라 배경은 순수 검정**으로 만들어 주세요 (받으면 밝기 기준으로 투명하게 바꿔 가산 합성합니다).
+📐 16:9 · 🎨 **배경 순수 검정 #000000** · 글자 없음
+
+### 70-1 · 총구 화염 · 피격 불꽃 · `vfx_2.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate glowing combat effects, each centered in its own equal cell with wide empty space between them, each drawn as bright pixel-art light and sparks with no solid objects, seen from the same isometric view as the game. In order, left to right, top to bottom: a small pistol muzzle flash (short bright orange-white burst); a long rifle muzzle flash (narrow white-yellow cone with a thin smoke tail); a wide shotgun muzzle blast (fan of orange fire with sparks); a submachine gun rapid flash (small double burst); a bullet impact on concrete (white sparks and grey dust puff); a bullet impact on metal (bright blue-white sparks with tiny fragments); a ricochet streak (thin bright line with a spark); a spent brass casing flying out with a tiny glint; a small explosion ring of orange shock and dust. Solid pure black background #000000. Leave the bottom-right corner empty. No text, no numbers, no ground, no shadow.
+```
+
+### 70-2 · 파편 · 피 · 연기 변형 · `vfx_3.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate combat effects, each centered in its own equal cell with wide empty space between them, same isometric game view, no solid backgrounds inside the effects. In order, left to right, top to bottom: concrete debris fragments flying outward; wood splinters and sawdust burst; glass shards bursting outward; a dark red blood splash (small); a larger blood spray in a fan shape; a green-yellow toxic acid splash; a puff of grey dust that fades out; a thin column of black smoke rising; a flickering ember cloud with floating sparks. Solid pure black background #000000. Leave the bottom-right corner empty. No text, no numbers, no ground, no shadow.
+```
+
