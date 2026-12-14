@@ -130,16 +130,21 @@ const City = {
         ['ys_camonet', 9.2, -8.4], ['cf_locker', 10.6, -3.6],
         ['cf_locker', 2.2, 9.6], ['cf_target', -1.8, 6.4]])
         if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip, noShadow: false });
+      // v2.0.103 벙커 전용 소품(73-1) · 바닥 흔적(73-4): 방마다 용도에 맞게 — 의무실=정수 장치 · 보급=식량 상자+두꺼비집 · 정비=배터리 선반 · 사격=무기 선반 · 무전=배관 · 벽=환풍기 (앞쪽(남·동) 벽에 가려지는 곳엔 안 놓음)
+      for (const [key, tx, ty, flip] of [['bk_fan', -11.1, -4.4], ['bk_fan', -9, -10, true], ['bk_pipes', 10.6, -9.9], ['bk_breaker', -.6, -10], ['bk_rations', 4.9, -5], ['bk_filter', -6, -5.2], ['bk_battery', -11, 8.4], ['bk_bags', -9.9, -3.9], ['bk_stove', 4.8, 1.8], ['bk_rack', 1.4, 6.7]])
+        if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip });
+      for (const [key, tx, ty, flip] of [['bd_rug', -8.6, .2], ['bd_tarp', -7.6, 8.4], ['bd_card', -.4, -7.6], ['bd_arrow', -2.4, 6.6, true], ['bd_tape', 6.8, 8], ['bd_hazard', 9.6, 2.3], ['bd_steps', 5.6, 6.9], ['bd_steps', .8, 2.8, true], ['bd_drain', -1.2, 3.4], ['bd_trash', 7.6, -.3], ['bd_trash', -5.2, 6.4, true], ['bd_trash', -3.6, -1.5]])
+        if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip, flat: true, noShadow: true });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
       // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
       for (const [key, dx, dy, flip] of [['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
-        ['firebox', 352, -90], ['cb_shelf', 30, -322], ['cb_shelf', 105, -322, true], ['cb_board', -80, -330], ['cb_pipe', -95, 150], ['cb_pipe', 240, 60], ['cb_table', 75, 130], ['cb_memorial', -170, -322], ['stationkiosk', 255, -315, true], ['sandlamp', 345, 100, true], ['sandlamp', -345, -250]]) C('deco', dx, dy, { key, flip: !!flip });
+        ['firebox', 352, -90], ['cb_shelf', 30, -322], ['cb_shelf', 105, -322, true], ['cb_board', -80, -330], ['cb_pipe', -95, 112], ['cb_pipe', 240, 60], ['cb_table', 75, 98], ['cb_memorial', -170, -322], ['stationkiosk', 255, -315, true], ['sandlamp', 345, 100, true], ['sandlamp', -345, -250]]) C('deco', dx, dy, { key, flip: !!flip });
     }
     // v2.0.101 쉘터 물건은 막힘: 침대 · 상자 · 작업대 · 탁자 · 컨테이너 등 큰 것은 지나갈 수 없음 (예전엔 전부 통과돼 보여주기식) — 하나씩 막아 보며 사람 · 시설 자리에 닿는지 확인하고, 닿지 못하게 되면 그 물건은 통과로 되돌림
     if (World.map === 'camp') {
       const cc = World.campCenter(), cx0 = World.cx, cy0 = World.cy, T_ = World.tiles, Wd = World.W, Hd = World.H;
       const SOLIDS = { campfire: 1, tent: 2, bench: 2, maptable: 1, radio: 1, generator: 1, crates: 1, facility: 1 };
-      const DECO1 = ['cb_bunk', 'cb_tank', 'cb_table', 'cb_shelf', 'cb_board', 'cb_memorial', 'stationkiosk', 'ticketm', 'linemap', 'firebox', 'sandlamp', 'cb_pipe', 'cf_cot', 'lab_gurney', 'cf_clinic', 'camp_garden', 'cf_forklift', 'lab_barrels', 'lab_shelf', 'cf_drill', 'ys_crates', 'cf_locker', 'cf_target', 'camp_flag', 'ys_camonet'];
+      const DECO1 = ['cb_bunk', 'cb_tank', 'cb_table', 'cb_shelf', 'cb_board', 'cb_memorial', 'stationkiosk', 'ticketm', 'linemap', 'firebox', 'sandlamp', 'cb_pipe', 'cf_cot', 'lab_gurney', 'cf_clinic', 'camp_garden', 'cf_forklift', 'lab_barrels', 'lab_shelf', 'cf_drill', 'ys_crates', 'cf_locker', 'cf_target', 'camp_flag', 'ys_camonet', 'bk_pipes', 'bk_breaker', 'bk_rations', 'bk_filter', 'bk_battery', 'bk_stove', 'bk_rack'];
       const DECO2 = new Set(['cf_clinic', 'cf_forklift', 'cb_table', 'camp_garden', 'cf_cot']); // 칸 두 개를 막는 큰 것
       const keyPts = [[-3.7, -2.2], [3.8, -2.2], [0, 3.4], [-5.3, 4.7], [4.7, 2.2], [0, -4.4], [0, 0], [-250 / 32, -215 / 32], [-60 / 32, 240 / 32], [60 / 32, -255 / 32], [-265 / 32, 215 / 32], [270 / 32, -200 / 32], [7.5, 8.9], [5, 9.1], [8.6, 6.7]].map(([x, y]) => [cx0 + Math.round(x), cy0 + Math.round(y)]);
       const ok = () => { const seen = new Uint8Array(Wd * Hd), q = [[cx0, cy0]]; seen[cy0 * Wd + cx0] = 1;

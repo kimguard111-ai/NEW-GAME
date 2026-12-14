@@ -141,7 +141,7 @@
 | 70 | 70. 전투 이펙트 확장 · 2장 (3×3) · `vfx_2.png` · `vfx_3.png` · v2.0.92 예정 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 71 | 71. 문 · 창문 · 셔터 변형 · `facade_parts.png` (3×3 · v2.0.93 예정) | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 72 | 72. 스토어 키 아트 · 캡슐 · `key_art.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
-| 73 | 73. 쉘터(시청역 지하 벙커) 전용 그림 · 소품 · 칸막이 · 바닥 흔적 · 4장 | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 73 | 73. 쉘터(시청역 지하 벙커) 전용 그림 · 소품 · 칸막이 · 바닥 흔적 · 4장 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 
 ## 결과가 이상할 때
 
