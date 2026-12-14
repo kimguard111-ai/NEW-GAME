@@ -96,6 +96,7 @@ const Juice = {
   drawWorld() { // 바닥 위 (캐릭터보다 먼저 그려지는 층이 아니라 총알과 같은 층)
     for (const c of this.casings) {
       const sx = Iso.sx(c.x, c.y), sy = Iso.sy(c.x, c.y, c.z), fade = c.t > 4.5 ? 1 - (c.t - 4.5) / 1.5 : 1;
+      if (!c.shell && drawFx('casing', sx, sy, 7, c.rot, fade * (c.rest ? 0.85 : 1), 0.5, 0.5)) continue; // v2.0.99 탄피 그림 (산탄 껍데기는 코드)
       ctx.save(); ctx.globalAlpha = fade; ctx.translate(sx, sy); ctx.rotate(c.rot);
       ctx.fillStyle = c.shell ? '#b8342a' : '#d8a842'; ctx.fillRect(-1.6, -0.8, 3.2, 1.6);
       if (c.shell) { ctx.fillStyle = '#d8a842'; ctx.fillRect(0.8, -0.8, 0.8, 1.6); }
@@ -103,7 +104,7 @@ const Juice = {
     }
     for (const m of this.smokes) { const k = m.t / m.life; ctx.fillStyle = `rgba(170,160,145,${0.18 * (1 - k)})`; ctx.beginPath(); ctx.arc(Iso.sx(m.x, m.y), Iso.sy(m.x, m.y, 22 + k * 14), m.r * (0.8 + k * 1.3), 0, TAU); ctx.fill(); } // v1.40 총구 연기
     for (const m of this.impacts) { const k = 1 - m.t / m.life, sx = Iso.sx(m.x, m.y), sy = Iso.sy(m.x, m.y, 20); // v1.40 맞은 자리 섬광 (별 모양)
-      if (m.art && drawFx(m.art, sx, sy, m.art === 'dust_puff' ? 26 + (1 - k) * 18 : m.art.startsWith('deb_') ? 22 + (1 - k) * 12 : m.art === 'blood_l' ? 34 : m.art === 'blood_s' ? 26 : 24 + m.r, 0, m.art === 'dust_puff' ? 0.5 * k : Math.min(1, k * 2.4), 0.5, 0.5, false)) continue;
+      if (m.art && drawFx(m.art, sx, sy, m.art === 'acid_splash' ? Math.max(30, m.r * 2.4 * ISO_K) * (0.8 + (1 - k) * 0.3) : m.art === 'dust_puff' ? 26 + (1 - k) * 18 : m.art.startsWith('deb_') ? 22 + (1 - k) * 12 : m.art === 'blood_l' ? 34 : m.art === 'blood_s' ? 26 : 24 + m.r, 0, m.art === 'dust_puff' ? 0.5 * k : m.art === 'acid_splash' ? Math.min(1, k * 1.8) : Math.min(1, k * 2.4), 0.5, 0.5, false)) continue;
       ctx.fillStyle = m.col; ctx.globalAlpha = k; ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = (i % 2 ? 0.35 : 1) * m.r * (0.6 + 0.4 * k), aa = i / 8 * TAU + m.x; ctx.lineTo(sx + Math.cos(aa) * r, sy + Math.sin(aa) * r * 0.8); } ctx.fill(); ctx.globalAlpha = 1; }
     for (const f of this.flashes) {
       const sx = Iso.sx(f.x, f.y), sy = Iso.sy(f.x, f.y, 22), d = Iso.dir(f.a), k = 1 - f.t / f.life, s = f.s * (0.7 + k * 0.5);

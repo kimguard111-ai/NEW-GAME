@@ -514,7 +514,8 @@ function drawSolidTile(o) {
       // 간판 (문 위 노란 띠) · v1.47 그림 판이 있으면 문 두 칸에 반씩 나눠 그림 (깊이 순서 유지)
       const z0 = LIN + 6, z1 = LIN + 22, da = City.signArt('door');
       if (da) { const idx = bd.door.findIndex(([x, y]) => x === tx && y === ty), v = doorSignVar(bd.name), r = da.rects[v], half = bd.south ? idx : 1 - idx, bh = da.bh[v], dh = 16 / bh;
-        ctx.save(); City.faceTransform(tx, ty, bd.south ? 's' : 'e', z1); ctx.drawImage(da.img, r[0] + half * r[2] / 2, r[1], r[2] / 2, r[3], 0, 0, TILE, dh); ctx.restore(); }
+        const cw = Math.min(r[2] / 2, r[3] * TILE / dh); // v2.0.99 가로로 긴 판 그림은 세로로 늘리지 않고 양 끝 조각을 한 칸씩 (원래 비율 유지)
+        ctx.save(); City.faceTransform(tx, ty, bd.south ? 's' : 'e', z1); ctx.drawImage(da.img, half ? r[0] + r[2] - cw : r[0], r[1], cw, r[3], 0, 0, TILE, dh); ctx.restore(); }
       else if (bd.south) poly([S(x0, y1), Y(x0, y1, z0), S(x1, y1), Y(x1, y1, z0), S(x1, y1), Y(x1, y1, z1), S(x0, y1), Y(x0, y1, z1)], '#c9a24a');
       else poly([S(x1, y0), Y(x1, y0, z0), S(x1, y1), Y(x1, y1, z0), S(x1, y1), Y(x1, y1, z1), S(x1, y0), Y(x1, y0, z1)], '#c9a24a');
     }
@@ -2199,7 +2200,7 @@ function drawShopSigns() {
     const [dx, dy] = b.door[0]; // 문 위 노란 간판에 상호
     ctx.save(); City.faceTransform(dx, dy, b.south ? 's' : 'e', 54 + 22); if (!b.south) ctx.translate(-TILE, 0);
     const da = City.signArt('door'); ctx.fillStyle = da ? da.ink[doorSignVar(b.name)] : '#2a1c08'; // v1.47 판 색에 맞는 글자색
-    ctx.font = 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8); ctx.restore();
+    ctx.font = 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8 + (da && da.bo ? da.bo[doorSignVar(b.name)] * 16 / da.bh[doorSignVar(b.name)] : 0)); ctx.restore(); // v2.0.99 판이 아래쪽에 있는 그림(나무 판 위 기와)은 글자도 내려줌
     nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.dg ? '⚠ ' : ''}${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
   }
 }

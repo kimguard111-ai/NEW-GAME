@@ -72,6 +72,7 @@ const Monsters = {
       SFX.playAt('boom', s.x, s.y, 0.7, 1300);
       burst(s.x, s.y, s.pool ? '#ff8a30' : '#ffb040', 16, 200, 0.4, 4); // v1.64 산성도 주황
       G.shake = Math.max(G.shake, 5);
+      if (s.pool) Juice.impacts.push({ art: 'acid_splash', a: 0, x: s.x, y: s.y, t: 0, life: 0.42, r: s.r, col: '#8f4' }); // v2.0.99 산성 튀김 그림
       if (s.pool) G.pools.push({ x: s.x, y: s.y, r: s.r * 0.9, t: 0, life: 4, dps: s.dmg * 0.5, by: s.by && s.by.hp !== undefined ? Journal.enemyName(s.by) + '의 산성 웅덩이' : null });
     }
     G.strikes = G.strikes.filter(s => !s.done);
