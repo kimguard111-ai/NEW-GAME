@@ -292,6 +292,7 @@ const World = {
     for (let i = 0; i < W; i++) { set(i, 0, T.BUILDING); set(i, H - 1, T.BUILDING); }
     for (let i = 0; i < H; i++) { set(0, i, T.BUILDING); set(W - 1, i, T.BUILDING); }
     this.validateShops();
+    this.makeEdgePoints(); this.validateShops(); // v2.0.100 가장자리 탈출 통로를 먼저 뚫고 → 길이 지나간 상가는 잔해로 (예전: 뚫린 상가 한가운데가 길이 되어 방이 둘로 갈라지던 것)
     // 출격 맵마다 상가 최소 3곳: 랜드마크·보스 아레나와 겹치지 않는 부지를 상가로
     const r2 = mulberry32(seed + 5);
     let have = this.buildings.length;
@@ -299,7 +300,7 @@ const World = {
       if (mapId === 'camp' || have >= 3) break;
       let ok = x1 < W - 1 && y1 < H - 1 && (!bt || Math.hypot((x0 + x1) / 2 - bt.x, (y0 + y1) / 2 - bt.y) > 16);
       for (const l of this.landmarks) if (x0 <= l.tx + l.size + 8 && x1 >= l.tx - 8 && y0 <= l.ty + l.size + 8 && y1 >= l.ty - 8) ok = false; // v1.50.8 광장(8칸)에는 상가도 안 둠
-      for (let y = y0; y <= y1 && ok; y++) for (let x = x0; x <= x1; x++) if (this.bid[y * W + x] >= 0) { ok = false; break; }
+      for (let y = y0; y <= y1 && ok; y++) for (let x = x0; x <= x1; x++) if (this.bid[y * W + x] >= 0 || this.tiles[y * W + x] === T.ROAD) { ok = false; break; } // v2.0.100 탈출 통로(도로) 위에는 상가를 안 세움
       if (!ok) continue;
       this.makeShop(x0, y0, x1, y1, sh, r2); have++;
     }
@@ -308,7 +309,6 @@ const World = {
       if (this.tiles[i] === T.BUILDING && !this.height[i]) this.height[i] = 60;
     }
     this.pickDanger(); // v2.0.83
-    this.makeEdgePoints();
     City.generate(seed); // v1.2 간판·거리 소품·버스
 
     this.buildMinimap();
