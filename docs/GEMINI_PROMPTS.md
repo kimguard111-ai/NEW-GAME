@@ -1810,6 +1810,30 @@ Match the art style of the attached images (one in-game screenshot and one exist
 
 **등록할 때:** `art_raw/new/` 에 `props_shop1.png` · `props_shop2.png` 로 올려 주세요. 제가 18개를 잘라 가게 종류별로 연결합니다 (배치 규칙은 지금 칸 그대로 · 소품 크기만 그림에 맞춤).
 
+## 66. 전 맵 공통 소품 · 길거리 18종 · 2장 (3×3 × 2) · `props_common1.png` `props_common2.png`
+
+지금 길가 소품(가로등 · 벤치 · 차 · 나무 등)은 대부분 그림이 있습니다. 이 장은 **어느 지역에나 놓을 수 있는, 아직 없는 공통 소품**입니다 (도로 표지판 · 펜스 · 변압기 같은 것). 받으면 모든 서울 · 인천 맵의 길가 · 골목에 섞어 놓아 길이 덜 단조롭게 됩니다.
+📐 **16:9** · 📎 스크린샷 1장(길거리가 보이는 것) + 기존 소품 시트 1장(예: `assets/props_jongno.png`) · 🎨 배경 마젠타 · 글자 · 상표 없음
+
+### 66-1 · 길거리 공통 A · `props_common1.png`
+```
+Match the art style of the attached images (one in-game screenshot and one existing prop sheet); use them only as style and scale references, do not copy their layout. Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a road sign pole is 2.5 meters, a concrete barrier 0.8 meters, a chain-link fence section 1.8 meters, a transformer box 1.5 meters. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate street objects, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), objects seen from the front-left so they read clearly. In order, left to right, top to bottom: a bent road sign pole with a blank faded blue sign panel; a stack of orange-and-white road construction barricades knocked over; a short section of rusted chain-link fence with a torn gap; a row of two concrete jersey barriers with chipped paint; a grey electrical transformer box with open door and hanging wires; a dented metal street trash can on its side with spilled garbage; a toppled wooden utility pole piece with cables; a rusty steel manhole cover leaning against a curb piece; a collapsed bus-stop timetable stand with a cracked glass panel. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no logos or brand marks.
+```
+
+### 66-2 · 길거리 공통 B · `props_common2.png`
+```
+Match the art style of the attached images (one in-game screenshot and one existing prop sheet); use them only as style and scale references, do not copy their layout. Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a shopping trolley 1 meter, a plastic crate 0.4 meters, a wooden pallet 0.15 meters high. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate street objects, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), objects seen from the front-left so they read clearly. In order, left to right, top to bottom: a wrecked baby stroller with a torn canopy; a rusty wheelchair tipped on one wheel; a pile of wooden pallets with broken planks; a stack of grey plastic crates with a tarp thrown over them; a street vending cart with a faded umbrella and no goods; a rusted metal planter box with dead plants and cigarette stubs; a collapsed tent made of blue tarp and sticks; a rolled-up dirty carpet with a broken lamp; an old CRT television and a radio dumped on a milk crate. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no logos or brand marks.
+```
+
+## 67. 바닥 얼룩 · 흔적 데칼 9종 · `decals_common.png` (3×3)
+
+바닥에 얹는 납작한 그림입니다 (물체가 아니라 얼룩 · 균열). 지금은 일부를 코드로 그리고 있어 단조롭습니다. 받으면 길 · 광장 · 실내 바닥에 무작위로 섞어 깔립니다.
+📐 **16:9** · 📎 스크린샷 1장 · 🎨 배경 마젠타 · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: toxic green. Create ONE image with a 3 by 3 grid of 9 separate FLAT ground decals, each centered in its own equal cell with wide empty space between them, each decal seen from the same isometric top-down view as the ground of the game (flat on the floor, as if painted onto a tile, camera about 35 degrees above), no objects standing up, soft irregular edges that fade out. In order, left to right, top to bottom: a branching crack in asphalt; a large dried dark-red stain with a drag mark; an oil puddle with a faint rainbow sheen; scattered shattered glass shards; a pile of ash and burnt paper; a circular rusty drain grate with leaked brown water; a patch of dead moss and mud on concrete; tire skid marks curving across the ground; a splash of faded yellow paint with chipped edges. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no numbers, no logos, no ground tile outline.
+```
+(받으면 `art_raw/new/` 에 `props_common1.png` · `props_common2.png` · `decals_common.png` 로 올려 주세요. 소품은 길가에 섞어 놓고, 데칼은 바닥 위에 무작위로 깔도록 등록합니다.)
+
 ## 결과가 이상할 때
 
 | 증상 | 해결 |
