@@ -146,6 +146,20 @@ const City = {
       this.signs.set(y * W + x, { face: sOpen && (!eOpen || h < 0.1) ? 's' : 'e', text, color: NEON[Math.floor(h * 331) % NEON.length],
         vert: text.length >= 3 && h < 0.08, z: 30 + Math.floor(h * 1000) % 3 * 14, flick: h < 0.03 });
     }
+    // v2.0.92 71절 외벽 부품 배치 (간판 · 현수막이 없는 길가 벽 칸에만)
+    this.facades = new Map();
+    if (World.map !== 'camp') {
+      const WIN = ['fp_win_broken', 'fp_win_lit', 'fp_win_boarded', 'fp_win_ac'], GND = ['fp_shutter_open', 'fp_shutter_closed', 'fp_door_glass', 'fp_door_wood', 'fp_door_fire'];
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const hh = World.height[y * W + x]; if (at(x, y) !== T.BUILDING || hh < 70 || World.bid[y * W + x] >= 0) continue;
+        if (World.def && (World.def.style === 'base' || (World.def.style === 'complex' && hh > FLOOR_H * 3))) continue;
+        const sOpen = at(x, y + 1) === T.WALK || at(x, y + 1) === T.ROAD, eOpen = at(x + 1, y) === T.WALK || at(x + 1, y) === T.ROAD; if (!sOpen && !eOpen) continue;
+        const face = sOpen && (!eOpen || hash2(x, y * 7) < 0.5) ? 's' : 'e', list = [], fl = Math.floor(hh / FLOOR_H), h = hash2(x * 29 + 3, y * 31 + 8);
+        if (!this.signs.has(y * W + x) && h < 0.07 && (at(x, y + 1) === T.WALK || at(x + 1, y) === T.WALK)) { const k = GND[Math.floor(h * 1e4) % GND.length]; list.push({ key: k, face, z: 2, dx: 0, door: k.startsWith('fp_door') }); }
+        for (let f = 1; f < fl && f <= 4; f++) if (hash2(x * 13 + f * 5, y * 17 + f * 3) < 0.045) list.push({ key: WIN[Math.floor(hash2(x + f, y * 3 + f) * 97) % WIN.length], face, z: f * FLOOR_H + 14, dx: 0 });
+        if (list.length) this.facades.set(y * W + x, list);
+      }
+    }
     // v1.56 현수막(1층 위 가로 천) · 전단지(눈높이 종이 몇 장) — 길가 벽, 간판과 겹치지 않는 자리
     if (World.map !== 'camp') for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (at(x, y) !== T.BUILDING || World.height[y * W + x] < 44 || this.signs.has(y * W + x)) continue;
@@ -416,6 +430,16 @@ const City = {
     if (on && Settings.light && Light.list.length < LIGHT_CAP) { const x = (tx + (s.face === 's' ? 0.5 : 1)) * TILE, y = (ty + (s.face === 's' ? 1 : 0.5)) * TILE; addLight(Iso.sx(x, y), Iso.sy(x, y, s.z + 8), 46, 0.45, hexA(s.color)); }
   },
 
+  // v2.0.92 71절 외벽 부품: 위층 창문(깨진 · 불 켜진 · 판자 · 실외기) · 1층 셔터 · 문 — 드문드문 덧붙임 (외벽 그림이 반복돼 보이는 것 완화)
+  drawFacade(tx, ty) {
+    const L = this.facades && this.facades.get(ty * World.W + tx); if (!L) return;
+    for (const f of L) {
+      const a = ART.props && ART.props[f.key]; if (!a || !a.ready) continue;
+      const [rx, ry, rw, rh] = a.rect, pw = f.door ? 17 : 23, ph = pw * rh / rw;
+      ctx.save(); this.faceTransform(tx, ty, f.face, f.z + ph); ctx.translate((TILE - pw) / 2 + f.dx, 0); ctx.globalAlpha = 0.96;
+      ctx.drawImage(a.img, rx, ry, rw, rh, 0, 0, pw, ph); ctx.restore();
+    }
+  },
   // v1.56 현수막 · 전단지
   drawBanner(tx, ty) {
     const s = this.banners && this.banners.get(ty * World.W + tx); if (!s) return;
@@ -423,6 +447,12 @@ const City = {
     if (s.kind === 'banner') {
       const w = TILE * 0.96, h = 9; this.faceTransform(tx, ty, s.face, 24 + h);
       ctx.translate(TILE * 0.02, 0); ctx.fillStyle = s.st[0];
+      const bk = s.st[0] === '#c22a2a' ? 'bn_cloth_red' : s.st[0] === '#d9e6ee' ? 'bn_cloth_blue' : 'bn_cloth_white', ba = ART.props && ART.props[bk]; // v2.0.92 천 그림 (글자는 코드)
+      if (ba && ba.ready) {
+        const [rx, ry, rw, rh] = ba.rect; ctx.drawImage(ba.img, rx, ry, rw, rh, -1, -2, w + 2, h + 5);
+        ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5 : s.text.length >= 5 ? 6 : 7}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.text, w / 2, h / 2 + 0.8); ctx.restore(); return;
+      }
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); if (s.torn) { ctx.lineTo(w * 0.6, h + 1); ctx.lineTo(w * 0.5, h - 3); } ctx.quadraticCurveTo(w / 2, h + s.sag * 0.2, 0, h); ctx.closePath(); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, h - 2, w, 2); // 때
       ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5.5 : s.text.length >= 5 ? 6.5 : 7.5}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -430,6 +460,12 @@ const City = {
       ctx.fillStyle = '#222'; ctx.fillRect(-1, -1, 2, 2); ctx.fillRect(w - 1, -1, 2, 2); // 끈
     } else {
       this.faceTransform(tx, ty, s.face, 20);
+      const PK = ['bn_paper', 'bn_flyer', 'bn_papers3', 'bn_flyers4'].filter(q => ART.props && ART.props[q] && ART.props[q].ready); // v2.0.92 종이 그림
+      if (PK.length) {
+        for (let i = 0; i < Math.min(s.n, 3); i++) { const r = (s.seed * 997 * (i + 3)) % 1, q = ART.props[PK[Math.floor(r * 37) % PK.length]], [rx, ry, rw, rh] = q.rect, pw = 6 + (r * 11 % 1) * 6, ph = pw * rh / rw, px = 1 + r * (TILE - 8 - pw), py = 1 + ((r * 7) % 1) * 8;
+          ctx.globalAlpha = 0.9; ctx.drawImage(q.img, rx, ry, rw, rh, px, py, pw, ph); ctx.globalAlpha = 1; }
+        ctx.restore(); return;
+      }
       for (let i = 0; i < s.n; i++) { const r = (s.seed * 997 * (i + 3)) % 1, px = 3 + r * (TILE - 10), py = 2 + ((r * 7) % 1) * 7, c = ['#e8e2cf', '#efe08a', '#f1c9c9', '#cfe3ef'][Math.floor(r * 40) % 4];
         ctx.fillStyle = c; ctx.globalAlpha = 0.75; ctx.fillRect(px, py, 5, 6.5); ctx.globalAlpha = 0.6; ctx.fillStyle = '#333'; ctx.fillRect(px + 1, py + 1.5, 3, 0.8); ctx.fillRect(px + 1, py + 3.2, 2.4, 0.6); ctx.globalAlpha = 1; }
     }

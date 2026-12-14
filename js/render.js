@@ -432,7 +432,7 @@ function drawSolidTile(o) {
       if (!glass && Settings.detail) drawFacadeBase(tx, ty, x0, y0, x1, y1, sz, ez, h); // v1.10 1층 셔터·때
     }
     City.drawSign(tx, ty); // v1.2 한글 네온 간판
-    if (Settings.detail) City.drawBanner(tx, ty); // v1.56 현수막 · 전단지
+    if (Settings.detail) { City.drawFacade(tx, ty); City.drawBanner(tx, ty); } // v2.0.92 외벽 부품 · v1.56 현수막 · 전단지
     if (!glass && Settings.detail) drawDongNo(tx, ty, ht, ez, h); // v1.21 아파트 동 번호
     if (Settings.detail) drawRoof(tx, ty, x0, y0, x1, y1, ht, b, h, glass, fv);
     else if (h < 0.04) drawBox(x0 + 9, y0 + 9, x1 - 9, y1 - 9, ht + 8, '#4a4a4e', '#2e2e32', '#3a3a3e', ht, ht, 0); // 옥상 환풍기

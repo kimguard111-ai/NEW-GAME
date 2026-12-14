@@ -137,10 +137,10 @@
 | 66 | 66. 전 맵 공통 소품 · 길거리 18종 · 2장 (3×3 × 2) · `props_common1.png` `props_co | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 67 | 67. 바닥 얼룩 · 흔적 데칼 9종 · `decals_common.png` (3×3) | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 68 | 68. 간판 판 변형 · 빈 판 14종 (글자는 코드가 씀) · 3장 · v2.0.92 예정 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
-| 69 | 69. 현수막 · 포스터 · 전단지 빈 판 · `banner_blank.png` (3×3 · v2.0.92 예정) | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 69 | 69. 현수막 · 포스터 · 전단지 빈 판 · `banner_blank.png` (3×3 · v2.0.92 예정) | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 70 | 70. 전투 이펙트 확장 · 2장 (3×3) · `vfx_2.png` · `vfx_3.png` · v2.0.92 예정 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
-| 71 | 71. 문 · 창문 · 셔터 변형 · `facade_parts.png` (3×3 · v2.0.93 예정) | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 72 | 72. 스토어 키 아트 · 캡슐 · `key_art.png` | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 71 | 71. 문 · 창문 · 셔터 변형 · `facade_parts.png` (3×3 · v2.0.93 예정) | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
+| 72 | 72. 스토어 키 아트 · 캡슐 · `key_art.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 
 ## 결과가 이상할 때
 
