@@ -1429,7 +1429,7 @@ function drawEnemyBody(e) {
   if (k !== 1) { ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k); ctx.translate(-sx, -sy); }
   if (Sprites.get(ak)) {
     const hz = e.def.flying ? (34 + Math.sin(G.time * 5 + e.x) * 4) * ISO_K : 0;
-    drawShadow(sx + (ak === 'drowned' ? (Iso.dir(f).x < 0 ? 4 : -4) : 0), sy, e.r * (e.def.flying ? 0.8 : ak === 'drowned' ? 2 : 1) / k); // v2.0.111 물귀신은 몸이 길게 엎드려 있어 그림자도 몸 크기만큼 (작은 그림자 위로 몸이 떠 보임)
+    drawShadow(sx + (ak === 'drowned' ? (Iso.dir(f).x < 0 ? 4 : -4) : 0), sy, e.r * (e.def.flying ? 0.8 : ak === 'drowned' ? 1.45 : 1) / k); // v2.0.111 물귀신은 몸이 길게 엎드려 있어 그림자도 몸 크기만큼 (작은 그림자 위로 몸이 떠 보임)
     enemyMark(e, sx, sy, k, hz);
     if (Settings.foeMark === 'ring' && !e.minion && e.hp > 0) { const rx = Math.max(9, Math.min(22, e.r * 0.75)), ch = e.state === 'chase'; ctx.save(); ctx.strokeStyle = `rgba(255,50,40,${ch ? 0.9 : 0.6})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.5, 0, 0, TAU); ctx.stroke(); ctx.restore(); } // v2.0.48 발밑 작은 빨간 원
     if (e.def.boss) { ctx.fillStyle = 'rgba(80,255,90,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7, e.r * 0.85, 0, 0, TAU); ctx.fill(); }
@@ -2047,6 +2047,7 @@ function boxWin(x0, y0, x1, y1, h, top, south, east, seed, z0 = 0) {
   for (let y = y0; y < y1 - 8; y += 32) drawWindows(x1, y, x1, Math.min(y + 32, y1), z0, h, seed + y * 3, 1);
 }
 
+const LM_KY = { coex: 0.76, tower63: 0.93 }, LM_PAD = { coex: 62 }; // 발판 가장자리 기울기 0.66 · 0.56 → 0.5 쪽으로 · PAD: 그림 맨 아래 빈 줄(발판 아래 꼭짓점이 그림 바닥보다 위인 만큼)
 function drawLandmark(l) {
   const x0 = l.tx * TILE, y0 = l.ty * TILE;
   let x1 = x0 + l.size * TILE, y1 = y0 + l.size * TILE;
@@ -2055,7 +2056,8 @@ function drawLandmark(l) {
   ctx.save();
   if (art && art.ready) { // Gemini 그림: 발판 너비에 맞춰 남쪽 꼭짓점 기준으로 그림
     const w = 2 * l.size * TILE * ISO_K, sc = w / art.img.width;
-    ctx.drawImage(art.img, Iso.sx(l.x, l.y) - w / 2, Iso.sy(x1, y1) + 2 - art.img.height * sc, w, art.img.height * sc);
+    const ky = LM_KY[l.id] || 1, hh = art.img.height * sc * ky; // v2.0.112 그림 속 발판이 쿼터뷰(가로 2 : 세로 1)보다 가팔라 바닥 칸과 안 맞고 떠 보이던 것 → 세로를 줄여 맞춤 (남쪽 꼭짓점 기준)
+    ctx.drawImage(art.img, Iso.sx(l.x, l.y) - w / 2, Iso.sy(x1, y1) + 2 - hh + (LM_PAD[l.id] || 0) * sc * ky, w, hh);
   } else {
     // 기본 그래픽은 base 크기 기준으로 그리고 화면에서 size/base 배 확대 (등각 투영은 선형이라 그대로 커짐)
     const k = l.size / (l.base || l.size), ax = Iso.sx(x0, y0), ay = Iso.sy(x0, y0);
