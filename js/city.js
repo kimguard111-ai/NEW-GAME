@@ -241,6 +241,22 @@ const City = {
       if (curb) { const c = CURB.find(([, p]) => h < p); if (c && put(c[0], x, y, 1, false, { side, flip: (side === 'x') !== (h * 1000 % 2 < 1) })) continue; }
       else if (h < 0.05 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) === T.BUILDING)) put('vent', x, y, 1, false, { flip: h < 0.025 });
     }
+    // v2.0.88 공통 길거리 소품(66절) · 바닥 데칼(67절): 어느 지역에나 드문드문 섞음 — 길가에는 표지판 · 펜스 · 변압기 · 장벽 …, 건물 옆 보도에는 유모차 · 팔레트 · 천막 …, 바닥에는 균열 · 얼룩 · 유리 파편
+    { const STREET = [['cm_sign', 0], ['cm_barricade', 0], ['cm_fence', 0], ['cm_barrier', 1], ['cm_trafo', 1], ['cm_trash', 0], ['cm_pole', 0], ['cm_timetable', 0]],
+        SIDE = [['cm_stroller', 0], ['cm_wheelchair', 0], ['cm_pallet', 0], ['cm_crates', 1], ['cm_cart', 0], ['cm_planter', 0], ['cm_tent', 0], ['cm_carpet', 0], ['cm_tv', 0]],
+        DECAL = ['dc_crack', 'dc_crack', 'dc_blood', 'dc_oil', 'dc_glass', 'dc_ash', 'dc_drain', 'dc_moss', 'dc_moss', 'dc_paint'];
+      const bldNear = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) === T.BUILDING);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const t0 = at(x, y), h = hash2(x * 23 + 9, y * 29 + 4), lx = x % B, ly = y % B, curb = lx === RW || ly === RW, side = lx === RW ? 'x' : 'y';
+        if (near(x, y) || edge(x, y) || inRiver(y)) continue;
+        if (t0 === T.WALK && !occ.has(y * W + x)) {
+          if (curb && lx !== ly && h < 0.014) { const c = STREET[Math.floor(h * 1e4) % STREET.length]; if (put(c[0], x, y, 1, !!c[1], { side, flip: h * 1e3 % 2 < 1 })) continue; }
+          else if (!curb && bldNear(x, y) && h > 0.986) { const c = SIDE[Math.floor(h * 1e5) % SIDE.length]; if (put(c[0], x, y, 1, !!c[1], { flip: h * 1e3 % 2 < 1 })) continue; }
+        }
+        if (t0 === T.ROAD && lx !== ly && h > 0.992 && has('cm_manhole')) { add('deco', (x + 0.5) * TILE, (y + 0.5) * TILE, { key: 'cm_manhole', flat: true, noShadow: true }); continue; }
+        if ((t0 === T.ROAD || t0 === T.WALK || t0 === T.RUBBLE) && hash2(x * 41 + 3, y * 37 + 11) < 0.018) { const k = DECAL[Math.floor(h * 1e6) % DECAL.length]; if (has(k)) add('deco', (x + 0.3 + hash2(x, y * 3) * 0.4) * TILE, (y + 0.3 + hash2(y, x * 3) * 0.4) * TILE, { key: k, flat: true, noShadow: true, flip: h * 1e3 % 2 < 1 }); }
+      }
+    }
     // v2.0.14 가게 문 앞 소품: 가게 이름에 맞는 것을 문 옆(문을 막지 않게 2칸 옆) 보도에 — 카페 파라솔 · 편의점 자전거 · 세탁소 의류수거함 등
     const FRONT = { 카페: 'parasol', 분식집: 'kiosk', 편의점: 'bikes', 마트: 'recycle', 세탁소: 'clothesbin', 서점: 'handcart', 학원: 'bikes', 'PC방': 'delivery', 노래방: 'delivery', 약국: 'mailbox', 파출소: 'barricades', 병원: 'busshelter', 전자상가: 'handcart', 은행: 'phonebooth', 미용실: 'clothesbin' };
     for (const b of World.buildings || []) {
@@ -443,7 +459,7 @@ const City = {
     for (const p of this.props) {
       if (!inView(p.x, p.y)) continue;
       if (p.type === 'bus') { for (let k = 0; k < 5; k++) objs.push({ d: p.front - (4 - k) + 1.1, draw: o => drawBusSlice(o, k), ent: p }); continue; } // v1.48.1 5조각 (긴 버스가 옆 건물 옥상 위로 그려지던 것)
-      objs.push({ d: (p.type === 'car' ? p.front + 1 : (p.x + p.y) / TILE) + 0.1, draw: drawCityProp, ent: p });
+      objs.push({ d: (p.type === 'car' ? p.front + 1 : (p.x + p.y) / TILE) + (p.flat ? -0.9 : 0.1), draw: drawCityProp, ent: p });
     }
   },
 };
