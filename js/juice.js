@@ -107,7 +107,7 @@ const Juice = {
       ctx.fillStyle = m.col; ctx.globalAlpha = k; ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = (i % 2 ? 0.35 : 1) * m.r * (0.6 + 0.4 * k), aa = i / 8 * TAU + m.x; ctx.lineTo(sx + Math.cos(aa) * r, sy + Math.sin(aa) * r * 0.8); } ctx.fill(); ctx.globalAlpha = 1; }
     for (const f of this.flashes) {
       const sx = Iso.sx(f.x, f.y), sy = Iso.sy(f.x, f.y, 22), d = Iso.dir(f.a), k = 1 - f.t / f.life, s = f.s * (0.7 + k * 0.5);
-      if (f.art && drawFx(f.art, sx, sy, f.s * 4.4 * (0.8 + k * 0.4), Math.atan2(d.y, d.x) + Math.PI, Math.min(1, k * 3), 0.9, 0.5)) continue; // v2.0.92 그림 총구 화염 (불꽃이 뻗는 쪽 = 그림 왼쪽)
+      if (f.art && drawFx(f.art, sx + d.x * 2, sy + d.y * 2, ({ mz_pistol: 24, mz_smg: 24, mz_rifle: 38, mz_shotgun: 42 }[f.art] || 28) * (0.85 + k * 0.3), Math.atan2(d.y, d.x), Math.min(1, k * 3), 0.12, 0.5)) continue; // v2.0.97 그림 총구 화염: 밝은 심지(그림 왼쪽)가 총구에 · 불꽃과 연기가 앞으로 — 크기도 줄임 (예전: 심지가 총구에서 멀리 앞에 · 너무 큼)
       ctx.save(); ctx.translate(sx + d.x * s * 0.4, sy + d.y * s * 0.4); ctx.rotate(Math.atan2(d.y, d.x));
       ctx.globalAlpha = k; ctx.fillStyle = '#ffcf5a';
       ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(0, -s * 0.32); ctx.lineTo(s * 1.15, 0); ctx.lineTo(0, s * 0.32); ctx.closePath(); ctx.fill(); // 앞으로 뻗는 불꽃
