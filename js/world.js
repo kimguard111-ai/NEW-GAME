@@ -640,7 +640,12 @@ const World = {
     const y0 = Math.floor((y - r) / TILE), y1 = Math.floor((y + r) / TILE);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       const tt = this.tileAt(tx, ty); if (!SOLID.has(tt) && tt !== T.DEEP) continue; // v2.0 깊은 물도 막힘 (걷는 것만)
-      const nx = clamp(x, tx * TILE, tx * TILE + TILE), ny = clamp(y, ty * TILE, ty * TILE + TILE);
+      let ax0 = tx * TILE, ay0 = ty * TILE, ax1 = ax0 + TILE, ay1 = ay0 + TILE;
+      if (tt === T.CAR || tt === T.BARRICADE || tt === T.PROP) { // v2.0.106 소품 칸은 그림보다 넉넉히 막히던 것: 바깥에 드러난 변을 안쪽으로 6px (옆 칸이 막힌 쪽은 그대로)
+        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = 6;
+        if (sd(-1, 0)) ax0 += I; if (sd(1, 0)) ax1 -= I; if (sd(0, -1)) ay0 += I; if (sd(0, 1)) ay1 -= I;
+      }
+      const nx = clamp(x, ax0, ax1), ny = clamp(y, ay0, ay1);
       if ((x - nx) ** 2 + (y - ny) ** 2 < r * r) return true;
     }
     return false;

@@ -1016,13 +1016,15 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
 // v1.95 반짝임 (테스터: 「필드에 주울 수 있는 가방이나 아이템은 반짝거려야 할 듯 · 생각보다 잘 안 보임」)
 // 바닥 아이템 · 안 뒤진 가방 · 상자 · 시체 가방 위에 네 갈래 별빛 — 2초쯤마다 크게 번쩍 (자리마다 박자가 달라 한꺼번에 깜빡이지 않음)
 // 조명 · 어둠 위에 그려서 어두운 맵 · 차 뒤에서도 보임 · 가까우면(주울 거리 근처) 늘 밝게
-function glint(sx, sy, color, seed, near) {
-  const ph = (G.time * 0.55 + seed) % 1, flash = ph < 0.16 ? Math.sin(ph / 0.16 * Math.PI) : 0, tw = 0.5 + Math.sin(G.time * 5 + seed * 20) * 0.5;
-  const s = 3 + tw * 1.5 + flash * 8 + (near ? 2 : 0), a = Math.min(1, 0.45 + tw * 0.25 + flash * 0.6 + (near ? 0.3 : 0));
-  ctx.globalAlpha = a * 0.35; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(sx, sy, s * 1.3, 0, TAU); ctx.fill();
-  ctx.globalAlpha = a; ctx.fillStyle = '#fffbe8';
-  ctx.beginPath(); ctx.moveTo(sx, sy - s * 1.6); ctx.lineTo(sx + s * 0.28, sy); ctx.lineTo(sx, sy + s * 1.6); ctx.lineTo(sx - s * 0.28, sy); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(sx - s * 1.6, sy); ctx.lineTo(sx, sy - s * 0.28); ctx.lineTo(sx + s * 1.6, sy); ctx.lineTo(sx, sy + s * 0.28); ctx.closePath(); ctx.fill();
+function glint(sx, sy, color, seed, near) { // v2.0.106 큰 동그라미 + 큰 별 → 은은한 바닥 빛 + 작고 가는 반짝임 두 개가 번갈아 (예전 것은 허공에 뜬 흰 덩어리로 어색했음)
+  const T0 = G.time, pulse = 0.5 + Math.sin(T0 * 2.2 + seed * 9) * 0.5, g = ctx.createRadialGradient(sx, sy + 7, 0, sx, sy + 7, 16 + (near ? 4 : 0));
+  g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.14 + pulse * 0.1 + (near ? 0.08 : 0); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, sy + 7, 17, 8, 0, 0, TAU); ctx.fill();
+  for (let k = 0; k < 2; k++) { // 2초 주기로 자리가 다른 작은 반짝임
+    const ph = (T0 * 0.5 + seed + k * 0.5) % 1; if (ph > 0.3) continue; const f = Math.sin(ph / 0.3 * Math.PI), s0 = (1.2 + f * 3.2) * (near ? 1.2 : 1), ox = (k ? 7 : -6) + Math.sin(seed * 30 + k) * 3, oy = (k ? -4 : 2) + Math.cos(seed * 20 + k) * 3, x = sx + ox, y = sy + oy;
+    ctx.globalAlpha = f * 0.95; ctx.fillStyle = '#fffbe8';
+    ctx.beginPath(); ctx.moveTo(x, y - s0 * 1.8); ctx.lineTo(x + s0 * 0.2, y); ctx.lineTo(x, y + s0 * 1.8); ctx.lineTo(x - s0 * 0.2, y); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - s0 * 1.8, y); ctx.lineTo(x, y - s0 * 0.2); ctx.lineTo(x + s0 * 1.8, y); ctx.lineTo(x, y + s0 * 0.2); ctx.closePath(); ctx.fill();
+  }
   ctx.globalAlpha = 1;
 }
 function drawLootGlints() {
