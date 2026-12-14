@@ -1820,7 +1820,7 @@ function render() {
   // 플레이어와 추격 중인 적을 가리는 앞쪽 건물은 반투명 (v0.11 고층 건물 대응)
   const watch = [{ d: pd, sx: psx, sy: psy, w: 74 }, { d: pd, sx: psx, sy: psy - 50, w: 58 }, { d: pd, sx: psx, sy: psy + 40, w: 58 }]; // v2.0.87 반투명 범위 축소 (110 · 90 → 74 · 58) // v1.49.10 플레이어 둘레를 넓게 (위·아래 점까지): 가까운 건물이 시야를 막던 것
   for (const n of G.npcs) watch.push({ d: (n.x + n.y) / TILE, sx: Iso.sx(n.x, n.y), sy: Iso.sy(n.x, n.y, 18), w: 26 }); // v1.24 NPC도 가리면 반투명
-  for (const e of G.enemies) { // v1.32 쫓지 않는 적도 (건물 뒤 배회하는 적이 안 보이던 것) · 가려진 적은 아래에서 투시 윤곽
+  if (Settings.xray) for (const e of G.enemies) { // v2.0.90 투시를 켠 사람만 — 꺼져 있으면 적은 건물 뒤에 그냥 가려짐 (건물이 투명해지지도 않음) // v1.32 쫓지 않는 적도 (건물 뒤 배회하는 적이 안 보이던 것) · 가려진 적은 아래에서 투시 윤곽
     e.occl = false; if (e.hp <= 0 || e.nest) continue;
     { const dd = Math.hypot(e.x - p.x, e.y - p.y); if (dd > (e.state === 'chase' ? 520 : 340)) continue; } // v2.0.83 식별 거리 밖의 적은 건물 너머로 비치지도 않고 건물을 투명하게 만들지도 않음 (멀리 있는 적이 다 보여 긴장감이 없고 건물이 뭔지 안 보이던 것)
     const esx = Iso.sx(e.x, e.y), esy = Iso.sy(e.x, e.y, 18); if (esx < -80 || esx > VW + 80 || esy < -80 || esy > VH + 120) continue;

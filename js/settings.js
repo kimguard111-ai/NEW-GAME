@@ -15,7 +15,7 @@ const Settings = {
   volume: 0.7,
   reverb: !(('ontouchstart' in window) || navigator.maxTouchPoints > 0), // v1.37 울림 (모바일은 기본 끔 — CPU)
   ambient: true, // v1.37 환경음
-  xray: true,    // v1.37 건물에 가려진 적 투시 윤곽
+  xray: false,   // v1.37 건물에 가려진 적 투시 윤곽 (v2.0.90 기본 끔 — 건물 뒤 적은 안 보이는 게 맞음 · 설정에서 켤 수 있음)
   foeMark: 'none', // v2.0.48 적 표시: 'none' 기본 · 'ring' 발밑 작은 빨간 원 · 'outline' 빨간 테두리 (예전 「적 테두리」 켜짐이 기본이라 너무 캐주얼해 보였음)
   pcFull: true, // v2.0.48 PC: 시작은 전체 화면 (Alt+Enter 로 창 모드)
   winW: 1280, // v2.0.48 PC 창 모드 가로 크기 (1280 · 1600 · 1920 · 2560)
@@ -44,6 +44,7 @@ const Settings = {
       }
       if (s.shake === false && s.shakeAmt === undefined) this.shakeAmt = 0; // 예전에 흔들림을 끈 사람은 0%
       this.shakeAmt = clamp(+this.shakeAmt || 0, 0, 1); this.shake = this.shakeAmt > 0;
+      try { if (!localStorage.getItem('seoul2049-xray-off')) { this.xray = false; localStorage.setItem('seoul2049-xray-off', '1'); } } catch (e) { /* 무시 */ } // v2.0.90 한 번 끔으로 맞춤 (이후 사용자가 켠 값은 유지)
     } catch (e) { /* 저장 불가 */ }
   },
   save() { try { localStorage.setItem('seoul2049-settings', JSON.stringify({ fps: this.fps, light: this.light, shake: this.shake, shakeAmt: this.shakeAmt, cb: this.cb, nearHud: this.nearHud, autoFire: this.autoFire, bagPause: this.bagPause, resMode: this.resMode, vibrate: this.vibrate, dmgNum: this.dmgNum, detail: this.detail, sound: this.sound, bgm: this.bgm, musicVol: this.musicVol, volume: this.volume, tips: this.tips, reverb: this.reverb, ambient: this.ambient, xray: this.xray, foeMark: this.foeMark, pcFull: this.pcFull, winW: this.winW, keys: this.keys, fullscreen: this.fullscreen, textScale: this.textScale, camLead: this.camLead, rmbAim: this.rmbAim, mip: this.mip })); } catch (e) { /* 저장 불가 */ } },
