@@ -171,8 +171,9 @@ const City = {
       const sOpen = at(x, y + 1) === T.WALK || at(x, y + 1) === T.ROAD, eOpen = at(x + 1, y) === T.WALK || at(x + 1, y) === T.ROAD;
       if ((!sOpen && !eOpen) || h > 0.2) continue;
       const words = SIGN_TEXT[zone] || SIGN_TEXT[4], text = words[Math.floor(h * 997) % words.length];
+      if (zone === 10 && [-2, -1, 0, 1, 2].some(dy => [-2, -1, 0, 1, 2].some(dx => this.signs.has((y + dy) * W + x + dx)))) continue; // v2.0.111 공단 외벽엔 간판을 드문드문 (노랑 · 빨강 · 청록 네온이 나란히 붙어 AI 그림처럼 보이던 것)
       this.signs.set(y * W + x, { face: sOpen && (!eOpen || h < 0.1) ? 's' : 'e', text, color: NEON[Math.floor(h * 331) % NEON.length],
-        vert: text.length >= 3 && h < 0.08, z: 30 + Math.floor(h * 1000) % 3 * 14, flick: h < 0.03 });
+        vert: text.length >= 3 && h < 0.08, z: 30 + Math.floor(h * 1000) % 3 * 14, flick: h < 0.03, calm: zone === 10 });
     }
     // v2.0.92 71절 외벽 부품 배치 (간판 · 현수막이 없는 길가 벽 칸에만)
     this.facades = new Map();
@@ -501,7 +502,8 @@ const City = {
   },
 
   drawSignArt(s, tx, ty, art, on) {
-    const n = art.rects.length, v = s.v ?? (s.v = Math.floor(hash2(tx * 7 + 3, ty * 11 + 5) * 997) % n), r = art.rects[v];
+    const n = art.rects.length, pool = s.calm && art.glow ? art.rects.map((q, i) => i).filter(i => !art.glow[i]) : null, // calm: 공단은 네온 없는 페인트 · 철판 간판만
+      v = s.v ?? (s.v = pool && pool.length ? pool[Math.floor(hash2(tx * 7 + 3, ty * 11 + 5) * 997) % pool.length] : Math.floor(hash2(tx * 7 + 3, ty * 11 + 5) * 997) % n), r = art.rects[v];
     const ink = on ? art.ink[v] : '#3a3632', glow = art.glow && art.glow[v];
     ctx.save();
     if (s.vert) {

@@ -474,7 +474,9 @@ function drawSolidTile(o) {
       const bd = World.buildings[World.bid[i]] || { id: 0 }, c = PLASTER[bd.id % PLASTER.length], f = (k, d = 0) => `rgb(${c[0] * k + d | 0},${c[1] * k + d | 0},${c[2] * k + d | 0})`, Wd = World.W;
       const isW = (dx, dy) => World.tileAt(tx + dx, ty + dy) === T.WALL && World.bid[(ty + dy) * Wd + tx + dx] === World.bid[i], isP = (dx, dy) => World.part.has((ty + dy) * Wd + tx + dx), ex = (dx, dy) => (isW(dx, dy) && !isP(dx, dy) ? 20 : 0);
       const hz = isW(-1, 0) || isW(1, 0), vt = isW(0, -1) || isW(0, 1), parts = [];
-      if (hz) parts.push([x0 - ex(-1, 0), y0 + 12, x1 + ex(1, 0), y0 + 20]); if (vt) parts.push([x0 + 12, y0 - ex(0, -1), x0 + 20, y1 + ex(0, 1)]); if (!hz && !vt) parts.push([x0 + 10, y0 + 10, x0 + 22, y0 + 22]);
+      // v2.0.111 모서리(ㄱ자 · T자): 이웃이 없는 쪽 끝은 칸 가장자리까지 늘리지 않고 반대쪽 칸막이 두께(12~20)에서 끝냄 — 예전엔 12px 짜리 토막이 튀어나와 한쪽이 반 칸 떠 보였음
+      if (hz) parts.push([isW(-1, 0) ? x0 - ex(-1, 0) : vt ? x0 + 12 : x0, y0 + 12, isW(1, 0) ? x1 + ex(1, 0) : vt ? x0 + 20 : x1, y0 + 20]);
+      if (vt) parts.push([x0 + 12, isW(0, -1) ? y0 - ex(0, -1) : hz ? y0 + 12 : y0, x0 + 20, isW(0, 1) ? y1 + ex(0, 1) : hz ? y0 + 20 : y1]); if (!hz && !vt) parts.push([x0 + 10, y0 + 10, x0 + 22, y0 + 22]);
       const S = Iso.sx, Y = Iso.sy, kind = World.partKind && World.partKind.get(i), isGlass = !!(World.glass && World.glass.has(i)), pt = kind && ART.tex['pt' + kind] && ART.tex['pt' + kind].ready ? ART.tex['pt' + kind] : null;
       for (const [a0, b0, a1, b1] of parts) {
         if (isGlass && pt) poly([S(a0, b0), Y(a0, b0, ht), S(a1, b0), Y(a1, b0, ht), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], '#3d444c'); // v2.0.76 유리 칸막이: 속이 빈 틀 (뒤가 비쳐 보임)
@@ -1427,7 +1429,7 @@ function drawEnemyBody(e) {
   if (k !== 1) { ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k); ctx.translate(-sx, -sy); }
   if (Sprites.get(ak)) {
     const hz = e.def.flying ? (34 + Math.sin(G.time * 5 + e.x) * 4) * ISO_K : 0;
-    drawShadow(sx, sy, e.r * (e.def.flying ? 0.8 : 1) / k);
+    drawShadow(sx + (ak === 'drowned' ? (Iso.dir(f).x < 0 ? 4 : -4) : 0), sy, e.r * (e.def.flying ? 0.8 : ak === 'drowned' ? 2 : 1) / k); // v2.0.111 물귀신은 몸이 길게 엎드려 있어 그림자도 몸 크기만큼 (작은 그림자 위로 몸이 떠 보임)
     enemyMark(e, sx, sy, k, hz);
     if (Settings.foeMark === 'ring' && !e.minion && e.hp > 0) { const rx = Math.max(9, Math.min(22, e.r * 0.75)), ch = e.state === 'chase'; ctx.save(); ctx.strokeStyle = `rgba(255,50,40,${ch ? 0.9 : 0.6})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.5, 0, 0, TAU); ctx.stroke(); ctx.restore(); } // v2.0.48 발밑 작은 빨간 원
     if (e.def.boss) { ctx.fillStyle = 'rgba(80,255,90,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7, e.r * 0.85, 0, 0, TAU); ctx.fill(); }
@@ -1540,6 +1542,11 @@ function drawEnemyBody(e) {
   e._topY = topY; if (!e._noTags) drawEnemyTags(e, sx, sy, topY);
 }
 // 머리 위 표시 (「!」 · 이름 · 체력 바) — 넘어져 몸이 기울어도 똑바로
+function hoverFoe() { // 마우스에 가장 가까운 적 하나 (프레임마다 한 번 계산)
+  if (hoverFoe.t === G.time) return hoverFoe.e; hoverFoe.t = G.time; let best = null, bd = 30;
+  for (const q of G.enemies) { if (q.def.boss || q.elite || q.bossName || q.hp <= 0) continue; const qx = Iso.sx(q.x, q.y), qy = Iso.sy(q.x, q.y) - 20 * (q.scale || 1), d = Math.hypot(input.mx - qx, (input.my - qy) * 1.3); if (d < bd) { bd = d; best = q; } }
+  return (hoverFoe.e = best);
+}
 function drawEnemyTags(e, sx, sy, topY) {
   if (e.alertT > 0) { // v1.29 처음 알아챔 「!」 (튀어 오르며 나타남)
     const t = 0.9 - e.alertT, pop = t < 0.12 ? t / 0.12 * 1.3 : t < 0.2 ? 1.3 - (t - 0.12) / 0.08 * 0.3 : 1, by = topY - 20 - Math.min(t, 0.12) * 40;
@@ -1548,19 +1555,19 @@ function drawEnemyTags(e, sx, sy, topY) {
     ctx.strokeText('!', 0, 0); ctx.fillText('!', 0, 0); ctx.restore();
   }
   if (e.elite || e.bossName) {
-    nameTag(sx, topY - 2, `★ ${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    nameTag(sx, topY - 2, `★ ${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 9.5px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); // v2.0.111 몬스터 이름표 글씨 줄임 (화면 배율 2.6에서 너무 커 가시성이 떨어짐)
   } else if (e.affix) {
     const A = ELITE_AFFIXES[e.affix];
-    nameTag(sx, topY - 4, `◆ Lv${e.level} ${A.name} ${e.def.name}`, A.color, 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
-    ctx.fillStyle = '#300'; ctx.fillRect(sx - 20, topY + 1, 40, 4);
-    ctx.fillStyle = A.color; ctx.fillRect(sx - 20, topY + 1, 40 * e.hp / e.maxHp, 4);
+    nameTag(sx, topY - 4, `◆ Lv${e.level} ${A.name} ${e.def.name}`, A.color, 'bold 9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    ctx.fillStyle = '#300'; ctx.fillRect(sx - 15, topY + 1, 30, 3);
+    ctx.fillStyle = A.color; ctx.fillRect(sx - 15, topY + 1, 30 * e.hp / e.maxHp, 3);
   } else if (!e.def.boss) { // v1.28 일반 적은 이름표 없이 (마우스를 올리면 이름 · 레벨이 훨씬 높으면 붉은 !! · 맞으면 체력 바)
-    const lvDiff = e.level - G.player.level, hover = !IS_TOUCH && Math.abs(input.mx - sx) < 26 && input.my > topY - 6 && input.my < sy + 6;
-    if (hover) nameTag(sx, topY, `Lv${e.level} ${e.def.name}`, lvDiff >= 4 ? '#f66' : lvDiff >= 1 ? '#fc8' : lvDiff <= -4 ? '#999' : '#eee');
-    else if (lvDiff >= 4) nameTag(sx, topY, '!!', '#f66', 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    const lvDiff = e.level - G.player.level, hover = !IS_TOUCH && hoverFoe() === e; // v2.0.111 마우스 밑 적은 한 마리만 이름 표시 (겹친 무리에서 이름이 층층이 쌓이던 것)
+    if (hover) nameTag(sx, topY, `Lv${e.level} ${e.def.name}`, lvDiff >= 4 ? '#f66' : lvDiff >= 1 ? '#fc8' : lvDiff <= -4 ? '#999' : '#eee', '9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    else if (lvDiff >= 4) nameTag(sx, topY, '!!', '#f66', 'bold 9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
     if (e.hp < e.maxHp) {
-      ctx.fillStyle = '#300'; ctx.fillRect(sx - 16, topY + 4, 32, 4);
-      ctx.fillStyle = '#e33'; ctx.fillRect(sx - 16, topY + 4, 32 * e.hp / e.maxHp, 4);
+      ctx.fillStyle = '#300'; ctx.fillRect(sx - 12, topY + 4, 24, 3);
+      ctx.fillStyle = '#e33'; ctx.fillRect(sx - 12, topY + 4, 24 * e.hp / e.maxHp, 3);
     }
   }
 }
