@@ -67,7 +67,8 @@ const World = {
         // 도심(종로·용산)일수록 고층: 기본 3~6층, 도심 블록 일부는 8~12층
         const bz = def.zone;
         const fillB = (x0, y0, x1, y1, s) => {
-          const tall = def.tall ? rng() < def.tall[0] : (bz === 2 || bz === 3) && rng() < 0.3; // v1.6 강남: 유리 고층 빌딩 숲
+          const core = clamp(1.5 - Math.hypot(ox + B / 2 - W / 2, oy + B / 2 - H / 2) / W * 3.2, 0.2, 1); // v2.0.91 고층은 도심(맵 가운데)에 모이고 바깥은 낮게 — 고층이 사방에 있어 답답하던 것
+          const tall = def.tall ? rng() < def.tall[0] * 0.8 * core : (bz === 2 || bz === 3) && rng() < 0.3 * core; // v1.6 강남: 유리 고층 빌딩 숲
           const h = def.lowrise ? FLOOR_H * (def.lowrise[0] + Math.floor(rng() * def.lowrise[1])) : FLOOR_H * (tall ? (def.tall ? def.tall[1] + Math.floor(rng() * def.tall[2]) : 6 + Math.floor(rng() * 4)) : 3 + Math.floor(rng() * 4)); // v1.21 층이 높아진 만큼 고층 층수 ↓ (8~12 → 6~9)
           for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
             set(ox + x, oy + y, T.BUILDING);
@@ -102,11 +103,12 @@ const World = {
             else if (kind < 0.9) { for (const [a, b] of [[L0, L0], [L0 + 7, L0], [L0, L0 + 7], [L0 + 7, L0 + 7]]) fillF(a, b, a + 4, b + 4, rng(), 1 + Math.floor(rng() * 2)); } // 벙커 · 사무동 4동
             else { for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const e = x === L0 || x === L1 || y === L0 || y === L1; set(ox + x, oy + y, rng() < (e ? 0.25 : 0.04) ? T.BUILDING : T.RUBBLE); this.shade[(oy + y) * W + ox + x] = shade; this.height[(oy + y) * W + ox + x] = 10 + rng() * 30; } }
           } else {
-            const fl = 6 + Math.floor(rng() * 3); // 단지마다 같은 높이
-            if (kind < 0.5) { lawn(); fillF(...R(L0, L0, L0 + 3, L1), shade, fl); fillF(...R(L0 + 8, L0, L1, L1), shade, fl); } // 판상형 두 동 + 가운데 잔디
-            else if (kind < 0.68) { lawn(); for (const [a, b] of [[L0, L0], [L0 + 8, L0 + 3], [L0 + 2, L0 + 8]]) fillF(a, b, a + 3, b + 3, shade, fl + 3); } // 타워형 3동
-            else if (kind < 0.8) { fillF(L0, L0, L1, L0 + 3, rng(), 2); fillF(L0, L1 - 3, L1, L1, rng(), 2); for (let y = L0 + 4; y <= L1 - 4; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.WALK); } // 단지 상가동
-            else if (kind < 0.9) lawn(); // 단지 공원
+            const fl = 5 + Math.floor(rng() * 3), core = clamp(1.5 - Math.hypot(ox + B / 2 - W / 2, oy + B / 2 - H / 2) / W * 3.2, 0.2, 1); // 단지마다 같은 높이 · v2.0.91 가운데 단지만 고층, 바깥은 낮은 상가 · 공원 · 주차장
+            const kSlab = 0.46 * core, kTower = kSlab + 0.1 * core, kShop = kTower + 0.26, kLawn = kShop + 0.18;
+            if (kind < kSlab) { lawn(); fillF(...R(L0, L0, L0 + 3, L1), shade, fl); fillF(...R(L0 + 8, L0, L1, L1), shade, fl); } // 판상형 두 동 + 가운데 잔디
+            else if (kind < kTower) { lawn(); for (const [a, b] of [[L0, L0], [L0 + 8, L0 + 3], [L0 + 2, L0 + 8]]) fillF(a, b, a + 3, b + 3, shade, fl + 2); } // 타워형 3동
+            else if (kind < kShop) { fillF(L0, L0, L1, L0 + 3, rng(), 2); fillF(L0, L1 - 3, L1, L1, rng(), 2); for (let y = L0 + 4; y <= L1 - 4; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, T.WALK); } // 단지 상가동
+            else if (kind < kLawn) lawn(); // 단지 공원
             else { this.lots.add(by * 1000 + bx); for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) set(ox + x, oy + y, (x - L0) % 4 === 1 && (y - L0) % 3 === 1 && rng() < 0.35 ? T.CAR : T.WALK); }
           }
         } else if (kind < 0.14) {
