@@ -439,11 +439,11 @@ function drawSolidTile(o) {
     else if (h < 0.04) drawBox(x0 + 9, y0 + 9, x1 - 9, y1 - 9, ht + 8, '#4a4a4e', '#2e2e32', '#3a3a3e', ht, ht, 0); // 옥상 환풍기
   } else if (t === T.PROP && insideBid(tx, ty)) { // 실내 소품 (v0.15)
     const bd = World.buildings[World.bid[ty * World.W + tx]], S = SHOP_STYLES[bd.style], ph = tileHeight(tx, ty);
-    const ak = ART.shopArt[bd.name] && ART.shopArt[bd.name].obj;
+    const ov = World.propKey && World.propKey.get(ty * World.W + tx), ak = ov && propArt(ov) ? ov : ART.shopArt[bd.name] && ART.shopArt[bd.name].obj; // v2.0.95 가게별 배치 규칙으로 정한 그림
     if (ak && propArt(ak)) { // v1.25 실내 소품 그림: 같은 건물 소품이 좌우(x)로 이어지면 그대로, 위아래(y)로 이어지면 뒤집음
       const runY = World.tileAt(tx, ty - 1) === T.PROP || World.tileAt(tx, ty + 1) === T.PROP, runX = World.tileAt(tx - 1, ty) === T.PROP || World.tileAt(tx + 1, ty) === T.PROP;
       let key = ak, fl = runY && !runX;
-      if (!runX && !runY && SHOP_ALT[bd.name]) { const hh = hash2(tx * 7 + 3, ty * 5 + 1), L = SHOP_ALT[bd.name]; key = L[Math.floor(hh * L.length)]; fl = hh * 10 % 1 > 0.5; } // v2.0.83 줄이 아닌 홀로 놓인 소품은 종류·방향을 섞음
+      if (!ov && !runX && !runY && SHOP_ALT[bd.name]) { const hh = hash2(tx * 7 + 3, ty * 5 + 1), L = SHOP_ALT[bd.name]; key = L[Math.floor(hh * L.length)]; fl = hh * 10 % 1 > 0.5; } // v2.0.83 줄이 아닌 홀로 놓인 소품은 종류·방향을 섞음
       drawPropArt(propArt(key) ? key : ak, Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), fl);
       ctx.globalAlpha = 1; return;
     }

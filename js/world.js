@@ -17,6 +17,16 @@ const SHOP_STYLES = {
 const SHOP_STYLE_OF = { 편의점: 'shelf', 약국: 'shelf', 마트: 'shelf', 서점: 'shelf', 전자상가: 'shelf', 카페: 'table', 분식집: 'table',
   은행: 'counter', 병원: 'counter', 파출소: 'counter', PC방: 'desk', 세탁소: 'washer', 노래방: 'table', 미용실: 'table', 학원: 'desk' }; // v1.58 노래방·미용실·학원
 const FLOOR_H = 54; // 한 층 높이 (v0.13: 24 → 36 · v1.21 → 54 = 2.7m, 1m = 20단위 실제 스케일)
+// v2.0.95 가게 안 배치 규칙: run = 줄로 늘어선 가구(여러 칸) · one = 홀로 놓인 것 · wall = 안쪽 벽(북 · 서)에 붙이는 것 · wp = 벽 가구 확률 — 그림 이름 (sh_ = 65절 · in_ = 14절)
+const SHOP_PRESET = {
+  편의점: { run: 'in_snack', one: ['sh_boxes', 'sh_boxes', 'sh_cart'], wall: ['sh_cooler'], wp: 0.55 }, 약국: { run: 'sh_cabinet', one: ['sh_boxes', 'sh_cafetable'], wall: ['sh_cabinet'], wp: 0.5 },
+  마트: { run: 'sh_mart', one: ['sh_cart', 'sh_boxes', 'sh_boxes'], wall: ['sh_cooler'], wp: 0.5 }, 서점: { run: 'sh_books', one: ['sh_cafetable', 'sh_boxes'], wall: ['sh_books'], wp: 0.6 },
+  전자상가: { run: 'in_elec', one: ['sh_boxes'], wall: ['in_elec'], wp: 0.4 }, 카페: { run: 'sh_cafetable', one: ['sh_cafetable', 'sh_cafetable', 'sh_cafetable', 'sh_boxes'], wall: ['sh_cafecounter'], wp: 0.5 },
+  분식집: { run: 'sh_cafetable', one: ['sh_cafetable', 'sh_cafetable', 'sh_boxes'], wall: ['sh_food'], wp: 0.5 }, 노래방: { run: 'sh_karaoke', one: ['sh_cafetable', 'sh_boxes'], wall: ['sh_karaoke'], wp: 0.7 },
+  미용실: { run: 'sh_salon', one: ['sh_salon'], wall: ['sh_salon'], wp: 0.6 }, 은행: { run: 'sh_bank', one: ['in_wait', 'in_wait', 'sh_boxes'], wall: ['sh_cabinet'], wp: 0.4 },
+  병원: { run: 'sh_bank', one: ['sh_bed', 'sh_bed', 'sh_bed', 'sh_cabinet'], wall: ['sh_cabinet'], wp: 0.5 }, 파출소: { run: 'sh_police', one: ['sh_boxes', 'sh_cabinet'], wall: ['sh_cabinet'], wp: 0.5 },
+  PC방: { run: 'sh_pc', one: ['sh_boxes'], wall: [], wp: 0 }, 학원: { run: 'sh_school', one: ['sh_books', 'sh_boxes'], wall: [], wp: 0 }, 세탁소: { run: 'sh_washer', one: ['sh_washer'], wall: ['sh_washer'], wp: 0.9 },
+};
 const SHOP_NAMES = ['편의점', '약국', '은행', '카페', '병원', '마트', 'PC방', '파출소', '분식집', '전자상가', '서점', '세탁소', '노래방', '미용실', '학원'];
 
 const World = {
@@ -41,7 +51,7 @@ const World = {
     this.shade = new Float32Array(W * H);
     this.height = new Float32Array(W * H);
     this.bid = new Int16Array(W * H).fill(-1); // 들어갈 수 있는 건물 번호
-    this.buildings = []; this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
+    this.propKey = new Map(); this.buildings = []; this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
     const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) this.tiles[y * W + x] = t; };
 
     // 도로와 블록 (v0.13: 블록 18칸 = 4차선 도로 + 보도 1칸 + 건물 부지 12×12)
@@ -481,7 +491,7 @@ const World = {
       for (let k = 1; k <= 2; k++) put(south ? x : x - k, south ? y - k : y, T.FLOOR); // 문 안쪽 2칸은 항상 비움 (칸막이와 겹침 방지)
     }
     // 실내 소품 (v0.15): 길을 막으면 그 줄은 취소
-    this.placeProps(id, x0, y0, x1, y1, door, style, rng, h);
+    this.placeProps(id, x0, y0, x1, y1, door, style, rng, h, name);
     // 보급 상자 2~3개 (출입문에서 먼 실내 바닥)
     const crates = [];
     for (let tries = 0; tries < 60 && crates.length < 2 + (rng() < 0.5 ? 1 : 0); tries++) {
@@ -528,7 +538,7 @@ const World = {
       b.outX = b.south ? (b.door[0][0] + 1) * TILE : (b.x1 + 1.5) * TILE; b.outY = b.south ? (b.y1 + 1.5) * TILE : (b.door[0][1] + 1) * TILE;
     }
   },
-  placeProps(id, x0, y0, x1, y1, door, style, rng, roofH) {
+  placeProps(id, x0, y0, x1, y1, door, style, rng, roofH, name) {
     const W = this.W, S = SHOP_STYLES[style], runs = [];
     const nearDoor = (x, y) => door.some(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) <= 2);
     // v2.0.77 칸막이 문(트인 자리)과 그 앞뒤 칸에는 소품을 안 놓음 — 가구가 방 입구를 막던 것
@@ -562,6 +572,7 @@ const World = {
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (this.tiles[y * W + x] === T.FLOOR && !seen.has(y * W + x)) return false;
       return true;
     };
+    const PR = SHOP_PRESET[name]; this.propKey = this.propKey || new Map(); // v2.0.95
     let counterDone = false;
     for (let ri = 0; ri < runs.length; ri++) {
       const run = runs[ri], isCounter = runs.counterAt !== undefined && ri >= runs.counterAt && ri < runs.counterAt + 4;
@@ -570,7 +581,17 @@ const World = {
       if (!run.every(([x, y]) => this.tiles[y * W + x] === T.FLOOR && this.bid[y * W + x] === id && !nearDoor(x, y) && !clear.has(y * W + x))) continue;
       for (const [x, y] of run) { this.tiles[y * W + x] = T.PROP; this.height[y * W + x] = S.h; }
       if (!connected()) for (const [x, y] of run) { this.tiles[y * W + x] = T.FLOOR; this.height[y * W + x] = roofH; }
-      else if (isCounter) counterDone = true;
+      else { if (isCounter) counterDone = true;
+        if (PR) for (const [x, y] of run) { const hh = hash2(x * 7 + 3, y * 5 + 1); this.propKey.set(y * W + x, run.length > 1 ? PR.run : PR.one[Math.floor(hh * 97) % PR.one.length]); } }
+    }
+    // v2.0.95 벽 가구: 안쪽 벽(북 · 서)에 붙여 놓음 — 가운데 한복판에 서 있던 키 큰 가구가 벽 쪽으로
+    if (PR && PR.wall.length && PR.wp > 0) for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) {
+      const i = y * W + x; if (this.tiles[i] !== T.FLOOR || this.bid[i] !== id || clear.has(i) || nearDoor(x, y) || nearDoor(x, y + 0) || door.some(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) <= 3)) continue;
+      const nW = this.tiles[i - W] === T.WALL && !this.part.has(i - W) && this.bid[i - W] === id, wW = this.tiles[i - 1] === T.WALL && !this.part.has(i - 1) && this.bid[i - 1] === id;
+      if (!(nW || wW) || (x + y) % 2) continue; if (rng() > PR.wp) continue;
+      this.tiles[i] = T.PROP; this.height[i] = S.h;
+      if (!connected()) { this.tiles[i] = T.FLOOR; this.height[i] = roofH; continue; }
+      this.propKey.set(i, PR.wall[Math.floor(hash2(x * 11 + 5, y * 13 + 2) * 97) % PR.wall.length]);
     }
   },
   // 캠프·랜드마크·아레나에 덮여 훼손된 건물은 일반 건물/잔해로 바꿈
