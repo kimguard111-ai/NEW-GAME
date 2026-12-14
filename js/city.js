@@ -127,8 +127,8 @@ const City = {
         ['camp_lights', -8.6, -2], ['camp_garden', -9, 2.7], ['camp_flag', -7.4, 2.8],
         ['cf_forklift', -6, 9, true], ['lab_barrels', -9.6, 9], ['lab_shelf', -5.3, 7.6], ['cf_drill', -9, 7.8],
         ['ys_crates', 4.2, -7], ['lab_shelf', -2.5, -7.3], ['ys_crates', -2.4, -4.9, true],
-        ['ys_camonet', 9.2, -8.4], ['ys_generator', 10.2, -5], ['cf_locker', 10.6, -3.6],
-        ['cf_locker', 2.2, 9.6], ['cf_target', -1.8, 6.4], ['screendoor', 10.2, 7.2], ['cp_pallet', 9.4, 9.4]])
+        ['ys_camonet', 9.2, -8.4], ['cf_locker', 10.6, -3.6],
+        ['cf_locker', 2.2, 9.6], ['cf_target', -1.8, 6.4]])
         if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip, noShadow: false });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
       // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
