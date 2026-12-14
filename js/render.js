@@ -1032,8 +1032,8 @@ function drawLootGlints() {
   const on = (sx, sy) => sx > -20 && sx < VW + 20 && sy > -20 && sy < VH + 20;
   for (const d of G.drops) {
     if (d.kind !== 'item' || !d.landed) continue;
-    const sx = Iso.sx(d.x, d.y), sy = Iso.sy(d.x, d.y, 14); if (!on(sx, sy)) continue;
-    const r = d.item.rarity || 0; glint(sx + 9, sy - 6, d.item.kind === 'cons' ? '#ffe7a0' : RARITIES[r].color, (d.x * 0.013 + d.y * 0.007) % 1, dist(p, d) < 60);
+    const sx = Iso.sx(d.x, d.y), sy = Iso.sy(d.x, d.y, 9); if (!on(sx, sy)) continue;
+    const r = d.item.rarity || 0; glint(sx + 6, sy - 3, d.item.kind === 'cons' ? '#ffe7a0' : RARITIES[r].color, (d.x * 0.013 + d.y * 0.007) % 1, dist(p, d) < 60);
   }
   for (const c of Scavenge.list) {
     if (c.looted) continue;
@@ -2252,25 +2252,29 @@ function drawThrown() {
   }
 }
 
-function drawDrop(d) {
-  const air = d.landed ? 0 : d.z || 0, sx = Iso.sx(d.x, d.y), sy = Iso.sy(d.x, d.y, 6 + (d.landed ? Math.sin(G.time * 4 + d.x) * 2 : 0) + air);
-  if (air > 2) drawShadow(sx, Iso.sy(d.x, d.y), 5 * Math.max(0.4, 1 - air / 120)); // 공중: 바닥 그림자
+function drawDrop(d) { // v2.0.107 떨어진 것은 바닥에 놓인 느낌으로: 둥둥 뜨며 흔들리지 않고 · 아래에 그림자 · 그림 아랫부분이 바닥에 닿음 (예전엔 6px 위에서 위아래로 떠다녀 공중에 뜬 것처럼 보였음)
+  const air = d.landed ? 0 : d.z || 0, sx = Iso.sx(d.x, d.y), gy = Iso.sy(d.x, d.y, air), sy = gy;
+  if (air > 2) drawShadow(sx, Iso.sy(d.x, d.y), 5 * Math.max(0.4, 1 - air / 120));
+  const put = (key, size) => { // 바닥 그림자 + 아이콘 (아랫변이 바닥에서 살짝 위)
+    if (d.landed) { ctx.globalAlpha = 0.38; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(sx, gy, size * 0.42, size * 0.17, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+    Icons.draw(key, sx, gy - size * 0.42, size);
+  };
   if (d.kind === 'credits') {
-    Icons.draw('credits', sx, sy - 5, 17); // v2.0.68 동전 대신 지폐 (두 장)
+    put('credits', 17);
   } else if (d.kind === 'ammo') {
-    if (!d.ammo) d.ammo = ammoPick(G.player); // v1.33 떨어질 때 종류가 정해짐 (색으로 구분)
-    Icons.draw('ammo_' + d.ammo, sx, sy - 7, 22); // v2.0.53 바닥에 떨어진 탄약: 종류별 아이콘 (권총탄 상자 · 소총 탄창 · 산탄)
+    if (!d.ammo) d.ammo = ammoPick(G.player);
+    put('ammo_' + d.ammo, 22);
   } else {
     const r = d.item.rarity || 0, c = RARITIES[r].color;
     if (r >= 2 && d.landed) { // 희귀 이상: 멀리서도 보이는 빛기둥 (착지 후)
       const gy = Iso.sy(d.x, d.y), hgt = 40 + r * 25;
       const g = ctx.createLinearGradient(0, gy - hgt, 0, gy);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, c);
-      ctx.globalAlpha = 0.35 + Math.sin(G.time * 4) * 0.1; ctx.fillStyle = g;
-      ctx.fillRect(sx - 3 - r, gy - hgt, 6 + r * 2, hgt); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.28 + Math.sin(G.time * 4) * 0.06; ctx.fillStyle = g;
+      ctx.fillRect(sx - 1.5 - r * 0.5, gy - hgt, 3 + r, hgt); ctx.globalAlpha = 1;
     }
-    Icons.draw(d.item.key, sx, sy - 8, 20 + (r >= 3 ? 4 : 0)); // v1.5.1 캔버스 아이콘
-    if (d.landed) nameTag(sx, sy - 20 - (r >= 3 ? 4 : 0), itemName(d.item), c, r >= 3 ? 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif' : undefined);
+    put(d.item.kind === 'att' ? 'att_' + d.item.key : d.item.key, (d.item.kind === 'att' ? 24 : 20) + (r >= 3 ? 4 : 0)); // v2.0.107 총기 부품은 그림 아이콘(att_) 으로
+    if (d.landed) nameTag(sx, gy - 24 - (r >= 3 ? 4 : 0), itemName(d.item), c, r >= 3 ? 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif' : undefined);
   }
 }
 
