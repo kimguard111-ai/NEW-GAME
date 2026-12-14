@@ -136,7 +136,7 @@ const Touch = {
     if (!this.aim && Settings.autoFire && !G.player.dead && !(p.rollT > 0)) { // v1.96 자동 공격 (폰 · 「자동」 버튼) — 탄을 아끼려고 나를 쫓는 적 · 가까이 온 적만, 사거리 85% 안 · 벽 너머는 안 쏨
       const w = curWeapon(), b = w && WEAPONS[w.key];
       if (b) {
-        const reach = b.melee ? meleeReach(w).range + 14 : b.range * 0.85;
+        const reach = b.melee ? meleeReach(w).range + 14 : Math.min(b.range * 0.85, 340); // v2.0.87 자동 공격은 화면에서 또렷이 보이는 거리(약 10칸)까지만 — 너무 먼 적까지 잡아 무엇을 쏘는지 몰랐음
         let best = null, bd = reach;
         for (const e of G.enemies) {
           if (e.hp <= 0 || e.state === 'idle' && dist(p, e) > 220 || (typeof enemyCloaked === 'function' && enemyCloaked(e))) continue;

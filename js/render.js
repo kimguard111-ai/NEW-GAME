@@ -403,10 +403,11 @@ function shopRoofTex(tx, ty, x0, y0, ht) { // v2.0.69 상가 지붕: 단색 + �
 const SHOP_ALT = { 카페: ['sh_cafetable', 'sh_cafetable', 'sh_cafetable', 'sh_cafecounter', 'sh_boxes', 'sh_cart'], 분식집: ['sh_food', 'sh_cafetable', 'sh_boxes', 'sh_cafecounter'], 노래방: ['sh_karaoke', 'sh_karaoke', 'sh_cafetable', 'sh_boxes'],
   미용실: ['sh_salon', 'sh_salon', 'sh_cafecounter', 'sh_boxes'], 서점: ['sh_books', 'sh_books', 'sh_boxes'], 마트: ['sh_mart', 'sh_mart', 'sh_cart', 'sh_boxes', 'sh_checkout'], 약국: ['sh_cabinet', 'sh_cabinet', 'sh_boxes'],
   병원: ['sh_bed', 'sh_bed', 'sh_cabinet'], 학원: ['sh_school', 'sh_school', 'sh_books', 'sh_boxes'], 세탁소: ['sh_washer', 'sh_boxes'], PC방: ['sh_pc', 'sh_pc', 'sh_boxes'], 은행: ['sh_bank', 'sh_cabinet', 'sh_boxes'], 파출소: ['sh_police', 'sh_cabinet', 'sh_boxes'] }; // v2.0.83 홀로 놓인 소품 변형
+const FadeA = new Map(); // v2.0.87 칸별 반투명 정도 (부드럽게 바뀜)
 function drawSolidTile(o) {
   const { tx, ty, t } = o, x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE;
   const h = hash2(tx, ty);
-  if (o.fade) ctx.globalAlpha = 0.3;
+  if (o.fadeA < 1) ctx.globalAlpha = o.fadeA;
   if (t === T.BUILDING) {
     const s = World.shade[ty * World.W + tx], ht = World.height[ty * World.W + tx] || 60;
     const b = 72 + Math.floor(s * 38);
@@ -1808,20 +1809,27 @@ function render() {
   const objs = solids;
   const pd = (p.x + p.y) / TILE, psx = Iso.sx(p.x, p.y), psy = Iso.sy(p.x, p.y, 18);
   // 플레이어와 추격 중인 적을 가리는 앞쪽 건물은 반투명 (v0.11 고층 건물 대응)
-  const watch = [{ d: pd, sx: psx, sy: psy, w: 110 }, { d: pd, sx: psx, sy: psy - 50, w: 90 }, { d: pd, sx: psx, sy: psy + 40, w: 90 }]; // v1.49.10 플레이어 둘레를 넓게 (위·아래 점까지): 가까운 건물이 시야를 막던 것
-  for (const n of G.npcs) watch.push({ d: (n.x + n.y) / TILE, sx: Iso.sx(n.x, n.y), sy: Iso.sy(n.x, n.y, 18), w: 34 }); // v1.24 NPC도 가리면 반투명
+  const watch = [{ d: pd, sx: psx, sy: psy, w: 74 }, { d: pd, sx: psx, sy: psy - 50, w: 58 }, { d: pd, sx: psx, sy: psy + 40, w: 58 }]; // v2.0.87 반투명 범위 축소 (110 · 90 → 74 · 58) // v1.49.10 플레이어 둘레를 넓게 (위·아래 점까지): 가까운 건물이 시야를 막던 것
+  for (const n of G.npcs) watch.push({ d: (n.x + n.y) / TILE, sx: Iso.sx(n.x, n.y), sy: Iso.sy(n.x, n.y, 18), w: 26 }); // v1.24 NPC도 가리면 반투명
   for (const e of G.enemies) { // v1.32 쫓지 않는 적도 (건물 뒤 배회하는 적이 안 보이던 것) · 가려진 적은 아래에서 투시 윤곽
     e.occl = false; if (e.hp <= 0 || e.nest) continue;
     { const dd = Math.hypot(e.x - p.x, e.y - p.y); if (dd > (e.state === 'chase' ? 520 : 340)) continue; } // v2.0.83 식별 거리 밖의 적은 건물 너머로 비치지도 않고 건물을 투명하게 만들지도 않음 (멀리 있는 적이 다 보여 긴장감이 없고 건물이 뭔지 안 보이던 것)
     const esx = Iso.sx(e.x, e.y), esy = Iso.sy(e.x, e.y, 18); if (esx < -80 || esx > VW + 80 || esy < -80 || esy > VH + 120) continue;
-    watch.push({ d: (e.x + e.y) / TILE, sx: esx, sy: esy, w: 40 + e.r, ent: e });
+    watch.push({ d: (e.x + e.y) / TILE, sx: esx, sy: esy, w: 28 + e.r * 0.6, ent: e });
   }
+  if (FadeA.sig !== World.map + ':' + World.H) { FadeA.clear(); FadeA.sig = World.map + ':' + World.H; }
   for (const o of solids) {
     if (o.t !== T.BUILDING && o.t !== T.LWALL && !SHOP_TILES.has(o.t)) continue;
     if (World.part.has(o.ty * World.W + o.tx) || (o.t === T.PROP && insideBid(o.tx, o.ty))) continue; // v2.0.83 낮은 칸막이 · 실내 소품은 반투명하게 안 함 (가까이 가면 사라져서 왜 막혔는지 몰랐음)
     const cx = o.tx * TILE + 16, cy = o.ty * TILE + 16;
     const sx = Iso.sx(cx, cy), ht = tileHeight(o.tx, o.ty), top = Iso.sy(cx, cy, ht) - 20, bot = Iso.sy(cx, cy) + 20;
-    for (const v of watch) if (o.d > v.d + 0.3 && Math.abs(sx - v.sx) < v.w && v.sy > top && v.sy < bot) { o.fade = true; if (v.ent) v.ent.occl = true; else break; }
+    let hit = false;
+    for (const v of watch) if (o.d > v.d + 0.3 && Math.abs(sx - v.sx) < v.w && v.sy > top && v.sy < bot) { hit = true; if (v.ent) v.ent.occl = true; else break; }
+    let target = hit ? 0.34 : 1;
+    if (!hit && ht >= FLOOR_H * 4 && o.d > pd + 0.3 && Math.hypot(cx - p.x, cy - p.y) < 5 * TILE) target = 0.62; // v2.0.87 바로 옆 고층 건물은 살짝만 투명 (파밍할 때 시야를 덜 가림)
+    const fk = o.ty * World.W + o.tx; let fa = FadeA.get(fk) ?? 1; fa += (target - fa) * 0.22; // v2.0.87 부드럽게 (딱딱 켜졌다 꺼지던 것이 어지러움)
+    if (Math.abs(fa - 1) < 0.02) { FadeA.delete(fk); fa = 1; } else FadeA.set(fk, fa);
+    o.fadeA = fa;
   }
   const depth = e => (e.x + e.y) / TILE;
   for (const n of G.npcs) objs.push({ d: depth(n), draw: drawNpc, ent: n });
