@@ -359,7 +359,7 @@ body.touch #item-detail .btns { flex-wrap: wrap; gap: 3px; } body.touch #item-de
 body.touch #hotbar { gap: 6px !important; }
 body.touch .hb-group { padding: 10px 3px 3px; gap: 3px; } body.touch .hb-group .hb-label { font-size: 8.5px; }
 /* v1.48 설정: 넓게 · 두 칸 (스크롤 없이) */
-#panel-settings { width: min(860px, 96vw) !important; left: 50% !important; right: auto !important; transform: translateX(-50%); top: 40px !important; }
+#panel-settings { width: min(860px, 96vw) !important; left: 50%; right: auto; transform: translateX(-50%); top: 40px; }
 #settings-body { max-height: none !important; overflow: visible !important; columns: 2; column-gap: 22px; font-size: 12.5px !important; line-height: 1.45 !important; padding: 8px 14px !important; }
 #settings-body > * { break-inside: avoid; }
 #settings-body .set-row { margin: 3px 0 !important; }
