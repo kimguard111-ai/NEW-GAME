@@ -51,11 +51,20 @@ const TILE_COLORS = {
 // ---------------- 바닥 ----------------
 // v1.31.2 바닥 질감 (프롬프트 16번): 있으면 바탕색 대신 그림 — 그림 하나를 4×4칸에 걸쳐 펼침. 차선·횡단보도·풀 포기 같은 코드 디테일은 그 위에 그대로
 const GROUND_TEX = { [T.ROAD]: ['gr_asphalt', 'gr_road2'], [T.CAR]: ['gr_asphalt', 'gr_road2'], [T.WALK]: ['gr_sidewalk', 'gr_walk2'], [T.GRASS]: ['gr_grass', 'gr_grass2'], [T.RUBBLE]: 'gr_dirt', [T.WATER]: 'gr_water', [T.DEEP]: 'gr_water', [T.CAMP]: ['cp_tile', 'cp_tile', 'cp_tile', 'cp_tile', 'cp_concrete', 'cp_concrete', 'cp_rubber', 'cp_tarp', 'cp_pallet', 'gr_plaza'], [T.BARRICADE]: ['cp_gravel', 'gr_plaza'], /* v1.79 캠프 바닥 (43절) */ [T.LANDMARK]: 'gr_dirt' };
+// v2.0.89 쉘터 방 (칸막이 구역 · World.generate 의 칸막이와 같은 좌표 · 중심 기준 칸 오프셋): 이름 · 바닥 질감 · 이름표 위치
+const CAMP_ROOMS = {
+  medic: { name: '의무실', box: [-11, -10, -5, -4], floor: ['lab_f_tile'], at: [-8, -8] }, living: { name: '생활 구역', box: [-11, -2, -7, 3], floor: ['tw_f_carpet', 'cp_tarp'], at: [-9, 0.5] },
+  maint: { name: '정비실', box: [-11, 5, -5, 10], floor: ['lab_f_steel', 'lab_f_grate'], at: [-8, 8] }, supply: { name: '보급 창고', box: [-3, -10, 5, -4], floor: ['cp_pallet', 'cp_concrete'], at: [1, -8.5] },
+  radio: { name: '무전실', box: [7, -10, 11, -3], floor: ['cp_rubber'], at: [9, -7] }, range: { name: '사격실', box: [-3, 6, 3, 10], floor: ['cp_gravel'], at: [0, 8.5] },
+  ticket: { name: '개찰구', box: [4, 6, 11, 10], floor: ['tw_f_lobby'], at: [7.5, 8] },
+};
+function campRoomAt(tx, ty) { const dx = tx - World.cx, dy = ty - World.cy; for (const k in CAMP_ROOMS) { const [a, b, c, d] = CAMP_ROOMS[k].box; if (dx >= a && dx <= c && dy >= b && dy <= d) return k; } return null; }
 function groundTex(tx, ty, t, x, y) {
   let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t];
   { const gz = ART.groundZone && ART.groundZone[World.zoneIndex()], zk = gz && (t === T.ROAD || t === T.CAR ? gz.road : t === T.WALK ? gz.walk : t === T.RUBBLE ? gz.rubble : null); if (zk && ART.tex[zk] && ART.tex[zk].ready) k = zk; } // v3.0 지역 전용 바닥 (인천 편 · 그림이 준비됐을 때만) // v1.79 던전 바닥
   if (t === T.WALK && World.map !== 'camp' && ART.tex.gr_plaza2 && ART.tex.gr_plaza2.ready && isPlazaTile(tx, ty) && !(World.lots && World.lots.has(Math.floor(ty / World.BLOCK) * 1000 + Math.floor(tx / World.BLOCK)))) k = 'gr_plaza2'; // v2.0.66 넓은 보도는 광장 석재 바탕 (주차장 구획은 제외)
-  if (t === T.CAMP && World.map === 'camp') { const cf = ['cpf1', 'cpf2', 'cpf3'].filter(q => ART.tex[q] && ART.tex[q].ready); if (cf.length) k = cf; } // v2.0.60 벙커 전용 바닥 (tex_camp_floor.png 가 등록되면)
+  if (t === T.CAMP && World.map === 'camp') { const cf = ['cpf1', 'cpf2', 'cpf3'].filter(q => ART.tex[q] && ART.tex[q].ready); if (cf.length) k = cf; }
+  if (t === T.CAMP && World.map === 'camp') { const rm = campRoomAt(tx, ty); if (rm && CAMP_ROOMS[rm].floor.some(q => ART.tex[q] && ART.tex[q].ready)) k = CAMP_ROOMS[rm].floor; } // v2.0.89 방마다 다른 바닥 // v2.0.60 벙커 전용 바닥 (tex_camp_floor.png 가 등록되면)
   if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
   const a = ART.tex && ART.tex[k]; if (!a || !a.ready) return false;
   const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], q = 4;
@@ -1857,7 +1866,7 @@ function render() {
     else { drawSolidTile(o); if (o.t === T.CAR && isBurningCar(o.tx, o.ty) && !City.carSkip.has(o.ty * World.W + o.tx)) burnFx(o.tx, o.ty); }
   }
 
-  drawShopSigns(); drawDgMarks();
+  drawShopSigns(); drawDgMarks(); drawCampRoomLabels();
   drawXray();
   drawThrown();
 
@@ -2148,6 +2157,18 @@ function drawCrate(c) {
 const DOOR_SIGN = { 파출소: 1, 병원: 1, 은행: 1, 약국: 1, 카페: 3, 서점: 3, 분식집: 2, 세탁소: 2, 마트: 2, PC방: 0, 전자상가: 0, 편의점: 0, 노래방: 0, 미용실: 3, 학원: 1 };
 function doorSignVar(name) { return DOOR_SIGN[name] ?? 0; }
 // v2.0.83 입장 가능한 위험 건물 표시: 가까워지면 문 앞 바닥에 주황 불빛 + 「▼ [E] 입장」 (처음 가까이 가면 미니맵에도 표시)
+// v2.0.89 쉘터 방 이름표 (방 가운데 바닥 근처에 흐리게)
+function drawCampRoomLabels() {
+  if (World.map !== 'camp') return;
+  const c = World.campCenter(), p = G.player;
+  for (const k in CAMP_ROOMS) {
+    const R = CAMP_ROOMS[k], x = c.x + R.at[0] * TILE, y = c.y + R.at[1] * TILE, d = Math.hypot(p.x - x, p.y - y), sx = Iso.sx(x, y), sy = Iso.sy(x, y);
+    if (sx < -100 || sx > VW + 100 || sy < -40 || sy > VH + 60) continue;
+    ctx.save(); ctx.globalAlpha = clamp(1.15 - d / 420, 0.38, 0.9); ctx.font = 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(R.name).width + 14; ctx.fillStyle = 'rgba(10,12,16,0.62)'; ctx.fillRect(sx - w / 2, sy - 9, w, 18); ctx.strokeStyle = 'rgba(224,192,112,0.55)'; ctx.lineWidth = 1; ctx.strokeRect(sx - w / 2 + 0.5, sy - 8.5, w - 1, 17);
+    ctx.fillStyle = '#e8d9a8'; ctx.fillText(R.name, sx, sy + 1); ctx.restore();
+  }
+}
 function drawDgMarks() {
   const p = G.player; if (G.inside) return;
   for (const b of World.buildings) {

@@ -122,6 +122,14 @@ const City = {
       C('crates', 70, -190, { n: 4 }); C('crates', -60, -175, { n: 2 }); C('crates', 150, -300, { n: 3 });   // 보급 구역 (북쪽)
       C('bench', -215, 185); C('deco', -335, 215, { key: 'cb_tank' });                                                                                    // 정비 구역 (남서)
       C('maptable', 205, 110); C('radio', 250, -150); C('generator', 318, 30); C('crates', 318, 160, { n: 2 });
+      // v2.0.89 방 꾸미기: 의무실 · 생활 · 정비 · 보급 · 무전 · 사격 · 개찰구 (칸 오프셋 × 32)
+      for (const [key, tx, ty, flip] of [['cf_cot', -10, -8.5], ['cf_cot', -10, -6.5], ['lab_gurney', -6.2, -8.2, true], ['cf_clinic', -7, -9.6],
+        ['camp_lights', -8.6, -2], ['camp_garden', -9, 2.7], ['camp_flag', -7.4, 2.8],
+        ['cf_forklift', -6, 9, true], ['lab_barrels', -9.6, 9], ['lab_shelf', -5.3, 7.6], ['cf_drill', -9, 7.8],
+        ['ys_crates', 4.2, -7], ['lab_shelf', -2.5, -7.3], ['ys_crates', -2.4, -4.9, true],
+        ['ys_camonet', 9.2, -8.4], ['ys_generator', 10.2, -5], ['cf_locker', 10.6, -3.6],
+        ['cf_locker', 2.2, 9.6], ['cf_target', -1.8, 6.4], ['screendoor', 10.2, 7.2], ['cp_pallet', 9.4, 9.4]])
+        if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip, noShadow: false });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
       // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
       for (const [key, dx, dy, flip] of [['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
