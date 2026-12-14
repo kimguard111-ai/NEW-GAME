@@ -1702,6 +1702,7 @@ function render() {
   const solids = [];
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
     const t = World.tiles[ty * World.W + tx];
+    if (G.inside && World.bid[ty * World.W + tx] !== G.inside.id) continue; // v2.0.98 상가 안에서는 바깥 건물 · 지붕을 그리지 않음
     const roof = (t === T.FLOOR || t === T.DOOR) && !insideBid(tx, ty); // 바깥에서 본 상가 지붕·문틀
     if ((!SOLID.has(t) && !roof) || t === T.LANDMARK || (t === T.LWALL && !World.height[ty * World.W + tx])) continue; // 연구소 암반(높이 0)은 그리지 않음
     const tall = t === T.BUILDING || t === T.WALL || t === T.PROP || t === T.LWALL || t === T.LPROP || roof ? tileHeight(tx, ty) * ISO_K + 20 : 30;
@@ -1815,6 +1816,11 @@ function render() {
     ctx.beginPath(); ctx.arc(d.x, d.y, 14, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
   }
   Iso.reset();
+  if (G.inside) { // v2.0.98 상가 안에 있으면 건물 밖은 그냥 빈 어둠 (안이 더 안 같게) — 바닥 위에 건물 모양만 남기고 덮음
+    const b = G.inside, S = Iso.sx, Y = Iso.sy, x0 = b.x0 * TILE, y0 = b.y0 * TILE, x1 = (b.x1 + 1) * TILE, y1 = (b.y1 + 1) * TILE;
+    ctx.save(); ctx.fillStyle = '#06070a'; ctx.beginPath(); ctx.rect(-60, -60, VW + 120, VH + 120);
+    ctx.moveTo(S(x0, y0), Y(x0, y0)); ctx.lineTo(S(x1, y0), Y(x1, y0)); ctx.lineTo(S(x1, y1), Y(x1, y1)); ctx.lineTo(S(x0, y1), Y(x0, y1)); ctx.closePath(); ctx.fill('evenodd'); ctx.restore();
+  }
 
   // 2) 입체 오브젝트 + 캐릭터 깊이 정렬
   const objs = solids;
@@ -1843,17 +1849,18 @@ function render() {
     o.fadeA = fa;
   }
   const depth = e => (e.x + e.y) / TILE;
-  for (const n of G.npcs) objs.push({ d: depth(n), draw: drawNpc, ent: n });
-  for (const e of G.enemies) objs.push({ d: depth(e) + (e.def.flying ? 0.5 : 0), draw: drawEnemy, ent: e });
+  const inB = q => !G.inside || World.buildingAt(q.x, q.y) === G.inside; // v2.0.98 상가 안: 건물 밖 사람 · 적 · 물건은 그리지 않음
+  for (const n of G.npcs) if (inB(n)) objs.push({ d: depth(n), draw: drawNpc, ent: n });
+  for (const e of G.enemies) if (inB(e)) objs.push({ d: depth(e) + (e.def.flying ? 0.5 : 0), draw: drawEnemy, ent: e });
   for (const t of G.turrets) objs.push({ d: depth(t), draw: Turrets.drawOne, ent: t }); // v1.26 포탑
   Companion.collect(objs); // v1.41 동료
   Settlement.collect(objs); // v1.43 캠프 사람들 · 커지는 캠프
-  for (const d of G.drops) objs.push({ d: depth(d), draw: drawDrop, ent: d });
-  for (const c of G.corpses) objs.push({ d: depth(c) - 0.3, draw: drawCorpse, ent: c });
+  for (const d of G.drops) if (inB(d)) objs.push({ d: depth(d), draw: drawDrop, ent: d });
+  for (const c of G.corpses) if (inB(c)) objs.push({ d: depth(c) - 0.3, draw: drawCorpse, ent: c });
   if (G.inside) { for (const c of G.inside.crates) objs.push({ d: depth(c), draw: drawCrate, ent: c }); for (const o of interiorDeco(G.inside)) objs.push({ d: depth(o), draw: q => drawPropArt(q.key, Iso.sx(q.x, q.y), Iso.sy(q.x, q.y), q.flip), ent: o }); } // v1.25 실내 장식 (그림이 있을 때만)
-  if (World.map !== 'camp') { Scavenge.collect(objs); RaidEvents.collect(objs); } // v1.4 뒤질 곳 · 시체 가방 · v1.10 사건
-  City.collect(objs, (x, y) => { const sx = Iso.sx(x, y), sy = Iso.sy(x, y); return sx > -120 && sx < VW + 120 && sy > -40 && sy < VH + 140; });
-  for (const l of World.landmarks) {
+  if (World.map !== 'camp' && !G.inside) { Scavenge.collect(objs); RaidEvents.collect(objs); } // v1.4 뒤질 곳 · 시체 가방 · v1.10 사건
+  if (!G.inside) City.collect(objs, (x, y) => { const sx = Iso.sx(x, y), sy = Iso.sy(x, y); return sx > -120 && sx < VW + 120 && sy > -40 && sy < VH + 140; });
+  if (!G.inside) for (const l of World.landmarks) {
     const sx = Iso.sx(l.x, l.y);
     if (sx < -400 || sx > VW + 400) continue;
     // 플레이어가 뒤에 있으면 반투명
