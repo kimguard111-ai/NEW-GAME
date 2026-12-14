@@ -64,5 +64,7 @@ if (document.body) document.body.classList.toggle('cb', Settings.cb);
 function textScale() { return Settings.textScale || ((('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 1 : 1.15); }
 function applyTextScale() { const t = textScale(), r = document.documentElement.style; r.setProperty('--ts', t); r.setProperty('--tsp', 1 + (t - 1) * 0.6); }
 applyTextScale();
+// v2.0.110 웹(PC 브라우저): 새 게임 · 이어하기를 누르면 전체 화면으로 시작 (브라우저는 클릭이 있어야 전체 화면이 됨)
+if (!window.desktop && !IS_TOUCH) document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#btn-new, #btn-continue') && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }, true);
 // v2.0.48 웹(PC 브라우저)에서도 Alt+Enter = 전체 화면 ↔ 창 (PC 앱은 앱 쪽에서 처리)
 if (!window.desktop && !IS_TOUCH) window.addEventListener('keydown', e => { if (e.altKey && e.key === 'Enter') { e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } });

@@ -17,7 +17,7 @@ ipcMain.on('app:quit', () => app.quit());
 
 // v2.0.48 화면: 처음엔 전체 화면 · Alt+Enter(또는 F11)로 창 모드 ↔ 전체 화면 · 창 크기는 1280×720 기본 (설정에서 클릭으로 변경)
 const SIZES = [1280, 1600, 1920, 2560];
-function readDisplay() { try { const st = JSON.parse(readSaves()['seoul2049-settings'] || '{}'); return { full: st.pcFull !== false, w: SIZES.includes(+st.winW) ? +st.winW : 1280 }; } catch (e) { return { full: true, w: 1280 }; } }
+function readDisplay() { try { const st = JSON.parse(readSaves()['seoul2049-settings'] || '{}'); return { full: true, w: SIZES.includes(+st.winW) ? +st.winW : 1280 }; } catch (e) { return { full: true, w: 1280 }; } }
 let disp = readDisplay(), mainWin = null;
 function applyDisplay(win, full, w) {
   if (SIZES.includes(+w)) disp.w = +w;

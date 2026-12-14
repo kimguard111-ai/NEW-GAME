@@ -141,6 +141,7 @@ const City = {
         ['firebox', 352, -90], ['cb_shelf', 30, -322], ['cb_shelf', 105, -322, true], ['cb_board', -80, -330], ['cb_pipe', -95, 112], ['cb_pipe', 240, 60], ['cb_table', 75, 98], ['cb_memorial', -170, -322], ['stationkiosk', 255, -315, true], ['sandlamp', 345, 100, true], ['sandlamp', -345, -250]]) C('deco', dx, dy, { key, flip: !!flip });
     }
     // v2.0.101 쉘터 물건은 막힘: 침대 · 상자 · 작업대 · 탁자 · 컨테이너 등 큰 것은 지나갈 수 없음 (예전엔 전부 통과돼 보여주기식) — 하나씩 막아 보며 사람 · 시설 자리에 닿는지 확인하고, 닿지 못하게 되면 그 물건은 통과로 되돌림
+    World.softCells = null;
     if (World.map === 'camp') {
       const cc = World.campCenter(), cx0 = World.cx, cy0 = World.cy, T_ = World.tiles, Wd = World.W, Hd = World.H;
       const SOLIDS = { campfire: 1, tent: 2, bench: 2, maptable: 1, radio: 1, generator: 1, crates: 1, facility: 1 };
@@ -150,7 +151,7 @@ const City = {
       const ok = () => { const seen = new Uint8Array(Wd * Hd), q = [[cx0, cy0]]; seen[cy0 * Wd + cx0] = 1;
         while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (y + b) * Wd + x + a; if (seen[k] || SOLID.has(T_[k]) || T_[k] === T.DEEP) continue; seen[k] = 1; q.push([x + a, y + b]); } }
         return keyPts.every(([x, y]) => seen[y * Wd + x]); };
-      let made = 0, skipped = 0;
+      let made = 0, skipped = 0; World.softCells = new Set();
       for (const o of this.props) {
         const n = o.type === 'deco' ? (DECO1.includes(o.key) ? (DECO2.has(o.key) ? 2 : 1) : 0) : (SOLIDS[o.type] || 0); if (!n) continue;
         const tx = Math.floor(o.x / TILE), ty = Math.floor(o.y / TILE), tiles = [[tx, ty]]; if (n > 1) tiles.push([tx + 1, ty]);
@@ -158,7 +159,7 @@ const City = {
         if (!set.length) continue;
         for (const i of set) { this.groundOf.set(i, T.CAMP); T_[i] = T.CAR; }
         if (!ok()) { for (const i of set) { T_[i] = T.CAMP; this.groundOf.delete(i); } skipped++; continue; }
-        for (const i of set) { this.carSkip.add(i); this.busCells.add(i); } made++;
+        for (const i of set) { this.carSkip.add(i); this.busCells.add(i); World.softCells.add(i); } made++;
       }
       this.campSolid = { made, skipped };
     }

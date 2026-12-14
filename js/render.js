@@ -23,6 +23,7 @@ let ZOOM = IS_TOUCH ? clamp(Math.round(Math.min(window.innerWidth, window.innerH
 try { const z = +localStorage.getItem('seoul2049-zoom'); if (z) ZOOM = clamp(localStorage.getItem('seoul2049-zoom121') ? z : z * 1.15, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom121', '1'); if (IS_TOUCH && z && !localStorage.getItem('seoul2049-zoom1452')) ZOOM = clamp(ZOOM * 1.3, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom1452', '1'); if (z && !localStorage.getItem('seoul2049-zoom1510')) ZOOM = clamp(ZOOM * 1.2, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom1510', '1'); /* v1.50.10 저장된 확대도 한 번 ×1.2 */ } catch (e) { /* 저장 불가 */ } // v1.21 저장된 확대도 한 번 ×1.15
 try { if (!IS_TOUCH && !localStorage.getItem('seoul2049-zoom25')) { ZOOM = 2.5; localStorage.setItem('seoul2049-zoom25', '1'); } } catch (e) { /* 저장 불가 */ } // v2.0.69 PC: 새 기본 배율 2.5 로 한 번 맞춤 (이후 사용자가 바꾼 값은 그대로)
 try { if (!IS_TOUCH && !localStorage.getItem('seoul2049-zoom26')) { ZOOM = 2.6; localStorage.setItem('seoul2049-zoom26', '1'); localStorage.setItem('seoul2049-zoom', ZOOM); } } catch (e) { /* 저장 불가 */ } // v2.0.101 PC 기본 배율 2.5 → 2.6 (한 번 맞춤 · 이후 바꾼 값은 유지)
+if (!IS_TOUCH) ZOOM = 2.6; // v2.0.110 PC 는 켤 때마다 2.6배로 시작 (게임 중 휠로 바꾼 배율은 그 판에서만)
 
 const Iso = {
   sx: (x, y) => (x - y) * ISO_K - G.cam.x,

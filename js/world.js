@@ -191,7 +191,7 @@ const World = {
           const i = (cy + y) * W + cx + x; this.tiles[i] = T.WALL; this.height[i] = 24; this.shade[i] = 0.5; this.part.add(i); this.partKind.set(i, kind); if (kind === 2 || kind === 5) this.glass.add(i); } };
         seg(-11, -3, -7, -3, 10); seg(-6, -2, -6, 4, 10, [[0, 1]]); seg(-11, 4, -4, 4, 9); seg(-4, 4, -4, 10, 9, [[6, 7]]); // v2.0.103 방마다 칸막이 재질: 의무실·생활=비닐 커튼 · 보급=팔레트 · 정비=골함석 · 무전=철조망 · 사격=모래주머니 · 개찰구=콘크리트
         seg(-4, -10, -4, -3, 5, [[-7, -6]]); seg(-4, -3, 6, -3, 12, [[-1, 1]]); seg(6, -10, 6, -3, 2, [[-7, -6]]);
-        seg(6, -2, 11, -2, 11, [[8, 9]]); seg(-3, 5, 3, 5, 8, [[-1, 0]]); seg(3, 6, 3, 10, 5, [[8, 9]]); seg(4, 5, 11, 5, 7, [[6, 7]]); // 무전실(북동) · 사격실(남) · 개찰구실(남동)
+        seg(6, -2, 11, -2, 11, [[8, 9]]); seg(-3, 5, 3, 5, 8, [[-1, 0]]); seg(3, 6, 3, 10, 8, [[8, 9]]); seg(4, 5, 11, 5, 7, [[6, 7]]); // 무전실(북동) · 사격실(남) · 개찰구실(남동)
         for (const i of [...this.part]) { const nb = [i - 1, i + 1, i - W, i + W]; if (!nb.some(k => this.part.has(k))) { this.part.delete(i); this.partKind.delete(i); this.glass.delete(i); this.tiles[i] = T.CAMP; this.height[i] = 0; } } } // 홀로 남은 칸은 기둥처럼 보여 지움
     }
 
@@ -642,7 +642,7 @@ const World = {
       const tt = this.tileAt(tx, ty); if (!SOLID.has(tt) && tt !== T.DEEP) continue; // v2.0 깊은 물도 막힘 (걷는 것만)
       let ax0 = tx * TILE, ay0 = ty * TILE, ax1 = ax0 + TILE, ay1 = ay0 + TILE;
       if (tt === T.CAR || tt === T.BARRICADE || tt === T.PROP) { // v2.0.106 소품 칸은 그림보다 넉넉히 막히던 것: 바깥에 드러난 변을 안쪽으로 6px (옆 칸이 막힌 쪽은 그대로)
-        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = 6;
+        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = this.softCells && this.softCells.has(ty * this.W + tx) ? 11 : 6; // 쉘터 가구 칸은 그림이 칸보다 작아 더 안쪽까지
         if (sd(-1, 0)) ax0 += I; if (sd(1, 0)) ax1 -= I; if (sd(0, -1)) ay0 += I; if (sd(0, 1)) ay1 -= I;
       }
       const nx = clamp(x, ax0, ax1), ny = clamp(y, ay0, ay1);
