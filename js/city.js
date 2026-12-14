@@ -135,6 +135,28 @@ const City = {
       for (const [key, dx, dy, flip] of [['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
         ['firebox', 352, -90], ['cb_shelf', 30, -322], ['cb_shelf', 105, -322, true], ['cb_board', -80, -330], ['cb_pipe', -95, 150], ['cb_pipe', 240, 60], ['cb_table', 75, 130], ['cb_memorial', -170, -322], ['stationkiosk', 255, -315, true], ['sandlamp', 345, 100, true], ['sandlamp', -345, -250]]) C('deco', dx, dy, { key, flip: !!flip });
     }
+    // v2.0.101 쉘터 물건은 막힘: 침대 · 상자 · 작업대 · 탁자 · 컨테이너 등 큰 것은 지나갈 수 없음 (예전엔 전부 통과돼 보여주기식) — 하나씩 막아 보며 사람 · 시설 자리에 닿는지 확인하고, 닿지 못하게 되면 그 물건은 통과로 되돌림
+    if (World.map === 'camp') {
+      const cc = World.campCenter(), cx0 = World.cx, cy0 = World.cy, T_ = World.tiles, Wd = World.W, Hd = World.H;
+      const SOLIDS = { campfire: 1, tent: 2, bench: 2, maptable: 1, radio: 1, generator: 1, crates: 1, facility: 1 };
+      const DECO1 = ['cb_bunk', 'cb_tank', 'cb_table', 'cb_shelf', 'cb_board', 'cb_memorial', 'stationkiosk', 'ticketm', 'linemap', 'firebox', 'sandlamp', 'cb_pipe', 'cf_cot', 'lab_gurney', 'cf_clinic', 'camp_garden', 'cf_forklift', 'lab_barrels', 'lab_shelf', 'cf_drill', 'ys_crates', 'cf_locker', 'cf_target', 'camp_flag', 'ys_camonet'];
+      const DECO2 = new Set(['cf_clinic', 'cf_forklift', 'cb_table', 'camp_garden', 'cf_cot']); // 칸 두 개를 막는 큰 것
+      const keyPts = [[-3.7, -2.2], [3.8, -2.2], [0, 3.4], [-5.3, 4.7], [4.7, 2.2], [0, -4.4], [0, 0], [-250 / 32, -215 / 32], [-60 / 32, 240 / 32], [60 / 32, -255 / 32], [-265 / 32, 215 / 32], [270 / 32, -200 / 32], [7.5, 8.9], [5, 9.1], [8.6, 6.7]].map(([x, y]) => [cx0 + Math.round(x), cy0 + Math.round(y)]);
+      const ok = () => { const seen = new Uint8Array(Wd * Hd), q = [[cx0, cy0]]; seen[cy0 * Wd + cx0] = 1;
+        while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (y + b) * Wd + x + a; if (seen[k] || SOLID.has(T_[k]) || T_[k] === T.DEEP) continue; seen[k] = 1; q.push([x + a, y + b]); } }
+        return keyPts.every(([x, y]) => seen[y * Wd + x]); };
+      let made = 0, skipped = 0;
+      for (const o of this.props) {
+        const n = o.type === 'deco' ? (DECO1.includes(o.key) ? (DECO2.has(o.key) ? 2 : 1) : 0) : (SOLIDS[o.type] || 0); if (!n) continue;
+        const tx = Math.floor(o.x / TILE), ty = Math.floor(o.y / TILE), tiles = [[tx, ty]]; if (n > 1) tiles.push([tx + 1, ty]);
+        const set = []; for (const [x, y] of tiles) { const i = y * Wd + x; if (T_[i] === T.CAMP && !keyPts.some(([kx, ky]) => kx === x && ky === y)) set.push(i); }
+        if (!set.length) continue;
+        for (const i of set) { this.groundOf.set(i, T.CAMP); T_[i] = T.CAR; }
+        if (!ok()) { for (const i of set) { T_[i] = T.CAMP; this.groundOf.delete(i); } skipped++; continue; }
+        for (const i of set) { this.carSkip.add(i); this.busCells.add(i); } made++;
+      }
+      this.campSolid = { made, skipped };
+    }
     // 간판: 길가 건물의 남쪽·동쪽 벽 (화면에 보이는 면)
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (at(x, y) !== T.BUILDING || World.height[y * W + x] < 70) continue;

@@ -88,7 +88,7 @@ const Interiors = {
     // v2.0.82 출입문에서의 걸음 수(깊이)로 보급 상자 배치 · 안쪽일수록 좋은 보상(tier 0~2) · 가장 먼 곳 큰 상자는 잠금 (안쪽 엘리트의 열쇠)
     const dist = new Map(), q = [[ib.door[0][0] + (ib.south ? 0 : -1), ib.door[0][1] + (ib.south ? -1 : 0)]]; dist.set(q[0][1] * W + q[0][0], 0);
     for (let qi = 0; qi < q.length; qi++) { const [cx, cy] = q[qi], d = dist.get(cy * W + cx); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + ax, ny = cy + ay, k = ny * W + nx; if (dist.has(k) || World.bid[k] !== ib.id || World.tiles[k] !== T.FLOOR) continue; dist.set(k, d + 1); q.push([nx, ny]); } }
-    const maxD = Math.max(1, ...dist.values()), cand = [...dist.entries()].filter(([k, d]) => d >= 5 && !World.part.has(k)).sort(() => rng() - 0.5), crates = [];
+    const maxD = Math.max(1, ...dist.values()), cand = [...dist.entries()].filter(([k, d]) => d >= 5 && !World.part.has(k) && !(ib.hall && ib.hall.has(k))).sort(() => rng() - 0.5), crates = [];
     for (const [k, d] of cand) { const x = k % W, y = Math.floor(k / W); if (crates.length >= 8) break; if (crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 7)) continue; crates.push({ tx: x, ty: y, x: x * TILE + 16, y: y * TILE + 16, openT: -1e9, tier: d / maxD < 0.45 ? 0 : d / maxD < 0.8 ? 1 : 2 }); }
     let far = null, fd = -1; for (const [k, d] of dist) if (d > fd && World.tiles[k] === T.FLOOR) { fd = d; far = k; }
     if (far !== null) { const x = far % W, y = Math.floor(far / W); for (let i = crates.length - 1; i >= 0; i--) if (Math.abs(crates[i].tx - x) + Math.abs(crates[i].ty - y) < 4) crates.splice(i, 1); crates.push({ tx: x, ty: y, x: x * TILE + 16, y: y * TILE + 16, openT: -1e9, big: true, locked: true, tier: 3 }); ib.keyAt = { x: x * TILE + 16, y: y * TILE + 16 }; }

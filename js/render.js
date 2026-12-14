@@ -3,7 +3,7 @@
 const ISO_K = 0.9;
 // 카메라 확대 (v0.11): 월드 전체를 ZOOM 배로 그림. VW·VH 는 확대 전 기준의 가상 화면 크기
 // 모바일은 화면이 작아 기본값을 화면 높이에 맞춤 (가로 390px 폰 ≈ 0.7)
-const ZOOM_MIN = IS_TOUCH ? 0.6 : 1;
+const ZOOM_MIN = IS_TOUCH ? 1 : 1.8; // v2.0.101 너무 멀리 축소하면 한눈에 다 보여 긴장감이 없음 → PC 1.0 → 1.8 · 폰 0.6 → 1.0
 // 고해상도 화면(폰) 선명하게: 캔버스를 기기 픽셀 비율로 그림 (모바일 성능을 위해 최대 1.5배, PC는 기존과 같은 1배)
 const RES_MAX = IS_TOUCH ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
 // v1.93 해상도 단계: 0 높음(RES_MAX) · 1 보통(×0.8) · 2 낮음(×0.67) — 그리는 픽셀 수가 0.64 · 0.45배
@@ -18,10 +18,11 @@ function applyRes() {
 }
 const partCap = () => [500, 360, 240][resLevel()]; // 입자 상한도 단계에 맞춰
 applyRes();
-const ZOOM_MAX = 2.6; // v1.50.10 최대 확대 2.2 → 2.6
-let ZOOM = IS_TOUCH ? clamp(Math.round(Math.min(window.innerWidth, window.innerHeight) / 560 * 1.75 * 10) / 10, 0.9, 2.1) : 2.5; // v2.0.69 PC 기본 확대 1.9 → 2.5 // v1.50.10 기본 확대 ↑ (PC 1.6 → 1.9 · 모바일 ×1.5 → ×1.75) // v1.45.2 모바일 기본 확대 ×1.15 → ×1.5 (캐릭터가 너무 작게 보이던 것) // v1.21 캐릭터가 작아진 만큼 기본 확대 ↑
+const ZOOM_MAX = 3; // v2.0.101 2.6 → 3.0 (기본 2.6 에서 더 당길 수 있게) // v1.50.10 최대 확대 2.2 → 2.6
+let ZOOM = IS_TOUCH ? clamp(Math.round(Math.min(window.innerWidth, window.innerHeight) / 560 * 1.75 * 10) / 10, 1, 2.1) : 2.6; // v2.0.69 PC 기본 확대 1.9 → 2.5 // v1.50.10 기본 확대 ↑ (PC 1.6 → 1.9 · 모바일 ×1.5 → ×1.75) // v1.45.2 모바일 기본 확대 ×1.15 → ×1.5 (캐릭터가 너무 작게 보이던 것) // v1.21 캐릭터가 작아진 만큼 기본 확대 ↑
 try { const z = +localStorage.getItem('seoul2049-zoom'); if (z) ZOOM = clamp(localStorage.getItem('seoul2049-zoom121') ? z : z * 1.15, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom121', '1'); if (IS_TOUCH && z && !localStorage.getItem('seoul2049-zoom1452')) ZOOM = clamp(ZOOM * 1.3, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom1452', '1'); if (z && !localStorage.getItem('seoul2049-zoom1510')) ZOOM = clamp(ZOOM * 1.2, ZOOM_MIN, ZOOM_MAX); localStorage.setItem('seoul2049-zoom1510', '1'); /* v1.50.10 저장된 확대도 한 번 ×1.2 */ } catch (e) { /* 저장 불가 */ } // v1.21 저장된 확대도 한 번 ×1.15
-try { if (!IS_TOUCH && !localStorage.getItem('seoul2049-zoom25')) { ZOOM = 2.5; localStorage.setItem('seoul2049-zoom25', '1'); localStorage.setItem('seoul2049-zoom', ZOOM); } } catch (e) { /* 저장 불가 */ } // v2.0.69 PC: 새 기본 배율 2.5 로 한 번 맞춤 (이후 사용자가 바꾼 값은 그대로)
+try { if (!IS_TOUCH && !localStorage.getItem('seoul2049-zoom25')) { ZOOM = 2.5; localStorage.setItem('seoul2049-zoom25', '1'); } } catch (e) { /* 저장 불가 */ } // v2.0.69 PC: 새 기본 배율 2.5 로 한 번 맞춤 (이후 사용자가 바꾼 값은 그대로)
+try { if (!IS_TOUCH && !localStorage.getItem('seoul2049-zoom26')) { ZOOM = 2.6; localStorage.setItem('seoul2049-zoom26', '1'); localStorage.setItem('seoul2049-zoom', ZOOM); } } catch (e) { /* 저장 불가 */ } // v2.0.101 PC 기본 배율 2.5 → 2.6 (한 번 맞춤 · 이후 바꾼 값은 유지)
 
 const Iso = {
   sx: (x, y) => (x - y) * ISO_K - G.cam.x,
@@ -2140,7 +2141,7 @@ function interiorDeco(b) {
   if (!b.deco) {
     b.deco = []; const extra = ART.shopArt[b.name] && ART.shopArt[b.name].deco;
     for (let ty = b.y0 + 1; ty < b.y1; ty++) for (let tx = b.x0 + 1; tx < b.x1; tx++) {
-      if (World.tileAt(tx, ty) !== T.FLOOR || b.crates.some(c => c.tx === tx && c.ty === ty)) continue;
+      if (World.tileAt(tx, ty) !== T.FLOOR || b.crates.some(c => c.tx === tx && c.ty === ty) || (b.hall && b.hall.has(ty * World.W + tx))) continue; // v2.0.101 복도에는 장식도 안 놓음
       const h = hash2(tx * 31 + 7, ty * 17 + 3);
       const key = extra && h < 0.04 ? (Array.isArray(extra) ? extra[Math.floor(h * 997) % extra.length] : extra) : h < 0.07 ? 'in_chair' : h < 0.1 ? 'in_boxes' : h < 0.13 ? 'in_debris' : null;
       if (key) b.deco.push({ key, x: tx * TILE + 16, y: ty * TILE + 16, flip: h * 1000 % 2 < 1 });
