@@ -1634,6 +1634,7 @@ function renderLighting(dark) {
 function burnFx(tx, ty) {
   const x = tx * TILE + 16, y = ty * TILE + 16, fl = 0.85 + Math.sin(G.time * 13 + tx) * 0.08 + Math.sin(G.time * 7.3 + ty) * 0.07;
   addLight(Iso.sx(x, y), Iso.sy(x, y, 18), 170 * fl, 0.85, 'rgba(255,140,40,A)');
+  drawFx('smoke_col', Iso.sx(x, y), Iso.sy(x, y, 30), 22 + Math.sin(G.time * 0.8 + tx) * 2, 0, 0.42 + Math.sin(G.time * 1.3 + ty * 2) * 0.1, 0.5, 1); // v2.0.92 불타는 차 위로 오르는 연기 기둥
   if (G.hitstop > 0 || G.particles.length > partCap()) return;
   if (Math.random() < 0.5) G.particles.push({ x: x + rand(-8, 8), y: y + rand(-8, 8), vx: rand(-8, 8), vy: rand(-8, 8), z: 16, vz: rand(30, 60), t: 0, life: rand(0.35, 0.7), color: pick(['#ff9a30', '#ffcf5a', '#ff6a20']), size: rand(3, 6) });
   if (Math.random() < 0.12) G.particles.push({ x: x + rand(-6, 6), y: y + rand(-6, 6), vx: rand(-5, 5), vy: rand(-5, 5), z: 30, vz: rand(20, 32), t: 0, life: rand(1.2, 2), color: 'rgba(55,55,60,0.55)', size: rand(8, 13) });
@@ -1787,7 +1788,7 @@ function render() {
     const k = ef.t / ef.life;
     if (ef.type === 'boom') {
       const W = ef.r * 1.8 * ISO_K; // v1.83 그림: 섬광 → 불덩이 → 연기 고리 · v1.84.6 2.9 → 1.8 (과하던 것)
-      if (ART.vfx && ART.vfx.ball.ready) { if (k < 0.25) drawVfx('flash', ef.x, ef.y, W * (0.55 + k * 1.4), 1 - k * 2); drawVfx('ball', ef.x, ef.y, W * (0.6 + k * 0.55), k < 0.08 ? k / 0.08 : 1 - Math.max(0, k - 0.45) / 0.55, 0.62); if (k > 0.45) drawVfx('ring', ef.x, ef.y, W * (0.8 + k * 0.4), Math.min(0.7, (k - 0.45) * 2.2), 0.55); continue; }
+      if (ART.vfx && ART.vfx.ball.ready) { if (ART.vfx.boom_ring && ART.vfx.boom_ring.ready) { drawVfx('boom_ring', ef.x, ef.y, W * (0.9 + k * 0.8), (1 - k) * 0.85, 0.5); if (k > 0.12) drawVfx('deb_concrete', ef.x, ef.y - k * 30, W * (0.7 + k * 0.5), (1 - k) * 0.8, 0.5); if (k > 0.35) drawVfx('ember', ef.x, ef.y - k * 40, W * (0.6 + k * 0.3), (1 - k) * 0.9, 0.7); } /* v2.0.92 70절 폭발 고리 · 파편 · 불씨 */ if (k < 0.25) drawVfx('flash', ef.x, ef.y, W * (0.55 + k * 1.4), 1 - k * 2); drawVfx('ball', ef.x, ef.y, W * (0.6 + k * 0.55), k < 0.08 ? k / 0.08 : 1 - Math.max(0, k - 0.45) / 0.55, 0.62); if (k > 0.45) drawVfx('ring', ef.x, ef.y, W * (0.8 + k * 0.4), Math.min(0.7, (k - 0.45) * 2.2), 0.55); continue; }
       ctx.fillStyle = `rgba(255,170,60,${0.55 * (1 - k)})`; ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.4 + k * 0.6), 0, TAU); ctx.fill();
     } else if (ef.type === 'smoke') { // v1.83 큰 폭발 뒤 피어오르는 연기
       drawVfx('smoke', ef.x, ef.y - k * 24, ef.r * ISO_K * (0.9 + k * 0.5), 0.5 * Math.min(1, k * 4) * (1 - k), 0.8); // v1.84.6 1.6 → 0.9 · 진하기 0.75 → 0.5

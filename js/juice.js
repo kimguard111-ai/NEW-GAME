@@ -31,6 +31,8 @@ const Juice = {
     for (let i = 0; i < 3; i++) G.particles.push({ x: x - c * 4, y: y - s * 4, vx: -c * rand(10, 40) + rand(-15, 15), vy: -s * rand(10, 40) + rand(-15, 15), t: 0, life: rand(0.35, 0.6), color: 'rgba(150,140,120,0.55)', size: rand(3, 5), z: 20, vz: 20 });
     this.impacts.push({ art: Math.random() < 0.18 ? 'ricochet' : 'hit_concrete', a, x: x - c * 2, y: y - s * 2, t: 0, life: 0.11, r: 6, col: '#ffe8b0' });
     if (Math.random() < 0.3) this.impacts.push({ art: 'dust_puff', a, x: x - c * 3, y: y - s * 3, t: 0, life: 0.38, r: 6, col: '#aaa' });
+    { const tx = Math.floor((x + c * 6) / TILE), ty = Math.floor((y + s * 6) / TILE), k = World.partKind && World.partKind.get(ty * World.W + tx), deb = k === 2 || k === 5 ? 'deb_glass' : k === 3 ? 'deb_wood' : Math.random() < 0.28 ? 'deb_concrete' : null; // v2.0.92 맞은 벽 재질별 파편 (유리 칸막이 · 목재 칸막이 · 콘크리트)
+      if (deb && (k === 2 || k === 5 || k === 3 || Math.random() < 0.5)) this.impacts.push({ art: deb, a, x: x - c * 4, y: y - s * 4, t: 0, life: 0.3, r: 8, col: '#ccc' }); }
     if (Math.random() < 0.25) SFX.playAt('ricochet', x, y, 0.6, 700);
   },
   smoke(x, y, a, big) { for (let i = 0; i < (big ? 3 : 1); i++) this.smokes.push({ x: x + Math.cos(a) * rand(4, 14), y: y + Math.sin(a) * rand(4, 14), vx: Math.cos(a) * rand(8, 24) + rand(-8, 8), vy: Math.sin(a) * rand(8, 24) + rand(-8, 8), t: 0, life: rand(0.5, 0.9), r: rand(3, 5) * (big ? 1.4 : 1) }); if (this.smokes.length > 60) this.smokes.splice(0, this.smokes.length - 60); },
@@ -101,7 +103,7 @@ const Juice = {
     }
     for (const m of this.smokes) { const k = m.t / m.life; ctx.fillStyle = `rgba(170,160,145,${0.18 * (1 - k)})`; ctx.beginPath(); ctx.arc(Iso.sx(m.x, m.y), Iso.sy(m.x, m.y, 22 + k * 14), m.r * (0.8 + k * 1.3), 0, TAU); ctx.fill(); } // v1.40 총구 연기
     for (const m of this.impacts) { const k = 1 - m.t / m.life, sx = Iso.sx(m.x, m.y), sy = Iso.sy(m.x, m.y, 20); // v1.40 맞은 자리 섬광 (별 모양)
-      if (m.art && drawFx(m.art, sx, sy, m.art === 'dust_puff' ? 26 + (1 - k) * 18 : m.art === 'blood_l' ? 34 : m.art === 'blood_s' ? 26 : 24 + m.r, 0, m.art === 'dust_puff' ? 0.5 * k : Math.min(1, k * 2.4), 0.5, 0.5, false)) continue;
+      if (m.art && drawFx(m.art, sx, sy, m.art === 'dust_puff' ? 26 + (1 - k) * 18 : m.art.startsWith('deb_') ? 22 + (1 - k) * 12 : m.art === 'blood_l' ? 34 : m.art === 'blood_s' ? 26 : 24 + m.r, 0, m.art === 'dust_puff' ? 0.5 * k : Math.min(1, k * 2.4), 0.5, 0.5, false)) continue;
       ctx.fillStyle = m.col; ctx.globalAlpha = k; ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = (i % 2 ? 0.35 : 1) * m.r * (0.6 + 0.4 * k), aa = i / 8 * TAU + m.x; ctx.lineTo(sx + Math.cos(aa) * r, sy + Math.sin(aa) * r * 0.8); } ctx.fill(); ctx.globalAlpha = 1; }
     for (const f of this.flashes) {
       const sx = Iso.sx(f.x, f.y), sy = Iso.sy(f.x, f.y, 22), d = Iso.dir(f.a), k = 1 - f.t / f.life, s = f.s * (0.7 + k * 0.5);
