@@ -2143,8 +2143,13 @@ function drawDropBeams() {
 // v1.25 실내 바닥 질감: 상가 이름에 맞는 질감(2×2칸에 한 장) — 그림이 없으면 false (코드 마루)
 function floorTex(tx, ty, x, y) {
   const bi = World.bid && World.bid[ty * World.W + tx]; if (bi === undefined || bi < 0) return false;
-  const bd = World.buildings[bi], sa = bd && ART.shopArt[bd.name], dgf = bd && bd.inst ? ['dgf1', 'dgf2', 'dgf3', 'dgf4', 'dgf5', 'dgf6'].filter(k => ART.tex[k] && ART.tex[k].ready) : [], // v2.0.118 위험 건물 전용 바닥 (77절 · 등록되면)
-    tex = dgf.length ? ART.tex[dgf[((bd.ret ? bd.ret.id : bd.id) * 7 + 3) % dgf.length]] : sa && ART.tex[sa.floor];
+  const bd = World.buildings[bi], sa = bd && ART.shopArt[bd.name];
+  let tex = sa && ART.tex[sa.floor];
+  if (bd && bd.inst) { // v2.0.120 위험 건물 전용 바닥 6종 (77절): 가게 종류에 맞는 것(70%) 또는 다른 하나(30%) — 1 사무 카펫 · 2 병원 리놀륨 · 3 상가 타일 · 4 창고 콘크리트 · 5 공장 철판 · 6 낡은 마루
+    const DG = { 편의점: [3, 4], 약국: [2, 3], 마트: [4, 3], 서점: [6, 1], 전자상가: [5, 1], 카페: [6, 3], 분식집: [6, 4], 노래방: [1, 6], 미용실: [3, 1], 은행: [1, 3], 병원: [2, 3], 파출소: [4, 1], 'PC방': [1, 5], 학원: [1, 2], 세탁소: [5, 4] }[bd.name] || [4, 5], o = bd.ret || bd;
+    const k = DG[hash2((o.id || 0) * 13 + 5, (o.x0 || 0) * 7 + (o.y0 || 0)) < 0.7 ? 0 : 1], dt = ART.tex['dgf' + k];
+    if (dt && dt.ready) tex = dt;
+  }
   if (!tex || !tex.ready) return false;
   const [rx, ry, rw, rh] = tex.rect || [0, 0, tex.img.width, tex.img.height], hw = rw / 2, hh = rh / 2;
   ctx.drawImage(tex.img, rx + (tx & 1) * hw, ry + (ty & 1) * hh, hw, hh, x, y, TILE + 0.6, TILE + 0.6);
@@ -2268,7 +2273,7 @@ function drawThrown() {
 function drawDrop(d) { // v2.0.107 떨어진 것은 바닥에 놓인 느낌으로: 둥둥 뜨며 흔들리지 않고 · 아래에 그림자 · 그림 아랫부분이 바닥에 닿음 (예전엔 6px 위에서 위아래로 떠다녀 공중에 뜬 것처럼 보였음)
   const air = d.landed ? 0 : d.z || 0, sx = Iso.sx(d.x, d.y), gy = Iso.sy(d.x, d.y, air), sy = gy;
   if (air > 2) drawShadow(sx, Iso.sy(d.x, d.y), 5 * Math.max(0.4, 1 - air / 120));
-  const GD = { credits: 'gd_cash', ammo_pistol: 'gd_ammo_pistol', ammo_auto: 'gd_ammo_auto', ammo_shell: 'gd_ammo_shell', ammo_sniper: 'gd_ammo_sniper', medkit: 'gd_medkit', stim: 'gd_pills', plate: 'gd_pills', scrap: 'gd_scrap', att: 'gd_case' }; // v2.0.115 바닥 전용 그림 (74절 · 등록되면 UI 아이콘 대신)
+  const GD = { credits: 'gd_cash', ammo_pistol: 'gd_ammo_pistol', ammo_auto: 'gd_ammo_auto', ammo_shell: 'gd_ammo_shell', ammo_sniper: 'gd_ammo_sniper', medkit: 'gd_medkit', stim: 'gd_pills', ammo: 'gd_ammo_sniper', scrap: 'gd_scrap', att: 'gd_case' }; // v2.0.115 바닥 전용 그림 (74절 · 등록되면 UI 아이콘 대신)
   const put = (key, size) => { // 바닥 그림자 + 아이콘 (아랫변이 바닥에서 살짝 위)
     const gk = GD[key.startsWith('att_') ? 'att' : key];
     if (gk && ART.props && ART.props[gk] && ART.props[gk].ready && propArt(gk)) { if (d.landed) { ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(sx, gy, size * 0.36, size * 0.14, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; } drawPropArt(gk, sx, gy, false); return; }

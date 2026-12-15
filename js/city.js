@@ -438,7 +438,7 @@ const City = {
     const s = this.signs.get(ty * World.W + tx);
     if (!s) return;
     const on = !s.flick || Math.sin(G.time * 13 + tx) > -0.6 || Math.sin(G.time * 2.3 + ty) > 0.2; // 고장 난 간판 깜빡임
-    const art = this.signArt(s.flick && !s.vert ? 'broken' : s.vert ? 'tall' : 'wide');
+    const art = (s.calm && !(s.flick && !s.vert) && this.signArt(s.vert ? 'tallC' : 'wideC')) || this.signArt(s.flick && !s.vert ? 'broken' : s.vert ? 'tall' : 'wide'); // v2.0.120 공단은 네온 없는 전용 판 (75절)
     if (art) return this.drawSignArt(s, tx, ty, art, on);
     ctx.save();
     if (s.vert) { // 세로 간판
