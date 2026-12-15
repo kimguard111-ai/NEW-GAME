@@ -1434,7 +1434,7 @@ function drawEnemyBody(e) {
     if (Settings.foeMark === 'ring' && !e.minion && e.hp > 0) { const rx = Math.max(9, Math.min(22, e.r * 0.75)), ch = e.state === 'chase'; ctx.save(); ctx.strokeStyle = `rgba(255,50,40,${ch ? 0.9 : 0.6})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.5, 0, 0, TAU); ctx.stroke(); ctx.restore(); } // v2.0.48 발밑 작은 빨간 원
     if (e.def.boss) { ctx.fillStyle = 'rgba(80,255,90,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7, e.r * 0.85, 0, 0, TAU); ctx.fill(); }
     let [anim, at] = animState(walk !== 0 && e.stunT <= 0, e.stunT > 0 ? Math.min(0.1, e.stunT) : e.hitT, e.lastAtk, ak);
-    if (anim === 'walk' && ak === 'drowned') at *= 2.1; // v2.0.109 물귀신 기어가는 동작이 이동 속도보다 느려 미끄러지듯 떠다니던 것 → 팔다리가 땅을 짚는 속도로
+    if (anim === 'walk' && ak === 'drowned') at *= 1.7; // v2.0.109 물귀신 기어가는 동작이 이동 속도보다 느려 미끄러지듯 떠다니던 것 → 팔다리가 땅을 짚는 속도로
     Sprites.draw(ak, anim, at, sx, sy - hz, f, e.flashT > 0 ? 2 : flash, Settings.foeMark === 'outline' && !e.minion ? (e.state === 'chase' ? 0.95 : 0.7) : 0); if (e.flashT > 0) e.flashT -= 1 / 60;
     topY = sy - hz - (ART.height[ak] || 44) * (ART.charScale || 1) - 6;
   } else switch (e.type) {
