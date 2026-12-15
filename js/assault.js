@@ -202,10 +202,12 @@ const Assault = {
     const zone = ZONES[l.zone].gear;
     const drop = it => G.drops.push({ x: p.x + rand(-40, 40), y: p.y + rand(-40, 40), kind: 'item', t: 0, item: it });
     // 위협 3+: 첫 장비 희귀 이상 · 위협 5: 영웅 이상, 위협마다 장비 등급 보너스
-    for (let i = 0; i < R.gear + (tier >= 4 ? 1 : 0); i++) drop(randomGear(lvl + 1, R.bonus + 0.4 * (tier - 1), i === 0 ? Math.max(R.min, tier >= 5 ? 3 : tier >= 3 ? 2 : 0) : 0, zone));
-    if (first) drop(randomGear(a.level + 1, 2, 3, zone)); // 첫 클리어: 영웅 이상 확정
-    if (tier > 1 && tier > ((rec && rec.tier) || 1)) drop(randomGear(lvl + 1, 2, tier >= 10 ? 4 : 3, zone)); // 새 위협 등급 첫 클리어: 영웅 이상 (v1.15 위협 10은 전설)
-    if (tier >= 6) { drop(randomGear(lvl + 1, 1.5 + 0.3 * (tier - 5), 3, zone)); Weekly.on('mutator', tier); } // v1.15 변형 규칙 보상
+    // v2.1.5 확정 장비 정리: 기본 1개 + 특별 보상(첫 클리어·새 위협·변형 규칙)은 영웅 이상 1개로 합침 (최대 2개 · 예전 최대 6개)
+    const newTier = tier > 1 && tier > ((rec && rec.tier) || 1), special = first || newTier || tier >= 6;
+    if (rk !== 'B' || tier >= 3 || special || Math.random() < 0.6) // B 등급 낮은 위협은 60%
+      drop(randomGear(lvl + 1, R.bonus + 0.4 * (tier - 1) + (rk === 'S' ? 0.5 : 0) + (tier >= 4 ? 0.3 : 0), Math.max(R.min, tier >= 5 ? 3 : tier >= 3 ? 2 : 0), zone));
+    if (special) drop(randomGear(first && !newTier && tier < 6 ? a.level + 1 : lvl + 1, 2 + (tier >= 6 ? 0.3 * (tier - 5) : 0), tier >= 10 ? 4 : 3, zone));
+    if (tier >= 6) Weekly.on('mutator', tier); // v1.15 변형 규칙
     { const M = MYTH_DROP.assault; if (tier >= M.tier && 'SAB'.indexOf(rk) <= 'SAB'.indexOf(M.rank)) rollMyth('assault', lvl, (k, o) => drop(o.item)); } // v1.53 신화: 위협 5+ · v1.63 A 등급 이상
     if (tier >= 4) { // v1.98.11 위협 4+: 지역 필드 보스 고유 장비 (위협마다 12% · S 등급 +15%) — 고유 장비를 낮은 맵 뺑뺑이 없이
       const pool = Object.keys(UNIQUES).filter(k => ECHO_ARTS.includes(UNIQUES[k].from));

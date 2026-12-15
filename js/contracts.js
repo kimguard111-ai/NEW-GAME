@@ -107,11 +107,13 @@ const Contracts = {
     if (!ok) return; if (!r.contract) return;
     p.credits += c.cr; gainExp(Math.round(PlayerStats.expNext(p.level) * c.exp));
     if (c.type === 'escort') Settlement.rescue(c.what); // v1.43 호위한 사람은 캠프에 남음
-    const g = randomGear(Math.max(c.lvl, p.level - 2), 1.0, c.rare, ZONES[MAPS[c.map].zone].gear);
-    const where = addItem(g) ? '가방' : (p.stash.push(g), '창고');
-    Workshop.gain(randInt(2, 4), c.type === 'escort' ? 2 : 1, '계약');
-    UI.toast(`계약 완료: ${this.title(c)}`, `₵${fmt(c.cr)} · 경험치 · ${itemName(g)} (${where})`);
-    log(`${ICON('bounty')} 계약 완료: ₵${fmt(c.cr)} · ${itemName(g)}`, '#ffd76a'); SFX.play('quest');
+    // v2.1.5 일반 계약은 장비 70% (못 받으면 부품을 더 줌) · 호위는 확정
+    const g = (c.type === 'escort' || Math.random() < 0.7) ? randomGear(Math.max(c.lvl, p.level - 2), 1.0, c.rare, ZONES[MAPS[c.map].zone].gear) : null;
+    const where = g ? (addItem(g) ? '가방' : (p.stash.push(g), '창고')) : '';
+    Workshop.gain(randInt(2, 4) + (g ? 0 : 3), c.type === 'escort' ? 2 : 1, '계약');
+    const gn = g ? `${itemName(g)} (${where})` : '부품 보너스';
+    UI.toast(`계약 완료: ${this.title(c)}`, `₵${fmt(c.cr)} · 경험치 · ${gn}`);
+    log(`${ICON('bounty')} 계약 완료: ₵${fmt(c.cr)} · ${gn}`, '#ffd76a'); SFX.play('quest');
     Weekly.on('events'); Journal.onEvent();
     p.contract = null; p.cboard = null;
   },
@@ -167,7 +169,7 @@ const MapEvents = {
     let e;
     if (id === 'myeongdong') e = { ...base, hint: '[E] 지하상가 셔터 뜯기 (6초 · 시끄러움)', dur: 6,
       onStart: e => { if (!e.loud) { e.loud = true; for (const o of G.enemies) if (FACTION[o.type] === 'infected' && dist(o, e) < 900) { o.state = 'chase'; o.heard = true; } RaidEvents.squad(e.x, e.y, 5, { r0: 320, r1: 440, chase: true }); log('셔터가 끼익거린다. 감염자 떼가 몰려온다!', '#ff8a5a'); } return true; },
-      onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.6) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
+      onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.4) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
     else if (id === 'jongno') { const guards = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, g = makeEnemy('raider', s.x + Math.cos(a) * 90, s.y + Math.sin(a) * 90, lvl); if (World.circleBlocked(g.x, g.y, 14)) { g.x = s.x + rand(-30, 30); g.y = s.y + rand(-30, 30); } g.evGuard = true; G.enemies.push(g); guards.push(g); }
       e = { ...base, guards, hint: '[E] 검문소 보급함 열기 (2초)', dur: 2,
         onStart: e => { const n = e.guards.filter(g => g.hp > 0).length; if (n) { log(`경비가 ${n}명 남아 있다. 모두 쓰러뜨려야 열 수 있다.`, '#aaa'); SFX.play('empty'); return false; } return true; },
