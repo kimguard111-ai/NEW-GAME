@@ -947,6 +947,17 @@ function drawPlayer(p) {
   drawPlayerBody(p);
   ctx.globalAlpha = 1;
 }
+// v2.1.2 장비 등급 · 강화 외곽빛: 영웅 보라 · 전설 금빛 · 신화 붉은빛이 몸 윤곽을 따라 은은하게 맥박침 · +5 부터 더 밝아지고 +10 은 반짝임
+// (캔버스 그림자 번짐을 그림 바로 앞뒤에 켰다 끔 — 몸 그림을 새로 그리지 않음)
+const GLOW_RAR = [null, null, null, ['#c77dff', 7], ['#ffb347', 8], ['#ff5a3a', 10]];
+function gearGlow(its) {
+  let r = 0, pl = 0; for (const it of its) if (it) { r = Math.max(r, it.rarity || 0); pl = Math.max(pl, it.plus || 0); }
+  let c = null, b = 0; const g = GLOW_RAR[r]; if (g) { c = g[0]; b = g[1]; }
+  if (pl >= 5) { b += pl >= 10 ? 4 : 2; if (!c) c = '#ffd76a'; else if (pl >= 10) c = '#ffe9a8'; if (b < 4) b = 4; }
+  return c ? { c, b } : null;
+}
+function glowOn(g) { if (!g) return; ctx.shadowColor = g.c; ctx.shadowBlur = g.b * (0.82 + 0.18 * Math.sin(G.time * 3.2)); }
+function glowOff() { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
 function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름표·장전바 없이)
   const sx = Iso.sx(p.x, p.y), sy = Iso.sy(p.x, p.y);
   drawShadow(sx, sy, p.r);
@@ -992,11 +1003,14 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
     const fx = ui ? (ad.x < 0 ? -1 : 1) : p.faceX, face = { x: fx * Math.max(0.01, Math.abs(ad.x)), y: ad.y };
     if (!ui) p.gunBack = settle(p, 'gunBack', p.gunBack ? ad.y < -0.05 : ad.y < -0.25, 0.1); // v1.50.6 총을 몸 뒤/앞에 그리는 기준에도 여유 (-0.15 한 줄이라 그 근처에서 앞뒤로 깜빡)
     const back = ui ? ad.y < -0.15 : p.gunBack, fr = Sprites.frame(bodyKey, anim, at, face), hold = w && !heldKey && !p.dead && fr.anim.indexOf('death') < 0;
-    if (back && hold) drawWeaponOverlay(sx, sy, w, p, fr);
-    const info = Sprites.draw(bodyKey, anim, at, sxb, sy, face, p.hurtT > 0);
+    const wGl = w ? gearGlow([w]) : null, bGl = gearGlow([arm, hel]);
+    if (back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, fr); glowOff(); }
+    glowOn(bGl); const info = Sprites.draw(bodyKey, anim, at, sxb, sy, face, p.hurtT > 0);
     { const ch = Looks.head(p), ca = ch && ART.heads[ch.key]; // v2.0.30 외형 머리 장식 (고르면 헬멧 대신 보임 · 성능은 그대로)
       if ((ca && ca.ready || hel) && info.anim.indexOf('death') < 0) drawHelmetOverlay(sxb, sy, info, hel, o.helmet, ca && ca.ready ? ca : null); }
-    if (!back && hold) drawWeaponOverlay(sx, sy, w, p, info);
+    glowOff();
+    if (!back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, info); glowOff(); }
+    if (!ui && !G.paused && maxPlus >= 10 && bGl && Math.random() < 0.06 && G.particles.length < partCap()) G.particles.push({ x: p.x + rand(-8, 8), y: p.y + rand(-4, 4), vx: 0, vy: 0, t: 0, life: 0.7, color: '#ffe9a8', size: 2, z: rand(8, 34), vz: 22 }); // +10 반짝임
   } else drawHuman(sx, sy, o);
   if (p.buffs.adren > 0 || p.buffs.rapid > 0) {
     ctx.strokeStyle = p.buffs.adren > 0 ? 'rgba(255,120,40,0.7)' : 'rgba(120,255,220,0.7)'; ctx.lineWidth = 2;
