@@ -6,7 +6,7 @@
 
 ---
 
-> **만드는 순서 (추천)**: ① 74 바닥 드랍 → ② 75 공단 간판 → ③ 76 무역센터 → ④ 78 아이콘 → ⑤ 77 위험 건물 바닥. 한 장씩 올려 주셔도 됩니다 (올린 것부터 등록).
+> **만드는 순서 (추천)**: ① 74 바닥 드랍 → ② 75 공단 간판 → ③ 76 무역센터 → ④ 78 아이콘 → ⑤ 77 위험 건물 바닥 → ⑥ 79 업적 아이콘 (Steam 앱 ID 가 나온 뒤에 써도 되니 가장 나중). 한 장씩 올려 주셔도 됩니다 (올린 것부터 등록).
 
 ## 74. 바닥에 놓인 드랍 9종 · `drops_ground.png` (3×3) · v2.0.115 예정
 
@@ -59,3 +59,22 @@ Match the art style of the attached images (use them only as style and scale ref
 Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a door is 2 meters, a crate 0.6 meters, a bench 0.5 meters. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 2 grid of 6 separate UI icons, each ONE bold chunky object centered in its own equal cell with wide empty space between them, drawn as a front-facing icon with a thick dark outline and simple shading, readable at 40 pixels. In order, left to right, top to bottom: an open padlock; an old handheld megaphone; an open hand palm facing forward; a small old cathode-ray television set with an antenna; a round-bottom chemistry flask with a bubbling green liquid; a large bold question mark. Detailed dark pixel art, desaturated colors with warm orange highlights, same style as the attached icon sheet. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text other than the question mark symbol, no numbers, no logos, no ground, no shadow.
 ```
 (받으면 `art_raw/new/icons_ui4.png` 로 올려 주세요. 6개 모두 코드 아이콘 대신 그림으로 바뀝니다.)
+
+## 79. Steam 업적 아이콘 18종 · 3장 (3×2 × 3) · `ach_1.png` `ach_2.png` `ach_3.png` · 출시 준비
+
+업적 18개(`docs/STEAM_ACHIEVEMENTS.md`)의 아이콘입니다. Steam 이 256×256 으로 쓰므로 **둥근 메달 안에 굵은 한 물체**로 부탁드립니다. 미달성(회색)은 제가 자동으로 만듭니다.
+📐 **16:9** · 🎨 배경 마젠타 · 📎 기존 `icons_ui2.png` 1장 · 글자 없음 (숫자 40 하나만 예외)
+
+### 79-1 · 업적 아이콘 6종 · `ach_1.png` (3×2)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 2 grid of 6 separate achievement badge icons, each ONE bold emblem centered inside its own round medallion in its own equal cell, with wide empty space between cells, front-facing, thick dark outline, readable at 64 pixels. In order, left to right, top to bottom: a worn survivor badge with a small door emblem; a dog tag and a ration crate together; an open old notebook with a pencil; a ruined Seoul skyline silhouette at dusk; a rusted suspension bridge arch over dark water; a bold gold laurel wreath around the number 40. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers (except the number 40 where stated), no logos, no ground, no shadow.
+```
+### 79-2 · 업적 아이콘 6종 · `ach_2.png` (3×2)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 2 grid of 6 separate achievement badge icons, each ONE bold emblem centered inside its own round medallion in its own equal cell, with wide empty space between cells, front-facing, thick dark outline, readable at 64 pixels. In order, left to right, top to bottom: a glowing gold rifle on a dark cloth; a mythic weapon with a purple-white aura; a brass key resting on a locked metal chest; a torn flag planted on a rubble pile; a laboratory flask and a descending stairway; a radio tower on a rooftop at night. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers (except the number 40 where stated), no logos, no ground, no shadow.
+```
+### 79-3 · 업적 아이콘 6종 · `ach_3.png` (3×2)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Detailed dark pixel art, worn, dusty and abandoned. Create ONE image with a 3 by 2 grid of 6 separate achievement badge icons, each ONE bold emblem centered inside its own round medallion in its own equal cell, with wide empty space between cells, front-facing, thick dark outline, readable at 64 pixels. In order, left to right, top to bottom: a stack of skulls; a chain of glowing combo links; a skull with a crosshair on its head; twelve small gun attachments arranged in a circle; a heavy anvil with sparks; a campfire inside a small bunker room. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers (except the number 40 where stated), no logos, no ground, no shadow.
+```
+(받으면 `art_raw/new/` 에 `ach_1.png` · `ach_2.png` · `ach_3.png` 로 올려 주세요. 칸마다 256×256 으로 잘라 `docs/steam/achievements/` 에 두고, Steamworks 에 올릴 수 있게 정리합니다.)
