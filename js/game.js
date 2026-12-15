@@ -1221,7 +1221,7 @@ function updateBullets(dt) {
             // v1.9 산탄총 코앞 사격: 크게 밀치고 경직
             const pb = wb && wb.pellets && b.maxLife - b.life < 0.1;
             Juice.impact(e, b, Math.atan2(b.vy, b.vx), b.crit); // v1.40 타격감
-            let hs = 1; if (b.headOf === e) { hs = (e.def.boss || e.elite || e.fieldBoss || e.labBoss) ? 1.25 : 1.5; if (perk('deadeye')) hs *= 1.3; /* v2.x 명사수 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; /* v1.98.30 권총 */ if (G.time - (e.hsTxt || -9) > 0.35) { e.hsTxt = G.time; floatText(e.x, e.y - (ART.height[e.art || e.type] || 44) - 8, '헤드샷!', '#ff5a4a', 15); SFX.play('headshot'); } if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; } // v1.66 헤드샷 (보스 ×1.25) · v1.68 F-20 ×2
+            let hs = 1; if (b.headOf === e) { if (b.from !== 'e' && G.player) { G.player.rec = G.player.rec || {}; G.player.rec.headshots = (G.player.rec.headshots || 0) + 1; } hs = (e.def.boss || e.elite || e.fieldBoss || e.labBoss) ? 1.25 : 1.5; if (perk('deadeye')) hs *= 1.3; /* v2.x 명사수 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; /* v1.98.30 권총 */ if (G.time - (e.hsTxt || -9) > 0.35) { e.hsTxt = G.time; floatText(e.x, e.y - (ART.height[e.art || e.type] || 44) - 8, '헤드샷!', '#ff5a4a', 15); SFX.play('headshot'); } if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; } // v1.66 헤드샷 (보스 ×1.25) · v1.68 F-20 ×2
             damageEnemy(e, b.dmg * fall * hs, b.crit, Math.atan2(b.vy, b.vx), { knock: wb ? wb.knock * (pb ? 2.2 : 1) : 3, stagger: wb ? wb.stagger + (pb ? 0.2 : 0) : 0, w: b.w, blastKill: pb, ally: b.ally });
             if (b.mark) e.markT = G.time + 5; // v1.44 윤 저격수 전용: 표적 지정
             if (wb && wbase(wb.key) === 'sniper') hitstop(0.045);
@@ -1324,6 +1324,7 @@ function pickupItem(d) {
   const p = G.player, it = d.item;
   if (!addItem(it)) return false;
   if (p.raid && it.kind !== 'cons' && !it.raid && !d.own) it.raid = true; // 이번 출격에서 주운 것 (가져온 장비를 잠깐 내려놨다 주운 것은 아님)
+  if (it.kind === 'att') { p.rec = p.rec || {}; p.rec.parts = p.rec.parts || {}; p.rec.parts[it.key] = 1; } // v2.1.0 부품 수집 (업적)
   const r = it.rarity || 0, up = isUpgrade(p, it);
   SFX.play('item', Math.min(4, r)); Juice.loot(it, d.x, d.y); // v1.29 알림 카드 · 가방으로 날아가는 아이콘
   log(`획득: ${itemName(it)}${it.count > 1 ? ' x' + it.count : ''}${up ? '  ▲ 장착 장비보다 좋음!' : ''}`, RARITIES[r].color);

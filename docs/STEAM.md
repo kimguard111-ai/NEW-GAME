@@ -17,7 +17,7 @@ npm run dist       # desktop/dist/win-unpacked/ 에 exe 폴더 생성 (스팀에
 ## 남은 일 (사용자 · 스팀 쪽)
 1. Steamworks 파트너 가입 + 앱 등록비 $100 + 세금 · 입금 정보
 2. 스토어 페이지: 캡슐 이미지(여러 크기) · 스크린샷 5장↑ · 트레일러 · 설명 · 태그 — 출시 최소 2주 전 공개
-3. Steamworks SDK 연결(업적 · 클라우드): 앱 ID 가 나온 뒤 `steamworks.js` 로 연결 (아직 안 함)
+3. Steamworks SDK 연결: **업적은 코드 완료(v2.1.0)** — 앱 ID 후 등록만 (`docs/STEAM_ACHIEVEMENTS.md`) · 클라우드는 자동 클라우드 설정만 (아래)
 4. 한국 등급분류 필요 여부 확인 (스팀 배포 기준)
 
 ## 수익 계획
@@ -49,3 +49,8 @@ npm run dist         # (관리자 PowerShell) desktop\dist\win-unpacked 에 exe 
 - `update.bat` : 더블클릭 → 최신 코드 받기 (끝나면 run-game.bat 실행)
 - `build-exe.bat` : **오른쪽 클릭 → 관리자 권한으로 실행** → `desktop\dist\win-unpacked` 에 exe 생성 (그 안의 exe 는 더블클릭만으로 실행됨)
 - `run-game-test.bat` : **테스트판** 실행 (만렙 테스트 계정 버튼 · 인천 편 열림 · 저장은 진짜와 따로)
+
+## 클라우드 세이브 (Steam 자동 클라우드)
+- PC 앱은 세이브를 사용자 데이터 폴더의 `saves.json` 한 파일로 저장합니다 (Windows: `%APPDATA%/City of Ruins - Extraction/saves.json` — Electron 은 `productName` 을 폴더 이름으로 씀 · 설치판에서 한 번 확인).
+- Steamworks → 앱 관리 → 클라우드 → **자동 클라우드** 에서 루트 `WinAppDataRoaming` · 하위 경로 `City of Ruins - Extraction` · 패턴 `saves.json` 한 줄을 추가하면 코드 없이 동기화됩니다.
+- `productName` 을 바꾸면 폴더 이름도 바뀌므로 출시 전에 이름을 확정하세요.

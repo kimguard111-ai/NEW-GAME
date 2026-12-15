@@ -37,9 +37,20 @@ const ACHIEVEMENTS = [
   { id: 'tier10', name: '불가능한 작전',   desc: '어설트 위협 10 클리어', ok: p => Object.values(p.assaults || {}).some(a => (a.tier || 1) >= 10), r: { credits: 20000, chip: 20 } },
   { id: 'ev20',   name: '현장 대응',       desc: '출격 사건 20개 완료',   ok: p => (p.rec.events || 0) >= 20, r: { credits: 3000, chip: 3 } },
   { id: 'clear1', name: '완전 소탕',       desc: '출격 맵의 적을 모두 처치', ok: p => (p.rec.clears || 0) >= 1, r: { credits: 3000, chip: 4 } },
+  // v2.1.0 Steam 업적용 새 업적 6개 (나머지 12개는 위의 기존 업적에 연결 — STEAM_ACH)
+  { id: 'ch1',    name: '첫 발걸음',       desc: '이야기 1장 완료',       ok: p => p.quest && p.quest.ch >= 1, r: { credits: 500 } },
+  { id: 'myth1',  name: '신의 무기',       desc: '신화 무기 손에 넣기',   ok: p => Object.keys(p.codex.myth || {}).length >= 1 || Object.values(p.codex.items).some(r => r >= 5), r: { chip: 10 } },
+  { id: 'dgKey',  name: '열쇠의 주인',     desc: '위험 건물의 큰 보급 상자 열기', ok: p => (p.rec.dgBig || 0) >= 1, r: { credits: 3000, chip: 3 } },
+  { id: 'asl1',   name: '작전 개시',       desc: '어설트 처음 클리어',    ok: p => Object.keys(p.assaults || {}).length >= 1, r: { credits: 1500 } },
+  { id: 'hs100',  name: '정조준',          desc: '헤드샷 100번 맞히기',   ok: p => (p.rec.headshots || 0) >= 100, r: { credits: 1500 } },
+  { id: 'parts12', name: '부품 수집가',    desc: '총기 부품 12종 모두 손에 넣기', ok: p => Object.keys(p.rec.parts || {}).length >= 12, r: { credits: 5000, chip: 10 } },
   { id: 'perk6',  name: '완성된 생존자',   desc: '특성 6개 모두 선택',    ok: p => p.perks.filter(Boolean).length >= 6, r: { chip: 6 } },
 ];
 if (!V2_OPEN) for (const id of ['lv40', 'seoulEnd']) ACHIEVEMENTS.splice(ACHIEVEMENTS.findIndex(a => a.id === id), 1); // v2.0 잠금
+
+// v2.1.0 Steam 업적 이름 → 게임 업적 (docs/STEAM_ACHIEVEMENTS.md · 앱 ID 가 나오면 Steamworks 에 같은 API 이름으로 등록)
+const STEAM_ACH = { first_raid: 'ext1', survivor: 'ext50', chapter1: 'ch1', seoul_end: 'story', hangang: 'seoulEnd', level40: 'lv40', legendary: 'leg1', mythic: 'myth1', dungeon_key: 'dgKey', assault: 'asl1', lab_b5: 'labB5', skytower: 'towerTop', kills100: 'k100', combo20: 'combo25', headshot100: 'hs100', parts12: 'parts12', enhance10: 'plus10', camp_full: 'campAll' };
+const steamUnlock = id => { try { if (window.desktop && window.desktop.steamAch) for (const [s, a] of Object.entries(STEAM_ACH)) if (a === id) window.desktop.steamAch(s); } catch (e) { /* Steam 없으면 무시 */ } };
 
 const Journal = {
   t: 0, tab: 'quest',
@@ -106,11 +117,12 @@ const Journal = {
     this.t = 2;
     const p = G.player; if (!p || p.dead) return;
     this.ensure(p); this.calcBonus(p);
+    if (!this.steamSynced && window.desktop && window.desktop.steamAch) { this.steamSynced = true; for (const id of Object.keys(p.ach)) steamUnlock(id); } // 켤 때 이미 달성한 업적도 Steam 에 맞춤
     for (const a of ACHIEVEMENTS) {
       if (p.ach[a.id]) continue;
       let ok = false; try { ok = a.ok(p); } catch (e) { ok = false; }
       if (!ok) continue;
-      p.ach[a.id] = Date.now();
+      p.ach[a.id] = Date.now(); steamUnlock(a.id);
       if (a.r.credits) p.credits += a.r.credits;
       if (a.r.chip) Workshop.gain(0, a.r.chip);
       const rw = [a.r.credits ? `+${fmt(a.r.credits)}₵` : '', a.r.chip ? `전자 부품 +${a.r.chip}` : '', V2_OPEN ? `영구 피해 · 체력 +${(this.JB.achDmg * 100).toFixed(1)}%` : ''].filter(Boolean).join(' · '); this.calcBonus(p);

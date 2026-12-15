@@ -114,7 +114,7 @@ const Interiors = {
     c.openT = G.time;
     const lvl = Math.max(p.level, zone.lvl[0]);
     const drop = (kind, extra) => G.drops.push({ x: c.x + rand(-18, 18), y: c.y + rand(-18, 18), kind, t: 0, ...extra });
-    const big = !!c.big; // v2.0.78 던전 건물의 큰 상자: 크레딧 ×4 · 장비 2개 · 부품 · 구급상자 확정
+    const big = !!c.big; if (big) { const pp = G.player; pp.rec = pp.rec || {}; pp.rec.dgBig = (pp.rec.dgBig || 0) + 1; } // v2.1.0 업적 // v2.0.78 던전 건물의 큰 상자: 크레딧 ×4 · 장비 2개 · 부품 · 구급상자 확정
     const tm = 1 + 0.6 * Math.min(2, c.tier || 0); // v2.0.82 깊을수록 보상 ×1 · ×1.6 · ×2.2
     drop('credits', { amount: Math.round(zone.lvl[1] * rand(8, 16) * tm) * (big ? 4 : 1) });
     if (big) { drop('item', { item: randomGear(lvl + 1, 1.2, 2, zone.gear) }); drop('item', { item: randomGear(lvl, 0.95, 1, zone.gear) }); drop('item', { item: randomAttach(lvl) }); drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); }

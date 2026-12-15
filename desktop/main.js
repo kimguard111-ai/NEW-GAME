@@ -14,6 +14,9 @@ ipcMain.on('save:readAll', e => { e.returnValue = readSaves(); });
 ipcMain.on('save:write', (e, o) => { const s = readSaves(); for (const k of Object.keys(o || {})) { if (o[k] === null) delete s[k]; else s[k] = o[k]; }
   try { const tmp = saveFile() + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(s)); fs.renameSync(tmp, saveFile()); } catch (er) { /* 디스크 문제는 무시 (브라우저 저장소가 본 저장) */ } });
 ipcMain.on('app:quit', () => app.quit());
+// v2.1.0 Steam 업적: 앱 ID 가 정해지면 `STEAM_APP_ID=숫자` 로 켜고 `npm i steamworks.js` — 그 전에는 아무 일도 안 함
+let steam = null; try { if (process.env.STEAM_APP_ID) steam = require('steamworks.js').init(+process.env.STEAM_APP_ID); } catch (e) { steam = null; }
+ipcMain.on('steam:ach', (e, id) => { try { if (steam && typeof id === 'string') steam.achievement.activate(id); } catch (er) { /* 무시 */ } });
 
 // v2.0.48 화면: 처음엔 전체 화면 · Alt+Enter(또는 F11)로 창 모드 ↔ 전체 화면 · 창 크기는 1280×720 기본 (설정에서 클릭으로 변경)
 const SIZES = [1280, 1600, 1920, 2560];
