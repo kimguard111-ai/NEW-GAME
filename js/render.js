@@ -2143,7 +2143,8 @@ function drawDropBeams() {
 // v1.25 실내 바닥 질감: 상가 이름에 맞는 질감(2×2칸에 한 장) — 그림이 없으면 false (코드 마루)
 function floorTex(tx, ty, x, y) {
   const bi = World.bid && World.bid[ty * World.W + tx]; if (bi === undefined || bi < 0) return false;
-  const bd = World.buildings[bi], sa = bd && ART.shopArt[bd.name], tex = sa && ART.tex[sa.floor];
+  const bd = World.buildings[bi], sa = bd && ART.shopArt[bd.name], dgf = bd && bd.inst ? ['dgf1', 'dgf2', 'dgf3', 'dgf4', 'dgf5', 'dgf6'].filter(k => ART.tex[k] && ART.tex[k].ready) : [], // v2.0.118 위험 건물 전용 바닥 (77절 · 등록되면)
+    tex = dgf.length ? ART.tex[dgf[((bd.ret ? bd.ret.id : bd.id) * 7 + 3) % dgf.length]] : sa && ART.tex[sa.floor];
   if (!tex || !tex.ready) return false;
   const [rx, ry, rw, rh] = tex.rect || [0, 0, tex.img.width, tex.img.height], hw = rw / 2, hh = rh / 2;
   ctx.drawImage(tex.img, rx + (tx & 1) * hw, ry + (ty & 1) * hh, hw, hh, x, y, TILE + 0.6, TILE + 0.6);

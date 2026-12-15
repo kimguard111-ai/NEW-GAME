@@ -163,7 +163,7 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null) {
 // 강화 단계가 반영된 이름 / 수치
 function itemName(it) { return it.plus ? `+${it.plus} ${it.name}` : it.name; }
 // v2.0.69 총기 피해를 크게 낮추고(GUN_SCALE) 대신 강화 한 단계의 효과를 키움 — 강화가 성장의 중심 (총 +10 = 기본 ×2.4 → 예전 총보다 약 1.4배) · 방어구 · 근접은 예전 곡선에 가깝게
-const GUN_SCALE = 0.6, ENH_STEP = { gun: 0.14, melee: 0.1, other: 0.08 };
+const GUN_SCALE = 0.55, /* v2.0.117 0.6 → 0.55: 총을 약하게 (적이 한두 방에 녹지 않게 · 장비 한 칸 한 칸이 중요하게) */ ENH_STEP = { gun: 0.14, melee: 0.1, other: 0.08 };
 function plusMul(it) { const k = it.kind === 'weapon' && WEAPONS[it.key] ? (WEAPONS[it.key].melee ? 'melee' : 'gun') : 'other'; return 1 + (it.plus || 0) * ENH_STEP[k]; }
 function dmgComp(key) { const b = WEAPONS[key]; return (RATE_COMP[wbase(key)] || 1) * (b && !b.melee ? GUN_SCALE : 1); }
 function armorDef(arm) { return arm ? Math.round(arm.def * plusMul(arm)) : 0; }

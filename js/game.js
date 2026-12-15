@@ -942,7 +942,7 @@ function killEnemy(e) {
   if (e.elite) { // 네임드: 장비 확정 + 크레딧
     G.elite = null;
     log(`${ELITES[e.elite].name} 처치!`, '#ffa53a');
-    if (Math.random() < 0.15) dropAt('item', { item: randomGear(e.level, 1.5, 2, ZONES[World.zoneIndex(e.x, e.y)].gear) }); // v1.25 확정 → 50% · v2.0.21 30% · v2.0.22 15%
+    if (Math.random() < 0.12) dropAt('item', { item: randomGear(e.level, 1.8, 2, ZONES[World.zoneIndex(e.x, e.y)].gear) }); // v2.0.117 15% → 12% · 등급 보정 1.5 → 1.8 // v1.25 확정 → 50% · v2.0.21 30% · v2.0.22 15%
     dropAt('credits', { amount: e.level * 40 });
     rollUnique(e.elite, e.level, dropAt); // v1.12 레이븐 · 바벨
     if (e.elite === 'babel') rollMyth('babel', e.level, dropAt); // v1.53 신화
@@ -963,7 +963,7 @@ function killEnemy(e) {
   const gearChance = e.assault || e.fieldBoss || e.labBoss ? 0 : e.type === 'brute' ? 0.04 : 0.015; // v0.10 드랍률 하향 (어설트 적은 보상 상자로 대체) · v1.5.1 (0.05/0.11 → 0.03/0.07) · v1.7.1 (→ 0.015/0.04, 대신 등급 상향)
   const zoneBonus = Math.max(0, World.zoneIndex(e.x, e.y) - 1) * 0.15;
   if (Math.random() < gearChance * ECON.gear * (perk('treasure') ? 1.25 : 1)) { // v1.25 ×0.3
-    const it = randomGear(e.level, 0.4 + zoneBonus + (e.type === 'brute' ? 0.6 : 0) + ((curDiff() || {}).gear || 0), p.pity >= PITY_DROPS ? 3 : 0, ZONES[World.zoneIndex(e.x, e.y)].gear); // v1.66 난이도 장비 등급
+    const it = randomGear(e.level, 0.9 + zoneBonus + (e.type === 'brute' ? 0.6 : 0) + ((curDiff() || {}).gear || 0), p.pity >= PITY_DROPS ? 3 : 1, ZONES[World.zoneIndex(e.x, e.y)].gear); // v2.0.117 일반 등급은 안 떨어짐 (고급 이상) · 등급 보정 0.4 → 0.9 // v1.66 난이도 장비 등급
     p.pity = it.rarity >= 3 ? 0 : p.pity + 1;
     dropAt('item', { item: it });
   }
@@ -1331,6 +1331,11 @@ function pickupItem(d) {
     floatText(p.x, p.y - 30, `${RARITIES[r].name} 장비!`, RARITIES[r].color, 16 + r * 2);
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.7, color: RARITIES[r].color, r: 60 + r * 15 });
   }
+  if (r >= 3) { // v2.0.117 영웅 이상을 주울 때: 몸 주위로 번쩍 · 이름이 떠오름 · 전설은 한 번 더 멈춤 (먹는 순간의 손맛)
+    burst(p.x, p.y, RARITIES[r].color, 14 + r * 8, 140 + r * 40, 0.7, 3); floatText(p.x, p.y - 52, itemName(it), RARITIES[r].color, 13 + r);
+    if (up) floatText(p.x, p.y - 70, '▲ 더 좋은 장비', '#8fe08a', 13);
+    if (r >= 4) { hitstop(0.1); G.flash = { color: RARITIES[r].color, t: 0, life: 0.5, a: 0.3 }; }
+  }
   d.gone = true;
   return true;
 }
@@ -1363,8 +1368,10 @@ function dropReveal(d, r) {
   if (d.kind === 'item' && d.item.set) { const S = SETS[d.item.set]; floatText(d.x, d.y - 46, `▣ ${S.name} 세트`, S.color, 17 + r * 2); log(`세트 장비가 떨어졌다: ${itemName(d.item)}`, S.color); } // v1.12
   else floatText(d.x, d.y - 46, r >= 4 ? `★ ${RARITIES[r].name} ★` : `${RARITIES[r].name}!`, c, 15 + r * 3);
   if (r >= 3) { // 영웅 이상: 화면이 잠깐 멈추고 번쩍
-    hitstop(r >= 4 ? 0.14 : 0.06); G.shake = Math.max(G.shake, r >= 4 ? 10 : 5);
-    G.flash = { color: c, t: 0, life: r >= 4 ? 0.7 : 0.35, a: r >= 4 ? 0.45 : 0.22 };
+    hitstop(r >= 4 ? 0.22 : 0.1); G.shake = Math.max(G.shake, r >= 4 ? 13 : 6); // v2.0.117 멈춤 · 번쩍을 더 길고 세게 (드랍이 귀해진 만큼 떨어지는 순간이 이벤트)
+    G.flash = { color: c, t: 0, life: r >= 4 ? 1.0 : 0.5, a: r >= 4 ? 0.55 : 0.3 };
+    if (r >= 4) { burst(d.x, d.y, '#fff2c0', 40, 260, 0.9, 3); G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.0, color: '#fff2c0', r: 170 }); }
+    else burst(d.x, d.y, c, 18, 190, 0.7, 3);
     UI.toast(r >= 4 ? '★ 전설 장비 ★' : `${RARITIES[r].name} 장비 드랍!`, itemName(d.item) + (isUpgrade(p, d.item) ? '  ▲ 지금 장비보다 좋음' : ''));
     log(`${RARITIES[r].name} 장비가 떨어졌다: ${itemName(d.item)}`, c);
   }
@@ -1388,6 +1395,7 @@ function updateDrops(dt) {
         if (d.bounce++ === 0 && d.vz < -90) { d.vz = -d.vz * 0.32; d.vx *= 0.4; d.vy *= 0.4; }
         else { d.landed = true; d.vz = 0; if (!d.seen) { d.seen = true; dropReveal(d, r); } }
       }
+      if (r >= 2 && G.particles.length < partCap() + 100 && Math.random() < 0.7) G.particles.push({ x: d.x + rand(-3, 3), y: d.y + rand(-3, 3), vx: rand(-14, 14), vy: rand(-14, 14), t: 0, life: 0.5, color: RARITIES[r].color, size: 2 + (r >= 4 ? 1 : 0), z: d.z + 8, vz: rand(10, 40) }); // v2.0.117 등급 높은 장비는 날아오르는 동안 색 꼬리
       d.t += dt; continue; // 공중에선 줍지 않음
     }
     d.t += dt;
