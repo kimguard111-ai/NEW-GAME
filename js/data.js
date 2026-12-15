@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.3' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.4' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -314,11 +314,11 @@ const ZONES = [
     spawns: [['zombie', 45], ['dog', 25], ['raider', 28]], // v1.57 약탈자 40 → 28 (총 쏘는 적이 너무 많아 쾌적하지 않던 것)
     desc: '약탈자들이 무리 지어 매복한다', packs: { raider: [1, 2], dog: [2, 3] },
     gear: ['shotgun', 'axe', 'tactical', 'tacHelmet'], gearText: '산탄총·소방 도끼·전술 조끼·전술 헬멧' },
-  { name: '용산 군사구역', maxDist: 58, lvl: [10, 15], dark: 0.52, tint: 'rgba(40,20,10,0.12)',
+  { /* v2.1.4 후반 사냥터는 레벨 범위를 위로 넓힘 (한 맵에서 더 오래) */ name: '용산 군사구역', maxDist: 58, lvl: [10, 16], dark: 0.52, tint: 'rgba(40,20,10,0.12)',
     spawns: [['raider', 25], ['brute', 30], ['drone', 20], ['dog', 25]], // v1.96 원거리(약탈자 · 드론) 60% → 45% (테스터: 3스테이지 원거리 잡몹이 너무 많음)
     desc: '경비 드론 편대가 순찰한다', packs: { drone: [2, 3] },
     gear: ['rifle', 'lmg', 'military'], gearText: '돌격소총·기관총·군용 강화복' },
-  { name: '여의도 방사능 지대', maxDist: 999, lvl: [15, 20], dark: 0.6, tint: 'rgba(40,120,30,0.12)',
+  { name: '여의도 방사능 지대', maxDist: 999, lvl: [15, 21], dark: 0.6, tint: 'rgba(40,120,30,0.12)',
     spawns: [['brute', 30], ['drone', 30], ['raider', 20], ['zombie', 20]],
     desc: '방사능 웅덩이. 들어가면 체력이 깎인다', packs: { zombie: [3, 5] },
     gear: ['katana', 'lmg', 'exo', 'gasmask', 'exoHelm'], gearText: '고주파 블레이드·기관총·외골격 슈트·방독면 헬멧' },
@@ -328,11 +328,11 @@ const ZONES = [
     desc: '5층 도전 · 층마다 강해짐 · 승강기로 내려가거나 비상구 한 곳으로 탈출 · B5 키메라', packs: { subject: [2, 4] },
     gear: ['katana', 'lmg', 'exo', 'exoHelm'], gearText: '고주파 블레이드·기관총·외골격 장비' },
   // v1.6
-  { name: '강남 업무지구', maxDist: 999, lvl: [20, 25], dark: 0.55, tint: 'rgba(30,20,70,0.10)',
+  { name: '강남 업무지구', maxDist: 999, lvl: [20, 27], dark: 0.55, tint: 'rgba(30,20,70,0.10)',
     spawns: [['merc', 25], ['shield', 25], ['brute', 15], ['dog', 15], ['drone', 10], ['raider', 10]], // v1.7 원거리 비율 70% → 45% (봇 측정 사망률 100%)
     desc: '민간 군사 회사 「블랙선」 구역. 방패병은 뒤를 잡거나 폭발로', packs: { merc: [1, 2] },
     gear: ['rifle', 'lmg', 'military', 'exo', 'tacHelmet', 'exoHelm'], gearText: '돌격소총·기관총·강화복·외골격' },
-  { name: '잠실 변이 지대', maxDist: 999, lvl: [25, 30], dark: 0.62, tint: 'rgba(60,10,60,0.10)',
+  { name: '잠실 변이 지대', maxDist: 999, lvl: [25, 32], dark: 0.62, tint: 'rgba(60,10,60,0.10)',
     spawns: [['stalker', 25], ['zombie', 30], ['brute', 15], ['dog', 18], ['spitter', 12]], // v1.7 변이 거한 25→15 (잠실 사망 원인 2위)
     desc: '보이지 않는 포식자 · 석촌호수 물가는 발이 느려진다', packs: { zombie: [3, 5] },
     gear: ['katana', 'lmg', 'exo', 'exoHelm', 'gasmask'], gearText: '고주파 블레이드·기관총·외골격·방독면' },
@@ -342,7 +342,7 @@ const ZONES = [
     desc: '5층 도전 · 계단으로 오를수록 강해짐 · 옥상에 바벨 원형체', packs: { merc: [2, 3], stalker: [2, 3] }, /* v1.81 */
     gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
   // v2.0 한강 다리 (9): 끊어진 다리 · 한강공원 둔치 · 물에서 올라오는 변이체
-  { name: '한강 다리', maxDist: 999, lvl: [30, 34], dark: 0.58, tint: 'rgba(20,50,80,0.10)',
+  { name: '한강 다리', maxDist: 999, lvl: [30, 36], dark: 0.58, tint: 'rgba(20,50,80,0.10)',
     spawns: [['drowned', 26], ['zombie', 18], ['brute', 10], ['merc', 14], ['spitter', 12], ['dog', 12]],
     desc: '깊은 강은 다리로만 건넌다 · 물가에선 물귀신 변이체가 올라온다', packs: { drowned: [2, 4], zombie: [3, 5] },
     gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },

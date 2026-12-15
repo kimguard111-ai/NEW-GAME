@@ -169,7 +169,8 @@ function dmgComp(key) { const b = WEAPONS[key]; return (RATE_COMP[wbase(key)] ||
 function armorDef(arm) { return arm ? Math.round(arm.def * plusMul(arm)) : 0; }
 function itemSellPrice(it) { return Math.max(1, Math.floor((it.value || 0) * ECON.sell * /* v1.25 0.3 → 0.2 */ (1 + (it.plus || 0) * 0.25))) * (it.count || 1); }
 
-function enhanceCost(it) { return Math.round((20 + it.ilvl * 6) * Math.pow(it.plus + 1, 1.3) * (1 + it.rarity * 0.25) * Camp.enhanceMul()); } // v1.13 작업대
+function enhanceCost(it) { return Math.round((20 + it.ilvl * 6) * Math.pow(it.plus + 1, 1.3) * (1 + it.rarity * 0.25) * (1 + Math.max(0, it.plus - 6) * 0.35) /* v2.1.4 후반 비용 곡선: +7 ×1.35 · +8 ×1.7 · +9 ×2.05 */ * Camp.enhanceMul()); }
+function enhanceProtectCost(it) { return it.plus >= ENHANCE.dropFrom && it.plus < ENHANCE.max ? 4 + (it.plus - ENHANCE.dropFrom) * 4 : 0; } // v2.1.4 보호 부품: 전자 부품 (+8→9 4개 · +9→10 8개) — 실패해도 단계가 안 내려감 // v1.13 작업대
 function enhanceRate(it) { return Math.min(1, ENHANCE.rates[it.plus] + (it.fails || 0) * ENHANCE.failBonus + Camp.enhanceBonus()); }
 
 function itemReqLevel(it) {
@@ -280,7 +281,7 @@ const PlayerStats = {
   expMul: p => 1 + gearBonus(p, 'exp') + (pas('t5') ? 0.05 : 0),
   // v1.0: 처치 템포(v0.16)에 맞춰 상향 (45·lvl^1.65 → 70·lvl²)
   // v1.7: 밸런스 봇 측정 결과 Lv30까지 너무 빠름 → Lv5부터 점점 더 많이 (Lv10 ×1.65 · Lv20 ×2.4 · Lv30 ×3.0)
-  expNext: lvl => Math.floor(1.45 * 70 * lvl * lvl * Math.max(1, Math.pow(lvl / 4, 0.55)) * (lvl >= 3 ? 1.5 : 1) * (1 + Math.max(0, lvl - 14) * 0.04) * (1 + Math.min(Math.max(0, lvl - 6), 18) * 0.067)), // v1.98.19 늘어나는 건 Lv24까지 (×2.21 · 25→30 벽) · v1.98.14 Lv7부터 점점 더 (Lv10 ×1.27 · Lv20 ×1.94 · Lv30+ ×2.6 — 봇 측정 Lv30 까지 출격 182분 → 약 320분 · 「30렙까지 너무 빨리 오름」) // v1.51 Lv15부터 조금씩 더 (Lv20 ×1.24 · Lv29 ×1.6) // v1.25 Lv3부터 ×1.5
+  expNext: lvl => Math.floor(1.45 * 70 * lvl * lvl * Math.max(1, Math.pow(lvl / 4, 0.55)) * (lvl >= 3 ? 1.5 : 1) * (1 + Math.max(0, lvl - 14) * 0.04) * (1 + Math.min(Math.max(0, lvl - 6), 18) * 0.067) * (1 + Math.min(1, Math.max(0, (lvl - 9) / 21)) * 0.8)) /* v2.1.4 Lv10 부터 필요 경험치가 점점 늘어 Lv30 이상은 ×1.8 (초반은 그대로) */, // v1.98.19 늘어나는 건 Lv24까지 (×2.21 · 25→30 벽) · v1.98.14 Lv7부터 점점 더 (Lv10 ×1.27 · Lv20 ×1.94 · Lv30+ ×2.6 — 봇 측정 Lv30 까지 출격 182분 → 약 320분 · 「30렙까지 너무 빨리 오름」) // v1.51 Lv15부터 조금씩 더 (Lv20 ×1.24 · Lv29 ×1.6) // v1.25 Lv3부터 ×1.5
 };
 
 // 스킬 수치: 각 스킬은 연동 능력치 하나를 따라 강해짐

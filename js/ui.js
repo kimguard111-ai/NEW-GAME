@@ -707,15 +707,19 @@ const UI = {
     const rate = enhanceRate(it), cost = enhanceCost(it);
     h += `<br>성공 확률 <b style="color:${rate >= 0.7 ? '#6f6' : rate >= 0.4 ? '#fc6' : '#f66'}">${Math.round(rate * 100)}%</b>`;
     if (it.fails) h += ` <span class="muted">(실패 보정 +${Math.round(it.fails * ENHANCE.failBonus * 100)}%)</span>`;
-    h += `<br><span class="muted">실패 시: ${it.plus >= ENHANCE.dropFrom ? '<span style="color:#f88">강화 단계 -1</span>' : '단계 유지'} · 장비는 파괴되지 않음</span>`;
-    box.innerHTML = h + `<div class="btns"><button id="btn-enhance" ${p.credits < cost ? 'disabled' : ''}>강화 (${fmt(cost)}₵)</button></div>`
+    const pc = enhanceProtectCost(it), protect = pc > 0 && UI.enhProtect && p.mats.chip >= pc;
+    h += `<br><span class="muted">실패 시: ${it.plus >= ENHANCE.dropFrom ? (protect ? '<span style="color:#8fe08a">단계 유지 (보호 부품)</span>' : '<span style="color:#f88">강화 단계 -1</span>') : '단계 유지'} · 장비는 파괴되지 않음</span>`;
+    if (pc > 0) h += `<br><label style="cursor:pointer"><input type="checkbox" id="enh-protect" ${UI.enhProtect ? 'checked' : ''} ${p.mats.chip < pc ? 'disabled' : ''}> 보호 부품 사용 <span class="muted">(${ICON('chip')}${pc}개 · 보유 ${p.mats.chip} · 실패해도 단계가 내려가지 않음)</span></label>`; // v2.1.4
+    box.innerHTML = h + `<div class="btns"><button id="btn-enhance" ${p.credits < cost ? 'disabled' : ''}>강화 (${fmt(cost)}₵${protect ? ` + ${ICON('chip')}${pc}` : ''})</button></div>`
       + (p.credits < cost ? '<span style="color:#f88;font-size:12px">크레딧이 부족합니다.</span>' : '');
+    if ($('enh-protect')) $('enh-protect').onchange = e => { UI.enhProtect = e.target.checked; UI.renderEnhance(); };
     $('btn-enhance').onclick = () => UI.doEnhance(it);
   },
   doEnhance(it) {
     const p = G.player, cost = enhanceCost(it);
     if (p.credits < cost || it.plus >= ENHANCE.max) return;
-    p.credits -= cost;
+    const pc = enhanceProtectCost(it), prot = pc > 0 && UI.enhProtect && p.mats.chip >= pc; // v2.1.4 보호 부품
+    p.credits -= cost; if (prot) p.mats.chip -= pc;
     Bounty.on('enhance');
     if (Math.random() < enhanceRate(it)) {
       it.plus++; it.fails = 0;
@@ -724,9 +728,9 @@ const UI = {
       G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.8, color: '#ffd76a', r: 70 + it.plus * 6 });
     } else {
       it.fails = (it.fails || 0) + 1;
-      const down = it.plus >= ENHANCE.dropFrom;
+      const down = it.plus >= ENHANCE.dropFrom && !prot;
       if (down) it.plus--;
-      log(`강화 실패... ${down ? `단계 하락 → ${itemName(it)}` : '단계 유지'} (다음 확률 +${Math.round(ENHANCE.failBonus * 100)}%)`, '#f88');
+      log(`강화 실패... ${down ? `단계 하락 → ${itemName(it)}` : prot ? '보호 부품으로 단계 유지' : '단계 유지'} (다음 확률 +${Math.round(ENHANCE.failBonus * 100)}%)`, '#f88');
       floatText(p.x, p.y - 40, down ? '실패! 단계 하락' : '실패', '#ff6060', 18);
       G.shake = Math.max(G.shake, 5);
     }
