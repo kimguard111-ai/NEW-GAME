@@ -1565,7 +1565,7 @@ function drawEnemyTags(e, sx, sy, topY) {
     const lvDiff = e.level - G.player.level, hover = !IS_TOUCH && hoverFoe() === e; // v2.0.111 마우스 밑 적은 한 마리만 이름 표시 (겹친 무리에서 이름이 층층이 쌓이던 것)
     if (hover) nameTag(sx, topY, `Lv${e.level} ${e.def.name}`, lvDiff >= 4 ? '#f66' : lvDiff >= 1 ? '#fc8' : lvDiff <= -4 ? '#999' : '#eee', '9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
     else if (lvDiff >= 4) nameTag(sx, topY, '!!', '#f66', 'bold 9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
-    if (e.hp < e.maxHp) {
+    if (e.hp < e.maxHp && (hover || G.time - (e.hurtAt || -99) < 5)) { // v2.0.116 체력 바는 최근 5초 안에 맞은 적 · 마우스 밑 적만 (무리에서 빨간 줄이 쌓이던 것)
       ctx.fillStyle = '#300'; ctx.fillRect(sx - 12, topY + 4, 24, 3);
       ctx.fillStyle = '#e33'; ctx.fillRect(sx - 12, topY + 4, 24 * e.hp / e.maxHp, 3);
     }
@@ -2267,7 +2267,10 @@ function drawThrown() {
 function drawDrop(d) { // v2.0.107 떨어진 것은 바닥에 놓인 느낌으로: 둥둥 뜨며 흔들리지 않고 · 아래에 그림자 · 그림 아랫부분이 바닥에 닿음 (예전엔 6px 위에서 위아래로 떠다녀 공중에 뜬 것처럼 보였음)
   const air = d.landed ? 0 : d.z || 0, sx = Iso.sx(d.x, d.y), gy = Iso.sy(d.x, d.y, air), sy = gy;
   if (air > 2) drawShadow(sx, Iso.sy(d.x, d.y), 5 * Math.max(0.4, 1 - air / 120));
+  const GD = { credits: 'gd_cash', ammo_pistol: 'gd_ammo_pistol', ammo_auto: 'gd_ammo_auto', ammo_shell: 'gd_ammo_shell', ammo_sniper: 'gd_ammo_sniper', medkit: 'gd_medkit', stim: 'gd_pills', plate: 'gd_pills', scrap: 'gd_scrap', att: 'gd_case' }; // v2.0.115 바닥 전용 그림 (74절 · 등록되면 UI 아이콘 대신)
   const put = (key, size) => { // 바닥 그림자 + 아이콘 (아랫변이 바닥에서 살짝 위)
+    const gk = GD[key.startsWith('att_') ? 'att' : key];
+    if (gk && ART.props && ART.props[gk] && ART.props[gk].ready && propArt(gk)) { if (d.landed) { ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(sx, gy, size * 0.36, size * 0.14, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; } drawPropArt(gk, sx, gy, false); return; }
     if (d.landed) { ctx.globalAlpha = 0.38; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(sx, gy, size * 0.42, size * 0.17, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
     Icons.draw(key, sx, gy - size * 0.42, size);
   };

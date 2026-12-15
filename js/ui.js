@@ -515,7 +515,7 @@ const UI = {
     $('settings-body').innerHTML = `<div class="set-tabs">${[["screen", "화면"], ["play", "전투"], ["sound", "소리"], ["keys", "조작"], ["data", "저장 · 기타"]].map(([id, n]) => `<button class="set-tab${id === tab ? ' on' : ''}" data-tab="${id}">${n}</button>`).join('')}</div>`
       + page('screen', ''
         + `<div class="set-row"><b>글자 크기</b> <span class="muted">화면 · 창 글씨</span><br>${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, n]) => `<button class="ts-btn${Math.abs(textScale() - v) < 0.01 ? ' on' : ''}" data-ts="${v}">${n}</button>`).join(' ')}</div>` // v1.64
-        + `<div class="set-row"><b>화면 확대</b> <span id="zoom-val">${ZOOM.toFixed(1)}배</span><br><input type="range" id="zoom-range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="0.1" value="${ZOOM}"></div>`
+        + `<div class="set-row"><b>화면 확대</b> <span id="zoom-val">${ZOOM.toFixed(1)}배</span>${IS_TOUCH ? '' : ' <button id="zoom-reset" style="padding:1px 8px">기본 2.6배로</button> <span class="muted">(켤 때마다 2.6배로 시작)</span>'}<br><input type="range" id="zoom-range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="0.1" value="${ZOOM}"></div>`
         + `<div class="set-row"><b>화면 해상도</b> <span class="muted">낮추면 가벼움 · 지금 ${['높음', '보통', '낮음'][resLevel()]}</span><br>${[['auto', '자동'], ['0', '높음'], ['1', '보통'], ['2', '낮음']].map(([v, n]) => `<button class="res-btn${Settings.resMode === v ? ' on' : ''}" data-res="${v}">${n}</button>`).join(' ')}</div>`
         + (window.desktop ? (() => { const di = window.desktop.info || {}, mx = di.maxW || 1920; return `<div class="set-row"><b>화면 모드</b> <span class="muted">Alt+Enter로 전환</span><br><button class="disp-btn${Settings.pcFull ? ' on' : ''}" data-full="1">전체 화면</button> ${[1280, 1600, 1920, 2560].filter(w => w <= mx).map(w => `<button class="disp-btn${!Settings.pcFull && Settings.winW === w ? ' on' : ''}" data-w="${w}">${w}×${Math.round(w * 9 / 16)}</button>`).join(' ')}</div>`; })() : '')
         + opt('light', '조명 효과', '끄면 가벼움')
@@ -587,6 +587,7 @@ const UI = {
       } catch (e) { log('세이브 코드가 올바르지 않습니다.', '#f66'); }
     };
     $('zoom-range').oninput = e => { setZoom(+e.target.value); $('zoom-val').textContent = ZOOM.toFixed(1) + '배'; };
+    if ($('zoom-reset')) $('zoom-reset').onclick = () => { setZoom(2.6); $('zoom-range').value = ZOOM; $('zoom-val').textContent = ZOOM.toFixed(1) + '배'; }; // v2.0.114
     $('btn-lowspec').onclick = () => { Object.assign(Settings, { light: false, detail: false, reverb: false, ambient: false }); Settings.save(); GroundCache.clear(); UI.refreshSettings(); log('저사양 모드: 조명 · 세부 묘사 · 울림 · 환경음을 껐습니다.', '#8cf'); };
     // v1.37 키 바꾸기: 버튼 누름 → 다음 키 입력으로 바꿈 (겹치면 서로 맞바꿈)
     $('settings-body').querySelectorAll('.key-btn').forEach(b => { b.onclick = () => {
