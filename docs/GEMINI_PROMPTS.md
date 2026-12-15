@@ -144,7 +144,7 @@
 | 73 | 73. 쉘터(시청역 지하 벙커) 전용 그림 · 소품 · 칸막이 · 바닥 흔적 · 4장 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 74 | 74. 바닥에 놓인 드랍 9종 · `drops_ground.png` | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 75 | 75. 남동공단 간판 빈 판 · 2장 | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 76 | 76. 무너진 무역센터 다시 그리기 · `coex.png` | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 76 | 76. 무너진 무역센터 다시 그리기 · `coex.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 77 | 77. 위험 건물 내부 바닥 6종 · `tex_dg_floor.png` | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 78 | 78. 남은 UI 아이콘 6종 · `icons_ui4.png` | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 79 | 79. Steam 업적 아이콘 18종 · 3장 · `ach_1~3.png` | ⏳ 만들어 올릴 차례 | [`04_new_pending.md`](prompts/04_new_pending.md) |

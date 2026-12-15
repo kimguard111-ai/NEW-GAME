@@ -2047,7 +2047,7 @@ function boxWin(x0, y0, x1, y1, h, top, south, east, seed, z0 = 0) {
   for (let y = y0; y < y1 - 8; y += 32) drawWindows(x1, y, x1, Math.min(y + 32, y1), z0, h, seed + y * 3, 1);
 }
 
-const LM_KY = { coex: 0.76, tower63: 0.93 }, LM_PAD = { coex: 62 }; // 발판 가장자리 기울기 0.66 · 0.56 → 0.5 쪽으로 · PAD: 그림 맨 아래 빈 줄(발판 아래 꼭짓점이 그림 바닥보다 위인 만큼)
+const LM_KY = { coex: 0.69, tower63: 0.93 }, LM_PAD = { coex: 42 }; // v2.0.119 새 무역센터 그림(2000² → 1000²) 기준 // 발판 가장자리 기울기 0.66 · 0.56 → 0.5 쪽으로 · PAD: 그림 맨 아래 빈 줄(발판 아래 꼭짓점이 그림 바닥보다 위인 만큼)
 function drawLandmark(l) {
   const x0 = l.tx * TILE, y0 = l.ty * TILE;
   let x1 = x0 + l.size * TILE, y1 = y0 + l.size * TILE;

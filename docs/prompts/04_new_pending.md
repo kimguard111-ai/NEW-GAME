@@ -8,7 +8,7 @@
 
 ---
 
-> **만드는 순서 (추천)**: ① 74 바닥 드랍 → ② 75 공단 간판 → ③ 76 무역센터 → ④ 78 아이콘 → ⑤ 77 위험 건물 바닥 → ⑥ 79 업적 아이콘 (Steam 앱 ID 가 나온 뒤에 써도 되니 가장 나중). 한 장씩 올려 주셔도 됩니다 (올린 것부터 등록).
+> **만드는 순서 (추천)**: ① 74 바닥 드랍 → ② 75 공단 간판 → ③ (76 무역센터는 완료) → ④ 78 아이콘 → ⑤ 77 위험 건물 바닥 → ⑥ 79 업적 아이콘 (Steam 앱 ID 가 나온 뒤에 써도 되니 가장 나중). 한 장씩 올려 주셔도 됩니다 (올린 것부터 등록).
 
 ## 74. 바닥에 놓인 드랍 9종 · `drops_ground.png` (3×3) · v2.0.115 예정
 
@@ -49,20 +49,6 @@ Match the art style of the attached images (use them only as style and scale ref
 Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a door is 2 meters, a crate 0.6 meters, a bench 0.5 meters. Detailed dark pixel art, worn, dusty and abandoned. Create ONE wide 16:9 image containing exactly 5 separate BLANK vertical industrial sign boards side by side, separated by thin vertical solid #FF00FF magenta stripes. Each board is a FLAT FRONT ORTHOGRAPHIC view of a tall narrow sign about 3 times taller than wide, with absolutely NO text, NO letters, NO symbols, and NO glowing parts (everything unlit and matte). The face of each board is one even flat color so that text can be added later. From left to right: 1) a cream enamel plate with a dark blue border and a corner chip; 2) a faded dark green steel panel with bolt heads and rust streaks; 3) a galvanized corrugated tin strip with rivets; 4) a charcoal steel plate with a worn yellow-black hazard border; 5) a pale blue painted wooden plank with peeling paint. Evenly lit, no cast shadows, no people, no objects, no text.
 ```
 (받으면 `art_raw/new/` 에 `sign_wide3.png` · `sign_tall3.png` 로 올려 주세요. 판마다 글자색 · 높이는 제가 맞춰 등록하고, 공단 지역은 이 판들을 우선 쓰도록 합니다.)
-
-## 76. 무너진 무역센터 다시 그리기 · `coex.png` (1:1) · v2.0.114 예정
-
-지금 그림은 **받침 발판의 기울기가 게임 바닥보다 가팔라서** 세로를 24% 줄여 맞춰 놓은 상태입니다. 같은 건물을 **정확한 쿼터뷰 발판 위에** 다시 그려 주세요. 건물 모양 · 분위기는 지금 그림과 같게 (유리 돔 아트리움 · 붉은 전광판 · 모래주머니 · 투광등 · 바리케이드).
-📐 **1:1** · 🎨 배경 마젠타 · 📎 **지금의 `assets/coex.png`** + 스크린샷 1장 · 글자 없음
-
-**📎 같이 첨부할 그림** (눌러서 저장 → Gemini 에 올리기)
-- 지금의 무너진 무역센터: [`coex.png`](refs/coex.png)
-- 그림체 기준: [`key_art.jpg`](refs/key_art.jpg)
-
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, and at most ONE small accent color: emergency green. Scale rule: an adult survivor is about 1.7 meters tall; a door is 2 meters, a crate 0.6 meters, a bench 0.5 meters. Detailed dark pixel art, worn, dusty and abandoned. Redraw the attached collapsed trade center mall landmark, keeping the same building, glass dome atrium, dead red billboard screens, sandbags, searchlights and barricades, but with a STRICT isometric 2:1 base. The building stands on one flat square concrete platform seen as a perfect diamond: every platform edge must run at exactly 2 pixels across for every 1 pixel down (about 26.5 degrees from horizontal), the left and right corners of the diamond touch the left and right edges of the image, and the bottom corner of the platform slab touches the bottom center of the image with NO empty margin below it. The platform is a thin slab (its side thickness about 4 percent of the image height). Square 1:1 image. Detailed dark pixel art, gritty post-apocalyptic, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no numbers, no logos, no cast shadow on the ground, no ground around the platform.
-```
-(받으면 `art_raw/new/coex.png` 로 올려 주세요. 등록하면서 지금의 세로 줄임 보정을 없앱니다. **같은 방식으로 다른 랜드마크도 쓰고 싶으시면 말씀해 주세요** — 63빌딩만 7% 정도 어긋나 있습니다.)
 
 ## 77. 위험 건물 내부 바닥 6종 · `tex_dg_floor.png` (3×2) · v2.0.118 예정
 
