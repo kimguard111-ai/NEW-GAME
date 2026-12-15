@@ -1429,13 +1429,17 @@ function drawEnemyBody(e) {
   if (k !== 1) { ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k); ctx.translate(-sx, -sy); }
   if (Sprites.get(ak)) {
     const hz = e.def.flying ? (34 + Math.sin(G.time * 5 + e.x) * 4) * ISO_K : 0;
-    drawShadow(sx + (ak === 'drowned' ? (Iso.dir(f).x < 0 ? 4 : -4) : 0), sy, e.r * (e.def.flying ? 0.8 : ak === 'drowned' ? 1.45 : 1) / k); // v2.0.111 물귀신은 몸이 길게 엎드려 있어 그림자도 몸 크기만큼 (작은 그림자 위로 몸이 떠 보임)
+    drawShadow(sx + (ak === 'drowned' ? (Iso.dir(f).x < 0 ? 4 : -4) : 0), sy, e.r * (e.def.flying ? 0.8 : ak === 'drowned' ? 1.45 : 1) / k); if (ak === 'drowned') drawShadow(sx + (Iso.dir(f).x < 0 ? 4 : -4), sy, e.r * 1.0 / k); // 몸 밑은 더 짙게 (바닥에 닿은 느낌) // v2.0.111 물귀신은 몸이 길게 엎드려 있어 그림자도 몸 크기만큼 (작은 그림자 위로 몸이 떠 보임)
     enemyMark(e, sx, sy, k, hz);
     if (Settings.foeMark === 'ring' && !e.minion && e.hp > 0) { const rx = Math.max(9, Math.min(22, e.r * 0.75)), ch = e.state === 'chase'; ctx.save(); ctx.strokeStyle = `rgba(255,50,40,${ch ? 0.9 : 0.6})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.5, 0, 0, TAU); ctx.stroke(); ctx.restore(); } // v2.0.48 발밑 작은 빨간 원
     if (e.def.boss) { ctx.fillStyle = 'rgba(80,255,90,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7, e.r * 0.85, 0, 0, TAU); ctx.fill(); }
     let [anim, at] = animState(walk !== 0 && e.stunT <= 0, e.stunT > 0 ? Math.min(0.1, e.stunT) : e.hitT, e.lastAtk, ak);
-    if (anim === 'walk' && ak === 'drowned') at *= 1.7; // v2.0.109 물귀신 기어가는 동작이 이동 속도보다 느려 미끄러지듯 떠다니던 것 → 팔다리가 땅을 짚는 속도로
-    Sprites.draw(ak, anim, at, sx, sy - hz, f, e.flashT > 0 ? 2 : flash, Settings.foeMark === 'outline' && !e.minion ? (e.state === 'chase' ? 0.95 : 0.7) : 0); if (e.flashT > 0) e.flashT -= 1 / 60;
+    let bobY = 0;
+    if (ak === 'drowned') { // v2.0.121 물귀신: 기는 동작을 실제로 움직인 거리에 맞춤 (한 번 기는 데 몸길이의 절반) — 시간으로 돌리면 속도와 안 맞아 미끄러지듯 떠다님. 멈추면 동작도 멈춤 · 한 걸음마다 몸이 살짝 내려앉음
+      const dd = e._wx === undefined ? 0 : Math.hypot(e.x - e._wx, e.y - e._wy); e._wx = e.x; e._wy = e.y; e._wd = (e._wd || 0) + Math.min(dd, 12);
+      if (anim === 'walk') { at = e._wd / 44; const ph = (at * 8 / 4) % 1; bobY = 1 + 1.5 - Math.abs(Math.sin(ph * Math.PI)) * 1.5; }
+    }
+    Sprites.draw(ak, anim, at, sx, sy - hz + bobY, f, e.flashT > 0 ? 2 : flash, Settings.foeMark === 'outline' && !e.minion ? (e.state === 'chase' ? 0.95 : 0.7) : 0); if (e.flashT > 0) e.flashT -= 1 / 60;
     topY = sy - hz - (ART.height[ak] || 44) * (ART.charScale || 1) - 6;
   } else switch (e.type) {
     case 'zombie':
