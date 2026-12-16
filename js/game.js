@@ -517,6 +517,7 @@ function playerAttack() {
   const mz = gunMuzzle(p, w), mx = mz.x, my = mz.y, aim0 = mz.a;
   const life = b.range / b.speed;
   const sid = (G.shotId = (G.shotId || 0) + 1); // v1.40 같은 한 발(산탄 여러 알) 표시
+  const trKind = Looks.bulletColor(p, '#ffd27a') !== '#ffd27a' ? null : (w.rarity >= 5 || (WEAPONS[w.key] && WEAPONS[w.key].myth)) ? 'myth' : (w.plus || 0) >= 8 ? ((w.plus || 0) >= 10 ? 'plus10' : 'plus') : null; // v2.1.18 외형으로 궤적 색을 골랐으면 그것 우선
   for (let i = 0; i < pellets; i++) {
     const a = aim0 + rand(-spread, spread);
     const s = b.speed * rand(0.95, 1.05);
@@ -524,7 +525,7 @@ function playerAttack() {
     G.bullets.push({
       x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, from: 'p', life, maxLife: life, falloff: b.falloff,
       dmg: dmg * (crit ? critMul : 1), crit, pierce, hit: [], w, frag: frag && i === 0, sid, headOf: p.aimHead ? p.aimTarget : null, // v1.66 머리를 겨눈 탄
-      color: crit ? '#ffef7a' : w.legend === 'boom' ? '#ff8a3a' : (() => { const dc = Looks.bulletColor(p, '#ffd27a'); return dc === '#ffd27a' && w.rarity >= 3 ? ['#c77dff', '#ffb347', '#ff5a3a'][Math.min(2, w.rarity - 3)] : dc; })(), /* v2.0.30 외형: 총알 궤적 색 · v2.1.15 영웅 이상 무기는 등급 색 궤적 (외형을 안 골랐을 때) */
+      color: crit ? '#ffef7a' : w.legend === 'boom' ? '#ff8a3a' : Looks.bulletColor(p, '#ffd27a'), tr: trKind, /* v2.0.30 외형: 총알 궤적 색 · v2.1.18 +8 이상 · 신화는 전용 예광탄(trKind) */
     });
   }
   p.recoilT = 0.07;
