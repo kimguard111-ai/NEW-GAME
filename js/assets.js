@@ -55,7 +55,7 @@ const ART = {
     gasmask: { file: 'helmets.png', rect: [408, 0, 188, 228] },
     exoHelm: { file: 'helmets.png', rect: [604, 0, 164, 204] },
     // v2.0 52-3 갑옷 단계 헬멧
-    hazHood: { file: 'helmets2.png', rect: [4, 4, 232, 264] }, bvisor: { file: 'helmets3.png', rect: [243, 4, 195, 236] }, milHelm: { file: 'helmets3.png', rect: [4, 4, 235, 236] }, // v2.1.9 81번: 블랙선 바이저(건메탈 · 주황 바이저) · 군용 전투 헬멧(Lv20)
+    hazHood: { file: 'helmets2.png', rect: [4, 4, 232, 264] }, bvisor: { file: 'helmets3.png', rect: [243, 4, 195, 236] }, milHelm: { file: 'helmets3.png', rect: [446, 4, 235, 160] }, /* 머리에 쓰는 그림: 턱끈 · 볼 보호대를 잘라 얼굴을 안 가림 */ milHelmIcon: { file: 'helmets3.png', rect: [4, 4, 235, 236] }, // v2.1.9 81번: 블랙선 바이저(건메탈 · 주황 바이저) · 군용 전투 헬멧(Lv20)
      eodHelm: { file: 'helmets2.png', rect: [448, 4, 216, 264] },
   },
   // v2.0.30 외형(스킨) 머리 장식 9종 (한 장) — 성능 없는 꾸미기. k = 머리 폭 대비 크기 배율 · up = 위로 더 올림 (헬멧 폭 비율)

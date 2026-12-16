@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.9' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.10' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -247,7 +247,7 @@ if (V2_OPEN) {
   Object.assign(ARMORS.exo, { def: 70, lvl: 60, price: 9000 }); const ex = ARMORS.exo; delete ARMORS.exo; ARMORS.exo = ex; // 맨 뒤로 (도감 순서)
   Object.assign(HELMETS.tacHelmet, { lvl: 10 }); Object.assign(HELMETS.gasmask, { lvl: 15, special: true });
   Object.assign(HELMETS, {
-    milHelm: { name: '군용 전투 헬멧',  icon: 'milHelm', def: 13, lvl: 20, price: 1200 }, // v2.1.9 Lv20 군용 강화복 짝 (그동안 Lv10 전술 헬멧을 씀)
+    milHelm: { name: '군용 전투 헬멧',  icon: 'milHelmIcon', def: 13, lvl: 20, price: 1200 }, // v2.1.9 Lv20 군용 강화복 짝 (그동안 Lv10 전술 헬멧을 씀)
     hazHood: { name: '방호 후드 헬멧',  icon: 'gasmask', def: 17, lvl: 30, price: 2400, radRes: 0.4 },
     bvisor:  { name: '블랙선 바이저',   icon: 'bvisor', def: 22, lvl: 40, price: 3600 },
     eodHelm: { name: '처리반 헬멧',     icon: 'exoHelm', def: 27, lvl: 50, price: 5200 },
