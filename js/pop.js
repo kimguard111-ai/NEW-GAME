@@ -44,9 +44,9 @@ const Pop = {
     }
     if (!this.done && this.killed >= this.total) {
       this.done = true; RaidEvents.cleared = true; // 증원도 멈춤
-      dropAt('item', { item: randomGear(lvl, 1.5, 3, ZONES[World.zoneIndex()].gear) }); dropAt('credits', { amount: lvl * 120 }); Workshop.gain(6, 3, '맵 소탕');
+      if (Math.random() < 0.5) dropAt('item', { item: randomGear(lvl, 1.5, 3, ZONES[World.zoneIndex()].gear) }); dropAt('credits', { amount: lvl * 120 }); Workshop.gain(6, 3, '맵 소탕');
       p.rec = p.rec || {}; p.rec.clears = (p.rec.clears || 0) + 1;
-      UI.toast('★ 맵 소탕 완료 ★', '영웅 이상 장비, 크레딧, 재료. 증원도 끊겼다. 천천히 뒤지고 나가자'); SFX.play('legend');
+      UI.toast('★ 맵 소탕 완료 ★', '크레딧, 재료 (영웅 이상 장비는 운). 증원도 끊겼다. 천천히 뒤지고 나가자'); SFX.play('legend');
       G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 1.2, color: '#ffd76a', r: 220 });
     }
   },

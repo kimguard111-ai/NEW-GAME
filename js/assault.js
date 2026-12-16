@@ -202,11 +202,12 @@ const Assault = {
     const zone = ZONES[l.zone].gear;
     const drop = it => G.drops.push({ x: p.x + rand(-40, 40), y: p.y + rand(-40, 40), kind: 'item', t: 0, item: it });
     // 위협 3+: 첫 장비 희귀 이상 · 위협 5: 영웅 이상, 위협마다 장비 등급 보너스
-    // v2.1.5 확정 장비 정리: 기본 1개 + 특별 보상(첫 클리어·새 위협·변형 규칙)은 영웅 이상 1개로 합침 (최대 2개 · 예전 최대 6개)
+    // v2.1.14 확정 장비 없앰: 기본 장비는 등급 · 위협에 따라 확률, 특별 보상(첫 클리어 · 새 위협 · 변형 규칙)은 영웅 이상 확률 1개 — 못 받으면 부품으로 보상
     const newTier = tier > 1 && tier > ((rec && rec.tier) || 1), special = first || newTier || tier >= 6;
-    if (rk !== 'B' || tier >= 3 || special || Math.random() < 0.6) // B 등급 낮은 위협은 60%
-      drop(randomGear(lvl + 1, R.bonus + 0.4 * (tier - 1) + (rk === 'S' ? 0.5 : 0) + (tier >= 4 ? 0.3 : 0), Math.max(R.min, tier >= 5 ? 3 : tier >= 3 ? 2 : 0), zone));
-    if (special) drop(randomGear(first && !newTier && tier < 6 ? a.level + 1 : lvl + 1, 2 + (tier >= 6 ? 0.3 * (tier - 5) : 0), tier >= 10 ? 4 : 3, zone));
+    let gotGear = false;
+    if (Math.random() < ({ S: 0.75, A: 0.5, B: 0.3 }[rk] || 0.3) + (tier >= 3 ? 0.1 : 0) + (tier >= 5 ? 0.1 : 0)) { gotGear = true; drop(randomGear(lvl + 1, R.bonus + 0.4 * (tier - 1) + (rk === 'S' ? 0.5 : 0) + (tier >= 4 ? 0.3 : 0), Math.max(R.min, tier >= 5 ? 3 : tier >= 3 ? 2 : 0), zone)); }
+    if (special && Math.random() < 0.6 + (tier >= 6 ? 0.1 : 0)) { gotGear = true; drop(randomGear(first && !newTier && tier < 6 ? a.level + 1 : lvl + 1, 2 + (tier >= 6 ? 0.3 * (tier - 5) : 0), tier >= 10 ? 4 : 3, zone)); }
+    if (!gotGear) { Workshop.gain(6 + 2 * tier, 2, '작전 보급'); log('이번엔 쓸 만한 장비가 없었다. 대신 부품을 더 챙겼다.', '#aaa'); }
     if (tier >= 6) Weekly.on('mutator', tier); // v1.15 변형 규칙
     { const M = MYTH_DROP.assault; if (tier >= M.tier && 'SAB'.indexOf(rk) <= 'SAB'.indexOf(M.rank)) rollMyth('assault', lvl, (k, o) => drop(o.item)); } // v1.53 신화: 위협 5+ · v1.63 A 등급 이상
     if (tier >= 4) { // v1.98.11 위협 4+: 지역 필드 보스 고유 장비 (위협마다 12% · S 등급 +15%) — 고유 장비를 낮은 맵 뺑뺑이 없이

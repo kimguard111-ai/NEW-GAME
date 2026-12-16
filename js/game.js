@@ -966,7 +966,7 @@ function killEnemy(e) {
     log('방사능 군주 타이탄을 쓰러뜨렸다! 서울에 희망이 비친다.', '#ffa53a');
     G.shake = 20;
     dropAt('credits', { amount: 3000 + randInt(0, 2000) });
-    for (let i = 0; i < 3; i++) dropAt('item', { item: randomGear(20, 2.5) });
+    for (let i = 0; i < 3; i++) if (i === 0 || Math.random() < 0.4) dropAt('item', { item: randomGear(20, 2.5) }); // v2.1.14 첫 1개만 확정 (타이탄 = 출격당 한 번 나오는 거대 보스) · 나머지 40%
     rollUnique('titan', 20, dropAt); // v1.12
     rollMyth('titan', e.level, dropAt); // v1.53 신화
     dropAt('item', { item: makeConsumable('medkit', 2) }); // v1.98.26 5 → 2

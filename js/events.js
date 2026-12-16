@@ -149,11 +149,10 @@ const RaidEvents = {
     if (e.ext) { e.onFinish && e.onFinish(e); return; } // v1.34
     e.done = true;
     if (e.kind === 'airdrop') {
-      drop('item', { item: randomGear(lvl, 1.2, 2, bias) });
-      if (Math.random() < 0.5 * ECON.gear) drop('item', { item: randomGear(lvl, 0.8, 0, bias) });
+      const got = Math.random() < 0.45; if (got) drop('item', { item: randomGear(lvl, 1.2, 2, bias) }); // v2.1.14 확정 → 45%
       drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); drop('credits', { amount: lvl * 60 });
       Workshop.gain(randInt(2, 4), 1, '보급 상자');
-      UI.toast('보급 상자 확보', '희귀 이상 장비. 탈출해야 내 것');
+      UI.toast('보급 상자 확보', got ? '희귀 이상 장비. 탈출해야 내 것' : '보급품을 확보했다');
     } else if (e.kind === 'survivor') {
       drop('credits', { amount: lvl * 45 }); if (Math.random() < 0.5) drop('item', { item: makeConsumable('medkit', 1) });
       if (Math.random() < 0.6 * ECON.gear) drop('item', { item: randomGear(lvl, 1.0, 1, bias) });
@@ -165,10 +164,9 @@ const RaidEvents = {
       Settlement.rescue(); // v1.43 살아 나가면 캠프에 합류
       log('생존자: "고마워요. 이 근처에 숨겨 둔 물건이 있어요."', '#8cf');
     } else if (e.kind === 'safe') {
-      drop('item', { item: randomGear(lvl, 1.5, 2, bias) }); drop('credits', { amount: lvl * 90 });
-      if (Math.random() < 0.35 * ECON.gear) drop('item', { item: randomGear(lvl, 1.0, 1, bias) });
+      if (Math.random() < 0.5) drop('item', { item: randomGear(lvl, 1.5, 2, bias) }); drop('credits', { amount: lvl * 90 }); // v2.1.14 확정 → 50%
       Workshop.gain(1, 2, '금고');
-      UI.toast('금고를 열었다', '희귀 이상 장비 · 크레딧 · 전자 부품');
+      UI.toast('금고를 열었다', '크레딧 · 전자 부품 (희귀 이상 장비는 운)');
     } else if (e.kind === 'generator') {
       e.state = 'on'; e.exit.locked = false;
       UI.toast('발전기 가동', '전원 탈출 지점이 열렸다 (미니맵 초록 ◎)');

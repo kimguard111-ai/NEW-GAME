@@ -117,7 +117,7 @@ const Interiors = {
     const big = !!c.big; if (big) { const pp = G.player; pp.rec = pp.rec || {}; pp.rec.dgBig = (pp.rec.dgBig || 0) + 1; } // v2.1.0 업적 // v2.0.78 던전 건물의 큰 상자: 크레딧 ×4 · 장비 2개 · 부품 · 구급상자 확정
     const tm = 1 + 0.6 * Math.min(2, c.tier || 0); // v2.0.82 깊을수록 보상 ×1 · ×1.6 · ×2.2
     drop('credits', { amount: Math.round(zone.lvl[1] * rand(8, 16) * tm) * (big ? 4 : 1) });
-    if (big) { drop('item', { item: randomGear(lvl + 1, 1.2, 2, zone.gear) }); drop('item', { item: randomGear(lvl, 0.95, 1, zone.gear) }); drop('item', { item: randomAttach(lvl) }); drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); }
+    if (big) { if (Math.random() < 0.22) drop('item', { item: randomGear(lvl + 1, 1.2, 2, zone.gear) }); /* v2.1.14 확정 2개 → 22% 1개 (큰 상자 8~9개 = 장비 16개가 가방을 채움) */ if (Math.random() < 0.35) drop('item', { item: randomAttach(lvl) }); drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); }
     if (Math.random() < 0.6) drop('ammo', { amount: randInt(20, 45) });
     if (Math.random() < 0.1) drop('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 30% → 10%
     if (Math.random() < 0.07 * ECON.gear * tm) drop('item', { item: randomGear(lvl, 0.9, 0, zone.gear) }); // v1.7.1 0.12 → 0.07

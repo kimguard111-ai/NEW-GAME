@@ -55,16 +55,17 @@ const Bounty = {
     const hard = ['fieldBoss', 'hardAssault', 'titan'].includes(b.k);
     p.credits += Math.round(lv * 100 * ECON.cr); // v1.25
     Workshop.gain(6, hard ? 3 : 2);
-    const it = randomGear(lv, 1.2, hard ? 3 : 2);
-    if (!addItem(it)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: it });
-    UI.toast('의뢰 완료', `${BOUNTIES[b.k].text(b.need)} · +${fmt(Math.round(lv * 100 * ECON.cr))}₵ · ${itemName(it)}`);
-    log(`${ICON('bounty')} 의뢰 완료: ${BOUNTIES[b.k].text(b.need)} → ${itemName(it)}`, '#8cf');
+    const it = Math.random() < (hard ? 0.7 : 0.5) ? randomGear(lv, 1.2, hard ? 3 : 2) : null; // v2.1.14 확정 → 50% (어려운 의뢰 70%) · 못 받으면 부품 +4
+    if (it) { if (!addItem(it)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: it }); } else Workshop.gain(4, 2);
+    const itn = it ? itemName(it) : '부품 보너스';
+    UI.toast('의뢰 완료', `${BOUNTIES[b.k].text(b.need)} · +${fmt(Math.round(lv * 100 * ECON.cr))}₵ · ${itn}`);
+    log(`${ICON('bounty')} 의뢰 완료: ${BOUNTIES[b.k].text(b.need)} → ${itn}`, '#8cf');
     if (!p.bounty.bonus && p.bounty.list.every(x => x.done)) { // 3개 모두: 영웅 이상 + 전자 부품
       p.bounty.bonus = true;
-      const big = randomGear(lv, 2, 3);
-      if (!addItem(big)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: big });
+      const big = Math.random() < 0.7 ? randomGear(lv, 2, 3) : null; // v2.1.14 70%
+      if (big && !addItem(big)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: big });
       Workshop.gain(10, 5);
-      log(`${ICON('bounty')} 오늘의 의뢰 모두 완료! 보너스: ${itemName(big)}`, '#ffd76a');
+      log(`${ICON('bounty')} 오늘의 의뢰 모두 완료! 보너스: ${big ? itemName(big) : '부품 +10'}`, '#ffd76a');
     }
     saveGame();
   },
@@ -116,14 +117,15 @@ const Weekly = {
   complete(b) {
     const p = G.player, lv = p.level; b.done = true;
     p.credits += Math.round(lv * 300 * ECON.cr); Workshop.gain(10, 4); // v1.25
-    const it = randomGear(lv, 1.5, 3); if (!addItem(it)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: it });
-    UI.toast('주간 도전 완료', `${WEEKLIES[b.k].text(b.need)} · +${fmt(Math.round(lv * 300 * ECON.cr))}₵ · ${itemName(it)}`);
-    log(`${ICON('bounty')} 주간 도전 완료: ${WEEKLIES[b.k].text(b.need)} → ${itemName(it)}`, '#ffb07a');
+    const it = Math.random() < 0.65 ? randomGear(lv, 1.5, 3) : null; if (it) { if (!addItem(it)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: it }); } else Workshop.gain(8, 4); // v2.1.14 확정 → 65%
+    const itn = it ? itemName(it) : '부품 보너스';
+    UI.toast('주간 도전 완료', `${WEEKLIES[b.k].text(b.need)} · +${fmt(Math.round(lv * 300 * ECON.cr))}₵ · ${itn}`);
+    log(`${ICON('bounty')} 주간 도전 완료: ${WEEKLIES[b.k].text(b.need)} → ${itn}`, '#ffb07a');
     if (!p.weekly.bonus && p.weekly.list.every(x => x.done)) {
       p.weekly.bonus = true;
-      const big = randomGear(lv, 2, 4); if (!addItem(big)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: big });
+      const big = Math.random() < 0.8 ? randomGear(lv, 2, 4) : null; if (big && !addItem(big)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: big }); // v2.1.14 80%
       Workshop.gain(20, 10); SFX.play('legend');
-      UI.toast('★ 주간 도전 전부 완료 ★', `전설 장비: ${itemName(big)}`);
+      UI.toast('★ 주간 도전 전부 완료 ★', big ? `전설 장비: ${itemName(big)}` : '부품 +20 · 전자 부품 +10');
     }
     saveGame();
   },

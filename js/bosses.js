@@ -78,7 +78,7 @@ const Bosses = {
     log(`필드 보스 ${e.bossName} 처치!`, '#ffa53a');
     UI.toast('필드 보스 처치', e.bossName);
     dropAt('credits', { amount: e.level * 60 });
-    dropAt('item', { item: randomGear(e.level + 1, 1.5, Math.random() < 0.3 ? 3 : 2, ZONES[e.fieldBoss].gear) });
+    if (Math.random() < 0.7) dropAt('item', { item: randomGear(e.level + 1, 1.5, Math.random() < 0.3 ? 3 : 2, ZONES[e.fieldBoss].gear) }); else Workshop.gain(6, 3, '필드 보스'); // v2.1.14 확정 → 70% (못 받으면 부품)
     if (Math.random() < 0.25 * ECON.gear) dropAt('item', { item: randomGear(e.level + 1, 1, 1, ZONES[e.fieldBoss].gear) });
     dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 2 → 1
     rollUnique(e.art, e.level + 1, dropAt, e.echo ? (curDiff() || {}).uniq || 1 : 1); // v1.12 보스 고유 장비 · v1.98.13 하드 메아리 ×1.5

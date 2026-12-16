@@ -107,8 +107,8 @@ const Contracts = {
     if (!ok) return; if (!r.contract) return;
     p.credits += c.cr; gainExp(Math.round(PlayerStats.expNext(p.level) * c.exp));
     if (c.type === 'escort') Settlement.rescue(c.what); // v1.43 호위한 사람은 캠프에 남음
-    // v2.1.5 일반 계약은 장비 70% (못 받으면 부품을 더 줌) · 호위는 확정
-    const g = (c.type === 'escort' || Math.random() < 0.7) ? randomGear(Math.max(c.lvl, p.level - 2), 1.0, c.rare, ZONES[MAPS[c.map].zone].gear) : null;
+    // v2.1.14 장비 확률: 일반 40% · 호위 60% (못 받으면 부품을 더 줌)
+    const g = (Math.random() < (c.type === 'escort' ? 0.6 : 0.4)) ? randomGear(Math.max(c.lvl, p.level - 2), 1.0, c.rare, ZONES[MAPS[c.map].zone].gear) : null;
     const where = g ? (addItem(g) ? '가방' : (p.stash.push(g), '창고')) : '';
     Workshop.gain(randInt(2, 4) + (g ? 0 : 3), c.type === 'escort' ? 2 : 1, '계약');
     const gn = g ? `${itemName(g)} (${where})` : '부품 보너스';
@@ -173,12 +173,12 @@ const MapEvents = {
     else if (id === 'jongno') { const guards = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, g = makeEnemy('raider', s.x + Math.cos(a) * 90, s.y + Math.sin(a) * 90, lvl); if (World.circleBlocked(g.x, g.y, 14)) { g.x = s.x + rand(-30, 30); g.y = s.y + rand(-30, 30); } g.evGuard = true; G.enemies.push(g); guards.push(g); }
       e = { ...base, guards, hint: '[E] 검문소 보급함 열기 (2초)', dur: 2,
         onStart: e => { const n = e.guards.filter(g => g.hp > 0).length; if (n) { log(`경비가 ${n}명 남아 있다. 모두 쓰러뜨려야 열 수 있다.`, '#aaa'); SFX.play('empty'); return false; } return true; },
-        onFinish: e => { drop(e, 'item', { item: randomGear(lvl, 1.3, 2, bias) }); drop(e, 'credits', { amount: lvl * 70 }); drop(e, 'ammo', { amount: 90 }); done(e, '검문소 보급함', '희귀 이상 장비 · 크레딧 · 탄약'); },
+        onFinish: e => { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.3, 2, bias) }); drop(e, 'credits', { amount: lvl * 70 }); drop(e, 'ammo', { amount: 90 }); Workshop.gain(2, 1, '검문소'); done(e, '검문소 보급함', '크레딧 · 탄약 · 부품 (장비는 운)'); },
         track: e => { const n = e.guards.filter(g => g.hp > 0).length; return n ? `약탈자 검문소: 경비 ${n}명` : '검문소 보급함 열기'; } }; }
     else if (id === 'yongsan') { const k = RaidEvents.spot(900) || s, c = makeEnemy('drone', k.x, k.y, lvl); Monsters.makeElite(c, Monsters.rollAffix('drone')); c.keyCarrier = true; c.evGuard = true; c.bossName = '순찰 드론 (출입 카드)'; G.enemies.push(c);
       e = { ...base, carrier: c, hint: '[E] 무기고 열기 (3초)', dur: 3,
         onStart: e => { if (e.carrier.hp > 0) { log('출입 카드가 필요하다. 순찰 드론(미니맵 주황 점)을 격추하자.', '#aaa'); SFX.play('empty'); return false; } return true; },
-        onFinish: e => { const guns = ['smg', 'shotgun', 'rifle', 'lmg'].filter(k => WEAPONS[k].lvl <= lvl + 2); drop(e, 'item', { item: makeWeapon(pick(guns), lvl, Math.random() < 0.5 ? 2 : 3) }); for (const t of Object.keys(AMMO)) drop(e, 'ammo', { amount: 80, ammo: t }); done(e, '무기고', '총기 · 탄약 4종'); },
+        onFinish: e => { const guns = ['smg', 'shotgun', 'rifle', 'lmg'].filter(k => WEAPONS[k].lvl <= lvl + 2); if (Math.random() < 0.5) drop(e, 'item', { item: makeWeapon(pick(guns), lvl, Math.random() < 0.5 ? 2 : 3) }); for (const t of Object.keys(AMMO)) drop(e, 'ammo', { amount: 80, ammo: t }); done(e, '무기고', '탄약 4종 (총기는 운)'); },
         mini: (g, e, b) => { base.mini(g, e, b); if (b && e.carrier.hp > 0) { g.fillStyle = '#ff9a3a'; g.fillRect(e.carrier.x / TILE - 2, e.carrier.y / TILE - 2, 4, 4); } },
         track: e => e.carrier.hp > 0 ? '잠긴 무기고: 순찰 드론 격추' : '무기고 열기' }; }
     else if (id === 'yeouido' || id === 'gangnam') { const yeo = id === 'yeouido';
@@ -186,20 +186,20 @@ const MapEvents = {
         onStart: e => { if (!e.waves) { e.waves = 1; RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); e.wave2 = 4; log(yeo ? '정화 장치가 웅웅거린다. 실험체가 몰려온다!' : '서버 경보가 울린다. 블랙선 용병이 출동했다!', '#ff8a5a'); } return true; },
         tick: (e, dt) => { if (e.wave2 > 0 && (e.wave2 -= dt) <= 0) RaidEvents.squad(e.x, e.y, yeo ? 3 : 4, { r0: 320, r1: 440, chase: true }); },
         onFinish: e => { if (yeo) { gainExp(Math.round(PlayerStats.expNext(p.level) * 0.1)); Workshop.gain(2, 2, '정화 장치'); drop(e, 'credits', { amount: lvl * 50 }); done(e, '정화 장치 가동', '경험치 · 부품 · 크레딧'); }
-          else { Workshop.gain(1, 3, '서버'); drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'credits', { amount: lvl * 80 }); done(e, '서버 탈취', '전자 부품 · 희귀 이상 장비'); } } };
+          else { Workshop.gain(1, 3, '서버'); if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'credits', { amount: lvl * 80 }); done(e, '서버 탈취', '전자 부품 · 크레딧 (장비는 운)'); } } };
       if (!yeo) for (const k of [0, 1]) { const m = makeEnemy('merc', s.x + rand(-80, 80), s.y + rand(-80, 80), lvl); if (!World.circleBlocked(m.x, m.y, 14)) { m.evGuard = true; G.enemies.push(m); } } }
     else if (id === 'hangang') { // v2.0 가라앉은 구조선: 9초 뒤지기 · 시작하면 물귀신 두 무리 · 보상 희귀 이상 장비 + 구급 · 부품
       e = { ...base, hint: '[E] 구조선 뒤지기 (9초)', dur: 9,
         onStart: e => { if (!e.waves) { e.waves = 1; for (let k = 0; k < 3; k++) { const a = rand(0, TAU), m = makeEnemy('drowned', e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260, lvl); if (World.groundOk(m.x, m.y) && !World.circleBlocked(m.x, m.y, 14)) { m.state = 'chase'; m.heard = true; G.enemies.push(m); } } e.wave2 = 4.5; log('구조선이 삐걱거린다. 물소리에 물귀신이 몰려온다!', '#7ab8d8'); } return true; },
         tick: (e, dt) => { if (e.wave2 > 0 && (e.wave2 -= dt) <= 0) RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); },
-        onFinish: e => { drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'credits', { amount: lvl * 70 }); Workshop.gain(2, 2, '구조선'); done(e, '구조선 인양', '희귀 이상 장비 · 구급상자 · 부품'); } }; }
+        onFinish: e => { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'credits', { amount: lvl * 70 }); Workshop.gain(2, 2, '구조선'); done(e, '구조선 인양', '구급상자 · 부품 · 크레딧 (장비는 운)'); } }; }
     else if (id === 'jamsil') { const eggs = [];
       for (let i = 0; i < 3; i++) { let x = 0, y = 0, okp = false; for (let k = 0; k < 10 && !okp; k++) { const a = i / 3 * TAU + k * 0.6, rr = 70 + (k >> 1) * 22; x = s.x + Math.cos(a) * rr; y = s.y + Math.sin(a) * rr; okp = !World.circleBlocked(x, y, 20); } if (!okp) continue; /* v1.84.4 외부 점검: 막힌 자리면 각도·거리를 바꿔 다시 (알이 3개보다 적게 생기던 것) */
         const g = makeEnemy('brute', x, y, lvl); g.type = 'nest'; g.nest = true; g.egg = true; g.evGuard = true; g.weight = 0; g.r = 20; g.def = { ...ENEMIES.brute, name: '변이 알', speed: 0, aggro: 0, weight: 0, exp: ENEMIES.brute.exp }; g.hp = g.maxHp = Math.round(g.maxHp * 1.2); G.enemies.push(g); eggs.push(g); }
       if (!eggs.length) return; // v1.84.4 알이 하나도 못 놓이면 사건을 만들지 않음 (깨지도 않고 보상이 나오던 것)
       e = { ...base, eggs, state: 'idle', t: 60,
         tick: (e, dt) => { if (e.done) return; const alive = e.eggs.filter(g => g.hp > 0);
-          if (!alive.length) { drop(e, 'item', { item: randomGear(lvl, 1.3, 2, bias) }); drop(e, 'credits', { amount: lvl * 60 }); Workshop.gain(2, 1, '변이 알'); done(e, '변이 알 제거', '부화 전에 모두 깼다'); return; }
+          if (!alive.length) { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.3, 2, bias) }); drop(e, 'credits', { amount: lvl * 60 }); Workshop.gain(2, 1, '변이 알'); done(e, '변이 알 제거', '부화 전에 모두 깼다'); return; }
           if (e.state === 'idle' && dist(p, e) < 520) { e.state = 'count'; UI.toast('변이 알 무더기', `60초 안에 알 ${e.eggs.length}개를 깨라. 못 깨면 부화한다`); log('알이 꿈틀거린다… 60초 뒤 부화한다!', '#ff8a5a'); }
           if (e.state === 'count' && (e.t -= dt) <= 0) { e.done = true; e.failed = true; for (const g of alive) { for (let k = 0; k < 3; k++) { const n = makeEnemy(Math.random() < 0.5 ? 'stalker' : 'subject', g.x + rand(-20, 20), g.y + rand(-20, 20), lvl); n.state = 'chase'; n.heard = true; G.enemies.push(n); } g.hp = 0; burst(g.x, g.y, '#6a1a2a', 14, 140, 0.5); } UI.toast('부화', '알에서 변이체가 쏟아져 나왔다!'); } },
         track: e => e.state === 'count' ? `변이 알: ${Math.ceil(e.t)}초 · ${e.eggs.filter(g => g.hp > 0).length}개 남음` : '변이 알 무더기 (미니맵 주황 ◆)' }; }
