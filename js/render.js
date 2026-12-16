@@ -1966,8 +1966,18 @@ function render() {
     if (g.kind === 'molotov') { ctx.fillStyle = `rgba(255,${140 + Math.random() * 80},40,0.9)`; ctx.beginPath(); ctx.arc(gx + 2, gy - 4, 2.5, 0, TAU); ctx.fill(); }
   }
   for (const pt of G.particles) {
-    ctx.globalAlpha = 1 - pt.t / pt.life; ctx.fillStyle = pt.color;
-    ctx.fillRect(Iso.sx(pt.x, pt.y) - pt.size / 2, Iso.sy(pt.x, pt.y, pt.z ?? 16) - pt.size / 2, pt.size, pt.size);
+    const al = 1 - pt.t / pt.life, px = Iso.sx(pt.x, pt.y), py = Iso.sy(pt.x, pt.y, pt.z ?? 16);
+    if (pt.k === 'blob') { ctx.globalAlpha = Math.min(1, al * 1.6); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(px, py, pt.size / 2, 0, TAU); ctx.fill(); }
+    else if (pt.k === 'streak') { // v2.1.11 불꽃 줄: 속도 방향으로 늘어남 · 밝게 겹쳐 그림
+      const bx = pt.x - pt.vx * 0.04, by = pt.y - pt.vy * 0.04; ctx.globalAlpha = Math.min(1, al * 1.4); ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = pt.color; ctx.lineWidth = pt.size; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(Iso.sx(bx, by), Iso.sy(bx, by, (pt.z ?? 16) - (pt.vz || 0) * 0.04)); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    }
+    else if (pt.k === 'puff') { // 가장자리가 옅어지는 연기 · 핏안개
+      const rr = Math.max(2, pt.size / 2), c = pt.rgb || (pt.rgb = [parseInt(pt.color.slice(1, 3), 16), parseInt(pt.color.slice(3, 5), 16), parseInt(pt.color.slice(5, 7), 16)]), A = al * (pt.alpha ?? 0.5), g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${A})`); g.addColorStop(0.55, `rgba(${c[0]},${c[1]},${c[2]},${A * 0.55})`); g.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, rr, 0, TAU); ctx.fill();
+    }
+    else { ctx.globalAlpha = al; ctx.fillStyle = pt.color; ctx.fillRect(px - pt.size / 2, py - pt.size / 2, pt.size, pt.size); }
   }
   ctx.globalAlpha = 1;
 

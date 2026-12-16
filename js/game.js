@@ -88,6 +88,46 @@ function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) {
     G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: rand(life * 0.5, life), color, size });
   }
 }
+// v2.1.11 피격 · 사망 이펙트: 네모 점 대신 핏방울(포물선으로 튀어 바닥에 얼룩) · 불꽃 줄(기계) · 연기/핏안개(퍼지며 사라짐)
+// 입자 k: 'blob' 둥근 방울 · 'streak' 속도 방향으로 늘어난 불꽃 줄(밝게 겹침) · 'puff' 점점 커지며 옅어지는 연기/안개. gz = 중력 · blood = 바닥에 닿으면 얼룩
+function fxRoom(n) { return G.particles.length + n < partCap() + 60; }
+function dropSpray(x, y, a, n, spread, spd, colors, o = {}) {
+  if (!fxRoom(n)) n = Math.max(2, n >> 1);
+  for (let i = 0; i < n; i++) {
+    const aa = a + rand(-spread, spread), s = rand(spd * 0.4, spd);
+    G.particles.push({ x, y, vx: Math.cos(aa) * s, vy: Math.sin(aa) * s, z: rand(10, 24), vz: rand(30, 120), gz: 430, drag: 0.965, t: 0, life: rand(0.5, 0.9), color: pick(colors), size: rand(o.min || 2.4, o.max || 4), k: 'blob', blood: o.blood !== false });
+  }
+}
+function sparkSpray(x, y, a, n, spread, spd) {
+  if (!fxRoom(n)) n = Math.max(2, n >> 1);
+  for (let i = 0; i < n; i++) {
+    const aa = a + rand(-spread, spread), s = rand(spd * 0.35, spd);
+    G.particles.push({ x, y, vx: Math.cos(aa) * s, vy: Math.sin(aa) * s, z: rand(12, 24), vz: rand(20, 90), gz: 320, drag: 0.94, t: 0, life: rand(0.18, 0.38), color: pick(['#fff3b0', '#ffd25a', '#ff9a3a']), size: rand(1.4, 2.4), k: 'streak' });
+  }
+}
+function puffAt(x, y, color, size, grow, life, alpha, rise = 14) {
+  if (!fxRoom(1)) return;
+  G.particles.push({ x: x + rand(-4, 4), y: y + rand(-4, 4), vx: rand(-12, 12), vy: rand(-12, 12), z: rand(12, 22), vz: rand(rise * 0.5, rise), drag: 0.96, t: 0, life: life * rand(0.8, 1.1), color, size, grow, alpha, k: 'puff' });
+}
+function hitFx(e, angle, crit, big) { // 맞았을 때 (angle = 총알 · 칼이 가는 방향)
+  const mech = FACTION[e.type] === 'machine', a = angle === undefined ? rand(0, TAU) : angle;
+  if (mech) { sparkSpray(e.x, e.y, a + Math.PI, crit ? 9 : big ? 7 : 4, 0.9, 300); if (crit) sparkSpray(e.x, e.y, a, 5, 0.5, 340); return; }
+  dropSpray(e.x, e.y, a, crit ? 10 : big ? 7 : 4, 0.55, 230, ['#8a1010', '#a31414', '#6a0c0c']); // 뚫고 나가는 쪽으로 튐
+  if (big || crit) { dropSpray(e.x, e.y, a + Math.PI, crit ? 4 : 2, 0.7, 120, ['#8a1010', '#6a0c0c']); puffAt(e.x, e.y, '#7a0d0d', 6, 34, 0.45, 0.4, 8); }
+  if (crit) sparkSpray(e.x, e.y, a, 4, 0.9, 240);
+}
+function deathFx(e, h) { // 쓰러질 때: 핏안개 + 방향 있는 큰 튐 / 기계는 불꽃 + 연기
+  const mech = FACTION[e.type] === 'machine', a = h && h.a !== undefined ? h.a : rand(0, TAU), bossK = e.def.boss ? 2 : 1;
+  if (mech) {
+    sparkSpray(e.x, e.y, a, 12 * bossK, TAU / 2, 330);
+    for (let i = 0; i < 2 * bossK; i++) puffAt(e.x, e.y, '#3c4048', 10, 46, 1.1, 0.55, 26);
+    puffAt(e.x, e.y, '#ffd25a', 8, 70, 0.25, 0.7, 4);
+    return;
+  }
+  for (let i = 0; i < 2 * bossK; i++) puffAt(e.x, e.y, '#6a0c0c', 12, 44, 0.65, 0.5, 14);
+  dropSpray(e.x, e.y, a, 12 * bossK, 0.95, 270, ['#8a1010', '#a31414', '#5a0a0a']);
+  dropSpray(e.x, e.y, a, 4 * bossK, 1.3, 150, ['#4a0808', '#5a0a0a'], { min: 3.4, max: 5 }); // 덩어리
+}
 function curWeapon() { const p = G.player; return p.equip[p.active]; }
 // v1.49.9 조준 (PC 오른쪽 클릭 누르는 동안): 퍼짐 ↓ · 이동 60% · 시야를 커서 쪽으로 더. 0~1 (부드럽게 들어감)
 function adsOn() { const p = G.player, w = p && curWeapon(); return (!IS_TOUCH || Pad.on) && !!input.aim && !!w && !WEAPONS[w.key].melee && !p.dead && !UI.anyOpen(); }
@@ -721,6 +761,7 @@ function damagePlayer(dmg, srcX, srcY, by) { // v1.70 by = 때린 적(또는 이
     if (d <= 0) { p.lastHurt = G.time; floatText(p.x, p.y - 20, '막음', '#7ab8ff', 12); return; }
   }
   p.hp -= d; p.hurtT = 0.15; p.lastHurt = G.time;
+  { const ha = srcX !== undefined ? Math.atan2(p.y - srcY, p.x - srcX) : rand(0, TAU); dropSpray(p.x, p.y, ha, d >= PlayerStats.maxHp(p) * 0.15 ? 6 : 3, 0.6, 170, ['#8a1010', '#a31414']); } // v2.1.11 맞은 반대쪽으로 핏방울
   hurtLog(d, by);
   { // v1.17 맞은 방향 기록 (출처가 없으면 가장 가까운 쫓아오는 적)
     let sx = srcX, sy = srcY;
@@ -752,7 +793,7 @@ function damagePlayer(dmg, srcX, srcY, by) { // v1.70 by = 때린 적(또는 이
 function playerDie() {
   const p = G.player;
   p.hp = 0; p.dead = true; clearInput(); p.rollT = 0; p.kbx = p.kby = 0; p.deaths++; Haptic.die(); // v1.90
-  burst(p.x, p.y, '#a00', 30, 160, 0.8, 4);
+  burst(p.x, p.y, '#a00', 12, 160, 0.8, 4); dropSpray(p.x, p.y, rand(0, TAU), 14, TAU / 2, 200, ['#8a1010', '#a31414', '#5a0a0a']); puffAt(p.x, p.y, '#6a0c0c', 12, 44, 0.7, 0.5, 14); // v2.1.11
   const rr = p.raid, msg = Raid.onDeath() || '캠프로 돌아갑니다.'; // v1.3: 이번 출격에서 주운 것만 잃음 · v1.4 시체 가방
   if (rr) { Raid.summary(false, rr, Raid.lastDeath.items); Journal.onMythSecured(Raid.lastDeath.kept || []); } // v1.69 장착해서 지킨 신화도 도감 등록
   log(`사망했습니다. ${msg}`, '#f55');
@@ -819,8 +860,8 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
   const big = dmg >= e.maxHp * 0.25 || crit;
   SFX.play(crit ? 'crit' : FACTION[e.type] === 'machine' ? 'metal' : 'hit', 0.8);
   if (Settings.dmgNum) floatText(e.x, e.y - e.r - 6, crit ? dmg + '!' : '' + dmg, crit ? '#ffe14a' : e.def.boss ? '#ffb0ff' : '#fff', crit ? 19 : big ? 15 : 13); // v1.49.7 「치명타 123」 → 「123!」
-  burst(e.x, e.y, FACTION[e.type] === 'machine' ? '#ffc' : '#8a1010', crit ? 9 : 4, crit ? 150 : 110, 0.35);
-  if (crit) burst(e.x, e.y, '#fff3a0', 5, 180, 0.15, 2);
+  hitFx(e, angle, crit, big); // v2.1.11
+  if (crit) burst(e.x, e.y, '#fff3a0', 4, 180, 0.15, 2);
   if (e.def.boss && (crit || (hit.stagger || 0) >= 0.5)) { G.shake = Math.max(G.shake, 5); hitstop(0.035); }
   if (w && !hit.noProc) {
     if (w.legend === 'leech') p.hp = Math.min(PlayerStats.maxHp(p), p.hp + dmg * 0.04);
@@ -906,7 +947,8 @@ function killEnemy(e) {
   else G.decals.push({ x: e.x, y: e.y, r: e.r * rand(0.9, 1.2), a: rand(0, TAU), scorch: true }); // v1.84.7 기계는 피 대신 그을음
   if (G.decals.length > 150) G.decals.shift();
   if (e.def.gasDeath) { G.pools.push({ x: e.x, y: e.y, r: 58, t: 0, life: 4.5, dps: e.dmg * 0.25, gas: true, by: '변이 연구원의 독가스' }); G.effects.push({ type: 'smoke', x: e.x, y: e.y, t: 0, life: 1, r: 40 }); SFX.playAt('boom', e.x, e.y, 0.3, 900); } // v1.83 가스통 폭발
-  burst(e.x, e.y, FACTION[e.type] === 'machine' ? '#aab' : '#7a0d0d', e.def.boss ? 60 : 18, e.def.boss ? 260 : 170, 0.6, 4);
+  burst(e.x, e.y, FACTION[e.type] === 'machine' ? '#aab' : '#7a0d0d', e.def.boss ? 40 : 6, e.def.boss ? 260 : 150, 0.5, 4);
+  deathFx(e, e.lastHit); // v2.1.11 핏안개 · 방향 있는 튐 / 기계는 불꽃 · 연기
   G.effects.push({ type: 'ring', x: e.x, y: e.y, t: 0, life: 0.3, color: FACTION[e.type] === 'machine' ? '#cde' : '#fff', r: e.r * 2.5 });
   if (e.type === 'brute') hitstop(0.06);
   if (e.def.boss) hitstop(0.3);
@@ -1511,7 +1553,13 @@ function update(dt) {
   Monsters.updateHazards(dt);
   updateDrops(dt);
 
-  for (const pt of G.particles) { pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.9; pt.vy *= 0.9; if (pt.vz) pt.z += pt.vz * dt; }
+  for (const pt of G.particles) {
+    pt.t += dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; const dg = pt.drag ?? 0.9; pt.vx *= dg; pt.vy *= dg;
+    if (pt.gz) pt.vz = (pt.vz || 0) - pt.gz * dt;
+    if (pt.vz) pt.z = (pt.z ?? 16) + pt.vz * dt;
+    if (pt.grow) pt.size += pt.grow * dt;
+    if (pt.gz && pt.z <= 0) { pt.t = pt.life; if (pt.blood && Math.random() < 0.45 && G.decals.length < 150) G.decals.push({ x: pt.x, y: pt.y, r: rand(1.4, 3), a: rand(0, TAU), drop: true }); } // v2.1.11 핏방울이 바닥에 닿으면 작은 얼룩
+  }
   for (const c of G.corpses) { // v1.32 시체 움직임 (밀려나기 · 날아가기 · 떨어지기)
     if (c.vx || c.vy) { const ox = c.x, oy = c.y; c.x += c.vx * dt; c.y += c.vy * dt; if (World.solidAt(c.x, c.y)) { c.x = ox; c.y = oy; c.vx = c.vy = 0; } const fr = c.z > 0 ? 0.99 : 0.82; c.vx *= fr; c.vy *= fr; if (Math.abs(c.vx) + Math.abs(c.vy) < 4) c.vx = c.vy = 0; }
     if (c.z > 0 || c.vz) { c.vz -= 600 * dt; c.z = Math.max(0, c.z + c.vz * dt); if (c.z === 0) { if (c.kind === 'fall' && !c.landed) { c.landed = true; burst(c.x, c.y, '#ffc', 10, 160, 0.3, 2); G.effects.push({ type: 'boom', x: c.x, y: c.y, t: 0, life: 0.25, r: 22 }); } c.vz = 0; } }
