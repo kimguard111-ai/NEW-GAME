@@ -205,6 +205,7 @@ const Raid = {
     Journal.onMythSecured(items); // v1.63 신화 확보 (캠프로 돌아온 뒤 — 출격 중이면 알림이 밀림)
     log(`탈출 성공! 이번 출격: 장비 ${items.length}개, 크레딧 ${fmt(r.credits)} 확보.`, '#7fe08a');
     SFX.play('quest'); Music.sting('sting_extract'); // v1.76 탈출 음악
+    UI.flashFx('rgba(150,255,190,.85)', 900); // v2.1.15 탈출 성공 번쩍임
     Bounty.on('extract');
     saveGame();
   },

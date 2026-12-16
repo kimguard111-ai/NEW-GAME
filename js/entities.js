@@ -366,6 +366,18 @@ function armorEhp(p, it) {
 }
 
 // 현재 장착 장비보다 좋은지 (인벤토리 ▲ 표시)
+// v2.1.15 주운 장비 알림에 「▲ +12%」: 지금 장비보다 몇 % 좋은지 (무기 DPS · 방어구 유효 체력). 비교 대상이 없으면 0
+function upgradePct(p, it) {
+  try {
+    if (it.kind === 'weapon') {
+      const equipped = ['w1', 'w2'].map(s => p.equip[s]).filter(Boolean), sameKey = equipped.filter(w => w.key === it.key), melee = WEAPONS[it.key].melee;
+      const same = sameKey.length ? sameKey : equipped.filter(w => WEAPONS[w.key].melee === melee), best = same.length ? Math.max(...same.map(w => weaponDps(p, w))) : 0;
+      return best > 0 ? Math.round((weaponDps(p, it) / best - 1) * 100) : 0;
+    }
+    if (it.kind === 'armor' || it.kind === 'helmet') { const cur = armorEhp(p); return cur > 0 ? Math.round((armorEhp(p, it) / cur - 1) * 100) : 0; }
+  } catch (e) { /* 비교 불가 */ }
+  return 0;
+}
 function isUpgrade(p, it) {
   if (it.kind === 'weapon') {
     // 같은 무기를 장착 중이면 그것과만 비교 (역할이 다른 무기끼리 DPS만으로 ▲ 표시하지 않도록)

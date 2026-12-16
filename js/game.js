@@ -524,7 +524,7 @@ function playerAttack() {
     G.bullets.push({
       x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, from: 'p', life, maxLife: life, falloff: b.falloff,
       dmg: dmg * (crit ? critMul : 1), crit, pierce, hit: [], w, frag: frag && i === 0, sid, headOf: p.aimHead ? p.aimTarget : null, // v1.66 머리를 겨눈 탄
-      color: crit ? '#ffef7a' : w.legend === 'boom' ? '#ff8a3a' : Looks.bulletColor(p, '#ffd27a'), /* v2.0.30 외형: 총알 궤적 색 */
+      color: crit ? '#ffef7a' : w.legend === 'boom' ? '#ff8a3a' : (() => { const dc = Looks.bulletColor(p, '#ffd27a'); return dc === '#ffd27a' && w.rarity >= 3 ? ['#c77dff', '#ffb347', '#ff5a3a'][Math.min(2, w.rarity - 3)] : dc; })(), /* v2.0.30 외형: 총알 궤적 색 · v2.1.15 영웅 이상 무기는 등급 색 궤적 (외형을 안 골랐을 때) */
     });
   }
   p.recoilT = 0.07;
@@ -693,6 +693,12 @@ function nearestNpc() {
   return best;
 }
 
+// v2.1.15 레벨 업: 금빛 빛줄기가 몸에서 솟구침 + 바닥 고리 두 겹
+function levelUpFx(p) {
+  for (let i = 0; i < 26; i++) { const a = rand(0, TAU), r = rand(4, 16); G.particles.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, vx: 0, vy: 0, z: rand(0, 20), vz: rand(160, 340), drag: 0.97, t: 0, life: rand(0.5, 0.95), color: pick(['#ffd76a', '#fff3b0', '#ffb347']), size: rand(1.6, 3), k: 'streak' }); }
+  G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 1.1, color: '#fff3b0', r: 130 });
+  G.shake = Math.max(G.shake, 4);
+}
 function gainExp(n) {
   const p = G.player;
   if (p.level >= MAX_LEVEL) { p.exp = 0; return; }
@@ -711,6 +717,7 @@ function gainExp(n) {
     if (pt) { UI.toast(`Lv${pt.lvl} 특성 선택`, `능력치 창(C)에서 ${pt.perks.map(k => k.name).join(' · ')} 중 하나`); log(`특성을 고를 수 있다: ${pt.perks.map(k => k.name).join(' · ')} (능력치 창 C)`, '#ffd76a'); }
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.8, color: '#ffd76a', r: 80 });
     floatText(p.x, p.y - 40, 'LEVEL UP!', '#ffd76a', 22);
+    levelUpFx(p); UI.levelBanner(p.level); // v2.1.15 빛기둥 · 띠
     UI.buildHotbar(); UI.refreshStats();
     saveGame();
   }

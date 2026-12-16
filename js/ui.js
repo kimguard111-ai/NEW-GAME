@@ -724,6 +724,24 @@ const UI = {
     if ($('enh-protect')) $('enh-protect').onchange = e => { UI.enhProtect = e.target.checked; UI.renderEnhance(); };
     $('btn-enhance').onclick = () => UI.doEnhance(it);
   },
+  // v2.1.15 강화 연출: 패널 위에 번쩍임 · 큰 숫자 · 불꽃 (+7 이상은 더 크게 · 최대 +10은 폭발) / 실패는 붉은 번쩍임 · 흔들림 / 단계 하락은 균열 글자
+  enhFx(kind, plus) {
+    const pn = $('panel-enhance'); if (!pn) return;
+    pn.querySelectorAll('.enh-fx').forEach(e => e.remove());
+    const hi = plus >= 7, max = plus >= ENHANCE.max, el = document.createElement('div'); el.className = 'enh-fx ' + kind + (hi ? ' hi' : '') + (max ? ' max' : '');
+    let h = '<i class="g"></i><i class="r"></i>';
+    if (kind === 'ok') { h += `<b class="n">+${plus}</b>`; const n = max ? 36 : hi ? 24 : 12; for (let i = 0; i < n; i++) h += `<s style="--a:${(i / n * 360 + Math.random() * 20).toFixed(0)}deg;--d:${(60 + Math.random() * (hi ? 150 : 90)).toFixed(0)}px;--t:${(0.5 + Math.random() * 0.5).toFixed(2)}s"></s>`; }
+    else h += `<b class="n">${kind === 'down' ? '단계 하락' : '실패'}</b>`;
+    el.innerHTML = h; pn.appendChild(el);
+    if (kind !== 'ok') { pn.classList.remove('enh-shake'); void pn.offsetWidth; pn.classList.add('enh-shake'); setTimeout(() => pn.classList.remove('enh-shake'), 450); }
+    setTimeout(() => el.remove(), 1500);
+    SFX.play(kind === 'ok' ? (max ? 'legend' : hi ? 'levelup' : 'item') : kind === 'down' ? 'boom' : 'metal', kind === 'down' ? 0.5 : 1);
+  },
+  // v2.1.15 화면 전체 번쩍임 (탈출 · 큰 보상): color = 가운데 색
+  flashFx(color, ms = 800) { const d = document.createElement('div'); d.className = 'fx-flash'; d.style.setProperty('--fc', color); d.style.animationDuration = ms + 'ms'; document.body.appendChild(d); setTimeout(() => d.remove(), ms + 60); },
+  levelBanner(lv) { // v2.1.15 레벨 업 띠: 가운데 위쪽에 금빛 줄 + 큰 글자
+    const d = document.createElement('div'); d.className = 'lv-banner'; d.innerHTML = `<i></i><b>LEVEL UP</b><span>Lv ${lv}</span>`; document.body.appendChild(d); setTimeout(() => d.remove(), 2100);
+  },
   doEnhance(it) {
     const p = G.player, cost = enhanceCost(it);
     if (p.credits < cost || it.plus >= ENHANCE.max) return;
@@ -735,6 +753,7 @@ const UI = {
       log(`강화 성공! ${itemName(it)}`, '#ffd76a');
       floatText(p.x, p.y - 40, `+${it.plus} 강화 성공!`, '#ffd76a', 20);
       G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.8, color: '#ffd76a', r: 70 + it.plus * 6 });
+      UI.enhFx('ok', it.plus);
     } else {
       it.fails = (it.fails || 0) + 1;
       const down = it.plus >= ENHANCE.dropFrom && !prot;
@@ -742,6 +761,7 @@ const UI = {
       log(`강화 실패... ${down ? `단계 하락 → ${itemName(it)}` : prot ? '보호 부품으로 단계 유지' : '단계 유지'} (다음 확률 +${Math.round(ENHANCE.failBonus * 100)}%)`, '#f88');
       floatText(p.x, p.y - 40, down ? '실패! 단계 하락' : '실패', '#ff6060', 18);
       G.shake = Math.max(G.shake, 5);
+      UI.enhFx(down ? 'down' : 'fail', it.plus);
     }
     UI.renderEnhance(); UI.refreshInventory(); UI.refreshStats();
     saveGame();
