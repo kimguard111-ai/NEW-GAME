@@ -149,7 +149,7 @@
 | 78 | 78. 남은 UI 아이콘 6종 · `icons_ui4.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 79 | 79. Steam 업적 아이콘 18종 · 3장 · `ach_1~3.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 80 | 80. 방탄 조끼(Lv1~9) 몸 — 그림 없이 색 보정으로 해결 (v2.1.6) | ✅ 반영됨 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 81 | 81. 단계 헬멧 보강 · Lv20 군용 전투 헬멧 + 블랙선 바이저 다시 · `helmets3.png` | 🆕 새로 만들 것 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 81 | 81. 단계 헬멧 보강 · Lv20 군용 전투 헬멧 + 블랙선 바이저 · `helmets3.png` — ✅ v2.1.9 반영 | ✅ 반영됨 | [`01_characters.md`](prompts/01_characters.md) |
 
 ## 결과가 이상할 때
 
