@@ -869,9 +869,14 @@ function drawSoftShadow(sx, sy, r, a = 0.5) {
   const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
 }
-function drawShadow(sx, sy, r) {
+function drawShadow(sx, sy, r, contact) {
+  if (contact) sy -= 2; // v2.1.17 캐릭터 그림의 발바닥이 그림자 가운데보다 3~4px 위에 있어 「떠 보이던」 것: 그림자를 발 쪽으로 올림
   ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.beginPath(); ctx.ellipse(sx, sy, r * ISO_K * 1.05, r * ISO_K * 0.55, 0, 0, TAU); ctx.fill();
+  if (contact) { // 발 바로 아래 더 진한 작은 타원 + 넓고 옅은 바깥 그림자로 접지감
+    ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1, r * ISO_K * 0.62, r * ISO_K * 0.3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1.5, r * ISO_K * 1.35, r * ISO_K * 0.72, 0, 0, TAU); ctx.fill();
+  }
 }
 
 // 서 있는 인물. o: {s 크기, body, skin, helmet, aim, gun(길이), blade(색), swing, flash, walk, claws}
@@ -960,7 +965,7 @@ function glowOn(g) { if (!g) return; ctx.shadowColor = g.c; ctx.shadowBlur = g.b
 function glowOff() { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
 function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름표·장전바 없이)
   const sx = Iso.sx(p.x, p.y), sy = Iso.sy(p.x, p.y);
-  drawShadow(sx, sy, p.r);
+  drawShadow(sx, sy, p.r, true);
   const w = curWeapon(), b = w ? WEAPONS[w.key] : null;
   const moving = !!moveInput(); // v1.37 바꾼 키도
   // 장비 외형: 방어구 → 옷 색, 헬멧 → 머리 장비 (그림이 없을 때의 코드 그래픽)
@@ -1457,22 +1462,22 @@ function drawEnemyBody(e) {
     topY = sy - hz - (ART.height[ak] || 44) * (ART.charScale || 1) - 6;
   } else switch (e.type) {
     case 'zombie':
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy + 1, { s: 1, body: '#4f5e3a', skin: '#7f9a5c', legs: '#3b3328', aim: f, claws: true, flash, walk: walk * 0.6, eyes: '#e33' });
       break;
     case 'raider':
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy, { s: 1, body: '#7a3a2a', skin: '#c49a78', helmet: '#a82020', legs: '#2c2620', aim: f, gun: 20, flash, walk });
       break;
     case 'brute':
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       if (e.elite === 'babel') drawHuman(sx, sy, { s: 1.7, body: '#2a1a3a', skin: '#7a4a9a', legs: '#1a0e24', aim: f, claws: true, flash, walk: walk * 0.5, eyes: '#ff50ff' }); // v1.6 바벨
       else if (e.labBoss) drawHuman(sx, sy, { s: 1.7, body: '#7a2a2a', skin: '#d8c0b0', legs: '#3a1a1a', aim: f, claws: true, flash, walk: walk * 0.5, eyes: '#40ff70' }); // 키메라: 벗겨진 피부 · 초록 눈
       else drawHuman(sx, sy, { s: 1.7, body: '#6a4578', skin: '#9a72a8', legs: '#3a2840', aim: f, claws: true, flash, walk: walk * 0.5, eyes: '#ff0' });
       topY = sy - 70;
       break;
     case 'dog': {
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       const d = Iso.dir(f), ang = Math.atan2(d.y, d.x), leg = walk ? Math.sin(walk * 18) * 3 : 0;
       ctx.save(); ctx.translate(sx, sy - 11); ctx.rotate(ang * 0.35);
       ctx.fillStyle = flash ? '#fff' : '#5a3a26';
@@ -1487,7 +1492,7 @@ function drawEnemyBody(e) {
     }
     case 'drone': {
       const hz = 34 + Math.sin(G.time * 5 + e.x) * 4;
-      drawShadow(sx, sy, e.r * 0.8);
+      drawShadow(sx, sy, e.r * 0.8, true);
       const y = sy - hz * ISO_K;
       ctx.fillStyle = flash ? '#fff' : '#6d7f92'; ctx.fillRect(sx - 9, y - 5, 18, 10);
       ctx.fillStyle = flash ? '#fff' : e.def.color; ctx.fillRect(sx - 9, y - 9, 18, 5);
@@ -1498,12 +1503,12 @@ function drawEnemyBody(e) {
       break;
     }
     case 'merc': // v1.6 블랙선 용병: 검은 전술복 · 노란 견장 · 소총
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy, { s: 1.05, body: '#24272e', skin: '#b08a6a', helmet: '#1a1c20', legs: '#1c1e22', aim: f, gun: 24, flash, walk });
       ctx.fillStyle = '#d4a640'; ctx.fillRect(sx - 9, sy - 34, 4, 3);
       break;
     case 'shield': { // v1.6 방패 돌격병: 몸 앞에 큰 방패 (방패가 향한 쪽 = 정면)
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       const d = Iso.dir(f), front = d.y > -0.2; // 방패가 화면 앞쪽이면 몸 위에 그림
       const shieldDraw = () => {
         const cx = sx + d.x * 14, cy = sy - 20 + d.y * 7, w = 13, perpX = -d.y, perpY = d.x * 0.5;
@@ -1517,15 +1522,15 @@ function drawEnemyBody(e) {
       break;
     }
     case 'stalker': // v1.6 은신 변이체: 가늘고 긴 팔다리, 보라빛 피부
-      drawShadow(sx, sy, e.r * 0.8);
+      drawShadow(sx, sy, e.r * 0.8, true);
       drawHuman(sx, sy + 2, { s: 1.08, body: '#3a2a4a', skin: '#6a5a7a', legs: '#2a1e34', aim: f, claws: true, flash, walk: walk * 1.1, eyes: '#e050ff' });
       break;
     case 'subject': // v1.5 탈주 실험체: 창백한 피부, 구속복 조각, 긴 발톱
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy + 2, { s: 1.02, body: '#d8d4c8', skin: '#c8b8b0', legs: '#4a4644', aim: f, claws: true, flash, walk: walk * 0.9, eyes: '#ff3030' });
       break;
     case 'spitter': { // 산성 실험체: 부푼 초록 몸, 목에 빛나는 주머니
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy, { s: 1.15, body: '#5a7a34', skin: '#8fd14a', legs: '#33421e', aim: f, flash, walk: walk * 0.5, eyes: '#eaff5a' });
       const gl = 0.6 + Math.sin(G.time * 5 + e.x) * 0.3;
       ctx.fillStyle = `rgba(160,255,80,${gl})`; ctx.beginPath(); ctx.arc(sx, sy - 34, 5, 0, TAU); ctx.fill();
@@ -1534,7 +1539,7 @@ function drawEnemyBody(e) {
       break;
     }
     case 'sentry': { // 보안 포탑: 바닥 고정 받침 + 회전 포신 + 붉은 눈
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       const d = Iso.dir(f), x0 = e.x - 11, y0 = e.y - 11, x1 = e.x + 11, y1 = e.y + 11;
       drawBox(x0, y0, x1, y1, 14, flash ? '#fff' : '#6a727c', '#3a4048', '#4e555e', 0, 0, 0);
       ctx.fillStyle = flash ? '#fff' : '#9aa4b0'; ctx.beginPath(); ctx.ellipse(sx, sy - 20, 10, 7, 0, 0, TAU); ctx.fill();
@@ -1550,7 +1555,7 @@ function drawEnemyBody(e) {
       const pulse = 1 + Math.sin(G.time * 4) * 0.06;
       ctx.fillStyle = 'rgba(80,255,90,0.16)';
       ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7 * pulse, e.r * 0.85 * pulse, 0, 0, TAU); ctx.fill();
-      drawShadow(sx, sy, e.r);
+      drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy, { s: 2.8 * pulse, body: '#2f6a3a', skin: '#5fbf5a', legs: '#1f3a24', aim: f, claws: true, flash, walk: walk * 0.4, eyes: '#eaff5a' });
       topY = sy - 115;
       break;
