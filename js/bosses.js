@@ -49,7 +49,7 @@ const Bosses = {
       const sa = Math.atan2((x + y) - (p.x + p.y), (x - y) - (p.x - p.y)); // 화면 기준 방향
       const dir = dirs[Math.round(((sa % TAU) + TAU) % TAU / (TAU / 8)) % 8];
       log(`${ICON('warn')} 필드 보스 ${def.name} 출현! (${dir}쪽 약 ${Math.round(r / TILE * 2)}m · 미니맵 붉은 표시)`, '#ff7a5a');
-      UI.toast('필드 보스 출현', `${ZONES[z].name}의 ${def.name}`);
+      UI.bossIntro(def.name, `${ZONES[z].name} 필드 보스 · ${dir}쪽 약 ${Math.round(r / TILE * 2)}m`, '#ff6a4a'); // v2.1.12
       return;
     }
     G.fbT = 5; // 자리를 못 찾으면 잠시 후 재시도
@@ -67,6 +67,7 @@ const Bosses = {
       e.hp = e.maxHp = Math.round(e.maxHp * def.hpMul * 0.55); e.dmg *= def.dmgMul; // 던전 체력 배율이 이미 붙어서 원래보다 낮게
       e.r = Math.round(e.r * def.scale); e.fireMul = def.fireMul || 1; e.weight = e.def.weight * 6; e.skillT = 2;
       G.enemies.push(e); G.echoBoss = e; // 체력바 · 미니맵 · 보스전
+      UI.bossIntro(`${def.name} (메아리)`, '이 층 어딘가에 있다 · 처치하면 고유 장비 기회', '#b57aff'); // v2.1.12
       log(`${ICON('warn')} 이 층 어딘가에 ${def.name}의 메아리가 있다 · 처치하면 「${def.name}」 고유 장비가 나올 수 있다`, '#ff7a5a');
       return;
     }
@@ -104,7 +105,7 @@ const Bosses = {
       b.weight = b.def.weight * 8; b.skillT = 2.5; b.state = 'chase';
       G.enemies.push(b); G.labBoss = b;
       G.shake = 14; SFX.play('roar', 1);
-      UI.toast(T ? '옥상의 뿌리' : '격리실 봉인 해제', T ? `${BD.name}: 은신 변이체 호출, 내려찍기, 산성 비, 돌진` : `${BD.name}: 산성 장판, 돌진, 실험체 호출, 내려찍기`);
+      UI.bossIntro(BD.name, T ? '옥상의 뿌리 · 은신 변이체 호출, 내려찍기, 산성 비, 돌진' : '격리실 봉인 해제 · 산성 장판, 돌진, 실험체 호출, 내려찍기', T ? '#ffb347' : '#ff4a4a'); // v2.1.12
       log(T ? `${ICON('warn')} 옥상을 뒤덮은 뿌리가 일어선다! ${BD.name}!` : `${ICON('warn')} 격리 탱크가 깨졌다! ${BD.name}이(가) 깨어났다!`, '#ff5050');
       return;
     }

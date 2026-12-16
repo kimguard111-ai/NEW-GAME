@@ -227,6 +227,7 @@ const UI = {
       $('boss-bar').classList.remove('hidden');
       $('boss-name').textContent = `Lv${boss.level} ${boss.bossName || (boss.elite ? ELITES[boss.elite].name : boss.def.name)}${boss.def.boss ? ` · ${Bosses.titanPhase(boss)}페이즈${boss.invulnT > 0 ? ' (무적)' : ''}` : ''}  ${fmt(boss.hp)} / ${fmt(boss.maxHp)}`;
       $('boss-fill').style.width = (100 * boss.hp / boss.maxHp) + '%';
+      $('boss-bar').classList.toggle('low', boss.hp / boss.maxHp < 0.3);
     } else $('boss-bar').classList.add('hidden');
 
     const npc = !p.dead && nearestNpc();
@@ -274,6 +275,14 @@ const UI = {
     $('toast-title').textContent = title; $('toast-sub').textContent = sub || '';
     const el = $('toast'); el.classList.toggle('mini', raid); el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     clearTimeout(UI.toastT); UI.toastT = setTimeout(() => el.classList.add('hidden'), raid ? 2600 : 3500); UI.toastEnd = performance.now() + (raid ? 2700 : 3600);
+  },
+  // v2.1.12 보스 등장 연출 (게임은 그대로 진행). color = 띠·번쩍임 색. 이미 나오는 중이면 새것으로 교체
+  bossIntro(name, sub, color) {
+    const el = $('boss-intro'); if (!el) return this.toast('보스 출현', name);
+    el.style.setProperty('--bi', color || '#ff6a4a'); $('bi-name').textContent = name; $('bi-sub').textContent = sub ? cbText(sub) : '';
+    el.classList.remove('hidden'); const kids = el.querySelectorAll('*'); for (const k of kids) { k.style.animation = 'none'; } void el.offsetWidth; for (const k of kids) k.style.animation = '';
+    clearTimeout(UI.biT); UI.biT = setTimeout(() => el.classList.add('hidden'), 2900);
+    G.shake = Math.max(G.shake, 9); SFX.play('roar', 0.9);
   },
   flushToast() { if (!G.combat && UI.toastQ && UI.toastQ.length && performance.now() > (UI.toastEnd || 0)) UI.toast(...UI.toastQ.shift()); },
 

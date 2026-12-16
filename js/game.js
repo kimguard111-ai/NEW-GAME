@@ -1188,6 +1188,7 @@ function updateBossSpawn(dt) {
     G.boss = makeEnemy('boss', bx, by, 20);
     G.enemies.push(G.boss);
     log('대지가 흔들린다... 방사능 군주 타이탄이 모습을 드러냈다!', '#c7f');
+    UI.bossIntro('방사능 군주 타이탄', '대지가 흔들린다', '#b86bff'); // v2.1.12
     UI.sms('[서울특별시] 영등포구 초대형 변이체 출현. 지진동 감지. 즉시 실내 대피 바랍니다.'); // v1.56
   }
   if (G.boss && G.boss.hp <= 0) G.boss = null;

@@ -902,3 +902,24 @@ body, #quest-tracker, .panel, .overlay, #toast, #tip, #sms, .modal, .muted, .mc-
 @keyframes rarGlow { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(var(--rg), .4), inset 0 -14px 14px -9px rgba(var(--rg), .5), 0 0 5px rgba(var(--rg), .3); }
   50% { box-shadow: inset 0 0 0 1px rgba(var(--rg), .7), inset 0 -16px 16px -9px rgba(var(--rg), .7), 0 0 12px rgba(var(--rg), .65); } }
 @media (prefers-reduced-motion: reduce) { .inv-cell.bc4, .inv-cell.bc5, .equip-slot.bc4, .equip-slot.bc5, .doll .equip-slot.bc4, .doll .equip-slot.bc5 { animation: none; } }
+
+/* v2.1.12 보스 등장 연출: 위아래 검은 띠 + 붉은 가장자리 번쩍 + 경고 띠 + 이름이 크게 (게임은 멈추지 않음 · 약 2.8초) */
+#boss-intro { position: absolute; inset: 0; pointer-events: none; z-index: 30; --bi: #ff6a4a; overflow: hidden; }
+#boss-intro.hidden { display: none; }
+#boss-intro .bi-bar { position: absolute; left: 0; right: 0; height: 0; background: #000; animation: biBar 2.8s ease-in-out forwards; }
+#boss-intro .bi-bar.top { top: 0; } #boss-intro .bi-bar.bot { bottom: 0; }
+#boss-intro .bi-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 52%, var(--bi) 160%); opacity: 0; animation: biVig 2.8s ease-out forwards; mix-blend-mode: screen; }
+#boss-intro .bi-warn { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: 15px; letter-spacing: 8px; color: #fff; background: linear-gradient(90deg, transparent, var(--bi) 18%, var(--bi) 82%, transparent); padding: 3px 0; opacity: 0; animation: biWarn 2.8s linear forwards; text-shadow: 0 1px 2px #000; font-family: 'BlackHan', "Malgun Gothic", sans-serif; }
+#boss-intro .bi-name { position: absolute; left: 0; right: 0; top: 29%; text-align: center; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 44px; color: #fff3df; letter-spacing: 6px; text-shadow: 0 0 18px var(--bi), 0 3px 0 #000, 0 0 3px #000; opacity: 0; animation: biName 2.8s cubic-bezier(.2,.8,.2,1) forwards; padding: 0 20px; }
+#boss-intro .bi-sub { position: absolute; left: 0; right: 0; top: calc(29% + 58px); text-align: center; font-size: 15px; color: #f3e8cc; background: linear-gradient(90deg, transparent, rgba(0,0,0,.7) 18%, rgba(0,0,0,.7) 82%, transparent); padding: 5px 0; letter-spacing: 2px; text-shadow: 0 1px 3px #000, 0 0 2px #000; opacity: 0; animation: biSub 2.8s ease-out forwards; }
+@keyframes biBar { 0% { height: 0; } 12% { height: 8vh; } 82% { height: 8vh; } 100% { height: 0; } }
+@keyframes biVig { 0% { opacity: 0; } 8% { opacity: .95; } 22% { opacity: .35; } 34% { opacity: .75; } 70% { opacity: .3; } 100% { opacity: 0; } }
+@keyframes biWarn { 0% { opacity: 0; } 8% { opacity: 1; } 14% { opacity: .25; } 20% { opacity: 1; } 26% { opacity: .35; } 32% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes biName { 0% { opacity: 0; letter-spacing: 34px; filter: blur(8px); } 22% { opacity: 1; letter-spacing: 6px; filter: blur(0); } 82% { opacity: 1; letter-spacing: 7px; } 100% { opacity: 0; letter-spacing: 10px; } }
+@keyframes biSub { 0%, 22% { opacity: 0; transform: translateY(6px); } 36% { opacity: 1; transform: none; } 82% { opacity: 1; } 100% { opacity: 0; } }
+body.touch #boss-intro .bi-name { font-size: 28px; top: 26%; } body.touch #boss-intro .bi-sub { top: calc(26% + 38px); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { #boss-intro .bi-vig, #boss-intro .bi-warn { animation-duration: 2.8s; animation-timing-function: steps(1); } #boss-intro .bi-name { animation-name: biNameRm; } }
+@keyframes biNameRm { 0% { opacity: 0; } 15% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+/* 보스 체력바: 체력 30% 아래면 붉게 맥동 */
+#boss-bar.low .bosshp { background: linear-gradient(180deg, #ff5a3a, #b8241a) !important; animation: bossLow 0.9s ease-in-out infinite; }
+@keyframes bossLow { 50% { filter: brightness(1.6); } }

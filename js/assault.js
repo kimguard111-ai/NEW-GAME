@@ -186,7 +186,7 @@ const Assault = {
     if (b.affix) { e.affix = b.affix; e.announced = true; }
     this.add(e); G.assault.boss = e;
     log(`${ICON('warn')} 거점 보스 ${b.name} 출현!`, '#ffa53a');
-    UI.toast('거점 보스', b.name);
+    UI.bossIntro(b.name, '거점 보스', '#ffa53a'); // v2.1.12
     G.shake = Math.max(G.shake, 10);
   },
 
