@@ -109,21 +109,30 @@ function puffAt(x, y, color, size, grow, life, alpha, rise = 14) {
   if (!fxRoom(1)) return;
   G.particles.push({ x: x + rand(-4, 4), y: y + rand(-4, 4), vx: rand(-12, 12), vy: rand(-12, 12), z: rand(12, 22), vz: rand(rise * 0.5, rise), drag: 0.96, t: 0, life: life * rand(0.8, 1.1), color, size, grow, alpha, k: 'puff' });
 }
+// v2.1.19 그림 이펙트 (vfx_3): 그림이 아직 안 읽혔으면 false (코드 입자만)
+function vfxAt(key, x, y, w, life, o = {}) { const s = ART.vfx && ART.vfx[key]; if (!s || !s.ready) return false; if (G.effects.length > 160) return false; G.effects.push({ type: 'vfx', key, x, y, w, t: 0, life, ...o }); return true; }
+function scrRot(a) { const d = Iso.dir(a); return Math.atan2(d.y, d.x); }
 function hitFx(e, angle, crit, big) { // 맞았을 때 (angle = 총알 · 칼이 가는 방향)
   const mech = FACTION[e.type] === 'machine', a = angle === undefined ? rand(0, TAU) : angle;
-  if (mech) { sparkSpray(e.x, e.y, a + Math.PI, crit ? 9 : big ? 7 : 4, 0.9, 300); if (crit) sparkSpray(e.x, e.y, a, 5, 0.5, 340); return; }
+  if (mech) { sparkSpray(e.x, e.y, a + Math.PI, crit ? 9 : big ? 7 : 4, 0.9, 300); if (crit) sparkSpray(e.x, e.y, a, 5, 0.5, 340); vfxAt(crit && Math.random() < 0.5 ? 'velec' : 'vsparks', e.x, e.y, crit ? 30 : big ? 24 : 17, crit ? 0.18 : 0.12, { z: 18, rot: rand(0, TAU), grow: 0.25 }); return; }
   dropSpray(e.x, e.y, a, crit ? 10 : big ? 7 : 4, 0.55, 230, ['#8a1010', '#a31414', '#6a0c0c']); // 뚫고 나가는 쪽으로 튐
-  if (big || crit) { dropSpray(e.x, e.y, a + Math.PI, crit ? 4 : 2, 0.7, 120, ['#8a1010', '#6a0c0c']); puffAt(e.x, e.y, '#7a0d0d', 6, 34, 0.45, 0.4, 8); }
+  if (big || crit) { dropSpray(e.x, e.y, a + Math.PI, crit ? 4 : 2, 0.7, 120, ['#8a1010', '#6a0c0c']); puffAt(e.x, e.y, '#7a0d0d', 6, 34, 0.45, 0.4, 8); vfxAt('vblood_spray', e.x + Math.cos(a) * e.r * 0.7, e.y + Math.sin(a) * e.r * 0.7, crit ? 36 : 27, 0.22, { z: 18, rot: scrRot(a), grow: 0.35 }); }
+  if (crit) vfxAt('vblood_mist', e.x, e.y, 30, 0.3, { z: 18, grow: 0.5, a: 0.75 });
   if (crit) sparkSpray(e.x, e.y, a, 4, 0.9, 240);
 }
 function deathFx(e, h) { // 쓰러질 때: 핏안개 + 방향 있는 큰 튐 / 기계는 불꽃 + 연기
   const mech = FACTION[e.type] === 'machine', a = h && h.a !== undefined ? h.a : rand(0, TAU), bossK = e.def.boss ? 2 : 1;
   if (mech) {
+    vfxAt('velec', e.x, e.y, 64 * bossK, 0.35, { z: 16, grow: 0.3, rot: rand(0, TAU) }); vfxAt('vsparks', e.x, e.y, 46 * bossK, 0.24, { z: 18, grow: 0.4 });
     sparkSpray(e.x, e.y, a, 12 * bossK, TAU / 2, 330);
     for (let i = 0; i < 2 * bossK; i++) puffAt(e.x, e.y, '#3c4048', 10, 46, 1.1, 0.55, 26);
     puffAt(e.x, e.y, '#ffd25a', 8, 70, 0.25, 0.7, 4);
     return;
   }
+  if (e.type === 'spitter') vfxAt('vacid', e.x, e.y, 58 * bossK, 1.1, { ground: true, grow: 0.15 }); // 산성 실험체: 터지면 산성 웅덩이
+  vfxAt('vblood_mist', e.x, e.y, 50 * bossK, 0.5, { z: 16, grow: 0.5, rise: 6, a: 0.85 });
+  if ((h && (h.blast || h.crit || h.heavy)) || e.type === 'brute' || e.def.boss) vfxAt('vgibs', e.x, e.y, 40 * bossK, 0.5, { z: 14, grow: 0.4, rise: 10, flip: Math.random() < 0.5 });
+  if (e.type === 'brute' || e.def.boss || e.fieldBoss) vfxAt('vdust', e.x, e.y, 70 * bossK, 0.6, { ground: true, grow: 0.5, a: 0.8 }); // 거구가 쓰러지면 먼지 고리
   for (let i = 0; i < 2 * bossK; i++) puffAt(e.x, e.y, '#6a0c0c', 12, 44, 0.65, 0.5, 14);
   dropSpray(e.x, e.y, a, 12 * bossK, 0.95, 270, ['#8a1010', '#a31414', '#5a0a0a']);
   dropSpray(e.x, e.y, a, 4 * bossK, 1.3, 150, ['#4a0808', '#5a0a0a'], { min: 3.4, max: 5 }); // 덩어리
@@ -951,7 +960,7 @@ function killEnemy(e) {
     G.corpses.push(c);
     if (G.corpses.length > 30) G.corpses.shift();
   }
-  if (FACTION[e.type] !== 'machine') G.decals.push({ x: e.x, y: e.y, r: e.r * rand(1, 1.6), a: rand(0, TAU) });
+  if (FACTION[e.type] !== 'machine') G.decals.push({ x: e.x, y: e.y, r: e.r * rand(1, 1.6), a: rand(0, TAU), v: e.type === 'spitter' ? 'vacid' : pick(['blood', 'vblood_pool', 'vblood_streak']) }); // v2.1.19 피 자국 3종
   else G.decals.push({ x: e.x, y: e.y, r: e.r * rand(0.9, 1.2), a: rand(0, TAU), scorch: true }); // v1.84.7 기계는 피 대신 그을음
   if (G.decals.length > 150) G.decals.shift();
   if (e.def.gasDeath) { G.pools.push({ x: e.x, y: e.y, r: 58, t: 0, life: 4.5, dps: e.dmg * 0.25, gas: true, by: '변이 연구원의 독가스' }); G.effects.push({ type: 'smoke', x: e.x, y: e.y, t: 0, life: 1, r: 40 }); SFX.playAt('boom', e.x, e.y, 0.3, 900); } // v1.83 가스통 폭발
@@ -1571,7 +1580,7 @@ function update(dt) {
   }
   for (const c of G.corpses) { // v1.32 시체 움직임 (밀려나기 · 날아가기 · 떨어지기)
     if (c.vx || c.vy) { const ox = c.x, oy = c.y; c.x += c.vx * dt; c.y += c.vy * dt; if (World.solidAt(c.x, c.y)) { c.x = ox; c.y = oy; c.vx = c.vy = 0; } const fr = c.z > 0 ? 0.99 : 0.82; c.vx *= fr; c.vy *= fr; if (Math.abs(c.vx) + Math.abs(c.vy) < 4) c.vx = c.vy = 0; }
-    if (c.z > 0 || c.vz) { c.vz -= 600 * dt; c.z = Math.max(0, c.z + c.vz * dt); if (c.z === 0) { if (c.kind === 'fall' && !c.landed) { c.landed = true; burst(c.x, c.y, '#ffc', 10, 160, 0.3, 2); G.effects.push({ type: 'boom', x: c.x, y: c.y, t: 0, life: 0.25, r: 22 }); } c.vz = 0; } }
+    if (c.z > 0 || c.vz) { c.vz -= 600 * dt; c.z = Math.max(0, c.z + c.vz * dt); if (c.z === 0) { if (!c.dusted && (c.kind === 'blast' || c.kind === 'fall')) { c.dusted = true; vfxAt('vdust', c.x, c.y, 44, 0.5, { ground: true, grow: 0.5, a: 0.75 }); } if (c.kind === 'fall' && !c.landed) { c.landed = true; burst(c.x, c.y, '#ffc', 10, 160, 0.3, 2); G.effects.push({ type: 'boom', x: c.x, y: c.y, t: 0, life: 0.25, r: 22 }); } c.vz = 0; } }
     if (c.kind === 'fall' && Math.random() < dt * 14 && G.time - c.t0 < 2.5) G.particles.push({ x: c.x + rand(-4, 4), y: c.y + rand(-4, 4), vx: rand(-10, 10), vy: rand(-10, 10), t: 0, life: 0.9, color: '#444', size: rand(3, 5), z: c.z + 10, vz: 30 });
   }
   G.corpses = G.corpses.filter(c => G.time - c.t0 < 8);

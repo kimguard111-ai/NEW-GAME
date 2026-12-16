@@ -1,6 +1,7 @@
 // 설정 (v0.15): 기기 저장, 저사양·모바일용 옵션
 const Settings = {
   light: true,   // 조명 효과 (끄면 단순 어둠 — 가벼움)
+  weather: true, // v2.1.19 비 · 안개 · 먼지 오버레이
   shake: true,   // 화면 흔들림 (v1.90부터 shakeAmt > 0 과 같음)
   shakeAmt: IS_TOUCH ? 0.7 : 1, // v1.90 흔들림 세기 0~1 (폰은 작은 화면이라 기본 70%)
   vibrate: true, // v1.90 폰 진동

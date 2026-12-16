@@ -757,6 +757,13 @@ function vfxTint(key, color) { // v1.84 같은 그림을 색만 바꿔 (독가�
   g.drawImage(s.img, rx, ry, rw, rh, 0, 0, rw, rh); g.globalCompositeOperation = 'source-atop'; g.fillStyle = color; g.fillRect(0, 0, rw, rh);
   return (T[ck] = { img: c, rect: [0, 0, rw, rh], ready: true });
 }
+// v2.1.19 공중에 뜬 이펙트 (높이 z · 화면 각도 rot 로 돌림) — 피 튐 · 불꽃 · 전기
+function drawVfxZ(key, wx, wy, z, w, alpha, rot = 0, flip = false) {
+  const s = ART.vfx && ART.vfx[key]; if (!s || !s.ready || alpha <= 0) return false;
+  const [rx, ry, rw, rh] = s.rect, h = w * rh / rw, sx = Iso.sx(wx, wy), sy = Iso.sy(wx, wy, z);
+  ctx.save(); Iso.reset(); ctx.globalAlpha = Math.min(1, alpha); ctx.translate(sx, sy); if (rot) ctx.rotate(rot); if (flip) ctx.scale(1, -1);
+  ctx.drawImage(s.img, rx, ry, rw, rh, -w / 2, -h / 2, w, h); ctx.restore(); return true;
+}
 function drawVfx(key, wx, wy, w, alpha, ay = 0.5, flip = false, tint = null) {
   const s = tint ? vfxTint(key, tint) : ART.vfx && ART.vfx[key]; if (!s || !s.ready || alpha <= 0) return false;
   const [rx, ry, rw, rh] = s.rect, h = w * rh / rw, sx = Iso.sx(wx, wy), sy = Iso.sy(wx, wy);
@@ -1748,7 +1755,7 @@ function render() {
   Iso.groundTransform();
   for (const d of G.decals) {
     if (d.scorch) { drawVfx('scorch', d.x, d.y, d.r * 2.9 * ISO_K, 0.85, 0.5, d.a > Math.PI); continue; } // v1.83 폭발 그을음
-    if (!d.drop && d.r > 9 && drawVfx('blood', d.x, d.y, d.r * 3.2 * ISO_K, 0.8, 0.5, d.a > Math.PI)) continue; // v1.83 쓰러진 자리 피 웅덩이 그림
+    if (!d.drop && d.r > 9 && drawVfx(d.v || 'blood', d.x, d.y, d.r * (d.v === 'vblood_streak' ? 3.6 : d.v ? 3 : 3.2) * ISO_K, d.v === 'vacid' ? 0.7 : 0.8, 0.5, d.a > Math.PI)) continue; // v1.83 쓰러진 자리 피 웅덩이 그림 · v2.1.19 웅덩이 · 자국 변형 (d.v)
     ctx.fillStyle = d.drop ? 'rgba(110,12,12,0.6)' : 'rgba(90,10,10,0.45)';
     ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.6, d.a, 0, TAU); ctx.fill();
   }
@@ -1808,6 +1815,11 @@ function render() {
     const rc = meleeReach(w), arc = p.swingArc || rc.arc, r = (p.swingRange || rc.range) * 0.85;
     ctx.strokeStyle = `rgba(255,255,255,${p.swingT * 3})`; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(p.x, p.y, r, p.aim - arc / 2, p.aim + arc / 2); ctx.stroke(); ctx.lineWidth = 1;
+  }
+  for (const ef of G.effects) if (ef.type === 'vfx') { // v2.1.19 그림 이펙트 (커지며 옅어짐)
+    const k = ef.t / ef.life, al = (ef.a ?? 1) * (k < 0.15 ? 1 : 1 - (k - 0.15) / 0.85);
+    if (ef.ground) drawVfx(ef.key, ef.x, ef.y, ef.w * (1 + k * (ef.grow || 0)), al, 0.5, !!ef.flip);
+    else drawVfxZ(ef.key, ef.x, ef.y, (ef.z ?? 18) + k * (ef.rise || 0), ef.w * (1 + k * (ef.grow || 0)), al, ef.rot || 0, !!ef.flip);
   }
   for (const ef of G.effects) if (ef.type === 'slash') { // v1.9 근접 마무리 궤적
     const k = ef.t / ef.life, al = 1 - k;
@@ -2039,6 +2051,7 @@ function render() {
     if (f.t >= f.life) G.flash = null;
     else { ctx.globalAlpha = f.a * (1 - f.t / f.life); ctx.fillStyle = f.color; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   }
+  drawWeather(); // v2.1.19 비 · 안개 · 먼지
   if (!p.dead && p.hp < PlayerStats.maxHp(p) * 0.3) { // 저체력: 붉은 테두리가 맥박처럼
     const k = 0.25 + Math.max(0, Math.sin(G.time * 6)) * 0.25;
     const g3 = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VH * 0.85);
@@ -2384,4 +2397,28 @@ function foeKey(e) {
   if (e.art && Sprites.get(e.art)) return e.art;
   if (e.type === 'zombie') { const v = ZONE_ZOMBIE[World.map]; if (v && Sprites.get(v)) return v; }
   return e.type;
+}
+
+// v2.1.19 날씨 · 공기 (86절): 검정 배경 그림을 밝게 겹치기(screen)로 화면 위에 흘려 보냄. 지역마다 다름 · 설정에서 끔 · 저사양(해상도 낮음)이면 하나만
+const WX_IMG = {};
+function wxImg(k) { let im = WX_IMG[k]; if (!im) { im = WX_IMG[k] = new Image(); im.onerror = () => { if (!im.fb) { im.fb = 1; im.src = 'assets/fx_' + k + '.png?v=' + (typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.split(' ')[0] : ''); } }; im.src = 'assets/fx_' + k + '.webp?v=' + (typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.split(' ')[0] : ''); } return im.complete && im.naturalWidth ? im : null; }
+const WEATHER = { // 지도 → [종류, 세기, 흐르는 속도 x, y]
+  myeongdong: [['dust', 0.55, -8, 6]], jongno: [['dust', 0.6, -10, 8]], yongsan: [['dust', 0.7, -14, 10]],
+  yeouido: [['rain', 0.45, -90, 520], ['fog', 0.22, 6, 0]], gangnam: [['rain', 0.38, -80, 480]], jamsil: [['fog', 0.28, 8, 0], ['dust', 0.4, -6, 6]],
+  hangang: [['fog', 0.4, 10, 0]], namdong: [['fog', 0.3, 7, 0], ['dust', 0.35, -8, 5]], chinatown: [['dust', 0.45, -8, 6]],
+};
+function drawWeather() {
+  if (typeof Settings !== 'undefined' && Settings.weather === false) return;
+  if (!G.running || G.inside || !World.map || World.map === 'camp' || (World.def && (World.def.lab || World.def.tower))) return;
+  let L = WEATHER[World.map]; if (!L) return;
+  if (resLevel() >= 2) L = L.slice(0, 1);
+  ctx.save(); Iso.reset && Iso.reset(); ctx.globalCompositeOperation = 'screen';
+  for (const [k, a, vx, vy] of L) {
+    const im = wxImg(k); if (!im) continue;
+    const W = Math.max(VW, VH * 16 / 9) * (k === 'rain' ? 0.9 : 1.15), H = W * im.naturalHeight / im.naturalWidth, t = G.time;
+    let ox = ((t * vx) % W + W) % W, oy = ((t * vy) % H + H) % H;
+    ctx.globalAlpha = a * (k === 'fog' ? 0.85 + Math.sin(t * 0.3) * 0.15 : 1);
+    for (let y = oy - H; y < VH; y += H) for (let x = ox - W; x < VW; x += W) ctx.drawImage(im, x, y, W, H);
+  }
+  ctx.restore();
 }

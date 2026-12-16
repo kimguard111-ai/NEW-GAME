@@ -7,8 +7,8 @@ const SPEC = [
   ['main_capsule_616x353.png', 616, 353, 0.5, 0.5, { x: 0.05, y: 0.08, w: 0.56 }],
   ['header_capsule_460x215.png', 460, 215, 0.5, 0.42, { x: 0.05, y: 0.1, w: 0.58 }],
   ['small_capsule_231x87.png', 231, 87, 0.5, 0.4, { x: 0.05, y: 0.1, w: 0.9, small: true }],
-  ['vertical_capsule_374x448.png', 374, 448, 0.76, 0.5, { x: 0.08, y: 0.06, w: 0.84 }],
-  ['library_capsule_600x900.png', 600, 900, 0.76, 0.5, { x: 0.08, y: 0.05, w: 0.84 }],
+  ['vertical_capsule_374x448.png', 374, 448, 0.36, 0.5, { x: 0.08, y: 0.06, w: 0.84 }],
+  ['library_capsule_600x900.png', 600, 900, 0.36, 0.5, { x: 0.08, y: 0.05, w: 0.84 }],
   ['library_hero_3840x1240.png', 3840, 1240, 0.5, 0.6, null],
 ];
 (async () => {

@@ -953,3 +953,16 @@ body.touch #boss-intro .bi-name { font-size: 28px; top: 26%; } body.touch #boss-
 @keyframes lvLine { to { width: min(520px, 70vw); } }
 body.touch .lv-banner b { font-size: 26px; letter-spacing: 6px; }
 @media (prefers-reduced-motion: reduce) { .enh-fx s { display: none; } #panel-enhance.enh-shake { animation: none; } }
+
+/* v2.1.19 보스 체력바 쇠 틀 (83절) · 배지 · NPC 초상화 (84절) */
+#boss-bar .bw { position: relative; margin: 20px 0 20px; }
+#boss-bar .bar.boss { height: 22px; margin: 0; border: none !important; border-radius: 0; background: #140d0d; }
+#boss-bar .boss-frame { position: absolute; left: -13.04%; right: -13.04%; top: -85%; bottom: -85%; background: url(../assets/boss_frame.png) center / 100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+#boss-name { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.boss-badge { width: 24px; height: 24px; image-rendering: auto; filter: drop-shadow(0 1px 2px #000); }
+body.touch #boss-bar .bar.boss { height: 16px; } body.touch #boss-bar .bw { margin: 14px 0 14px; } body.touch .boss-badge { width: 18px; height: 18px; }
+#boss-intro .bi-skull { width: 44px; height: 44px; vertical-align: -6px; margin-right: 12px; filter: drop-shadow(0 0 10px var(--bi)); }
+body.touch #boss-intro .bi-skull { width: 30px; height: 30px; }
+.dlg-portrait { --k: 0.42; float: left; width: calc(200px * var(--k)); height: calc(200px * var(--k)); margin: 2px 12px 6px 0; background: url(../assets/portraits.png) no-repeat; background-size: calc(616px * var(--k)) calc(412px * var(--k)); background-position: calc((4px + var(--c) * 204px) * var(--k) * -1) calc((4px + var(--r) * 204px) * var(--k) * -1); border: 2px solid #000; box-shadow: 0 0 0 1px #4a4436, 3px 3px 0 rgba(0,0,0,.5); }
+#panel-dialog.mapdlg .dlg-portrait, #panel-dialog.newsdlg .dlg-portrait { display: none; }
+body.touch .dlg-portrait { --k: 0.28; }

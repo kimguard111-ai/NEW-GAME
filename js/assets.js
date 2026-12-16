@@ -4,7 +4,7 @@
 // 등록되지 않았거나 파일을 못 읽으면 기존 도형 그래픽을 그대로 사용합니다.
 const ART = {
   dir: 'assets/',
-  title: 'title.png', // 타이틀 키아트 (예: 'title.png'). 없으면 코드로 그린 서울 야경
+  title: 'title.png', /* v2.1.19 85절 새 키아트 (새 장비) · 예전 그림은 art_raw/done/title/title_v1.png */ // 타이틀 키아트 (예: 'title.png'). 없으면 코드로 그린 서울 야경
   charFill: 0.78, // 가공 도구와 같은 값 (대기 자세 키 / 칸 높이)
   charScale: 0.8, // v1.21 실제 스케일: 사람 키 1.75m = 약 35단위 (1m = 20단위) — 캐릭터 그림 전체 배율
   feetPad: 4,     // 가공 도구와 같은 값 (칸 바닥 ~ 발)
@@ -375,6 +375,8 @@ const ART = {
 
   // 랜드마크 건물 그림 (가공 도구의 "랜드마크" 항목으로 가공). 없으면 코드로 그린 건물 사용
   vfx: { // v1.83 48절 전투 이펙트 (vfx_1.png 가로 아틀라스 · 칸마다 자기 크기)
+    // v2.1.19 82절 전투 이펙트 2 (vfx_4.png): 피 웅덩이 · 피 튐 · 핏안개 · 피 자국 · 전기 · 금속 불꽃 · 산성 · 먼지 고리 · 살점
+    vblood_pool: { file: 'vfx_4.png', rect: [4, 4, 247, 137] }, vblood_spray: { file: 'vfx_4.png', rect: [255, 4, 241, 183] }, vblood_mist: { file: 'vfx_4.png', rect: [500, 4, 246, 214] }, vblood_streak: { file: 'vfx_4.png', rect: [750, 4, 249, 144] }, velec: { file: 'vfx_4.png', rect: [4, 222, 237, 226] }, vsparks: { file: 'vfx_4.png', rect: [245, 222, 238, 223] }, vacid: { file: 'vfx_4.png', rect: [487, 222, 213, 163] }, vdust: { file: 'vfx_4.png', rect: [704, 222, 280, 190] }, vgibs: { file: 'vfx_4.png', rect: [4, 452, 194, 181] },
     mz_pistol: { file: 'vfx_2.png', rect: [4, 4, 102, 76] }, mz_rifle: { file: 'vfx_2.png', rect: [110, 4, 148, 84] }, mz_shotgun: { file: 'vfx_2.png', rect: [262, 4, 134, 108] }, mz_smg: { file: 'vfx_2.png', rect: [400, 4, 123, 85] }, hit_concrete: { file: 'vfx_2.png', rect: [527, 4, 125, 105] }, hit_metal: { file: 'vfx_2.png', rect: [656, 4, 121, 110] }, ricochet: { file: 'vfx_2.png', rect: [781, 4, 195, 97] }, casing: { file: 'vfx_2.png', rect: [980, 4, 59, 52] }, boom_ring: { file: 'vfx_2.png', rect: [1043, 4, 171, 102] }, deb_concrete: { file: 'vfx_3.png', rect: [4, 4, 164, 133] }, deb_wood: { file: 'vfx_3.png', rect: [172, 4, 146, 122] }, deb_glass: { file: 'vfx_3.png', rect: [322, 4, 143, 123] }, blood_s: { file: 'vfx_3.png', rect: [469, 4, 108, 82] }, blood_l: { file: 'vfx_3.png', rect: [581, 4, 158, 109] }, acid_splash: { file: 'vfx_3.png', rect: [743, 4, 145, 115] }, dust_puff: { file: 'vfx_3.png', rect: [892, 4, 147, 112] }, smoke_col: { file: 'vfx_3.png', rect: [1043, 4, 72, 112] }, ember: { file: 'vfx_3.png', rect: [1119, 4, 110, 111] }, // v2.0.92 70절 전투 이펙트 확장 (vfx_2 · vfx_3)
     flash: { file: 'vfx_1.png', rect: [0, 0, 107, 84] }, ball: { file: 'vfx_1.png', rect: [111, 0, 230, 167] }, ring: { file: 'vfx_1.png', rect: [345, 0, 220, 166] }, scorch: { file: 'vfx_1.png', rect: [571, 0, 220, 113] },
     acid: { file: 'vfx_1.png', rect: [795, 0, 207, 118] }, fire: { file: 'vfx_1.png', rect: [1006, 0, 171, 209] }, smoke: { file: 'vfx_1.png', rect: [1181, 0, 174, 173] }, blood: { file: 'vfx_1.png', rect: [1359, 0, 121, 65] },

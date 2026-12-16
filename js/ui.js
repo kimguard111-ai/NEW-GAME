@@ -225,7 +225,8 @@ const UI = {
     const bx = boss ? Iso.sx(boss.x, boss.y) : 0, by = boss ? Iso.sy(boss.x, boss.y) : 0, onScr = boss && bx > -60 && bx < VW + 60 && by > -60 && by < VH + 60; // v2.0.11 화면 밖의 보스는 체력바도 숨김 (바는 뜨는데 보스는 안 보이던 것)
     if (boss && boss.hp > 0 && dist(boss, p) < 900 && (onScr || dist(boss, p) < 360 || G.assault)) {
       $('boss-bar').classList.remove('hidden');
-      $('boss-name').textContent = `Lv${boss.level} ${boss.bossName || (boss.elite ? ELITES[boss.elite].name : boss.def.name)}${boss.def.boss ? ` · ${Bosses.titanPhase(boss)}페이즈${boss.invulnT > 0 ? ' (무적)' : ''}` : ''}  ${fmt(boss.hp)} / ${fmt(boss.maxHp)}`;
+      { const bt = `Lv${boss.level} ${boss.bossName || (boss.elite ? ELITES[boss.elite].name : boss.def.name)}${boss.def.boss ? ` · ${Bosses.titanPhase(boss)}페이즈${boss.invulnT > 0 ? ' (무적)' : ''}` : ''}  ${fmt(boss.hp)} / ${fmt(boss.maxHp)}`, star = boss === G.elite || (!boss.def.boss && !boss.bossName && boss.elite); // v2.1.19 보스 해골 · 네임드 별 배지
+        const bh = `<img class="boss-badge" src="assets/${star ? 'elite_star' : 'boss_skull'}.png" alt="">${bt.replace(/</g, '&lt;')}`; const bn = $('boss-name'); if (bn._h !== bh) { bn._h = bh; bn.innerHTML = bh; } }
       $('boss-fill').style.width = (100 * boss.hp / boss.maxHp) + '%';
       $('boss-bar').classList.toggle('low', boss.hp / boss.maxHp < 0.3);
     } else $('boss-bar').classList.add('hidden');
@@ -279,7 +280,7 @@ const UI = {
   // v2.1.12 보스 등장 연출 (게임은 그대로 진행). color = 띠·번쩍임 색. 이미 나오는 중이면 새것으로 교체
   bossIntro(name, sub, color) {
     const el = $('boss-intro'); if (!el) return this.toast('보스 출현', name);
-    el.style.setProperty('--bi', color || '#ff6a4a'); $('bi-name').textContent = name; $('bi-sub').textContent = sub ? cbText(sub) : '';
+    el.style.setProperty('--bi', color || '#ff6a4a'); $('bi-name').innerHTML = `<img class="bi-skull" src="assets/boss_skull.png" alt="">${String(name).replace(/</g, '&lt;')}`; $('bi-sub').textContent = sub ? cbText(sub) : '';
     el.classList.remove('hidden'); const kids = el.querySelectorAll('*'); for (const k of kids) { k.style.animation = 'none'; } void el.offsetWidth; for (const k of kids) k.style.animation = '';
     clearTimeout(UI.biT); UI.biT = setTimeout(() => el.classList.add('hidden'), 2900);
     G.shake = Math.max(G.shake, 9); SFX.play('roar', 0.9);
@@ -529,6 +530,7 @@ const UI = {
         + `<div class="set-row"><b>화면 해상도</b> <span class="muted">낮추면 가벼움 · 지금 ${['높음', '보통', '낮음'][resLevel()]}</span><br>${[['auto', '자동'], ['0', '높음'], ['1', '보통'], ['2', '낮음']].map(([v, n]) => `<button class="res-btn${Settings.resMode === v ? ' on' : ''}" data-res="${v}">${n}</button>`).join(' ')}</div>`
         + (window.desktop ? (() => { const di = window.desktop.info || {}, mx = di.maxW || 1920; return `<div class="set-row"><b>화면 모드</b> <span class="muted">Alt+Enter로 전환</span><br><button class="disp-btn${Settings.pcFull ? ' on' : ''}" data-full="1">전체 화면</button> ${[1280, 1600, 1920, 2560].filter(w => w <= mx).map(w => `<button class="disp-btn${!Settings.pcFull && Settings.winW === w ? ' on' : ''}" data-w="${w}">${w}×${Math.round(w * 9 / 16)}</button>`).join(' ')}</div>`; })() : '')
         + opt('light', '조명 효과', '끄면 가벼움')
+        + opt('weather', '날씨 · 공기', '비 · 안개 · 먼지 (끄면 가벼움)')
         + opt('detail', '세부 묘사', '옥상 · 도로 · 차 디테일')
         + `<div class="set-row"><button id="btn-lowspec">저사양 모드 (한 번에 가볍게)</button> <span class="muted">조명 · 세부 묘사 · 울림 · 환경음 끔</span></div>`
         + opt('fps', '프레임 표시', '왼쪽 아래에 초당 프레임')
@@ -647,7 +649,8 @@ const UI = {
   dialog(name, text, buttons) {
     $('panel-dialog').classList.remove('mapdlg', 'newsdlg', 'mc1', 'mc2'); // v1.53.1 출격 지도만 넓게 · v1.98.25 업데이트 소식은 가운데 크게
     $('dialog-name').textContent = name;
-    $('dialog-text').innerHTML = text;
+    const pi = ['박씨', '한씨', '이씨', '최씨', '윤씨', '정씨'].findIndex(k => typeof name === 'string' && name.includes(k) && /상인|대장|의무병|정비공|장교|창고/.test(name)); // v2.1.19 84절 NPC 초상화
+    $('dialog-text').innerHTML = (pi >= 0 ? `<i class="dlg-portrait" style="--c:${pi % 3};--r:${Math.floor(pi / 3)}"></i>` : '') + text;
     const box = $('dialog-buttons');
     box.innerHTML = '';
     for (const [label, fn] of buttons) {
