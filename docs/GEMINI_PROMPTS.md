@@ -148,7 +148,7 @@
 | 77 | 77. 위험 건물 내부 바닥 6종 · `tex_dg_floor.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 78 | 78. 남은 UI 아이콘 6종 · `icons_ui4.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 79 | 79. Steam 업적 아이콘 18종 · 3장 · `ach_1~3.png` | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
-| 80 | 80. 방탄 조끼(Lv1~9) 몸 다시 그리기 · 80-1 맨손 1장 → 80-2 무기별 11장 | 🆕 새로 만들 것 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 80 | 80. 방탄 조끼(Lv1~9) 몸 — 그림 없이 색 보정으로 해결 (v2.1.6) | ✅ 반영됨 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 81 | 81. 단계 헬멧 보강 · Lv20 군용 전투 헬멧 + 블랙선 바이저 다시 · `helmets3.png` | 🆕 새로 만들 것 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때

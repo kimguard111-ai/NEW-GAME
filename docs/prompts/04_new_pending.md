@@ -8,34 +8,14 @@
 
 ---
 
-> **만드는 순서 (추천)**: ① **80-1** (조끼 몸 1장 — 먼저 이것만 만들어 올려 주세요. 마음에 드는지 게임에서 보고 정합니다) → ② **81** (헬멧 2종 1장) → ③ **80-2** (①이 통과하면 무기별 11장). 한 장씩 올려 주셔도 됩니다 (올린 것부터 등록).
+> **지금 만들 것은 81 하나뿐입니다** (헬멧 2종 1장). 조끼(80)는 그림 없이 색 보정으로 끝냈어요.
 >
-> **왜 이 순서?** 지금 Lv1~9 방탄 조끼는 검은 후드티 위에 어두운 올리브 조끼라 후드티 한 벌처럼 보입니다(후드티는 그대로 두고 조끼를 밝게 해서 구분)(레벨 올려도 모습이 안 바뀌어 보임). Lv20 군용 강화복은 단계 전용 헬멧이 없어 Lv10 검은 헬멧을 쓰고, Lv40 블랙선 전투복은 전체가 검정이라 어두운 바닥에서 윤곽이 묻힙니다. (블랙선 **몸**은 군용 강화복 그림에서 색만 바꿔 만든 것이라 그림 없이 제가 색 대비를 올립니다 — 헬멧만 그림이 필요)
+> **왜 81?** Lv20 군용 강화복은 단계 전용 헬멧이 없어 Lv10 검은 헬멧을 쓰고, Lv40 블랙선 바이저는 검은 몸 위에서 윤곽이 묻힙니다. (블랙선 **몸**은 군용 강화복 그림에서 색만 바꾼 것이라 그림 없이 제가 색 대비를 올립니다)
 
 ---
 
-## 80. 방탄 조끼(Lv1~9) 몸 다시 그리기 · 후드티는 그대로(검정) + 조끼를 밝고 크게 (v2.1.6 예정)
-🔧 도구: `tools/art/tool.js` (이름은 기존과 같게 **player_vest** · player_vest_long … ) · 🔢 **원본 시트와 같은 칸 수** (`idle 4, walk 8, hit 2, death 5` — 무기 든 몸은 그림마다 다름)
-💾 처리: 기존 `assets/player_vest*.png` 를 같은 이름으로 교체 (제가 합니다). **몸·머리·가방·후드티(검정)는 그대로, 조끼만 바뀝니다.** (맨몸일 때와 같은 후드티라 조끼를 입어도 옷이 달라 보이지 않음)
-
-### 80-1 ★ · 맨손 몸 1장 · 📐 **16:9** · 🔧 **player_vest**
-📎 같이 첨부할 그림 (이 순서로 2장):
- 1. [`armor_vest_current_magenta.png`](refs/armor_vest_current_magenta.png) — **지금 조끼 몸 시트** (칸 위치 · 동작 그대로 따라 그리게 함)
- 2. [`icons_gear_existing.png`](refs/icons_gear_existing.png) — 맨 왼쪽 **올리브 조끼 아이콘**(주머니 · 지퍼)을 따라 그리게 함
-```
-Redraw the first attached sprite sheet exactly: keep the same character, the same number of rows and frames in each row, the same poses and the same frame positions. Keep the same face, the same short dark hair, the same bare head, the same backpack, the same black pants and shoes, and keep the same dark charcoal hoodie underneath exactly as it is (do NOT lighten the hoodie). Change ONLY the vest worn over the hoodie: make it much BRIGHTER and bigger so it stands out clearly against the dark hoodie: a worn but fairly bright olive-green utility ballistic vest (a lighter, more saturated olive than the current dull dark one, like the olive vest in the second attached image) with a front zipper, two large chest pockets, a lower pouch on each side, thick shoulder straps, scuffs and faded patches, a thin pale-orange reinforcement cord edge around the armholes and the bottom hem, and light khaki-colored straps and buckles. The vest should cover most of the torso so it reads as the main shape of the upper body. Keep his head bare (no helmet, no mask) and his hands empty and raised forward at chest height as in the first sheet. Same detailed dark pixel art style, desaturated colors with warm orange highlights, isometric 3/4 top-down view, all facing the same way as in the attached sheet. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no grid lines, no border. Do not use pink or magenta on the character.
-```
-✅ 확인할 것: 후드티는 **지금처럼 검정 그대로**, 조끼는 **밝은 올리브색으로 가슴이 크게** 보이는지 (후드티가 회색이 되면 다시 생성) / 칸 수·자세가 원본과 같은지 / 얼굴·머리가 그대로인지.
-
-### 80-2 · 무기 든 몸 11장 (80-1 이 통과한 뒤에) · 📐 **16:9** · 🔧 player_vest_long · _pistol · _smg · _shotgun · _lmg · _heavy · _blade · _back · _blaster · _f20 · _ox20
-📎 같이 첨부할 그림 (이 순서로 2장 · **장마다 새 대화**):
- 1. 80-1 에서 **마음에 든 결과 그림**
- 2. 그 무기의 기존 시트 (폴더 [`armor_vest_weapons/`](refs/armor_vest_weapons/) — 이름이 무기와 같음)
-    [long](refs/armor_vest_weapons/player_vest_long_magenta.png) · [pistol](refs/armor_vest_weapons/player_vest_pistol_magenta.png) · [smg](refs/armor_vest_weapons/player_vest_smg_magenta.png) · [shotgun](refs/armor_vest_weapons/player_vest_shotgun_magenta.png) · [lmg](refs/armor_vest_weapons/player_vest_lmg_magenta.png) · [heavy](refs/armor_vest_weapons/player_vest_heavy_magenta.png) · [blade](refs/armor_vest_weapons/player_vest_blade_magenta.png) · [back](refs/armor_vest_weapons/player_vest_back_magenta.png) · [blaster](refs/armor_vest_weapons/player_vest_blaster_magenta.png) · [f20](refs/armor_vest_weapons/player_vest_f20_magenta.png) · [ox20](refs/armor_vest_weapons/player_vest_ox20_magenta.png)
-```
-Redraw the SECOND attached sprite sheet exactly: keep the same character, the same number of rows and frames in each row, the same poses, the same weapon in his hands and the same frame positions. Only change the vest so that it matches the vest of the character in the FIRST attached image exactly: the same brighter, bigger olive-green utility ballistic vest with front zipper, large chest pockets, side pouches, light khaki straps and buckles and a pale-orange cord edge. Keep the dark charcoal hoodie underneath exactly as it is in the second sheet (do NOT lighten it). Keep his head bare (no helmet, no mask) with the same face and hair as in the second sheet, and keep the weapon exactly as drawn. Same detailed dark pixel art style, desaturated colors with warm orange highlights, isometric 3/4 top-down view, all facing the same way as in the second sheet. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no grid lines, no border. Do not use pink or magenta on the character.
-```
-> 💡 11장이 부담되면 **자주 쓰는 것부터**: long(장총) · pistol(권총) · smg(기관단총) · shotgun · back(위로 겨눌 때). 나머지는 기존 그림이 남아 있어서(조끼가 어두운 채로) 나중에 올려도 됩니다. 단, 총 바꿀 때 옷 색이 바뀌어 보이는 게 거슬리면 한 번에 하는 게 낫습니다.
+## 80. 방탄 조끼(Lv1~9) — ✅ 그림 필요 없음 (v2.1.6 · 제가 색 보정으로 처리)
+올리브 조끼 부분만 밝게 바꿔 12장 모두 적용했습니다 (후드티·피부·가방은 그대로). 도구: `tools/art/recolor_vest.py`. 게임에서 보시고 더 밝게/덜 밝게 말씀해 주세요.
 
 ---
 
