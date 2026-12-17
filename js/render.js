@@ -862,7 +862,7 @@ function animState(moving, hitT, lastAtk, key) {
 // v1.49.2 총을 든 몸 그림 고르기: 총 전용(player_shotgun · player_vest_sniper …)이 있으면 그것 → 없으면 그룹(장총·권총…) → 없으면 null
 // v1.50.2 위로 겨눌 때: 등 모습 몸 그림(player_back · player_vest_back …, 프롬프트 23)이 있으면 그 몸 + 총을 몸 뒤로 세워 붙임. 없으면 지금처럼 옆모습 (v1.50.1 맨손 몸 + 총 돌리기는 어색해서 뺌)
 // 경계에서 깜빡이지 않게 들어갈 때 -0.8 · 나올 때 -0.68
-function upAim(p) { const y = Iso.dir(p.aim).y; return (p.upAim = settle(p, 'upAim', p.upAim ? y < -0.6 : y < -0.8, 0.12)); } // v1.50.6 나올 때 -0.6
+function upAim(p) { const y = Iso.dir(p.aim).y, firing = (typeof input !== 'undefined' && input.down) || G.time - (p.lastAtk || -9) < 0.3; return (p.upAim = settle(p, 'upAim', p.upAim ? y < -0.3 : y < -0.45, firing ? 0 : 0.12)); } // v1.50.6 나올 때 -0.6 · v2.1.27 들어가는 기준 -0.8 → -0.45 (약 27° 위) · 나올 때 -0.3 · 쏘는 중엔 바로 바꿈 (총은 옆인데 총알이 위로 나가 어색하던 것)
 // v1.50.7 바뀐 상태가 t초 동안 이어져야 실제로 바꿈 (어떤 이유로든 매 프레임 왔다 갔다 하면 화면에서 깜빡이지 않게)
 function settle(o, k, want, t) { const cur = o[k] === undefined ? want : o[k], sk = k + 'Since'; if (want === cur) { o[sk] = 0; return cur; } if (!o[sk]) o[sk] = G.time; if (G.time - o[sk] >= t) { o[sk] = 0; return want; } return cur; }
 function heldBody(p, w, strict) {
