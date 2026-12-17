@@ -2263,10 +2263,10 @@ function drawDgMarks() {
     if (!b.sealed) continue;
     const d = Math.hypot(p.x - b.outX, p.y - b.outY); if (d > 700) continue;
     if (d < 520) b.found = true;
-    const sx = Iso.sx(b.outX, b.outY), sy = Iso.sy(b.outX, b.outY), pu = 0.5 + Math.sin(G.time * 4) * 0.5;
-    ctx.save(); ctx.globalAlpha = 0.25 + pu * 0.3; ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, TAU); ctx.fill();
-    ctx.globalAlpha = 0.7; ctx.strokeStyle = '#ffb060'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 34 + pu * 6, 17 + pu * 3, 0, 0, TAU); ctx.stroke(); ctx.restore();
-    if (d < 400) nameTag(sx, sy - 56 - pu * 4, '▼ [E] 위험 건물 입장', '#ffb060', 'bold 13px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+    const sx = Iso.sx(b.outX, b.outY), sy = Iso.sy(b.outX, b.outY), pu = 0.5 + Math.sin(G.time * (b.dg ? 4 : 2)) * 0.5, c1 = b.dg ? '#ff7a2a' : '#e0c070', c2 = b.dg ? '#ffb060' : '#f3dc9a'; // v2.1.22 큰 건물 입구는 노란빛 (위험 건물은 주황)
+    ctx.save(); ctx.globalAlpha = (b.dg ? 0.25 : 0.15) + pu * (b.dg ? 0.3 : 0.15); ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = b.dg ? 0.7 : 0.5; ctx.strokeStyle = c2; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 34 + pu * 6, 17 + pu * 3, 0, 0, TAU); ctx.stroke(); ctx.restore();
+    if (d < 400) nameTag(sx, sy - 56 - pu * 4, b.dg ? '▼ [E] 위험 건물 입장' : `▼ [E] ${b.name}`, c2, 'bold 13px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
   }
 }
 // 상가 이름 (바깥에서 가까이 가면 출입문 위에 표시)
@@ -2386,6 +2386,7 @@ function drawMinimapIso(mm) {
     for (const c of ib.crates) if (G.time - c.openT > CRATE_RESTOCK) dot(c.x, c.y, c.big ? (ib.keyGot ? '#ff9a3a' : '#996a40') : (c.tier >= 2 ? '#ffd76a' : '#e0c070'), c.big ? 5 : 3);
     for (const e of G.enemies) if (e.instBld === ib && e.hp > 0) dot(e.x, e.y, '#d4f', 6); // 열쇠를 든 엘리트
   }
+  for (const b of World.buildings) if (b.big && !b.inst && b.found) { g.strokeStyle = 'rgba(224,192,112,0.7)'; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.1.22 큰 건물 (노랑)
   for (const b of World.buildings) if (b.dg && !b.inst && b.found) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
   const tg = Story.target(p); // 현재 목표 (깜빡임)
   if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = 0.8; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4, 0, TAU); g.stroke(); }

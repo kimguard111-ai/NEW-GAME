@@ -18,16 +18,26 @@ const Interiors = {
     const ready = b.crates.filter(c => G.time - c.openT > CRATE_RESTOCK).length;
     if (!b.spawned && zone.spawns.length) { // 실내 적 (출입문에서 먼 곳) · v1.16 출격당 한 번 (재등장 없음)
       b.spawned = true; b.spawnT = G.time;
-      const n = b.inst ? 14 + Math.floor(Math.random() * 4) : b.dg ? 7 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); // v2.0.78 던전 건물은 적이 많음
+      const n = b.inst && b.dg ? 19 + Math.floor(Math.random() * 4) : b.inst ? 5 + Math.floor(Math.random() * 4) : b.dg ? 7 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); // v2.0.78 던전 건물은 적이 많음 · v2.1.22 위험 건물 14~17 → 19~22 · 큰 건물(일반) 5~8
       for (let i = 0, tries = 0; i < n && tries < (b.inst ? 300 : b.dg ? 160 : 40); tries++) {
         const tx = b.x0 + 1 + Math.floor(Math.random() * (b.x1 - b.x0 - 1)), ty = b.y0 + 1 + Math.floor(Math.random() * (b.y1 - b.y0 - 1));
         const x = tx * TILE + 16, y = ty * TILE + 16;
         if (World.tileAt(tx, ty) !== T.FLOOR || Math.hypot(x - p.x, y - p.y) < 200) continue;
         const type = weighted(zone.spawns.filter(s => s[0] !== 'drone')) || 'zombie';
-        const lvl = zone.lvl[0] + Math.floor(Math.random() * (zone.lvl[1] - zone.lvl[0] + 1)) + (b.dg ? 1 : 0);
+        const lvl = zone.lvl[0] + Math.floor(Math.random() * (zone.lvl[1] - zone.lvl[0] + 1)) + (b.inst && b.dg ? 2 : b.dg ? 1 : 0); // v2.1.22 위험 건물 내부 Lv+2
         const e = makeEnemy(type, x, y, lvl);
         if (World.circleBlocked(x, y, e.r)) continue;
         G.enemies.push(e); i++;
+      }
+    }
+    if (b.inst && b.dg && !b.guardsMade) { // v2.1.22 위험 건물: 돌아다니는 엘리트 2마리 더 (안쪽 절반에서)
+      b.guardsMade = true; let made = 0;
+      for (let tries = 0; tries < 200 && made < 2; tries++) {
+        const tx = b.x0 + 1 + Math.floor(Math.random() * (b.x1 - b.x0 - 1)), ty = b.y0 + 1 + Math.floor(Math.random() * (b.y1 - b.y0 - 1)), x = tx * TILE + 16, y = ty * TILE + 16;
+        if (World.tileAt(tx, ty) !== T.FLOOR || Math.hypot(x - b.doorX, y - b.doorY) < 10 * TILE) continue;
+        const type = weighted(zone.spawns.filter(s => s[0] !== 'drone')) || 'zombie', e = makeEnemy(type, x, y, zone.lvl[1] + 1);
+        if (World.circleBlocked(x, y, e.r)) continue;
+        Monsters.makeElite(e, Monsters.rollAffix(type)); G.enemies.push(e); made++;
       }
     }
     if (b.inst && b.keyAt && !b.eliteMade) { // v2.0.82 가장 안쪽에 열쇠를 가진 엘리트 (잡아야 큰 상자가 열림)
@@ -40,7 +50,7 @@ const Interiors = {
         Monsters.makeElite(e, Monsters.rollAffix(type)); e.keyCarrier = true; e.evGuard = true; e.instBld = b; G.enemies.push(e); break;
       }
     }
-    if (b.dg && !b.dgSeen) { b.dgSeen = true; UI.toast(`위험 건물 · ${b.name}`, b.inst ? '가장 안쪽 엘리트가 열쇠를 가졌다 · 안쪽 방일수록 좋은 상자' : '적이 많다 · 가장 안쪽 방에 큰 보급 상자'); }
+    if (b.dg && !b.dgSeen) { b.dgSeen = true; UI.toast(`위험 건물 · ${b.name}`, b.inst ? '엘리트 셋 · 가장 안쪽 엘리트가 열쇠를 가졌다 · 안쪽 방일수록 좋은 상자' : '적이 많다 · 가장 안쪽 방에 큰 보급 상자'); }
     log(`${ICON('door')} ${b.name}${b.dg ? ' (위험 건물)' : ''} 안으로 들어왔다.${ready ? ` 보급 상자 ${ready}개` : ''}`, '#c9b27a');
   },
 
@@ -57,7 +67,7 @@ const Interiors = {
     for (const b of World.buildings) if (b.sealed && Math.hypot(p.x - b.outX, p.y - b.outY) < 64) return { b };
     return null;
   },
-  hint(g) { return g.out ? '밖으로 나가기' : '위험 건물 입장 (적 많음 · 큰 보상)'; },
+  hint(g) { return g.out ? '밖으로 나가기' : g.b.dg ? '위험 건물 입장 (매우 위험 · 큰 보상)' : `${g.b.name} 들어가기`; },
   useGate(g) {
     const p = G.player;
     if (g.out) { const o = g.b.ret; p.x = o.outX; p.y = o.outY; log(`${ICON('door')} ${o.name}에서 나왔다.`, '#c9b27a'); }
@@ -67,12 +77,12 @@ const Interiors = {
       p.x = ib.south ? (d0[0] + 1) * TILE : (ib.x1 - 1) * TILE + 16; p.y = ib.south ? (ib.y1 - 1) * TILE + 16 : (d0[1] + 1) * TILE;
     }
     if (G.comp && G.comp.state !== 'gone' && G.comp.state !== 'down') { G.comp.x = p.x + 30; G.comp.y = p.y + 20; }
-    G.fade = { t: 0, life: 0.9, text: g.out ? '' : `${g.b.name} · 내부`, sub: g.out ? '' : '적 많음 · 가장 안쪽에 큰 보급 상자' };
+    G.fade = { t: 0, life: g.b.dg || (g.b.ret && g.b.ret.dg) ? 0.9 : 0.5, text: g.out ? '' : `${g.b.name}${g.b.dg ? ' · 위험 건물' : ''}`, sub: g.out ? '' : g.b.dg ? '엘리트 셋 · 가장 안쪽에 잠긴 큰 보급 상자' : '' };
     this.update();
   },
   // 별도 내부 구역: 맵 아래에 행을 이어 붙여(배열 확장) 넓은 상가를 하나 만듦 — 문 밖은 막힌 벽
   build(ob) {
-    const W = World.W, IW = 30, IH = 24, PAD = 2, rows = IH + 2 * PAD + 4, y0r = World.H, nH = y0r + rows;
+    const sz = !ob.dg && BIG_SIZE[ob.name], W = World.W, IW = sz ? sz[0] : 30, IH = sz ? sz[1] : 24, PAD = 2, rows = IH + 2 * PAD + 4, y0r = World.H, nH = y0r + rows; // v2.1.22 큰 건물은 종류별 크기
     if (W < IW + 8) return null;
     const grow = (A, fill) => { const n = new A.constructor(W * nH); if (fill !== undefined) n.fill(fill); n.set(A); return n; };
     World.tiles = grow(World.tiles, T.BUILDING); World.shade = grow(World.shade); World.height = grow(World.height); World.bid = grow(World.bid, -1);
@@ -81,10 +91,17 @@ const Interiors = {
     for (let y = by0 - PAD; y <= by1 + PAD; y++) for (let x = x0 - PAD; x <= x1 + PAD; x++) World.tiles[y * W + x] = T.RUBBLE;
     const rng = mulberry32(ob.id * 977 + 13 + W);
     const n0 = World.buildings.length;
-    World.makeShop(x0, by0, x1, by1, ob.id * 0.37 % 1, rng, { name: ob.name, inst: true });
+    World.makeShop(x0, by0, x1, by1, ob.id * 0.37 % 1, rng, { name: ob.name, inst: true, calm: !ob.dg });
     for (let y = by0 - PAD; y <= by1 + PAD; y++) for (let x = x0 - PAD; x <= x1 + PAD; x++) { const i = y * W + x; if (World.bid[i] < 0) { World.tiles[i] = T.BUILDING; World.height[i] = 60; } } // 바깥 한 바퀴는 벽
     const ib = World.buildings[n0]; if (!ib || World.buildings.length === n0) return null;
-    ib.inst = true; ib.dg = true; ib.ret = ob;
+    ib.inst = true; ib.dg = !!ob.dg; ib.ret = ob;
+    if (!ob.dg) { // v2.1.22 큰 건물(일반): 상자 4~5개 (안쪽일수록 좋음) · 열쇠 · 잠긴 큰 상자 없음
+      const dist = new Map(), q = [[ib.door[0][0] + (ib.south ? 0 : -1), ib.door[0][1] + (ib.south ? -1 : 0)]]; dist.set(q[0][1] * W + q[0][0], 0);
+      for (let qi = 0; qi < q.length; qi++) { const [cx, cy] = q[qi], d = dist.get(cy * W + cx); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + ax, ny = cy + ay, k = ny * W + nx; if (dist.has(k) || World.bid[k] !== ib.id || World.tiles[k] !== T.FLOOR) continue; dist.set(k, d + 1); q.push([nx, ny]); } }
+      const maxD = Math.max(1, ...dist.values()), cand = [...dist.entries()].filter(([k, d]) => d >= 5 && !World.part.has(k) && !(ib.hall && ib.hall.has(k))).sort(() => rng() - 0.5), crates = [], want = 4 + (rng() < 0.5 ? 1 : 0);
+      for (const [k, d] of cand) { const x = k % W, y = Math.floor(k / W); if (crates.length >= want) break; if (crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 6)) continue; crates.push({ tx: x, ty: y, x: x * TILE + 16, y: y * TILE + 16, openT: -1e9, tier: d / maxD < 0.6 ? 0 : 1 }); }
+      ib.crates = crates; return ib;
+    }
     // v2.0.82 출입문에서의 걸음 수(깊이)로 보급 상자 배치 · 안쪽일수록 좋은 보상(tier 0~2) · 가장 먼 곳 큰 상자는 잠금 (안쪽 엘리트의 열쇠)
     const dist = new Map(), q = [[ib.door[0][0] + (ib.south ? 0 : -1), ib.door[0][1] + (ib.south ? -1 : 0)]]; dist.set(q[0][1] * W + q[0][0], 0);
     for (let qi = 0; qi < q.length; qi++) { const [cx, cy] = q[qi], d = dist.get(cy * W + cx); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + ax, ny = cy + ay, k = ny * W + nx; if (dist.has(k) || World.bid[k] !== ib.id || World.tiles[k] !== T.FLOOR) continue; dist.set(k, d + 1); q.push([nx, ny]); } }

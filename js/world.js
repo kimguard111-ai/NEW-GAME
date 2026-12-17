@@ -48,6 +48,8 @@ const SHOP_LAYOUT = { // v2.1.21 87~89절 대표 가구 반영 (feature = 안쪽
   미용실: { part: 'back', side: ['sh_salon', 'in_salon'], counter: { keys: ['in_counter'], len: 1, at: 'front' }, frontRow: ['sh_sofa', 'in_wait'], back: ['sh_shampoo', 'sh_shampoo', 'sh_prodshelf'] },
   학원: { part: 'rooms', counter: { keys: ['sh_offdesk'], len: 2, at: 'front' }, back: ['sh_lockerwood'], rooms: { main: 'sh_school', extra: ['in_desk', 'in_desk', 'in_desk'] }, aisles: { key: 'in_desk', len: 2, gap: 2 } },
 };
+const BIG_SHOPS = new Set(['마트', '병원', '은행', '노래방', '학원', '파출소']); // v2.1.22 [E] 로 들어가는 큰 건물
+const BIG_SIZE = { 마트: [26, 20], 병원: [24, 20], 은행: [22, 16], 노래방: [22, 18], 학원: [22, 18], 파출소: [20, 15] }; // 별도 내부 크기 (칸)
 const SHOP_NAMES = ['편의점', '약국', '은행', '카페', '병원', '마트', 'PC방', '파출소', '분식집', '전자상가', '서점', '세탁소', '노래방', '미용실', '학원'];
 
 const World = {
@@ -481,7 +483,7 @@ const World = {
     this.hallTmp = null;
     const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng();
     // v2.0.78 던전 건물: 큰 상가(안쪽 9칸 이상) 중 번갈아 하나씩, 맵당 최대 2채 — 복도형 방 구조 고정 · 적 많음 · 안쪽에 큰 보상 상자 (rng 를 더 쓰지 않아 맵 배치는 그대로)
-    const dg = !!opts.inst; // v2.0.83 바깥의 위험 건물 선정은 지도가 다 만들어진 뒤 pickDanger() 가 함 (외딴 건물 우선)
+    const dg = !!opts.inst && !opts.calm; // v2.1.22 calm = 큰 건물(마트 · 병원 …)의 일반 내부 — 가게 배치 규칙을 씀 // v2.0.83 바깥의 위험 건물 선정은 지도가 다 만들어진 뒤 pickDanger() 가 함 (외딴 건물 우선)
     const LT = !dg && SHOP_LAYOUT[name]; // v2.1.20 가게 종류마다 칸막이를 정함 (아무 데나 세우던 것) — rooms 는 복도형 · 나머지는 트인 가게 (창고 · 유치장은 layoutShop 이)
     const kind = dg ? 0 : this.forcePart ?? (LT ? (LT.part === 'rooms' ? 0 : 1) : kr); // forcePart: 시험용 (0 = 복도형)
     if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
@@ -536,7 +538,7 @@ const World = {
         const [cx, cy] = far[Math.floor(rng() * far.length)];
         crates.push({ tx: cx, ty: cy, x: cx * TILE + 16, y: cy * TILE + 16, openT: -1e9 });
       } }
-    if (opts.inst) { // 던전 내부: 문에서 가장 먼 빈 바닥에 큰 보상 상자
+    if (opts.inst && !opts.calm) { // 던전 내부: 문에서 가장 먼 빈 바닥에 큰 보상 상자
       let best = null, bd = -1; const q0 = door[0];
       for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { if (this.tiles[y * W + x] !== T.FLOOR) continue; const dd = Math.hypot(x - q0[0], y - q0[1]); if (dd > bd && !crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 2)) { bd = dd; best = [x, y]; } }
       if (best) crates.push({ tx: best[0], ty: best[1], x: best[0] * TILE + 16, y: best[1] * TILE + 16, openT: -1e9, big: true });
@@ -556,10 +558,17 @@ const World = {
     const want = this.buildings.length >= 5 ? 2 : 1; // 상가가 적은 맵은 1채만 (일반 상가도 남김)
     const picks = big.slice(0, 1); const first = picks[0];
     if (first) { const [fx, fy] = ctr(first), sec = big.slice(1).find(b => { const [x, y] = ctr(b); return Math.hypot(x - fx, y - fy) >= 26; }); if (sec && want > 1) picks.push(sec); }
-    for (const b of picks) {
+    const seal = (b, danger) => {
       for (const [x, y] of b.door) { const i = y * W + x; this.tiles[i] = T.WALL; }
-      b.dg = true; b.sealed = true; b.crates = [];
+      b.dg = danger; b.big = !danger; b.sealed = true; b.crates = [];
       b.outX = b.south ? (b.door[0][0] + 1) * TILE : (b.x1 + 1.5) * TILE; b.outY = b.south ? (b.y1 + 1.5) * TILE : (b.door[0][1] + 1) * TILE;
+    };
+    for (const b of picks) seal(b, true);
+    // v2.1.22 혼합형: 큰 건물(마트 · 병원 · 은행 · 노래방 · 학원 · 파출소)은 [E] 로 들어가는 별도 내부 (안을 바깥보다 크게 · 여러 방) — 작은 가게는 그냥 들어감. 그냥 들어가는 가게는 맵마다 최소 1채 남김
+    for (const b of this.buildings) {
+      if (b.sealed || b.inst || !BIG_SHOPS.has(b.name)) continue;
+      if (this.buildings.filter(o => !o.sealed && !o.inst && o !== b).length < 1) break;
+      seal(b, false);
     }
   },
   // v2.1.20 가게별 배치 (SHOP_LAYOUT). 좌표: l = 문 벽을 따라 가로 · d = 문에서 안쪽으로 깊이 (0 = 문 바로 안쪽 줄)
