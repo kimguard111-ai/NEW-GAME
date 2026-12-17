@@ -175,6 +175,7 @@ const UI = {
     $('exp-text').textContent = p.level >= MAX_LEVEL ? `최대 레벨 (Lv${MAX_LEVEL})` : `EXP ${fmt(p.exp)} / ${fmt(next)} (${(100 * p.exp / next).toFixed(1)}%)`;
     UI.html('hud-credits', `<span class="cr">${ICON('credits')} ${fmt(p.credits)}</span>` + (p.statPoints ? ` <span class="pt">${ICON('star')} ${p.statPoints}</span>` : '') + (p.sp ? ` <span class="pt" style="color:#5aa8ff">SP ${p.sp}</span>` : '')
       + (p.mats.scrap || p.mats.chip ? ` <span class="mt">${ICON('scrap')}${p.mats.scrap} ${ICON('chip')}${p.mats.chip}</span>` : ''));
+    UI.html('hud-needs', Needs.hud(p)); // v2.1.23 허기 · 목마름
     const buffs = [];
     if (p.buffs.rapid > 0) buffs.push(`${ICON('rapid')}집중 사격 ${p.buffs.rapid.toFixed(1)}s`);
     if (p.buffs.adren > 0) buffs.push(`${ICON('adren')}아드레날린 ${p.buffs.adren.toFixed(1)}s`);
@@ -1057,6 +1058,7 @@ const Hotbar = {
   useItem(k) { // 소모품 하나 쓰기
     if (!k) return;
     if (k === 'medkit') return quickMedkit();
+    if (CONSUMABLES[k] && CONSUMABLES[k].food) { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === k); if (it) useItem(it); else log(`${CONSUMABLES[k].name}이(가) 없다.`, '#aaa'); return; } // v2.1.23
     if (k === 'ammo') { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === 'ammo'); if (it) useItem(it); else log('탄약 상자가 없습니다.', '#aaa'); return; }
     const slot = CONSUMABLES[k].slot; G.player.gsel = G.player.gsel || {}; G.player.gsel[slot] = k; Gadgets.use(slot);
   },
@@ -1101,7 +1103,7 @@ const Hotbar = {
       const L = look(bar[i]);
       h += `<div class="hbx-slot${i === sel ? ' on' : ''}${bar[i] ? '' : ' empty'}" data-slot="${i}"><span class="k">${IS_TOUCH ? i + 1 : keyOfSlot(i)}</span>${L.ic ? ICON(L.ic) : '<b class="plus">＋</b>'}<small>${L.nm}</small></div>`;
     }
-    const pal = sk ? HOT_ACTS().map(a => a[0]) : BELT_ITEMS;
+    const pal = sk ? HOT_ACTS().map(a => a[0]) : [...BELT_ITEMS, ...FOODS]; // v2.1.23 먹을거리도 원하면 벨트에
     h += `</div><div class="hbx-head">${sel + 1}번 칸에 넣을 ${sk ? '스킬' : '소모품'}</div><div class="hbx-pal">${pal.length ? '' : '<span class="muted">아직 배운 스킬이 없다. 스킬 창에서 스킬 포인트로 배우면 여기 나온다.</span>'}`;
     for (const act of pal) {
       const L = look(act), at = bar.indexOf(act);

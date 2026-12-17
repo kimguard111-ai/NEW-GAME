@@ -60,6 +60,7 @@ window.addEventListener('keydown', e => {
   else if (act === 'settings') UI.toggle('settings');
   else if (act === 'belt') Hotbar.edit();
   else if (act === 'compCmd') Companion.command(); // v1.44 동료 명령
+  else if (act === 'eat') Needs.quick(); // v2.1.23
   else if (act === 'useMed') quickMedkit(); // v1.48 소모품은 벨트와 따로
   else if (act === 'gl') fireGL(); // v1.52 OX-20 유탄
 });
@@ -343,7 +344,7 @@ function startGame(save, name) {
 // 회피 (v1.33, 예전 회피): 0.42초 무적, 빠르게 미끄러지다 감속. 이동 중이면 그 방향, 아니면 조준 방향
 // 재사용 5초 — 위급할 때만 (예전: 스태미나 50 · 연속 2번). 기력 절약 효과들은 재사용 감소로 바뀜
 const ROLL = { dur: 0.3, speed: 470, /* v1.50.5 처음 버전 회피처럼 짧고 빠르게 (0.42·400 → 0.3·470) */ cd: 5, minCd: 2, regen: 40 };
-function rollCdMax(p) { return Math.max(ROLL.minCd, ROLL.cd * (perk('ghost') ? 0.6 : 1) * (branchOn('tac') ? 0.8 : 1) * (perk('runner') ? 0.85 : 1) * (pas('t2') ? 0.9 : 1) * (1 - gearBonus(p, 'rollStam'))); }
+function rollCdMax(p) { return Math.max(ROLL.minCd, ROLL.cd * (parched(p) ? 1.3 : 1) /* v2.1.23 목마름 0 */ * (perk('ghost') ? 0.6 : 1) * (branchOn('tac') ? 0.8 : 1) * (perk('runner') ? 0.85 : 1) * (pas('t2') ? 0.9 : 1) * (1 - gearBonus(p, 'rollStam'))); }
 // v1.8.1 총구 위치: 총을 든 몸 그림이면 그림 속 총구(옆으로 · 어깨 높이)에서 쏘고, 조준점(커서)을 향해 날아감
 // 총알은 높이 22에서 그려지므로, 화면상 총구 위치에 맞는 바닥 좌표를 역산
 function gunMuzzle(p, w) {
@@ -449,6 +450,7 @@ function playerDamageMul(melee) {
   if (pas('a5')) m *= 1.05; if (branchOn('atk')) m *= 1.08; // v1.23 패시브 트리
   if (!melee) { const cw = curWeapon(); if (cw && cw.arBoost) m *= 1.2; } // v1.65 완벽 장전한 탄창
   if (p.buffs.perfect > 0) m *= 1.3; // v1.65 완벽 회피 뒤 3초
+  if (starving(p)) m *= 0.9; // v2.1.23 허기 0
   return m * Camp.dmgMul() * (1 + (p.jb ? p.jb.dmg : 0)); // v1.13 사격장 · v1.98.22 업적 영구 보너스
 }
 
@@ -646,11 +648,13 @@ function useItem(it) {
   } else if (it.key === 'ammo') {
     const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)}) — 탄약 상자는 그대로`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
     log(n ? `${ICON('ammo_' + t)} ${AMMO[t].name} +${n}` : `${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)})`, '#cc8');
+  } else if (CONSUMABLES[it.key].food) { // v2.1.23 먹을거리
+    if (!Needs.eat(it.key)) return;
   } else if (CONSUMABLES[it.key].slot) { // v1.14 투척물·보조: 가방에서 누르면 그 칸에 선택
     const slot = CONSUMABLES[it.key].slot; p.gsel = p.gsel || {}; p.gsel[slot] = it.key;
     const on = Hotbar.autoAdd(it.key); log(`${it.name}${on ? `을(를) 벨트 ${G.player.hotbar.indexOf(it.key) + 1}번 칸에 올렸다.` : '. 벨트 칸이 가득 (B로 바꾸기)'}`, '#cfe'); // v1.50 벨트 = 소모품
   } else return;
-  if (Math.random() < gearBonus(p, 'gadSave')) { floatText(p.x, p.y - 44, '절약', '#9fe0ff', 12); UI.refreshInventory(); return; } // v1.25 벨트 옵션
+  if (!CONSUMABLES[it.key].food && Math.random() < gearBonus(p, 'gadSave')) { floatText(p.x, p.y - 44, '절약', '#9fe0ff', 12); UI.refreshInventory(); return; } // v1.25 벨트 옵션
   it.count--;
   if (it.count <= 0) removeItem(it);
   UI.refreshInventory();
@@ -661,11 +665,11 @@ function addItem(it) {
   if (it.kind === 'cons') {
     const ex = inv.find(i => i && i.kind === 'cons' && i.key === it.key);
     if (ex) { const room = consCap(it.key) - ex.count; if (room <= 0) { G.stackFull = it.key; return false; } if (it.count > room) { ex.count += room; it.count -= room; UI.refreshInventory(); G.stackFull = it.key; return false; } // v1.98 묶음 최대 — 넘치는 건 바닥에 남음
-      ex.count += it.count; UI.refreshInventory(); if (it.key !== 'ammo' && G.player.hotbar) Hotbar.autoAdd(it.key); return true; }
+      ex.count += it.count; UI.refreshInventory(); if (it.key !== 'ammo' && !CONSUMABLES[it.key].food && G.player.hotbar) Hotbar.autoAdd(it.key); return true; }
   }
   if (!Bag.place(it, inv)) return false; // v1.87 칸 격자
   inv.push(it); Journal.onItem(it); // v1.15 도감
-  if (it.kind === 'cons' && it.key !== 'ammo' && G.player.hotbar) Hotbar.autoAdd(it.key); // v1.50 새 소모품은 빈 벨트 칸에
+  if (it.kind === 'cons' && it.key !== 'ammo' && !CONSUMABLES[it.key].food && G.player.hotbar) Hotbar.autoAdd(it.key); // v2.1.23 먹을거리는 자동으로 벨트에 안 올림 (V · 막대) // v1.50 새 소모품은 빈 벨트 칸에
   UI.refreshInventory();
   return true;
 }
@@ -1016,6 +1020,7 @@ function killEnemy(e) {
   }
   if (Math.random() < 0.75) dropAt('credits', { amount: Math.round(e.level * rand(2, 5) * (e.type === 'brute' ? 3 : 1)) });
   if (Math.random() < 0.34) dropAt('ammo', { amount: randInt(15, 35) }); // v1.33 0.28 → 0.34 (탄약이 4종으로 나뉘어 권총도 탄이 필요)
+  if (Math.random() < (e.affix ? 0.12 : 0.03)) dropAt('item', { item: makeConsumable(Needs.roll(), 1) }); // v2.1.23 먹을거리
   if (Math.random() < 0.008) dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.96.1 5% → 2.5% (구급상자가 너무 많이 쌓임) · v1.98.26 → 0.8%
   if (Math.random() < (e.affix ? 0.025 : e.type === 'brute' ? 0.008 : 0.002)) dropAt('item', { item: randomAttach(e.level) }); // v1.50 부품 · v1.51 낮춤 (엘리트 6→2.5% · 거구 2→0.8% · 보통 0.6→0.2%)
   // 장비 드랍: 일반은 흔하게, 희귀 이상은 가끔. 깊은 지역일수록 좋은 등급 확률 증가
@@ -1527,6 +1532,7 @@ function update(dt) {
     p.bloom = Math.max(0, (p.bloom || 0) - dt * 1.5);
     if (p.reloadT > 0) { p.reloadT -= dt; if (p.reloadT <= 0) { p.reloadT = 0; finishReload(); } }
     glRecharge(p, dt); // v1.52 OX-20 유탄
+    Needs.tick(p, dt); // v2.1.23 허기 · 목마름
     // 캠프 안에서는 천천히 회복
     const mh = PlayerStats.maxHp(p);
     if (World.inSafe(p.x, p.y) && p.hp < mh) p.hp = Math.min(mh, p.hp + mh * 0.012 * dt); // v1.57 캠프 회복 8%/초 → 1.2%/초 (바로 채우려면 의무병)

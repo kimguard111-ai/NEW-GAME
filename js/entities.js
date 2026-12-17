@@ -272,12 +272,12 @@ const PlayerStats = {
   agiMul: p => Math.min(0.3, (p.stats.agi - 5) * 0.008),
   speed: p => {
     const w = p.equip[p.active];
-    return 99 /* v2.0.24 88 → 99 (+12.5%) */ /* v1.30 175 → 150 · v1.32 → 125 · v1.33 → 88 (-30% · 초속 약 4.4m) */ * (1 + PlayerStats.agiMul(p) + gearBonus(p, 'move')) * (w ? WEAPONS[w.key].move || 1 : 1) * (p.buffs.adren > 0 ? 1.35 : 1) * (perk('runner') ? 1.08 : 1) * (pas('t4') ? 1.04 : 1) * (setOn('vigil', 2) ? 1.06 : 1) * (p.buffs.stim > 0 ? 1.2 : 1) * (wornUnique('shade') && G.time - ((p.lastRoll || -9) + 0.28) < 1.5 ? 1.4 : 1);
+    return 99 /* v2.0.24 88 → 99 (+12.5%) */ /* v1.30 175 → 150 · v1.32 → 125 · v1.33 → 88 (-30% · 초속 약 4.4m) */ * (1 + PlayerStats.agiMul(p) + gearBonus(p, 'move')) * (w ? WEAPONS[w.key].move || 1 : 1) * (p.buffs.adren > 0 ? 1.35 : 1) * (perk('runner') ? 1.08 : 1) * (pas('t4') ? 1.04 : 1) * (setOn('vigil', 2) ? 1.06 : 1) * (p.buffs.stim > 0 ? 1.2 : 1) * (parched(p) ? 0.9 : 1) * ((p.buzzT || 0) > G.time ? 1.1 : 1) /* v2.1.23 목마름 0 · 에너지 음료 */ * (wornUnique('shade') && G.time - ((p.lastRoll || -9) + 0.28) < 1.5 ? 1.4 : 1);
   },
   // 공격 간격 배율 (작을수록 빠름)
   rateMul: (p, w) => (G.time < (p.ocT || 0) ? 1 / 1.2 : 1) /* v2.x 과부하 */ * (p.buffs.rapid > 0 ? 0.72 : 1) /* v1.50.7 집중 사격 ×2 → ×1.4 (+ 총 피해 20%) */ / (1 + PlayerStats.agiMul(p) * 0.75 + gearBonus(p, 'rate', w)) / (perk('killStreak') && (G.combo || 0) >= 5 && G.time - (G.comboT || -9) < 3 ? 1.15 : 1) / ((p.vigilT || 0) > G.time ? 1.15 : 1) / (p.buffs.stim > 0 ? 1.15 : 1),
   reloadMul: (p, w) => (p.buffs.adren > 0 ? 0.7 : 1) / (1 + Math.max(0, p.stats.dex - 5) * 0.015 + gearBonus(p, 'reload', w)) / (perk('bulletStorm') ? 1.2 : 1) / (pas('t1') ? 1.1 : 1),
-  regen: p => Math.max(0, p.stats.vit - 5) * 0.25 + (pas('s3') ? 1 : 0) + gearBonus(p, 'regen') + (armorLegend('filter') ? 2 : 0) + (wornUnique('chimera') ? (p.hp < PlayerStats.maxHp(p) * 0.5 ? 9 : 3) : 0),
+  regen: p => (starving(p) ? 0 : 1) /* v2.1.23 허기 0: 재생 멈춤 */ * (Math.max(0, p.stats.vit - 5) * 0.25 + (pas('s3') ? 1 : 0) + gearBonus(p, 'regen') + (armorLegend('filter') ? 2 : 0) + (wornUnique('chimera') ? (p.hp < PlayerStats.maxHp(p) * 0.5 ? 9 : 3) : 0)),
   expMul: p => 1 + gearBonus(p, 'exp') + (pas('t5') ? 0.05 : 0),
   // v1.0: 처치 템포(v0.16)에 맞춰 상향 (45·lvl^1.65 → 70·lvl²)
   // v1.7: 밸런스 봇 측정 결과 Lv30까지 너무 빠름 → Lv5부터 점점 더 많이 (Lv10 ×1.65 · Lv20 ×2.4 · Lv30 ×3.0)
@@ -423,6 +423,9 @@ function ammoCap(p, t) { let m = 0; for (const k of ['w1', 'w2']) { const w = p.
 function addAmmo(p, t, n) { const room = Math.max(0, ammoCap(p, t) - (p.ammo[t] || 0)), a = Math.min(room, Math.max(1, Math.round(n))); p.ammo[t] = (p.ammo[t] || 0) + a; return a; }
 // v1.98 소모품 한 묶음 최대 (CONSUMABLES.stack — 있었지만 안 쓰이던 것: 구급상자 20 · 탄약 상자 20 · 나머지 10)
 const medRoom = () => Math.max(0, consCap('medkit') - ((G.player.inventory.find(i => i && i.kind === 'cons' && i.key === 'medkit') || {}).count || 0)); // v2.0.37 구급상자 최대 5개
+// v2.1.23 허기 · 목마름 0 (출격 중에만)
+const starving = p => p.hunger !== undefined && p.hunger <= 0 && Raid.inRaid();
+const parched = p => p.thirst !== undefined && p.thirst <= 0 && Raid.inRaid();
 const consCap = k => (CONSUMABLES[k] && CONSUMABLES[k].stack) || 10;
 // 기관총탄 u발어치를 들고 있는 총(없으면 장착한 총, 그것도 없으면 권총탄)에 맞춰 줌
 function giveAmmoUnits(p, u, t) { t = t || ammoOf(curWeapon()) || gunAmmoTypes(p)[0] || 'pistol'; return [t, addAmmo(p, t, u * AMMO[t].k)]; }

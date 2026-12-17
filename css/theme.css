@@ -966,3 +966,16 @@ body.touch #boss-intro .bi-skull { width: 30px; height: 30px; }
 .dlg-portrait { --k: 0.42; float: left; width: calc(200px * var(--k)); height: calc(200px * var(--k)); margin: 2px 12px 6px 0; background: url(../assets/portraits.png) no-repeat; background-size: calc(616px * var(--k)) calc(412px * var(--k)); background-position: calc((4px + var(--c) * 204px) * var(--k) * -1) calc((4px + var(--r) * 204px) * var(--k) * -1); border: 2px solid #000; box-shadow: 0 0 0 1px #4a4436, 3px 3px 0 rgba(0,0,0,.5); }
 #panel-dialog.mapdlg .dlg-portrait, #panel-dialog.newsdlg .dlg-portrait { display: none; }
 body.touch .dlg-portrait { --k: 0.28; }
+/* v2.1.23 허기 · 목마름 막대 (누르면 먹기) */
+#hud-needs { display: flex; gap: 6px; align-items: center; margin: 2px 0; pointer-events: auto; }
+#hud-needs:empty { display: none; }
+#hud-needs .need { display: flex; align-items: center; gap: 3px; flex: 1; cursor: pointer; min-width: 0; }
+#hud-needs .need .ico { width: 15px; height: 15px; flex: none; }
+#hud-needs .need i { flex: 1; height: 5px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.14); border-radius: 3px; overflow: hidden; display: block; }
+#hud-needs .need b { display: block; height: 100%; transition: width .4s; }
+#hud-needs .need.low .ico { animation: needPulse 1s ease-in-out infinite; }
+#hud-needs .need.zero i { border-color: #ff6a3a; }
+#hud-needs .need-buzz { font-size: 10px; color: #b6f06a; display: flex; align-items: center; gap: 1px; }
+#hud-needs .need-buzz .ico { width: 13px; height: 13px; }
+@keyframes needPulse { 50% { transform: scale(1.25); filter: drop-shadow(0 0 3px #ff6a3a); } }
+body.touch #hud-needs { gap: 3px; margin: 1px 0; } body.touch #hud-needs .need .ico { width: 11px; height: 11px; } body.touch #hud-needs .need i { height: 4px; }

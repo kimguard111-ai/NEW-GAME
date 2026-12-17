@@ -1,0 +1,69 @@
+// v2.1.23 허기 · 목마름 (가벼운 버전)
+// - 출격 중에만 줄어듦 (허기 약 18분 · 목마름 약 13분에 바닥) · 캠프로 오거나 출격하면 가득
+// - 0 이 돼도 죽지 않음: 허기 0 → 체력 재생 멈춤 · 주는 피해 -10% / 목마름 0 → 이동 -10% · 회피 재사용 +30%
+// - V (먹고 마시기) · 가방에서 누르기 · 벨트 칸 · 화면 왼쪽 위 허기/목마름 막대 누르기
+const Needs = {
+  // 가게 이름 → 그 가게 상자에서 나오는 먹을거리 (1~3개)
+  SHOP: { 편의점: ['gimbap', 'ramen', 'water', 'energy', 'can'], 마트: ['can', 'ramen', 'water', 'can', 'energy'], 분식집: ['gimbap', 'ramen', 'gimbap', 'water'], 카페: ['water', 'energy', 'water'] },
+  // 뒤지기 상자 종류별
+  CACHE: { trunk: ['water', 'energy', 'can'], bag: ['gimbap', 'water', 'can', 'energy'], locker: ['can', 'water', 'can'], labcase: ['water', 'energy'] },
+  roll(src) {
+    if (Array.isArray(src)) return pick(src);
+    if (src && this.CACHE[src]) return pick(this.CACHE[src]);
+    const r = Math.random(); return r < 0.3 ? 'water' : r < 0.52 ? 'gimbap' : r < 0.7 ? 'ramen' : r < 0.86 ? 'can' : 'energy';
+  },
+  reset(p) { p.hunger = 100; p.thirst = 100; p.needW = 0; p.buzzT = 0; },
+  tick(p, dt) {
+    if (!Raid.inRaid() || World.inSafe(p.x, p.y)) return;
+    if (p.hunger === undefined) this.reset(p);
+    const mul = FirstRun.rookie && FirstRun.rookie() ? 0.6 : 1; // 첫 출격은 천천히
+    p.hunger = Math.max(0, p.hunger - HUNGER.hDrain * mul * dt);
+    p.thirst = Math.max(0, p.thirst - HUNGER.tDrain * mul * dt);
+    // 경고: 25% 아래 · 0 (한 번씩)
+    const w = (p.hunger <= 0 ? 8 : 0) | (p.thirst <= 0 ? 4 : 0) | (p.hunger <= HUNGER.warn ? 2 : 0) | (p.thirst <= HUNGER.warn ? 1 : 0), nw = w & ~(p.needW || 0);
+    if (nw & 8) { log(`${ICON('can')} 굶주림 — 체력 재생이 멈추고 주는 피해 -10%. 무언가 먹자 (${IS_TOUCH ? '왼쪽 위 막대 누르기' : keyLabel(keyOf('eat'))}).`, '#ffb36b'); floatText(p.x, p.y - 40, '굶주림', '#ffb36b', 14); }
+    else if (nw & 2) log(`${ICON('can')} 배가 고프다. 먹을 것을 찾자 (편의점 · 마트 · 분식집).`, '#e8c88a');
+    if (nw & 4) { log(`${ICON('water')} 탈수 — 이동 -10% · 회피 재사용 +30%. 물을 마시자 (${IS_TOUCH ? '왼쪽 위 막대 누르기' : keyLabel(keyOf('eat'))}).`, '#7fc8ff'); floatText(p.x, p.y - 52, '탈수', '#7fc8ff', 14); }
+    else if (nw & 1) log(`${ICON('water')} 목이 마르다. 마실 것을 찾자.`, '#9fd4ff');
+    p.needW = w;
+  },
+  // 먹기 (가방 · 벨트에서 하나 쓰기 전에 부름) — 못 먹으면 false
+  eat(k) {
+    const p = G.player, f = CONSUMABLES[k].food;
+    if (!Raid.inRaid()) { log('캠프에서는 배고프지 않다. 출격해서 먹자.', '#aaa'); return false; }
+    const h = p.hunger ?? 100, t = p.thirst ?? 100;
+    if (!f.buzz && (!(f.h > 0) || h >= 97) && (!(f.t > 0) || t >= 97)) { log(f.h > 0 ? '배가 부르다.' : '목마르지 않다.', '#aaa'); return false; }
+    p.hunger = clamp(h + (f.h || 0), 0, 100); p.thirst = clamp(t + (f.t || 0), 0, 100);
+    if (f.buzz) p.buzzT = G.time + f.buzz;
+    p.needW = (p.needW || 0) & ((p.hunger <= 0 ? 8 : 0) | (p.thirst <= 0 ? 4 : 0) | (p.hunger <= HUNGER.warn ? 2 : 0) | (p.thirst <= HUNGER.warn ? 1 : 0));
+    const txt = [f.h > 0 ? `허기 +${f.h}` : '', f.t > 0 ? `목마름 +${f.t}` : '', f.buzz ? `이동 +10% ${f.buzz}초` : ''].filter(Boolean).join(' · ');
+    floatText(p.x, p.y - 34, txt, f.t > 0 && !(f.h > 0) ? '#8fd4ff' : '#ffd08a', 13);
+    SFX.play('heal');
+    return true;
+  },
+  // V: 더 급한 쪽(낮은 쪽)부터 · 모자란 만큼에 가장 가까운 것
+  quick(want) {
+    const p = G.player;
+    if (!Raid.inRaid()) { log('캠프에서는 배고프지 않다.', '#aaa'); return; }
+    const h = p.hunger ?? 100, t = p.thirst ?? 100, inv = p.inventory;
+    const tryKind = kind => {
+      const need = 100 - (kind === 'h' ? h : t);
+      const c = FOODS.filter(k => CONSUMABLES[k].food[kind] > 0 && inv.some(i => i && i.kind === 'cons' && i.key === k));
+      if (!c.length) return false;
+      c.sort((a, b) => Math.abs(need - CONSUMABLES[a].food[kind]) - Math.abs(need - CONSUMABLES[b].food[kind]));
+      useItem(inv.find(i => i && i.kind === 'cons' && i.key === c[0])); return true;
+    };
+    const first = want || (t <= h ? 't' : 'h'), second = first === 't' ? 'h' : 't';
+    if ((first === 'h' ? h : t) >= 97 && (second === 'h' ? h : t) >= 97) { log('배도 부르고 목도 마르지 않다.', '#aaa'); return; }
+    if (tryKind(first)) return;
+    if (!want && (second === 'h' ? h : t) < 97 && tryKind(second)) return;
+    log(first === 't' ? '마실 것이 없다. (편의점 · 마트 · 차 트렁크)' : '먹을 것이 없다. (편의점 · 마트 · 분식집 · 배낭)', '#aaa');
+  },
+  // HUD 막대 (출격 중에만)
+  hud(p) {
+    if (!Raid.inRaid() || p.hunger === undefined) return '';
+    const bar = (kind, v, ico, col, low) => `<span class="need${v <= HUNGER.warn ? ' low' : ''}${v <= 0 ? ' zero' : ''}" data-need="${kind}" title="${kind === 'h' ? '허기' : '목마름'} ${Math.ceil(v)}% — 눌러서 ${kind === 'h' ? '먹기' : '마시기'}">${ICON(ico)}<i><b style="width:${Math.ceil(v)}%;background:${v <= HUNGER.warn ? low : col}"></b></i></span>`;
+    return bar('h', p.hunger, 'can', '#e0a55a', '#ff6a3a') + bar('t', p.thirst, 'water', '#5ab4e8', '#ff6a3a') + ((p.buzzT || 0) > G.time ? `<span class="need-buzz">${ICON('energy')}${Math.ceil(p.buzzT - G.time)}</span>` : '');
+  },
+};
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-need]'); if (el && G.running && !G.player.dead) Needs.quick(el.dataset.need); });

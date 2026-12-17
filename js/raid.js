@@ -78,7 +78,7 @@ const Raid = {
   },
 
   deploy(id, diff = 0) {
-    const p = G.player; G.hurtLog = []; // v1.70 사망 원인 기록 초기화
+    const p = G.player; G.hurtLog = []; Needs.reset(p); // v2.1.23 허기 · 목마름 가득 · v1.70 사망 원인 기록 초기화
     // v1.7 비상 보급: 구급상자도 돈도 없으면 2개, 예비 탄약이 바닥이면 120발 (죽음의 악순환 방지 — 봇 측정에서 발견)
     const med = p.inventory.find(i => i.key === 'medkit');
     if (!med && p.credits < medPrice(p.level) && addItem(makeConsumable('medkit', 1))) log('작전 장교 윤씨: "빈손으로 보낼 순 없지." (비상 구급상자 1개)', '#8cf'); // v1.98.26 2 → 1
@@ -236,6 +236,7 @@ const Raid = {
     this.resetWorld();
     Object.assign(p, World.campCenter()); clearInput(); p.rollT = 0; p.kbx = p.kby = 0; // v1.98.33
     G.fade = { t: 0, life: 1.1, text: '시청역 생존자 캠프', sub: '' }; // v1.17
+    Needs.reset(p); // v2.1.23
     p.dead = false; p.hp = Math.max(1, Math.min(p.hp, PlayerStats.maxHp(p))); p.stam = 100; // v1.57 돌아와도 체력 그대로 → 의무병 이씨(무료 · 바로) 또는 캠프에서 천천히 회복
     if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무병 이씨에게 가면 바로 치료해 준다. (캠프에 있으면 천천히 회복)', '#8f8');
     UI.refreshAll();

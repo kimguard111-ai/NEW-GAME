@@ -158,6 +158,7 @@
 | 87 | 87. 가게 소품 C · 편의점 · 약국 · 은행 · 파출소 · `props_shop3.png` — ✅ v2.1.21 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 88 | 88. 가게 소품 D · 미용실 · 세탁소 · 카페 · `props_shop4.png` — ✅ v2.1.21 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 89 | 89. 가게 소품 E · 전자상가 · 서점 · 병원 · 노래방 · 학원 · `props_shop5.png` — ✅ v2.1.21 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
+| 90 | 90. 먹을거리 · 마실거리 아이콘 8종 · `icons_food.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
