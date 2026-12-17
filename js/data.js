@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.23' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.24' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -278,7 +278,21 @@ const CONSUMABLES = {
   ramen:  { name: '컵라면', icon: 'ramen', desc: '허기 +35 · 목마름 -5', price: 25, stack: 6, food: { h: 35, t: -5 } },
   gimbap: { name: '삼각김밥', icon: 'gimbap', desc: '허기 +25', price: 18, stack: 8, food: { h: 25 } },
   water:  { name: '생수', icon: 'water', desc: '목마름 +50', price: 20, stack: 6, food: { t: 50 } },
-  energy: { name: '에너지 음료', icon: 'energy', desc: '목마름 +30 · 20초 동안 이동 +10%', price: 45, stack: 6, food: { t: 30, buzz: 20 } },
+  energy: { name: '에너지 음료', icon: 'energy', desc: '목마름 +30 · 식사 효과: 20초 이동 +10%', price: 45, stack: 6, noShop: true, food: { t: 30, buff: 'energy' } },
+  // v2.1.24 식사 효과 음식 (효과는 한 번에 하나 · 새로 먹으면 바뀜) · 남는 배고픔 채우기용 3종
+  bento:  { name: '편의점 도시락', icon: 'bento', desc: '허기 +60 · 식사 효과: 60초 동안 천천히 체력 회복 (최대 체력 약 25%)', price: 70, stack: 4, noShop: true, food: { h: 60, buff: 'bento' } },
+  snack:  { name: '새우 과자', icon: 'snack', desc: '허기 +15 · 식사 효과: 30초 재장전 +15%', price: 30, stack: 8, noShop: true, food: { h: 15, buff: 'snack' } },
+  hotbar: { name: '핫바', icon: 'hotbar', desc: '허기 +20 · 식사 효과: 30초 근접 피해 +15%', price: 35, stack: 8, noShop: true, food: { h: 20, buff: 'hotbar' } },
+  choco:  { name: '초코바', icon: 'choco', desc: '허기 +15 · 식사 효과: 30초 회피 재사용 -20%', price: 30, stack: 8, noShop: true, food: { h: 15, buff: 'choco' } },
+  milk:   { name: '바나나 우유', icon: 'milk', desc: '허기 +10 · 목마름 +25 · 식사 효과: 60초 받는 피해 -5%', price: 40, stack: 6, noShop: true, food: { h: 10, t: 25, buff: 'milk' } },
+  coffee: { name: '캔커피', icon: 'coffee', desc: '목마름 +20 · 식사 효과: 60초 공격 속도 +8%', price: 40, stack: 6, noShop: true, food: { t: 20, buff: 'coffee' } },
+  ion:    { name: '이온 음료', icon: 'ion', desc: '목마름 +40', price: 28, stack: 6, food: { t: 40 } },
+  ration: { name: '전투식량', icon: 'ration', desc: '허기 +70 (군용 보관함)', price: 80, stack: 4, food: { h: 70 } },
+};
+// v2.1.24 식사 효과 (p.meal = { id, end }) — 하나만 · 새로 먹으면 바뀜
+const MEAL_BUFFS = {
+  energy: { name: '이동 +10%', dur: 20 }, bento: { name: '체력 회복', dur: 60 }, snack: { name: '재장전 +15%', dur: 30 }, hotbar: { name: '근접 +15%', dur: 30 },
+  choco: { name: '회피 -20%', dur: 30 }, milk: { name: '받는 피해 -5%', dur: 60 }, coffee: { name: '공격 속도 +8%', dur: 60 },
 };
 const FOODS = Object.keys(CONSUMABLES).filter(k => CONSUMABLES[k].food);
 // v2.1.23 허기 · 목마름: 가득(100)에서 출격 중에만 줄어듦 · 0 이 돼도 죽지 않고 약해지기만

@@ -990,7 +990,7 @@ const UI = {
       list.appendChild(d);
     };
     for (const k of Object.keys(CONSUMABLES)) {
-      const c = CONSUMABLES[k];
+      const c = CONSUMABLES[k]; if (c.noShop) continue; // v2.1.24 식사 효과 음식은 파밍으로만
       const pr = consPrice(k); row(`${ICON(c.icon)} ${c.name} <span class="muted">${c.desc}</span>`, pr, () => UI.buy(makeConsumable(k, 1), pr));
     }
     for (const it of G.shopStock) {

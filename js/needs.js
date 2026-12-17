@@ -4,15 +4,15 @@
 // - V (먹고 마시기) · 가방에서 누르기 · 벨트 칸 · 화면 왼쪽 위 허기/목마름 막대 누르기
 const Needs = {
   // 가게 이름 → 그 가게 상자에서 나오는 먹을거리 (1~3개)
-  SHOP: { 편의점: ['gimbap', 'ramen', 'water', 'energy', 'can'], 마트: ['can', 'ramen', 'water', 'can', 'energy'], 분식집: ['gimbap', 'ramen', 'gimbap', 'water'], 카페: ['water', 'energy', 'water'] },
+  SHOP: { 편의점: ['gimbap', 'ramen', 'water', 'bento', 'snack', 'hotbar', 'choco', 'milk', 'coffee', 'ion', 'energy'], 마트: ['can', 'ramen', 'water', 'can', 'snack', 'milk', 'ion', 'choco'], 분식집: ['gimbap', 'ramen', 'gimbap', 'hotbar', 'water'], 카페: ['coffee', 'water', 'milk', 'choco'], PC방: ['ramen', 'snack', 'coffee', 'energy', 'choco'], 노래방: ['snack', 'ion', 'water'] }, // v2.1.24 식사 효과 음식은 주로 편의점
   // 뒤지기 상자 종류별
-  CACHE: { trunk: ['water', 'energy', 'can'], bag: ['gimbap', 'water', 'can', 'energy'], locker: ['can', 'water', 'can'], labcase: ['water', 'energy'] },
+  CACHE: { trunk: ['water', 'energy', 'can', 'ion', 'snack'], bag: ['gimbap', 'water', 'can', 'energy', 'choco', 'snack'], locker: ['ration', 'water', 'can', 'ration', 'choco'], labcase: ['water', 'energy', 'coffee'] },
   roll(src) {
     if (Array.isArray(src)) return pick(src);
     if (src && this.CACHE[src]) return pick(this.CACHE[src]);
-    const r = Math.random(); return r < 0.3 ? 'water' : r < 0.52 ? 'gimbap' : r < 0.7 ? 'ramen' : r < 0.86 ? 'can' : 'energy';
+    const r = Math.random(); if (r < 0.2) return pick(['snack', 'choco', 'hotbar', 'milk', 'coffee', 'bento', 'ion']); return r < 0.44 ? 'water' : r < 0.62 ? 'gimbap' : r < 0.76 ? 'ramen' : r < 0.9 ? 'can' : 'energy'; // v2.1.24 식사 효과 음식 20%
   },
-  reset(p) { p.hunger = 100; p.thirst = 100; p.needW = 0; p.buzzT = 0; },
+  reset(p) { p.hunger = 100; p.thirst = 100; p.needW = 0; p.meal = null; },
   tick(p, dt) {
     if (!Raid.inRaid() || World.inSafe(p.x, p.y)) return;
     if (p.hunger === undefined) this.reset(p);
@@ -32,11 +32,11 @@ const Needs = {
     const p = G.player, f = CONSUMABLES[k].food;
     if (!Raid.inRaid()) { log('캠프에서는 배고프지 않다. 출격해서 먹자.', '#aaa'); return false; }
     const h = p.hunger ?? 100, t = p.thirst ?? 100;
-    if (!f.buzz && (!(f.h > 0) || h >= 97) && (!(f.t > 0) || t >= 97)) { log(f.h > 0 ? '배가 부르다.' : '목마르지 않다.', '#aaa'); return false; }
+    if (!f.buff && (!(f.h > 0) || h >= 97) && (!(f.t > 0) || t >= 97)) { log(f.h > 0 ? '배가 부르다.' : '목마르지 않다.', '#aaa'); return false; }
     p.hunger = clamp(h + (f.h || 0), 0, 100); p.thirst = clamp(t + (f.t || 0), 0, 100);
-    if (f.buzz) p.buzzT = G.time + f.buzz;
+    if (f.buff) { const B = MEAL_BUFFS[f.buff], had = p.meal && p.meal.end > G.time && p.meal.id !== f.buff ? MEAL_BUFFS[p.meal.id].name : ''; p.meal = { id: f.buff, end: G.time + B.dur }; if (had) log(`식사 효과 바뀜: ${had} → ${B.name}`, '#cfe'); } // v2.1.24 하나만
     p.needW = (p.needW || 0) & ((p.hunger <= 0 ? 8 : 0) | (p.thirst <= 0 ? 4 : 0) | (p.hunger <= HUNGER.warn ? 2 : 0) | (p.thirst <= HUNGER.warn ? 1 : 0));
-    const txt = [f.h > 0 ? `허기 +${f.h}` : '', f.t > 0 ? `목마름 +${f.t}` : '', f.buzz ? `이동 +10% ${f.buzz}초` : ''].filter(Boolean).join(' · ');
+    const txt = [f.h > 0 ? `허기 +${f.h}` : '', f.t > 0 ? `목마름 +${f.t}` : '', f.buff ? `${MEAL_BUFFS[f.buff].name} ${MEAL_BUFFS[f.buff].dur}초` : ''].filter(Boolean).join(' · ');
     floatText(p.x, p.y - 34, txt, f.t > 0 && !(f.h > 0) ? '#8fd4ff' : '#ffd08a', 13);
     SFX.play('heal');
     return true;
@@ -63,7 +63,7 @@ const Needs = {
   hud(p) {
     if (!Raid.inRaid() || p.hunger === undefined) return '';
     const bar = (kind, v, ico, col, low) => `<span class="need${v <= HUNGER.warn ? ' low' : ''}${v <= 0 ? ' zero' : ''}" data-need="${kind}" title="${kind === 'h' ? '허기' : '목마름'} ${Math.ceil(v)}% — 눌러서 ${kind === 'h' ? '먹기' : '마시기'}">${ICON(ico)}<i><b style="width:${Math.ceil(v)}%;background:${v <= HUNGER.warn ? low : col}"></b></i></span>`;
-    return bar('h', p.hunger, 'can', '#e0a55a', '#ff6a3a') + bar('t', p.thirst, 'water', '#5ab4e8', '#ff6a3a') + ((p.buzzT || 0) > G.time ? `<span class="need-buzz">${ICON('energy')}${Math.ceil(p.buzzT - G.time)}</span>` : '');
+    return bar('h', p.hunger, 'can', '#e0a55a', '#ff6a3a') + bar('t', p.thirst, 'water', '#5ab4e8', '#ff6a3a') + (p.meal && p.meal.end > G.time ? `<span class="need-buzz" title="식사 효과: ${MEAL_BUFFS[p.meal.id].name}">${ICON(CONSUMABLES[p.meal.id].icon)}${Math.ceil(p.meal.end - G.time)}</span>` : '');
   },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-need]'); if (el && G.running && !G.player.dead) Needs.quick(el.dataset.need); });

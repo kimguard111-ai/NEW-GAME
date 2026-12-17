@@ -344,7 +344,7 @@ function startGame(save, name) {
 // 회피 (v1.33, 예전 회피): 0.42초 무적, 빠르게 미끄러지다 감속. 이동 중이면 그 방향, 아니면 조준 방향
 // 재사용 5초 — 위급할 때만 (예전: 스태미나 50 · 연속 2번). 기력 절약 효과들은 재사용 감소로 바뀜
 const ROLL = { dur: 0.3, speed: 470, /* v1.50.5 처음 버전 회피처럼 짧고 빠르게 (0.42·400 → 0.3·470) */ cd: 5, minCd: 2, regen: 40 };
-function rollCdMax(p) { return Math.max(ROLL.minCd, ROLL.cd * (parched(p) ? 1.3 : 1) /* v2.1.23 목마름 0 */ * (perk('ghost') ? 0.6 : 1) * (branchOn('tac') ? 0.8 : 1) * (perk('runner') ? 0.85 : 1) * (pas('t2') ? 0.9 : 1) * (1 - gearBonus(p, 'rollStam'))); }
+function rollCdMax(p) { return Math.max(ROLL.minCd, ROLL.cd * (parched(p) ? 1.3 : 1) /* v2.1.23 목마름 0 */ * (meal(p, 'choco') ? 0.8 : 1) /* v2.1.24 초코바 */ * (perk('ghost') ? 0.6 : 1) * (branchOn('tac') ? 0.8 : 1) * (perk('runner') ? 0.85 : 1) * (pas('t2') ? 0.9 : 1) * (1 - gearBonus(p, 'rollStam'))); }
 // v1.8.1 총구 위치: 총을 든 몸 그림이면 그림 속 총구(옆으로 · 어깨 높이)에서 쏘고, 조준점(커서)을 향해 날아감
 // 총알은 높이 22에서 그려지므로, 화면상 총구 위치에 맞는 바닥 좌표를 역산
 function gunMuzzle(p, w) {
@@ -451,6 +451,7 @@ function playerDamageMul(melee) {
   if (!melee) { const cw = curWeapon(); if (cw && cw.arBoost) m *= 1.2; } // v1.65 완벽 장전한 탄창
   if (p.buffs.perfect > 0) m *= 1.3; // v1.65 완벽 회피 뒤 3초
   if (starving(p)) m *= 0.9; // v2.1.23 허기 0
+  if (melee && meal(p, 'hotbar')) m *= 1.15; // v2.1.24 핫바
   return m * Camp.dmgMul() * (1 + (p.jb ? p.jb.dmg : 0)); // v1.13 사격장 · v1.98.22 업적 영구 보너스
 }
 
@@ -773,6 +774,7 @@ function damagePlayer(dmg, srcX, srcY, by) { // v1.70 by = 때린 적(또는 이
   if (p.buffs.adren > 0 && smod('adren') === 'b') tk *= 0.7; // 진통제 (기본 -20% 와 겹쳐 -44%)
   if (pas('s5')) tk *= 0.95; // v1.23 철벽
   if (p.buffs.stim > 0) tk *= 0.9; // v1.14 전투 자극제
+  if (meal(p, 'milk')) tk *= 0.95; // v2.1.24 바나나 우유
   if (setOn('steel', 3) && p.hp >= PlayerStats.maxHp(p) * 0.5) tk *= 0.8; // v1.12 강철 부대 3세트
   if (wornUnique('shade') && G.time - ((p.lastRoll || -9) + ROLL.dur) < 1.5) tk *= 0.7; // 그림자 외피
   let d = Math.max(1, Math.round(dmg * tk * (1 - PlayerStats.dmgReduce(p))));
