@@ -31,22 +31,22 @@ const SHOP_PRESET = {
 // v2.1.20 가게별 실제 배치 (한국 가게 구조): 격자로 흩뿌리던 것을 구역으로 — 입구 쪽 계산대 · 안쪽(북 · 서) 벽 가구 · 가운데 진열 줄 · 계산대 뒤 직원 공간 · 방(노래방 · 학원 · 병원)
 // part: none 트인 가게 · back 안쪽 구석 창고 · rooms 복도 + 작은 방 / back · side: 안쪽 벽 줄 / counter: 입구 옆(front) · 가로지르는 창구(bar, at = 깊이 비율) · 계산대 줄(lanes)
 // behind: 창구 뒤 직원 공간 낱개 / aisles: 손님 구역 진열 줄 (len 칸 · gap 줄 간격) / islands: 낱개 격자 (sp 간격) / frontRow: 창가 줄 / rooms: 방마다 main(안쪽) + extra / loose: 빈 곳 몇 개
-const SHOP_LAYOUT = {
-  편의점: { part: 'back', back: ['sh_cooler', 'sh_cooler', 'in_mart'], side: ['in_snack'], counter: { keys: ['sh_checkout', 'in_counter'], len: 2, at: 'front' }, aisles: { key: 'in_snack', len: 3, gap: 3 }, frontRow: ['sh_cafetable'], loose: ['sh_boxes'] },
+const SHOP_LAYOUT = { // v2.1.21 87~89절 대표 가구 반영 (feature = 안쪽 벽 가운데 하나 · cell = 유치장 철창)
+  편의점: { part: 'back', back: ['sh_cooler', 'sh_cooler', 'in_mart'], side: ['in_snack', 'in_snack', 'sh_ramen'], counter: { keys: ['sh_conv', 'sh_conv', 'in_counter'], len: 2, at: 'front' }, aisles: { key: 'in_snack', len: 3, gap: 3 }, frontRow: ['sh_barstool', 'sh_ramen'], loose: ['sh_boxes'] },
   마트: { part: 'back', back: ['in_mart', 'sh_cooler'], side: ['sh_mart'], counter: { keys: ['sh_checkout'], len: 1, at: 'lanes', n: 3 }, aisles: { key: 'sh_mart', len: 4, gap: 3 }, loose: ['sh_cart', 'sh_cart', 'sh_boxes'] },
-  약국: { part: 'none', counter: { keys: ['sh_police', 'sh_police', 'sh_police', 'in_counter'], at: 'bar', d: 0.45 }, back: ['in_pharma', 'sh_cabinet'], behind: ['sh_cabinet'], side: ['in_pharma'], frontRow: ['in_wait'] },
-  은행: { part: 'none', counter: { keys: ['sh_bank', 'in_bank'], at: 'bar', d: 0.5 }, back: ['sh_cabinet'], behind: ['sh_police'], side: ['in_ticket'], sideFront: true, islands: { keys: ['in_wait'], sp: 3 }, frontRow: ['in_wait'] },
-  파출소: { part: 'back', partKind: 6, counter: { keys: ['sh_police', 'in_police'], at: 'bar', d: 0.5 }, back: ['sh_cabinet', 'cf_locker'], behind: ['in_police'], frontRow: ['in_wait'] },
-  병원: { part: 'rooms', counter: { keys: ['in_hosp'], len: 2, at: 'front' }, frontRow: ['in_wait'], rooms: { main: 'sh_bed', extra: ['sh_cabinet'] }, islands: { keys: ['sh_bed'], sp: 3 } },
-  카페: { part: 'back', back: ['sh_cafecounter', 'sh_cafecounter', 'in_cafe'], islands: { keys: ['sh_cafetable'], sp: 3 }, frontRow: ['sh_cafetable'] },
-  분식집: { part: 'back', counter: { keys: ['sh_food'], len: 3, at: 'front' }, back: ['in_snackbar'], islands: { keys: ['sh_cafetable'], sp: 2 } },
+  약국: { part: 'none', counter: { keys: ['sh_pharmcnt'], at: 'bar', d: 0.45 }, back: ['sh_pharmshelf', 'sh_pharmshelf', 'in_pharma'], behind: ['sh_cabinet', 'sh_offdesk'], side: ['sh_pharmshelf', 'in_pharma'], frontRow: ['in_wait', 'sh_sofa'] },
+  은행: { part: 'none', counter: { keys: ['sh_bank', 'in_bank'], at: 'bar', d: 0.5 }, feature: 'sh_vault', back: ['sh_cabinet', 'sh_lockers'], behind: ['sh_offdesk', 'sh_police'], side: ['in_ticket'], sideFront: true, islands: { keys: ['in_wait'], sp: 3 }, frontRow: ['sh_ticket', 'in_wait', 'in_wait'] },
+  파출소: { part: 'none', cell: true, counter: { keys: ['sh_police', 'in_police'], at: 'bar', d: 0.5 }, back: ['sh_lockers', 'sh_cabinet'], behind: ['sh_offdesk', 'in_police'], frontRow: ['in_wait'] },
+  병원: { part: 'rooms', counter: { keys: ['in_hosp'], len: 2, at: 'front' }, frontRow: ['in_wait', 'sh_sofa'], rooms: { main: 'sh_bed', extra: ['sh_curtain', 'sh_docdesk', 'sh_cabinet'] }, islands: { keys: ['sh_bed', 'sh_curtain'], sp: 3 } },
+  카페: { part: 'back', back: ['sh_cafecounter', 'sh_cafecase', 'sh_cafecounter'], islands: { keys: ['sh_cafetable', 'sh_cafetable', 'sh_booth'], sp: 2 }, frontRow: ['sh_barstool', 'sh_barstool', 'sh_cafetable'] },
+  분식집: { part: 'back', counter: { keys: ['sh_food'], len: 3, at: 'front' }, back: ['in_snackbar', 'sh_ramen'], islands: { keys: ['sh_cafetable'], sp: 2 } },
   PC방: { part: 'none', counter: { keys: ['in_counter'], len: 2, at: 'front' }, aisles: { key: 'sh_pc', len: 99, gap: 2 }, back: ['sh_cooler'] },
-  전자상가: { part: 'back', counter: { keys: ['in_counter'], len: 2, at: 'front' }, back: ['in_elec'], side: ['in_elec'], islands: { keys: ['in_elec'], sp: 3 } },
-  서점: { part: 'none', back: ['sh_books'], side: ['sh_books'], counter: { keys: ['sh_checkout'], len: 2, at: 'front' }, aisles: { key: 'sh_books', len: 3, gap: 3 } },
-  세탁소: { part: 'none', counter: { keys: ['in_counter', 'sh_checkout'], len: 2, at: 'front' }, aisles: { key: 'in_laundry', len: 3, gap: 2 }, back: ['sh_washer', 'in_washer'] },
-  노래방: { part: 'rooms', counter: { keys: ['sh_checkout'], len: 2, at: 'front' }, rooms: { main: 'sh_karaoke', extra: ['in_karaoke'] }, islands: { keys: ['sh_karaoke'], sp: 4 } },
-  미용실: { part: 'back', side: ['sh_salon', 'in_salon'], counter: { keys: ['in_counter'], len: 1, at: 'front' }, frontRow: ['in_wait'], back: ['sh_cabinet'] },
-  학원: { part: 'rooms', counter: { keys: ['in_desk'], len: 2, at: 'front' }, rooms: { main: 'sh_school', extra: ['in_desk', 'in_desk', 'in_desk'] }, aisles: { key: 'in_desk', len: 2, gap: 2 } },
+  전자상가: { part: 'back', counter: { keys: ['in_counter'], len: 2, at: 'front' }, feature: 'sh_tvwall', back: ['sh_tvwall', 'in_elec'], side: ['sh_showcase', 'in_elec'], islands: { keys: ['sh_phonetable', 'sh_phonetable', 'sh_showcase'], sp: 3 } },
+  서점: { part: 'none', back: ['sh_books'], side: ['sh_books'], counter: { keys: ['sh_checkout'], len: 2, at: 'front' }, aisles: { key: 'sh_books', len: 3, gap: 4 }, islands: { keys: ['sh_bookflat', 'sh_bookflat', 'sh_readtable'], sp: 3 } },
+  세탁소: { part: 'none', counter: { keys: ['in_counter', 'sh_checkout'], len: 2, at: 'front' }, aisles: { keys: ['sh_clothrack', 'sh_clothrack', 'in_laundry'], len: 3, gap: 2 }, back: ['sh_stackwash', 'sh_washer', 'sh_stackwash'], loose: ['sh_press', 'sh_press'] },
+  노래방: { part: 'rooms', counter: { keys: ['sh_checkout'], len: 2, at: 'front' }, rooms: { main: 'sh_karaoketv', extra: ['sh_karaoke', 'in_karaoke'] }, islands: { keys: ['sh_karaoke'], sp: 4 } },
+  미용실: { part: 'back', side: ['sh_salon', 'in_salon'], counter: { keys: ['in_counter'], len: 1, at: 'front' }, frontRow: ['sh_sofa', 'in_wait'], back: ['sh_shampoo', 'sh_shampoo', 'sh_prodshelf'] },
+  학원: { part: 'rooms', counter: { keys: ['sh_offdesk'], len: 2, at: 'front' }, back: ['sh_lockerwood'], rooms: { main: 'sh_school', extra: ['in_desk', 'in_desk', 'in_desk'] }, aisles: { key: 'in_desk', len: 2, gap: 2 } },
 };
 const SHOP_NAMES = ['편의점', '약국', '은행', '카페', '병원', '마트', 'PC방', '파출소', '분식집', '전자상가', '서점', '세탁소', '노래방', '미용실', '학원'];
 
@@ -627,13 +627,16 @@ const World = {
       place(cells, (x, y) => pick(C.keys, x, y), 'door');
     }
     // ③ 안쪽 벽 가구 (back = 문 맞은편 벽 · side = 옆 벽)
-    if (LT.back) wallLine(LT.back, true, 1, L - 2, 0.92);
+    const backNorth = south; // 안쪽 벽이 북쪽이면 그림은 남쪽을 봄 (문 쪽) · 서쪽이면 동쪽
+    if (LT.cell && L >= 6 && D >= 6) place([XY(0, D - 3), XY(1, D - 3)], 'sh_cell', backNorth ? 'S' : 'E'); // 유치장: 구석 두 칸 앞에 철창 (옆 칸으로 드나듦)
+    if (LT.feature) { const m = Math.floor(L / 2); place([XY(m, D - 1)], LT.feature, backNorth ? 'S' : 'E'); } // 금고문 · TV 벽 같은 대표 가구
+    if (LT.back) wallLine(LT.back, true, LT.cell ? 3 : 1, L - 2, 0.92);
     if (LT.side) { const d0 = LT.sideFront ? 2 : (barD > 0 ? barD + 1 : 2), d1 = LT.sideFront ? (barD > 0 ? barD - 1 : D - 2) : D - 2; wallLine(LT.side, false, d0, d1, 0.85); }
     // ④ 창구 뒤 직원 공간 (책상 · 캐비닛)
     if (LT.behind && barD > 0) for (let d = barD + 2; d < D - 2; d += 2) for (let l = 2; l < L - 2; l += 3) { const [x, y] = XY(l, d); if (rng() < 0.75) place([[x, y]], pick(LT.behind, x, y), 'door'); }
     // ⑤ 손님 구역: 진열 줄 · 낱개 · 창가
     const dTop = barD > 0 ? barD - 2 : D - 3, A = LT.aisles;
-    if (A) for (let d = 3; d <= dTop; d += A.gap) { const run = []; for (let l = 2; l < L - 2; l++) { run.push(XY(l, d)); if (run.length >= Math.min(A.len, L - 4) || l === L - 3) { if (rng() > 0.1) place(run.splice(0), A.key); else run.length = 0; l++; } } }
+    if (A) for (let d = 3; d <= dTop; d += A.gap) { const run = []; for (let l = 2; l < L - 2; l++) { run.push(XY(l, d)); if (run.length >= Math.min(A.len, L - 4) || l === L - 3) { if (rng() > 0.1) place(run.splice(0), A.keys ? (x, y) => pick(A.keys, x, y) : A.key); else run.length = 0; l++; } } }
     if (LT.islands && !(LT.rooms && HALL)) for (let d = 3; d <= dTop; d += LT.islands.sp) for (let l = 2; l < L - 2; l += LT.islands.sp) { const [x, y] = XY(l, d); if (rng() < 0.8) place([[x, y]], pick(LT.islands.keys, x, y)); }
     if (LT.frontRow) for (let l = 0; l < L; l += 2) { if (Math.abs(l - doorL) <= 3) continue; const [x, y] = XY(l, 1); if (rng() < 0.6) place([[x, y]], pick(LT.frontRow, x, y), 'door'); }
     // ⑥ 방 (복도형): 방마다 안쪽에 main, 나머지 자리에 extra
