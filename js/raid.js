@@ -132,9 +132,9 @@ const Raid = {
     const L = World.labLift, p = G.player; if (!L || !p.raid) return;
     const f = p.raid.floor, D = DUNGEONS[World.map];
     const P = World.labLiftSpot; // v1.80 뒷벽 자리 (없으면 방 가운데)
-    RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ hint: `[E] ${D.lift} — ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`, dur: 3, open: true,
+    RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ get hint() { return G.echoBoss && G.echoBoss.hp > 0 ? `${D.lift} 잠김 — 이 층 보스를 먼저 처치 (미니맵 붉은 점)` : `[E] ${D.lift} — ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`; }, dur: 3, open: true, onStart: () => { if (G.echoBoss && G.echoBoss.hp > 0) { log(`${ICON('warn')} ${D.lift}이(가) 잠겨 있다. 이 층의 보스 「${G.echoBoss.bossName}」를 먼저 처치해야 한다 (미니맵 붉은 점).`, '#ff8a5a'); SFX.play('empty'); return false; } return true; }, // v2.1.28 보스를 잡아야 다음 층
       onFinish: e => { e.done = true; this.descend(); },
-      track: () => `${D.label(f)} · ${D.lift}(미니맵 ${D.arrow})로 ${D.label(f + 1)} · 또는 비상구(초록 원)로 탈출`,
+      track: () => G.echoBoss && G.echoBoss.hp > 0 ? `${D.label(f)} · 보스 「${G.echoBoss.bossName}」 처치 → ${D.lift}(미니맵 ${D.arrow}) 열림 · 또는 비상구(초록 원)로 탈출` : `${D.label(f)} · ${D.lift}(미니맵 ${D.arrow})로 ${D.label(f + 1)} · 또는 비상구(초록 원)로 탈출`,
       mini: (g, e, b) => { g.fillStyle = b ? D.col : '#555'; g.fillRect(e.x / TILE - 3, e.y / TILE - 3, 6, 6); },
       draw: drawLabLift });
   },

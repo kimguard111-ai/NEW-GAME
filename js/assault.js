@@ -27,6 +27,8 @@ ASSAULTS.lotte = { name: '잠실 쇼핑몰 탈환전', /* v2.0.2 도전 던전 �
 if (V2_OPEN) ASSAULTS.pump = { name: '배수 펌프장 탈환전', level: 34, minLevel: 31, par: 90, limit: 300,
   waves: [{ drowned: 6, dog: 3 }, { drowned: 5, merc: 3, spitter: 2 }, { drowned: 6, brute: 2, merc: 3, elites: 3 }],
   boss: { name: '물귀신 어미 「흑수」', art: 'heuksu', base: 'brute', hpMul: 11, dmgMul: 1.35, scale: 1.6, speedMul: 1.1, patterns: ['brood', 'dash', 'quake'] } };
+// v2.1.28 어설트 · 작전이 보상에 비해 너무 쉬움 (사람들): 적 체력 ×1.7 · 피해 ×1.15 · 수 ×1.5 · 2웨이브부터 엘리트 +1 · 보스 체력 ×1.5
+const ASSAULT_HARD = { hp: 1.7, dmg: 1.15, count: 1.5, elite: 1, boss: 1.2, time: 1.3 }; // 보스는 add() 의 ×1.7 도 받음 (합계 약 ×2) · 적이 많아진 만큼 S 기준 · 제한 시간 ×1.3
 const ASSAULT_R = 13 * TILE; // 봉쇄 구역 반지름
 // 위협 등급 (v0.14 엔드게임): 등급마다 적 레벨 +2 · 체력 +20% (v1.63) · 보상 증가. 등급 N을 깨면 N+1 개방
 const TIER_MAX = 10; // v1.15: 6~10은 적 레벨 대신 이번 주 변형 규칙이 단계마다 하나씩 붙음
@@ -34,7 +36,7 @@ const TIER_MAX = 10; // v1.15: 6~10은 적 레벨 대신 이번 주 변형 규�
 const tierLvl = t => 2 * (Math.min(t, 5) - 1) + Math.max(0, t - 5),
   aLvl = (a, t) => { const l = a.level + tierLvl(t); return t >= 6 && G.player ? Math.max(l, G.player.level - 2) : l; }, // v1.98.11 위협 6+ = 적 · 보상 레벨이 내 레벨에 맞춰짐 (낮은 지역 어설트도 끝까지 돌 이유 — 하누라님 피드백)
   tierHp = t => 1 + 0.2 * (Math.min(t, 5) - 1) + 0.15 * Math.max(0, t - 5);
-const tierLimit = (a, t = 1) => a.limit + 15 * (Math.min(t, 5) - 1); // v1.63 제한 시간도 등급마다 +15초
+const tierLimit = (a, t = 1) => Math.round(a.limit * 1.3) + 15 * (Math.min(t, 5) - 1); // v2.1.28 ×1.3 // v1.63 제한 시간도 등급마다 +15초
 // v1.15 변형 규칙 (주마다 순서가 바뀜): 위협 6 = 1개 · 7 = 2개 … 10 = 5개
 const MUTATORS = {
   swift:    { name: '질주', desc: '적 이동 속도 +25%' },
@@ -134,7 +136,7 @@ const Assault = {
   },
   add(e) {
     const k = tierHp(G.assault.tier);
-    e.assault = true; e.state = 'chase'; e.hp = e.maxHp = Math.round(e.maxHp * k);
+    e.assault = true; e.state = 'chase'; e.hp = e.maxHp = Math.round(e.maxHp * k * ASSAULT_HARD.hp); e.dmg *= ASSAULT_HARD.dmg; // v2.1.28 어설트 강화
     const m = G.assault.muts || []; // v1.15 변형 규칙
     if (m.includes('swift')) e.speed *= 1.25;
     if (m.includes('frenzy')) e.dmg *= 1.2;
@@ -147,10 +149,10 @@ const Assault = {
   // 웨이브는 큐에 넣고 0.5초 간격으로 봉쇄선 가장자리에서 투입 (엘리트는 마지막에)
   spawnWave(w, lvl) {
     const s = G.assault, list = [];
-    for (const [type, n] of Object.entries(w)) if (type !== 'elites') for (let i = 0; i < n; i++) list.push({ type, lvl: lvl + randInt(-1, 0) });
+    for (const [type, n] of Object.entries(w)) if (type !== 'elites') for (let i = 0; i < Math.round(n * ASSAULT_HARD.count); i++) list.push({ type, lvl: lvl + randInt(-1, 0) });
     for (let i = list.length - 1; i > 0; i--) { const j = randInt(0, i); [list[i], list[j]] = [list[j], list[i]]; }
     if ((s.muts || []).includes('horde')) { const t0 = Object.keys(w).find(k => k !== 'elites'); for (let i = 0; i < 3; i++) list.push({ type: t0, lvl }); }
-    const el = (w.elites || 0) + ((s.muts || []).includes('horde') ? 1 : 0);
+    const el = (w.elites || 0) + (s.wave >= 1 ? ASSAULT_HARD.elite : 0) + ((s.muts || []).includes('horde') ? 1 : 0);
     for (let i = 0; i < Math.min(el, list.length); i++) list[list.length - 1 - i].elite = true;
     s.queue = list; s.qT = 0;
     log(`웨이브 ${s.wave + 1} / ${ASSAULTS[s.id].waves.length}, 적 ${list.length}`, '#ff9a5a');
@@ -181,7 +183,7 @@ const Assault = {
     const b = a.boss, br = ENEMIES[b.base].r * b.scale + 4, at = this.spot(ASSAULT_R * 0.35, ASSAULT_R * 0.7, br) || this.spot(60, ASSAULT_R, br) || this.spot(0, ASSAULT_R * 1.2, Math.min(br, 24)) || { x: G.assault.l.x, y: G.assault.l.y + G.assault.l.size * TILE }; // v1.84.2 외부 점검: 자리를 못 찾으면 범위를 넓혀 다시 (벽 속 고정 좌표는 마지막 수단)
     const e = makeEnemy(b.base, at.x, at.y, aLvl(a, G.assault.tier) + 1);
     e.bossName = b.name; e.art = b.art; e.patterns = b.patterns; e.scale = b.scale; e.expMul = 6;
-    e.hp = e.maxHp = Math.round(e.maxHp * b.hpMul); e.dmg *= b.dmgMul;
+    e.hp = e.maxHp = Math.round(e.maxHp * b.hpMul * ASSAULT_HARD.boss); e.dmg *= b.dmgMul;
     e.r = Math.round(e.r * b.scale); e.fireMul = b.fireMul || 1; e.weight = e.def.weight * 5;
     if (b.affix) { e.affix = b.affix; e.announced = true; }
     this.add(e); G.assault.boss = e;
@@ -190,7 +192,7 @@ const Assault = {
     G.shake = Math.max(G.shake, 10);
   },
 
-  par(a, tier = 1) { return Math.round(a.par * (1 + 0.15 * (tier - 1))); }, // v1.63 등급마다 S 기준 +10% → +15% // 높은 위협은 S 기준 시간 완화
+  par(a, tier = 1) { return Math.round(a.par * ASSAULT_HARD.time * (1 + 0.15 * (tier - 1))); }, // v1.63 등급마다 S 기준 +10% → +15% // 높은 위협은 S 기준 시간 완화
   rank(t, a, tier = 1) { const par = this.par(a, tier); return t <= par ? 'S' : t <= par * 1.4 ? 'A' : 'B'; },
 
   clear() {

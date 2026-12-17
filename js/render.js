@@ -560,7 +560,7 @@ function drawSolidTile(o) {
     const c = burnt ? ['#2a2624', '#171514', '#201d1b'] : cols[Math.floor(h * cols.length)];
     const vert = (tx % World.BLOCK) < World.ROADW, carKeys = ['car_a', 'car_b', 'car_c'].filter(k => propArt(k)); // v1.18 차량 그림
     const ck = burnt && propArt('car_burnt') ? 'car_burnt' : carKeys.length ? carKeys[Math.floor(h * 97) % carKeys.length] : null;
-    if (ck) { drawShadow(Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), 18); drawPropArt(ck, Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), vert); }
+    if (ck) { drawPropArt(ck, Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), vert); }
     else drawCarShape(x0 + 16, y0 + 16, vert, c, h, { burnt });
   } else if (t === T.BARRICADE && propArt('sandbags')) { // v1.18 그림
     drawPropArt('sandbags', Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), (tx + ty) % 2 === 0);
@@ -586,7 +586,6 @@ function drawCarShape(cx, cy, vert, c, h, o = {}) {
   const L = o.L || 13, Wd = o.W || 8, S = Iso.sx, Y = Iso.sy, k = o.k || 1; // k: 높이 배율 (v1.21 실제 스케일 승용차 1.45)
   const R = (a0, a1, b0, b1) => vert ? [cx + b0, cy + a0, cx + b1, cy + a1] : [cx + a0, cy + b0, cx + a1, cy + b1]; // a: 길이축, b: 폭축
   const front = h * 7 % 1 < 0.5 ? 1 : -1; // 앞쪽 방향
-  drawShadow(S(cx, cy), Y(cx, cy), 15 * L / 13);
   for (const a of [-L + 3 * k, L - 6 * k]) for (const b of [-Wd, Wd - 3 * k]) { const r = R(a, a + 3 * k, b, b + 3 * k); drawBox(r[0], r[1], r[2], r[3], 5 * k, '#111', '#0a0a0a', '#0e0e0e', 0, 0, 0); } // 바퀴
   const body = R(-L, L, -Wd, Wd);
   drawBox(body[0], body[1], body[2], body[3], 11 * k, c[0], c[1], c[2], 3 * k, 3 * k, 0);
@@ -877,14 +876,9 @@ function drawSoftShadow(sx, sy, r, a = 0.5) {
   const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
 }
-function drawShadow(sx, sy, r, contact) {
-  if (contact) sy -= 2; // v2.1.17 캐릭터 그림의 발바닥이 그림자 가운데보다 3~4px 위에 있어 「떠 보이던」 것: 그림자를 발 쪽으로 올림
-  ctx.fillStyle = 'rgba(0,0,0,0.38)';
-  ctx.beginPath(); ctx.ellipse(sx, sy, r * ISO_K * 1.05, r * ISO_K * 0.55, 0, 0, TAU); ctx.fill();
-  if (contact) { // 발 바로 아래 더 진한 작은 타원 + 넓고 옅은 바깥 그림자로 접지감
-    ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1, r * ISO_K * 0.62, r * ISO_K * 0.3, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1.5, r * ISO_K * 1.35, r * ISO_K * 0.72, 0, 0, TAU); ctx.fill();
-  }
+function drawShadow(sx, sy, r, contact) { // v2.1.28 진한 타원 두세 겹 → 발밑에 붙는 작고 부드러운 그림자 하나 (타원 테두리 때문에 떠 보이던 것)
+  if (contact) sy -= 2; // v2.1.17 발바닥 쪽으로
+  drawSoftShadow(sx, sy, r * (contact ? 0.9 : 1), contact ? 0.55 : 0.42);
 }
 
 // 서 있는 인물. o: {s 크기, body, skin, helmet, aim, gun(길이), blade(색), swing, flash, walk, claws}

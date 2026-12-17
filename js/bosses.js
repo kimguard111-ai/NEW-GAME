@@ -67,7 +67,7 @@ const Bosses = {
       e.hp = e.maxHp = Math.round(e.maxHp * def.hpMul * 0.55); e.dmg *= def.dmgMul; // 던전 체력 배율이 이미 붙어서 원래보다 낮게
       e.r = Math.round(e.r * def.scale); e.fireMul = def.fireMul || 1; e.weight = e.def.weight * 6; e.skillT = 2;
       G.enemies.push(e); G.echoBoss = e; // 체력바 · 미니맵 · 보스전
-      UI.bossIntro(`${def.name} (메아리)`, '이 층 어딘가에 있다 · 처치하면 고유 장비 기회', '#b57aff'); // v2.1.12
+      UI.bossIntro(`${def.name} (메아리)`, '이 층 어딘가에 있다 · 처치해야 다음 층으로 · 고유 장비 기회', '#b57aff'); // v2.1.12
       log(`${ICON('warn')} 이 층 어딘가에 ${def.name}의 메아리가 있다 · 처치하면 「${def.name}」 고유 장비가 나올 수 있다`, '#ff7a5a');
       return;
     }
@@ -81,6 +81,7 @@ const Bosses = {
     if (Math.random() < 0.7) dropAt('item', { item: randomGear(e.level + 1, 1.5, Math.random() < 0.3 ? 3 : 2, ZONES[e.fieldBoss].gear) }); else Workshop.gain(6, 3, '필드 보스'); // v2.1.14 확정 → 70% (못 받으면 부품)
     if (Math.random() < 0.25 * ECON.gear) dropAt('item', { item: randomGear(e.level + 1, 1, 1, ZONES[e.fieldBoss].gear) });
     dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 2 → 1
+    if (e.echo && World.def && World.def.lab && DUNGEONS[World.map]) { const D = DUNGEONS[World.map]; log(`${ICON('star')} 메아리를 쓰러뜨렸다 — ${D.lift}이(가) 열렸다 (미니맵 ${D.arrow})`, '#8f8'); UI.toast(`${D.lift} 열림`, '다음 층으로 갈 수 있다'); } // v2.1.28
     rollUnique(e.art, e.level + 1, dropAt, e.echo ? (curDiff() || {}).uniq || 1 : 1); // v1.12 보스 고유 장비 · v1.98.13 하드 메아리 ×1.5
     for (const o of G.enemies) if (o.guardOf === e) o.hp = 0; // 부하 정리
     p.fieldBossKills = (p.fieldBossKills || 0) + 1;

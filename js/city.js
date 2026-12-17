@@ -623,7 +623,7 @@ function drawCityProp(o) {
   if (ak && propArt(ak)) { // v1.18 그림
     let px = sx, py = sy;
     if (o.type === 'police') { const tx = Math.floor(o.x / TILE) * TILE + 16, ty = Math.floor(o.y / TILE) * TILE + 16; px = Iso.sx(tx, ty); py = Iso.sy(tx, ty); }
-    { const ft = ART.propFit[ak] || { w: 40 }; if (!o.noShadow && !ft.ns) { const r0 = o.type === 'lamp' || o.type === 'signal' ? 9 : o.type === 'pole' ? 7 : ft.w * (ft.sr || 0.4) * (o.k || 1); drawSoftShadow(px, py - (ft.sy ?? r0 * 0.3) * ISO_K, r0 * 0.9); } } // v2.0.64 sr 그림자 크기 · sy 위로 올림 · ns 없음(벽걸이) // v2.0.13 가느다란 기둥은 작은 그림자 (가로등 밑에 큰 검은 타원이 깔리던 것)
+    { const ft = ART.propFit[ak] || { w: 40 }; if (false && !o.noShadow && !ft.ns) { /* v2.1.28 맵 소품 밑 검은 타원 없앰 (그림에 바닥 음영이 이미 있음) */ const r0 = o.type === 'lamp' || o.type === 'signal' ? 9 : o.type === 'pole' ? 7 : ft.w * (ft.sr || 0.4) * (o.k || 1); drawSoftShadow(px, py - (ft.sy ?? r0 * 0.3) * ISO_K, r0 * 0.9); } } // v2.0.64 sr 그림자 크기 · sy 위로 올림 · ns 없음(벽걸이) // v2.0.13 가느다란 기둥은 작은 그림자 (가로등 밑에 큰 검은 타원이 깔리던 것)
     const fw = (ART.propFit[ak] || { w: 40 }).w;
     const fade = o.type === 'tree' ? Behind.alpha(o, px, py, fw * (o.s || 1), fw * (o.s || 1) * 1.6) // v1.46
       : o.type === 'deco' && fw >= 200 ? Behind.big(o, px, py, fw, fw * 0.6) : o.type === 'deco' && fw >= 70 ? Behind.alpha(o, px, py, fw, fw * 1.2) // v1.58 큰 소품(회전목마·탱크 등) 뒤도 반투명
@@ -652,7 +652,6 @@ function drawCityProp(o) {
     }
     case 'tree': { // v1.11 굵어지는 줄기 + 명암 있는 잎 덩어리 / 죽은 나무는 갈라진 가지
       const s = (o.s || 1) * 1.5; // v1.21 실제 스케일 (가로수 ≈ 5~7m)
-      drawShadow(sx, sy, 12 * s);
       ctx.fillStyle = '#3a2a1e'; ctx.beginPath(); ctx.moveTo(sx - 3 * s, sy); ctx.lineTo(sx - 1.2 * s, sy - 26 * s); ctx.lineTo(sx + 1.2 * s, sy - 26 * s); ctx.lineTo(sx + 3 * s, sy); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(sx, sy - 24 * s, 1.5 * s, 24 * s);
       if (o.dead) {
@@ -715,7 +714,6 @@ function drawCityProp(o) {
       break;
     }
     case 'hydrant': // v1.11 소화전
-      drawShadow(sx, sy, 5);
       ctx.fillStyle = '#9a1e1e'; ctx.fillRect(sx - 3.5, sy - 13, 7, 13); ctx.fillStyle = '#c42828'; ctx.beginPath(); ctx.ellipse(sx, sy - 13, 3.5, 2.2, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#7a1414'; ctx.fillRect(sx - 6, sy - 9, 12, 3); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(sx + 1, sy - 13, 2.5, 13);
       break;
@@ -726,7 +724,6 @@ function drawCityProp(o) {
       const L = 80, Wd = 20, Z = 64, k = 1.6, /* v1.21 실제 스케일 ≈ 8m × 2m × 3.2m */ cols = o.burnt ? ['#2a2420', '#1a1614', '#221d1a'] : o.color ? ['#3a6aa8', '#244a7a', '#2e5a92'] : ['#4a9a52', '#2f6a36', '#3c8244'];
       const [x0, y0, x1, y1] = o.vertical ? [o.x - Wd, o.y - L, o.x + Wd, o.y + L] : [o.x - L, o.y - Wd, o.x + L, o.y + Wd];
       const S = Iso.sx, Y = Iso.sy;
-      drawShadow(sx, sy, 72);
       for (const a of [-L + 14, L - 26]) for (const b of [-Wd, Wd - 6]) { const r = o.vertical ? [o.x + b, o.y + a, o.x + b + 6, o.y + a + 10] : [o.x + a, o.y + b, o.x + a + 10, o.y + b + 6]; drawBox(r[0], r[1], r[2], r[3], 12, '#111', '#0a0a0a', '#0e0e0e', 0, 0, 0); }
       drawBox(x0, y0, x1, y1, Z, cols[0], cols[1], cols[2], 8, 8, 0);
       // 옆면 (화면에 보이는 긴 면) 창문 칸 · 문
@@ -802,7 +799,6 @@ function drawCityProp(o) {
     case 'tent': { // 삼각 천막 (의무 천막은 흰색 + 붉은 십자)
       const col = o.medic ? ['#d8d8d0', '#a8a8a0', '#bcbcb4'] : [['#4a5a3a', '#2e3a24', '#3c4a30'], ['#5a4a32', '#3a2e1e', '#4a3c28'], ['#3a4a5a', '#24303c', '#2e3c4a']][o.color || 0];
       const L = 30, Wd = 22, Hh = 34, S = Iso.sx, Y = Iso.sy;
-      drawShadow(sx, sy, 34);
       const A = [o.x - L, o.y - Wd], B = [o.x + L, o.y - Wd], Cc = [o.x + L, o.y + Wd], D = [o.x - L, o.y + Wd], R0 = [o.x - L, o.y], R1 = [o.x + L, o.y];
       poly([S(...A), Y(...A, 0), S(...B), Y(...B, 0), S(...R1), Y(...R1, Hh), S(...R0), Y(...R0, Hh)], col[2]);  // 뒷면
       poly([S(...D), Y(...D, 0), S(...Cc), Y(...Cc, 0), S(...R1), Y(...R1, Hh), S(...R0), Y(...R0, Hh)], col[0]); // 앞면
