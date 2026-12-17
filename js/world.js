@@ -27,6 +27,27 @@ const SHOP_PRESET = {
   병원: { run: 'sh_bank', one: ['sh_bed', 'sh_bed', 'sh_bed', 'sh_cabinet'], wall: ['sh_cabinet'], wp: 0.5 }, 파출소: { run: 'sh_police', one: ['sh_boxes', 'sh_cabinet'], wall: ['sh_cabinet'], wp: 0.5 },
   PC방: { run: 'sh_pc', one: ['sh_boxes'], wall: [], wp: 0 }, 학원: { run: 'sh_school', one: ['sh_books', 'sh_boxes'], wall: [], wp: 0 }, 세탁소: { run: 'sh_washer', one: ['sh_washer'], wall: ['sh_washer'], wp: 0.9 },
 };
+
+// v2.1.20 가게별 실제 배치 (한국 가게 구조): 격자로 흩뿌리던 것을 구역으로 — 입구 쪽 계산대 · 안쪽(북 · 서) 벽 가구 · 가운데 진열 줄 · 계산대 뒤 직원 공간 · 방(노래방 · 학원 · 병원)
+// part: none 트인 가게 · back 안쪽 구석 창고 · rooms 복도 + 작은 방 / back · side: 안쪽 벽 줄 / counter: 입구 옆(front) · 가로지르는 창구(bar, at = 깊이 비율) · 계산대 줄(lanes)
+// behind: 창구 뒤 직원 공간 낱개 / aisles: 손님 구역 진열 줄 (len 칸 · gap 줄 간격) / islands: 낱개 격자 (sp 간격) / frontRow: 창가 줄 / rooms: 방마다 main(안쪽) + extra / loose: 빈 곳 몇 개
+const SHOP_LAYOUT = {
+  편의점: { part: 'back', back: ['sh_cooler', 'sh_cooler', 'in_mart'], side: ['in_snack'], counter: { keys: ['sh_checkout', 'in_counter'], len: 2, at: 'front' }, aisles: { key: 'in_snack', len: 3, gap: 3 }, frontRow: ['sh_cafetable'], loose: ['sh_boxes'] },
+  마트: { part: 'back', back: ['in_mart', 'sh_cooler'], side: ['sh_mart'], counter: { keys: ['sh_checkout'], len: 1, at: 'lanes', n: 3 }, aisles: { key: 'sh_mart', len: 4, gap: 3 }, loose: ['sh_cart', 'sh_cart', 'sh_boxes'] },
+  약국: { part: 'none', counter: { keys: ['sh_police', 'sh_police', 'sh_police', 'in_counter'], at: 'bar', d: 0.45 }, back: ['in_pharma', 'sh_cabinet'], behind: ['sh_cabinet'], side: ['in_pharma'], frontRow: ['in_wait'] },
+  은행: { part: 'none', counter: { keys: ['sh_bank', 'in_bank'], at: 'bar', d: 0.5 }, back: ['sh_cabinet'], behind: ['sh_police'], side: ['in_ticket'], sideFront: true, islands: { keys: ['in_wait'], sp: 3 }, frontRow: ['in_wait'] },
+  파출소: { part: 'back', partKind: 6, counter: { keys: ['sh_police', 'in_police'], at: 'bar', d: 0.5 }, back: ['sh_cabinet', 'cf_locker'], behind: ['in_police'], frontRow: ['in_wait'] },
+  병원: { part: 'rooms', counter: { keys: ['in_hosp'], len: 2, at: 'front' }, frontRow: ['in_wait'], rooms: { main: 'sh_bed', extra: ['sh_cabinet'] }, islands: { keys: ['sh_bed'], sp: 3 } },
+  카페: { part: 'back', back: ['sh_cafecounter', 'sh_cafecounter', 'in_cafe'], islands: { keys: ['sh_cafetable'], sp: 3 }, frontRow: ['sh_cafetable'] },
+  분식집: { part: 'back', counter: { keys: ['sh_food'], len: 3, at: 'front' }, back: ['in_snackbar'], islands: { keys: ['sh_cafetable'], sp: 2 } },
+  PC방: { part: 'none', counter: { keys: ['in_counter'], len: 2, at: 'front' }, aisles: { key: 'sh_pc', len: 99, gap: 2 }, back: ['sh_cooler'] },
+  전자상가: { part: 'back', counter: { keys: ['in_counter'], len: 2, at: 'front' }, back: ['in_elec'], side: ['in_elec'], islands: { keys: ['in_elec'], sp: 3 } },
+  서점: { part: 'none', back: ['sh_books'], side: ['sh_books'], counter: { keys: ['sh_checkout'], len: 2, at: 'front' }, aisles: { key: 'sh_books', len: 3, gap: 3 } },
+  세탁소: { part: 'none', counter: { keys: ['in_counter', 'sh_checkout'], len: 2, at: 'front' }, aisles: { key: 'in_laundry', len: 3, gap: 2 }, back: ['sh_washer', 'in_washer'] },
+  노래방: { part: 'rooms', counter: { keys: ['sh_checkout'], len: 2, at: 'front' }, rooms: { main: 'sh_karaoke', extra: ['in_karaoke'] }, islands: { keys: ['sh_karaoke'], sp: 4 } },
+  미용실: { part: 'back', side: ['sh_salon', 'in_salon'], counter: { keys: ['in_counter'], len: 1, at: 'front' }, frontRow: ['in_wait'], back: ['sh_cabinet'] },
+  학원: { part: 'rooms', counter: { keys: ['in_desk'], len: 2, at: 'front' }, rooms: { main: 'sh_school', extra: ['in_desk', 'in_desk', 'in_desk'] }, aisles: { key: 'in_desk', len: 2, gap: 2 } },
+};
 const SHOP_NAMES = ['편의점', '약국', '은행', '카페', '병원', '마트', 'PC방', '파출소', '분식집', '전자상가', '서점', '세탁소', '노래방', '미용실', '학원'];
 
 const World = {
@@ -51,7 +72,7 @@ const World = {
     this.shade = new Float32Array(W * H);
     this.height = new Float32Array(W * H);
     this.bid = new Int16Array(W * H).fill(-1); // 들어갈 수 있는 건물 번호
-    this.propKey = new Map(); this.buildings = []; this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
+    this.propKey = new Map(); this.propFlip = new Map(); this.buildings = []; this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
     const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) this.tiles[y * W + x] = t; };
 
     // 도로와 블록 (v0.13: 블록 18칸 = 4차선 도로 + 보도 1칸 + 건물 부지 12×12)
@@ -461,7 +482,8 @@ const World = {
     const iw = x1 - x0 - 1, ih = y1 - y0 - 1, kr = rng();
     // v2.0.78 던전 건물: 큰 상가(안쪽 9칸 이상) 중 번갈아 하나씩, 맵당 최대 2채 — 복도형 방 구조 고정 · 적 많음 · 안쪽에 큰 보상 상자 (rng 를 더 쓰지 않아 맵 배치는 그대로)
     const dg = !!opts.inst; // v2.0.83 바깥의 위험 건물 선정은 지도가 다 만들어진 뒤 pickDanger() 가 함 (외딴 건물 우선)
-    const kind = dg ? 0 : this.forcePart ?? kr; // forcePart: 시험용 (0 = 복도형)
+    const LT = !dg && SHOP_LAYOUT[name]; // v2.1.20 가게 종류마다 칸막이를 정함 (아무 데나 세우던 것) — rooms 는 복도형 · 나머지는 트인 가게 (창고 · 유치장은 layoutShop 이)
+    const kind = dg ? 0 : this.forcePart ?? (LT ? (LT.part === 'rooms' ? 0 : 1) : kr); // forcePart: 시험용 (0 = 복도형)
     if (iw >= 9 && ih >= 9 && kind < 0.5) { // 복도형: south = 세로 복도(x = dx..dx+1) · east = 가로 복도(y = dy..dy+1)
       const hall = south ? Math.floor((x0 + x1) / 2) : Math.floor((y0 + y1) / 2); // 복도 시작 칸 (출입문 두 칸과 같은 줄)
       this.hallTmp = new Set(); for (let t = 1; t < (south ? y1 - y0 : x1 - x0); t++) for (let w = 0; w < 2; w++) this.hallTmp.add(south ? (y0 + t) * W + hall + w : (hall + w) * W + x0 + t); // v2.0.101 복도 칸 (소품 · 상자를 안 놓음)
@@ -493,7 +515,7 @@ const World = {
       for (let k = 1; k <= 2; k++) put(south ? x : x - k, south ? y - k : y, T.FLOOR); // 문 안쪽 2칸은 항상 비움 (칸막이와 겹침 방지)
     }
     // 실내 소품 (v0.15): 길을 막으면 그 줄은 취소
-    this.placeProps(id, x0, y0, x1, y1, door, style, rng, h, name);
+    if (LT) this.layoutShop(id, x0, y0, x1, y1, door, style, rng, h, name, south, LT); else this.placeProps(id, x0, y0, x1, y1, door, style, rng, h, name);
     // 보급 상자 2~3개 (출입문에서 먼 실내 바닥)
     const crates = [];
     for (let tries = 0; tries < 60 && crates.length < 2 + (rng() < 0.5 ? 1 : 0); tries++) {
@@ -539,6 +561,100 @@ const World = {
       b.dg = true; b.sealed = true; b.crates = [];
       b.outX = b.south ? (b.door[0][0] + 1) * TILE : (b.x1 + 1.5) * TILE; b.outY = b.south ? (b.y1 + 1.5) * TILE : (b.door[0][1] + 1) * TILE;
     }
+  },
+  // v2.1.20 가게별 배치 (SHOP_LAYOUT). 좌표: l = 문 벽을 따라 가로 · d = 문에서 안쪽으로 깊이 (0 = 문 바로 안쪽 줄)
+  // 그림 방향: 기본 그림은 남쪽(+y)을 봄, 뒤집으면 동쪽(+x) — 그래서 벽 가구는 안쪽 벽(북 · 서)에만, 계산대는 문 쪽을 보게
+  layoutShop(id, x0, y0, x1, y1, door, style, rng, roofH, name, south, LT) {
+    const W = this.W, S = SHOP_STYLES[style] || SHOP_STYLES.shelf, HALL = this.hallTmp, L = south ? x1 - x0 - 1 : y1 - y0 - 1, D = south ? y1 - y0 - 1 : x1 - x0 - 1;
+    this.propFlip = this.propFlip || new Map();
+    const XY = (l, d) => south ? [x0 + 1 + l, y1 - 1 - d] : [x1 - 1 - d, y0 + 1 + l];
+    const doorL = south ? door[0][0] - (x0 + 1) : door[0][1] - (y0 + 1); // 문 두 칸 중 앞 칸의 l
+    const nearDoor = (x, y) => door.some(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) <= 2);
+    const isPart = (x, y) => this.part.has(y * W + x), clear = new Set();
+    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { // 칸막이 문(트인 자리) 앞뒤는 비움
+      if (this.tiles[y * W + x] !== T.FLOOR) continue;
+      if (isPart(x - 1, y) && isPart(x + 1, y)) { clear.add(y * W + x); clear.add((y - 1) * W + x); clear.add((y + 1) * W + x); }
+      if (isPart(x, y - 1) && isPart(x, y + 1)) { clear.add(y * W + x); clear.add(y * W + x - 1); clear.add(y * W + x + 1); }
+    }
+    const connected = () => {
+      const seen = new Set(), q = [door[0]];
+      while (q.length) { const [x, y] = q.pop(), k = y * W + x; if (seen.has(k)) continue; seen.add(k); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ax, ny = y + ay, t = this.tiles[ny * W + nx]; if (this.bid[ny * W + nx] === id && (t === T.FLOOR || t === T.DOOR)) q.push([nx, ny]); } }
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (this.tiles[y * W + x] === T.FLOOR && !seen.has(y * W + x)) return false;
+      return true;
+    };
+    const free = (x, y) => { const i = y * W + x; return x > x0 && x < x1 && y > y0 && y < y1 && this.tiles[i] === T.FLOOR && this.bid[i] === id && !clear.has(i) && !(HALL && HALL.has(i)) && !nearDoor(x, y); };
+    const pick = (arr, x, y) => arr[Math.floor(hash2(x * 11 + 5, y * 13 + 2) * 97) % arr.length];
+    // 한 무리(run)를 놓고, 길을 막으면 통째로 취소. face: 'door' 문 쪽 · 'S' 남 · 'E' 동 · null 줄 방향 자동
+    const place = (cells, keyOf, face) => {
+      cells = cells.filter(([x, y]) => free(x, y)); if (!cells.length) return 0;
+      for (const [x, y] of cells) { const i = y * W + x; this.tiles[i] = T.PROP; this.height[i] = S.h; }
+      if (!connected()) { for (const [x, y] of cells) { const i = y * W + x; this.tiles[i] = T.FLOOR; this.height[i] = roofH; } return 0; }
+      for (const [x, y] of cells) { const i = y * W + x; this.propKey.set(i, typeof keyOf === 'function' ? keyOf(x, y) : keyOf); const f = face === 'door' ? !south : face === 'E' ? true : face === 'S' ? false : undefined; if (f !== undefined) this.propFlip.set(i, f); }
+      return cells.length;
+    };
+    const wallLine = (keys, alongBack, from, to, prob = 0.9) => { // 안쪽 벽(북 · 서) 따라 한 줄
+      const cells = []; for (let t = from; t <= to; t++) { const [x, y] = alongBack ? XY(t, D - 1) : XY(0, t); if (rng() < prob) cells.push([x, y]); }
+      // 벽 방향 그림: 북쪽 벽 = 남쪽을 봄 · 서쪽 벽 = 동쪽을 봄
+      const northWall = south ? alongBack : !alongBack;
+      for (let k = 0; k < cells.length; k += 3) place(cells.slice(k, k + 3), (x, y) => pick(keys, x, y), northWall ? 'S' : 'E');
+    };
+    // ① 안쪽 구석 창고 (part: back) — 문과 반대쪽 끝 · 작은 방 + 두 칸 문
+    if (LT.part === 'back' && L >= 7 && D >= 7) {
+      const rw = Math.min(4, Math.floor(L / 3)), rd = 3, pk = LT.partKind || [1, 1, 3, 6][Math.floor(rng() * 4)], left = doorL >= L / 2; // 문이 오른쪽이면 창고는 왼쪽 끝
+      const lo = left ? 0 : L - rw, hi = left ? rw - 1 : L - 1, side = left ? rw : L - rw - 1, cells = [];
+      for (let l = lo; l <= hi; l++) cells.push(XY(l, D - rd - 1));
+      for (let d = D - rd; d <= D - 1; d++) cells.push(XY(side, d));
+      const gapL = left ? 1 : L - 3; // 창고 문 (가로 벽의 두 칸)
+      const wallCells = cells.filter(([x, y]) => { const [gx1, gy1] = XY(gapL, D - rd - 1), [gx2, gy2] = XY(gapL + 1, D - rd - 1); return !((x === gx1 && y === gy1) || (x === gx2 && y === gy2)); });
+      if (wallCells.every(([x, y]) => this.tiles[y * W + x] === T.FLOOR && !nearDoor(x, y))) {
+        for (const [x, y] of wallCells) { const i = y * W + x; this.tiles[i] = T.WALL; this.height[i] = roofH; this.part.add(i); this.partKind.set(i, pk); }
+        if (!connected()) for (const [x, y] of wallCells) { const i = y * W + x; this.tiles[i] = T.FLOOR; this.part.delete(i); this.partKind.delete(i); }
+        else { const [gx1, gy1] = XY(gapL, D - rd - 1), [gx2, gy2] = XY(gapL + 1, D - rd - 1); for (const [gx, gy] of [[gx1, gy1], [gx2, gy2]]) for (const [ax, ay] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]) clear.add((gy + ay) * W + gx + ax);
+          for (let d = D - rd; d <= D - 1; d++) for (let l = lo; l <= hi; l++) { const [x, y] = XY(l, d); if (rng() < 0.45) place([[x, y]], 'sh_boxes'); } } // 창고 안 상자
+      }
+    }
+    // ② 계산대 · 창구
+    const C = LT.counter; let barD = -1;
+    if (C && C.at === 'bar') { // 가게를 가로지르는 창구 (한쪽 끝 2칸은 직원 통로) — 뒤는 직원 공간
+      barD = Math.max(3, Math.min(D - 3, Math.round(D * C.d))); const gapAtLeft = doorL >= L / 2, cells = [];
+      for (let l = 0; l < L; l++) if (gapAtLeft ? l > 1 : l < L - 2) cells.push(XY(l, barD));
+      for (let k = 0; k < cells.length; k += 4) place(cells.slice(k, k + 4), (x, y) => pick(C.keys, x, y), 'door');
+    } else if (C && C.at === 'lanes') { // 마트 계산대 줄: 문 옆으로 2칸 간격
+      for (let n = 0, l = doorL >= L / 2 ? doorL - 4 : doorL + 5; n < (C.n || 2) && l >= 0 && l < L; n++, l += doorL >= L / 2 ? -3 : 3) place([XY(l, 2), XY(l, 3)], C.keys[0], 'door');
+    } else if (C) { // 입구 옆 계산대: 문에서 먼 쪽 벽에 붙임
+      const len = C.len || 2, right = doorL < L / 2, l0 = right ? Math.min(L - len, doorL + 4) : Math.max(0, doorL - 3 - len), cells = [];
+      for (let t = 0; t < len; t++) cells.push(XY(l0 + t, 2));
+      place(cells, (x, y) => pick(C.keys, x, y), 'door');
+    }
+    // ③ 안쪽 벽 가구 (back = 문 맞은편 벽 · side = 옆 벽)
+    if (LT.back) wallLine(LT.back, true, 1, L - 2, 0.92);
+    if (LT.side) { const d0 = LT.sideFront ? 2 : (barD > 0 ? barD + 1 : 2), d1 = LT.sideFront ? (barD > 0 ? barD - 1 : D - 2) : D - 2; wallLine(LT.side, false, d0, d1, 0.85); }
+    // ④ 창구 뒤 직원 공간 (책상 · 캐비닛)
+    if (LT.behind && barD > 0) for (let d = barD + 2; d < D - 2; d += 2) for (let l = 2; l < L - 2; l += 3) { const [x, y] = XY(l, d); if (rng() < 0.75) place([[x, y]], pick(LT.behind, x, y), 'door'); }
+    // ⑤ 손님 구역: 진열 줄 · 낱개 · 창가
+    const dTop = barD > 0 ? barD - 2 : D - 3, A = LT.aisles;
+    if (A) for (let d = 3; d <= dTop; d += A.gap) { const run = []; for (let l = 2; l < L - 2; l++) { run.push(XY(l, d)); if (run.length >= Math.min(A.len, L - 4) || l === L - 3) { if (rng() > 0.1) place(run.splice(0), A.key); else run.length = 0; l++; } } }
+    if (LT.islands && !(LT.rooms && HALL)) for (let d = 3; d <= dTop; d += LT.islands.sp) for (let l = 2; l < L - 2; l += LT.islands.sp) { const [x, y] = XY(l, d); if (rng() < 0.8) place([[x, y]], pick(LT.islands.keys, x, y)); }
+    if (LT.frontRow) for (let l = 0; l < L; l += 2) { if (Math.abs(l - doorL) <= 3) continue; const [x, y] = XY(l, 1); if (rng() < 0.6) place([[x, y]], pick(LT.frontRow, x, y), 'door'); }
+    // ⑥ 방 (복도형): 방마다 안쪽에 main, 나머지 자리에 extra
+    if (LT.rooms && HALL) {
+      const seen = new Set(), fl = (x, y) => this.bid[y * W + x] === id && this.tiles[y * W + x] === T.FLOOR && !HALL.has(y * W + x);
+      for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) {
+        if (!fl(x, y) || seen.has(y * W + x)) continue;
+        const comp = [], st = [[x, y]]; seen.add(y * W + x);
+        while (st.length) { const [cx, cy] = st.pop(); comp.push([cx, cy]); for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + ax, ny = cy + ay, k = ny * W + nx; if (fl(nx, ny) && !seen.has(k)) { seen.add(k); st.push([nx, ny]); } } }
+        if (comp.length < 6) continue;
+        // 방 문(복도와 닿는 칸)에서 가장 먼 칸에 main
+        const entry = comp.filter(([cx, cy]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([ax, ay]) => HALL.has((cy + ay) * W + cx + ax)));
+        const far = (c) => entry.length ? Math.min(...entry.map(([ex, ey]) => Math.abs(ex - c[0]) + Math.abs(ey - c[1]))) : 0;
+        const sorted = comp.slice().sort((a, b) => far(b) - far(a));
+        let mainDone = false;
+        for (const c of sorted) { if (!mainDone) { if (place([c], LT.rooms.main)) mainDone = true; continue; } }
+        for (const [cx, cy] of comp) if ((cx + cy) % 2 === 0 && far([cx, cy]) >= 2 && rng() < 0.5) place([[cx, cy]], pick(LT.rooms.extra, cx, cy));
+      }
+    }
+    // ⑦ 빈 곳 몇 개 (폐허 느낌)
+    if (LT.loose) for (let k = 0; k < 3; k++) { const l = 1 + Math.floor(rng() * (L - 2)), d = 2 + Math.floor(rng() * Math.max(1, D - 4)), [x, y] = XY(l, d); place([[x, y]], pick(LT.loose, x, y)); }
   },
   placeProps(id, x0, y0, x1, y1, door, style, rng, roofH, name) {
     const W = this.W, S = SHOP_STYLES[style], runs = [], HALL = this.hallTmp;

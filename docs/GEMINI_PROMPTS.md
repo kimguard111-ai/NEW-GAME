@@ -155,6 +155,9 @@
 | 84 | 84. 캠프 NPC 초상화 6장 · `portraits.png` — ✅ v2.1.19 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 85 | 85. 타이틀 키아트 새로 (새 장비) · `key_art_new.png` — ✅ v2.1.19 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 86 | 86. 날씨 · 공기 오버레이 3종 (비 · 안개 · 먼지) · 검정 배경 — ✅ v2.1.19 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
+| 87 | 87. 가게 소품 C · 편의점 · 약국 · 은행 · 파출소 · `props_shop3.png` | 🆕 새로 만들 것 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 88 | 88. 가게 소품 D · 미용실 · 세탁소 · 카페 · `props_shop4.png` | 🆕 새로 만들 것 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 89 | 89. 가게 소품 E · 전자상가 · 서점 · 병원 · 노래방 · 학원 · `props_shop5.png` | 🆕 새로 만들 것 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 

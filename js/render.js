@@ -445,6 +445,7 @@ function drawSolidTile(o) {
     if (ak && propArt(ak)) { // v1.25 실내 소품 그림: 같은 건물 소품이 좌우(x)로 이어지면 그대로, 위아래(y)로 이어지면 뒤집음
       const runY = World.tileAt(tx, ty - 1) === T.PROP || World.tileAt(tx, ty + 1) === T.PROP, runX = World.tileAt(tx - 1, ty) === T.PROP || World.tileAt(tx + 1, ty) === T.PROP;
       let key = ak, fl = runY && !runX;
+      { const pf = World.propFlip && World.propFlip.get(ty * World.W + tx); if (pf !== undefined) fl = pf; } // v2.1.20 가게 배치가 정한 방향 (벽 · 계산대가 손님 쪽을 봄)
       if (!ov && !runX && !runY && SHOP_ALT[bd.name]) { const hh = hash2(tx * 7 + 3, ty * 5 + 1), L = SHOP_ALT[bd.name]; key = L[Math.floor(hh * L.length)]; fl = hh * 10 % 1 > 0.5; } // v2.0.83 줄이 아닌 홀로 놓인 소품은 종류·방향을 섞음
       drawPropArt(propArt(key) ? key : ak, Iso.sx(x0 + 16, y0 + 16), Iso.sy(x0 + 16, y0 + 16), fl);
       ctx.globalAlpha = 1; return;
