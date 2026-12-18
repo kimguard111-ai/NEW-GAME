@@ -167,6 +167,15 @@
 | 96 | 96. 실내 벽 장식 9종 · `wall_decor.png` — ✅ v2.1.29 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 97 | 97. 캠프 식당 소품 9종 · `props_kitchen.png` — ✅ v2.1.29 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 98 | 98. 로딩 · 이동 화면 배경 3장 · `bg_load1~3.png` — ✅ v2.1.30 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
+| 99 | 99. UI 패널 · 틀 세트 · `ui_panels.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 100 | 100. UI 버튼 · 막대 틀 · `ui_buttons.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 101 | 101. UI 슬롯 · 희귀도 틀 · `ui_slots.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 102 | 102. 시작 화면 키 아트 v2 가로 · `title2.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 103 | 103. 시작 화면 키 아트 v2 세로 · `title2_tall.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 104 | 104. NPC 표정 세트 A · `npc_expr_a.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 105 | 105. NPC 표정 세트 B · `npc_expr_b.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 106 | 106. 스팀 상점 스크린샷용 장면 5컷 · `shot_1~5.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 107 | 107. 예고편용 컷 10장 · `trailer_1~10.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
