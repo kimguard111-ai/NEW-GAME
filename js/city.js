@@ -890,11 +890,12 @@ const Ash = {
     if (!Settings.light) return;
     const n = 70;
     while (this.list.length < n) this.list.push({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.04, s: 1 + Math.random() * 1.6, ph: Math.random() * 6 });
-    const z = G.zone, col = z === 4 ? '150,255,120' : z === 0 ? '200,200,210' : '190,180,170';
+    const z = G.zone; ctx.fillStyle = z === 4 ? 'rgb(150,255,120)' : z === 0 ? 'rgb(200,200,210)' : 'rgb(190,180,170)'; // v2.1.31 색은 한 번만 · 투명도는 globalAlpha
     for (const a of this.list) {
       const y = ((a.y + G.time * a.v) % 1 + 1) % 1, x = ((a.x + Math.sin(G.time * 0.6 + a.ph) * 0.015 - G.time * 0.008) % 1 + 1) % 1;
-      ctx.fillStyle = `rgba(${col},${0.25 + Math.sin(G.time * 2 + a.ph) * 0.12})`;
+      ctx.globalAlpha = 0.25 + Math.sin(G.time * 2 + a.ph) * 0.12;
       ctx.fillRect(x * VW, y * VH, a.s, a.s);
     }
+    ctx.globalAlpha = 1;
   },
 };

@@ -3,6 +3,7 @@ const tipKey = (pc, mobile) => (IS_TOUCH ? mobile : pc);
 // v1.39 말투: 설명서 대신 캠프 사람들이 건네는 짧은 한마디
 const TIPS = {
   telegraph: () => `한씨: "머리 위에 붉은 느낌표, 바닥에 붉은 원이 보이면 곧 들어온다는 뜻이야. 급하면 ${tipKey('Space', `${ICON('roll')}`)}로 미끄러져 빠져. 대신 5초에 한 번뿐이다."`,
+  hunger:    () => `한씨: "배고프면 몸이 안 따라줘. 왼쪽 위 막대가 줄면 ${tipKey('V 키로', '막대를 눌러')} 뭐든 먹어. 편의점 · 마트 · 분식집에 먹을 게 많다."`, // v2.1.32 허기 · 목마름 첫 안내
   noise:     () => '한씨: "총은 시끄러워. 쏘는 순간 근처 놈들이 다 몰려온다. 조용히 가려면 도끼가 낫지."',
   levelup:   () => `몸이 한결 가볍다. ${tipKey('C', '능력치 버튼')}에서 포인트 3개를 나눠 주자.`,
   upgrade:   () => `가방에 지금 것보다 나은 장비가 있다. ${tipKey('I', '가방 버튼')}에서 갈아입자. 초록 ▲가 붙은 것.`,
@@ -59,6 +60,7 @@ const Tips = {
     if (!p.tips.includes('belt') && BELT_ITEMS.some(k => k !== 'ammo' && consCount(k) && !p.hotbar.slice(0, beltSlots(p)).includes(k)) && !p.hotbar.slice(0, beltSlots(p)).includes(null)) return this.show('belt'); // v1.50
     if (World.map === 'camp' && p.level >= 5 && p.credits >= FAC_COST[0].credits && !Object.values(p.camp || {}).some(Boolean) && !p.tips.includes('camp')) return this.show('camp');
     if (World.map === 'camp' && p.level >= 1) { this.show('deploy'); if (World.map === 'camp') return; }
+    if (p.raid && !p.tips.includes('hunger') && ((p.hunger !== undefined && p.hunger < 60) || (p.thirst !== undefined && p.thirst < 60))) return this.show('hunger'); // v2.1.32 허기 · 목마름이 줄기 시작하면 한 번 안내
     if (p.raid && p.raid.t > 4) this.show('extract');
     if (p.raid && p.raid.t > 14 && RaidEvents.list.length && !p.tips.includes('events')) return this.show('events');
     if (G.enemies.some(e => e.type === 'shield' && near(e, 450))) return this.show('shield');

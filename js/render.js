@@ -1668,6 +1668,20 @@ const Light = { cv: document.createElement('canvas'), list: [] };
 function addLight(x, y, r, a = 1, color = null) { Light.list.push({ x, y, r, a, color }); }
 function isBurningCar(tx, ty) { return hash2(tx * 7, ty * 13) < 0.18 && World.distTiles(tx * TILE, ty * TILE) > World.safeR + 4; }
 
+// v2.1.31 조명 그림 캐시: 불빛마다 매 프레임 createRadialGradient + 색 문자열을 만들던 것 → 한 번 그려 둔 64px 그림을 크기 · 투명도만 바꿔 찍음
+const LightSpr = { hole: null, tint: new Map() };
+function lightHole() { // 검은 어둠 레이어를 뚫는 부드러운 원 (가운데 1 → 0.55 → 0)
+  if (LightSpr.hole) return LightSpr.hole;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return (LightSpr.hole = c);
+}
+function lightTint(color) { // 색 번짐 (가운데 색 → 투명) — 색 문자열마다 하나
+  let c = LightSpr.tint.get(color); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, color.replace('A', '1')); gr.addColorStop(1, color.replace('A', '0')); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  LightSpr.tint.set(color, c); return c;
+}
 function renderLighting(dark) {
   if (!Settings.light) { // 조명 끔: 단순 어둠만 (저사양·모바일)
     ctx.fillStyle = `rgba(4,5,12,${dark * 0.45})`; ctx.fillRect(0, 0, VW, VH);
@@ -1684,23 +1698,18 @@ function renderLighting(dark) {
   g.globalCompositeOperation = 'destination-out';
   for (const l of Light.list) {
     if (l.x < -l.r || l.y < -l.r || l.x > VW + l.r || l.y > VH + l.r) continue;
-    g.save(); g.translate(l.x, l.y); g.scale(1, 0.62); // 쿼터뷰 바닥에 맞춰 타원형
-    const gr = g.createRadialGradient(0, 0, 0, 0, 0, l.r);
-    gr.addColorStop(0, `rgba(0,0,0,${l.a})`); gr.addColorStop(0.55, `rgba(0,0,0,${l.a * 0.55})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(-l.r, -l.r, l.r * 2, l.r * 2);
-    g.restore();
+    g.globalAlpha = l.a; g.drawImage(lightHole(), l.x - l.r, l.y - l.r * 0.62, l.r * 2, l.r * 1.24); // 쿼터뷰 바닥에 맞춰 타원형 (세로 0.62)
   }
+  g.globalAlpha = 1;
   ctx.drawImage(c, 0, 0, VW, VH);
   // 색 번짐
   ctx.globalCompositeOperation = 'lighter';
   for (const l of Light.list) {
     if (!l.color || l.x < -l.r || l.y < -l.r || l.x > VW + l.r || l.y > VH + l.r) continue;
     const gr2 = l.r * 0.5;
-    const gr = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, gr2);
-    gr.addColorStop(0, l.color.replace('A', (0.35 * l.a).toFixed(2))); gr.addColorStop(1, l.color.replace('A', '0'));
-    ctx.fillStyle = gr; ctx.fillRect(l.x - gr2, l.y - gr2, gr2 * 2, gr2 * 2);
+    ctx.globalAlpha = 0.35 * l.a; ctx.drawImage(lightTint(l.color), l.x - gr2, l.y - gr2, gr2 * 2, gr2 * 2);
   }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   Light.list.length = 0;
 }
 
