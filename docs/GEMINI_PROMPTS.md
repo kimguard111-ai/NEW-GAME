@@ -160,13 +160,13 @@
 | 89 | 89. 가게 소품 E · 전자상가 · 서점 · 병원 · 노래방 · 학원 · `props_shop5.png` — ✅ v2.1.21 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 90 | 90. 먹을거리 · 마실거리 아이콘 8종 · `icons_food.png` — ✅ v2.1.25 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 91 | 91. 식사 효과 음식 아이콘 5종 · `icons_food2.png` — ✅ v2.1.25 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
-| 92 | 92. 장 표지 일러스트 9장 · `ch_1~9.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 93 | 93. 출격 지역 카드 8장 · `map_cards.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 92 | 92. 장 표지 일러스트 9장 · `ch_1~9.png` — ✅ v2.1.30 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
+| 93 | 93. 출격 지역 카드 8장 · `map_cards.png` — ✅ v2.1.30 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 94 | 94. 실내 바닥 잡동사니 9종 · `dc_floor2.png` — ✅ v2.1.29 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 95 | 95. 실내 작은 소품 9종 · `props_shop6.png` — ✅ v2.1.29 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 96 | 96. 실내 벽 장식 9종 · `wall_decor.png` — ✅ v2.1.29 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 | 97 | 97. 캠프 식당 소품 9종 · `props_kitchen.png` — ✅ v2.1.29 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
-| 98 | 98. 로딩 · 이동 화면 배경 3장 · `bg_load1~3.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 98 | 98. 로딩 · 이동 화면 배경 3장 · `bg_load1~3.png` — ✅ v2.1.30 반영 | ✅ 반영됨 | [`02_world.md`](prompts/02_world.md) |
 
 ## 결과가 이상할 때
 

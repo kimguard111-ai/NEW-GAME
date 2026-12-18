@@ -765,6 +765,12 @@ const Mip = {
 };
 
 // v1.50.9 그림 주소: webp(약 1/8 크기)를 먼저, 못 읽으면 png · 버전을 붙여 업데이트 뒤 옛 그림이 남지 않게
+// v2.1.30 로딩 · 이동 화면 배경: 처음 쓸 때까지 안 읽다가 미리 읽어 둠 (webp 만 · 작음)
+const fadeImgs = {};
+function fadeBg(file) { let im = fadeImgs[file]; if (!im) { im = fadeImgs[file] = new Image(); loadArt(im, file, () => { im.failed = true; }); } return im.failed ? null : im; }
+const LOAD_TIPS = ['허기와 목마름은 출격 중에만 줄어든다. V 로 급한 쪽부터 먹고 마신다.', '건물 안 보급 상자는 안쪽일수록 좋은 것이 들어 있다.', '큰 건물(마트 · 병원 · 은행 …)은 [E] 로 들어가는 별도 내부다.', '메아리 보스를 잡아야 도전 던전의 다음 층이 열린다.', '회피(Space)는 무적이 아니라 짧은 순간 피하는 것. 타이밍이 중요하다.', '편의점에는 도시락 · 과자 · 캔커피처럼 먹으면 버프가 붙는 음식이 많다.', '체력이 낮을 땐 구급상자를. 8초에 한 번만 쓸 수 있다.', '탈출 지점까지 가야 주운 것이 확정된다. 욕심은 금물.', '위험 건물은 매우 위험하지만 큰 보상 상자가 있다.', '어설트는 웨이브를 막다가 거점 보스를 잡는 전투다. 시간 안에 끝낼수록 등급이 오른다.'];
+function loadTip() { return LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)]; }
+['bg_load1.webp', 'bg_load2.webp', 'bg_load3.webp'].forEach(f => setTimeout(() => fadeBg(f), 3000)); // 첫 화면이 뜬 뒤 조용히 미리 읽음
 function artURL(file, png) { const f = !png && /\.png$/.test(file) ? file.slice(0, -4) + '.webp' : file; return ART.dir + f + '?v=' + (typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.replace(/^v/, '') : '0'); }
 function loadArt(im, file, onFail) { im.onerror = () => { if (!im._png && /\.png$/.test(file)) { im._png = true; im.src = artURL(file, true); } else onFail(); }; im.src = artURL(file); }
 // v1.83 전투 이펙트 그림: 지면 변환 중에도 화면 좌표로 (기울지 않게) · w = 화면 폭 · ay = 기준점 높이 비율 (0.5 가운데 · 1 발밑) · 그림이 없으면 false
@@ -2078,7 +2084,10 @@ function render() {
 
   if (G.fade) { // v1.17 출격·귀환 화면 전환 (검게 → 밝게)
     G.fade.t += 1 / 60; const k = G.fade.t / G.fade.life;
-    if (k >= 1) G.fade = null; else { ctx.fillStyle = `rgba(4,5,8,${1 - k})`; ctx.fillRect(0, 0, VW, VH); if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px BlackHan, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
+    if (k >= 1) G.fade = null; else { ctx.fillStyle = `rgba(4,5,8,${1 - k})`; ctx.fillRect(0, 0, VW, VH);
+      const fb = G.fade.bg && fadeBg(G.fade.bg); // v2.1.30 로딩 · 이동 화면 배경 그림 (프롬프트 98): 처음 0.6초는 또렷하게 → 서서히 걷힘
+      if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + G.fade.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px BlackHan, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
   }
 
   // 목표 방향 화살표 + 거리

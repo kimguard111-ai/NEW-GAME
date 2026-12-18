@@ -279,6 +279,15 @@ const UI = {
     clearTimeout(UI.toastT); UI.toastT = setTimeout(() => el.classList.add('hidden'), raid ? 2600 : 3500); UI.toastEnd = performance.now() + (raid ? 2700 : 3600);
   },
   // v2.1.12 보스 등장 연출 (게임은 그대로 진행). color = 띠·번쩍임 색. 이미 나오는 중이면 새것으로 교체
+  // v2.1.30 장 표지 (프롬프트 92): 새 장이 시작될 때 화면 가득 · 클릭하면 닫힘 · 그림이 없으면 아무것도 안 함
+  chapterCover(idx, title, sub) {
+    const old = document.getElementById('ch-cover'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'ch-cover'; const [no, name] = String(title).split(' · ');
+    el.innerHTML = `<img alt=""><div class="chc-txt"><div class="chc-no">${no}</div><div class="chc-name">${name || ''}</div><div class="chc-sub">${sub || ''}</div></div><div class="chc-skip">눌러서 닫기</div>`;
+    const im = el.querySelector('img'), close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 800); };
+    im.onload = () => { document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); setTimeout(close, 6500); };
+    im.onerror = () => el.remove(); im.src = artURL('ch_' + (idx + 1) + '.webp'); el.onclick = close;
+  },
   bossIntro(name, sub, color) {
     const el = $('boss-intro'); if (!el) return this.toast('보스 출현', name);
     el.style.setProperty('--bi', color || '#ff6a4a'); $('bi-name').innerHTML = `<img class="bi-skull" src="assets/boss_skull.png" alt="">${String(name).replace(/</g, '&lt;')}`; $('bi-sub').textContent = sub ? cbText(sub) : '';
@@ -631,6 +640,7 @@ const UI = {
       const state = i < p.quest.ch ? '✓' : i === p.quest.ch ? (p.quest.active ? '▶' : p.level >= c.minLevel ? '!' : ICON('lock')) : ICON('lock');
       h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
       if (i !== p.quest.ch) return;
+      if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
       if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 생존자 대장 한씨에게 말을 걸어 시작하세요.' : `Lv${c.minLevel}이 되면 시작할 수 있습니다.`}</div>`; return; }
       c.steps.forEach((st, j) => {
         const mark = j < p.quest.step ? '✓' : j === p.quest.step ? '▶' : '·';

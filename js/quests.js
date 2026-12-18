@@ -181,6 +181,7 @@ const Story = {
     p.quest.active = true; p.quest.progress = 0;
     radio(c.intro);
     UI.toast(c.title, this.objective(c.steps[p.quest.step]));
+    UI.chapterCover(p.quest.ch, c.title, '목표 · ' + this.objective(c.steps[p.quest.step])); // v2.1.30
     UI.refreshQuest(); saveGame();
   },
 

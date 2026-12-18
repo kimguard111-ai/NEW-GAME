@@ -979,3 +979,20 @@ body.touch .dlg-portrait { --k: 0.28; }
 #hud-needs .need-buzz .ico { width: 13px; height: 13px; }
 @keyframes needPulse { 50% { transform: scale(1.25); filter: drop-shadow(0 0 3px #ff6a3a); } }
 body.touch #hud-needs { gap: 3px; margin: 1px 0; } body.touch #hud-needs .need .ico { width: 11px; height: 11px; } body.touch #hud-needs .need i { height: 4px; }
+
+/* v2.1.29 출격 지역 카드 그림 (16:9) — 정사각으로 잘리던 것을 가로로 넓게 */
+.mc-art.scene { width: 104px; height: 60px; object-position: center; } .map-card.wide .mc-art.scene { width: 84px; height: 48px; }
+body.touch .mc-art.scene { width: 76px; height: 44px; } body.touch .map-card.wide .mc-art.scene { width: 64px; height: 38px; }
+
+/* v2.1.30 장 표지 · 임무 창 표지 */
+#ch-cover { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity .7s ease; cursor: pointer; }
+#ch-cover.on { opacity: 1; }
+#ch-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#ch-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 70%); }
+.chc-txt { position: absolute; left: 6vw; top: 9vh; z-index: 1; max-width: 46vw; color: #efe4c8; text-shadow: 0 2px 12px #000; }
+.chc-no { font: 600 clamp(14px, 2vw, 22px) sans-serif; letter-spacing: .3em; color: #e0b23a; }
+.chc-name { font-family: BlackHan, sans-serif; font-size: clamp(30px, 5.4vw, 68px); line-height: 1.12; margin-top: 6px; }
+.chc-sub { font-size: clamp(12px, 1.5vw, 17px); margin-top: 14px; color: #cfc6ad; max-width: 38ch; line-height: 1.5; }
+.chc-skip { position: absolute; right: 24px; bottom: 18px; z-index: 1; font-size: 12px; color: rgba(255,255,255,.55); }
+.qch-cover { display: block; width: calc(100% - 18px); max-height: 120px; object-fit: cover; margin: 4px 0 8px 18px; border: 1px solid #2f2b22; border-radius: 4px; }
+body.touch .qch-cover { max-height: 70px; }
