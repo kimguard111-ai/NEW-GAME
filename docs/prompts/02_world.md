@@ -1276,3 +1276,43 @@ Match the art style of the attached images (existing item icon sheets); use them
 ```
 (받으면 `art_raw/new/icons_food2.png` 로 올려 주세요.)
 💾 처리 (제가): 잘라서 아이콘 등록 → 편의점 도시락 · 새우 과자 · 핫바 · 바나나 우유 · 캔커피가 코드 아이콘 대신 그림으로 바뀜.
+
+## 94. ✅ v2.1.29 반영 — 실내 바닥 잡동사니 9종 (위에서 본 바닥 무늬) · 3×3 · 📐 **16:9** · `dc_floor2.png`
+
+가게 · 건물 바닥이 깨끗하게 비어 보여서 **바닥에 흩어진 것들**을 깔아 생활감 · 폐허 느낌을 줍니다. 밟고 지나갈 수 있는 납작한 무늬입니다.
+📎 같이 첨부할 그림: [`shot_dg_interior.png`](refs/shot_dg_interior.png) · [`tex_ground_seoul.png`](refs/tex_ground_seoul.png) · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate flat floor decals seen from directly above (top-down, flat on the ground, no height), each centered in its own equal cell with wide empty space between them, irregular natural edges that fade out softly. In order, left to right, top to bottom: scattered paper receipts and flyers; a torn snack bag with crumbs and spilled chips; broken glass bottle shards in a small dark puddle; a dropped plastic shopping basket on its side with a few cans; a fallen closed umbrella with a wet streak; scattered coins and plastic cards; a trail of dirty muddy boot footprints; two knocked over paper coffee cups with a spilled brown stain; a toppled flower pot with spilled soil and a wilted plant. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no letters, no logos or brand marks. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/dc_floor2.png` 로 올려 주세요.)
+💾 처리 (제가): 가게 종류에 맞춰 바닥에 흩뿌림 (편의점은 영수증 · 과자 봉지, 카페는 커피컵 …).
+
+## 95. ✅ v2.1.29 반영 — 실내 작은 소품 9종 (서 있는 것) · 3×3 · 📐 **16:9** · `props_shop6.png`
+
+큰 가구 사이 빈 곳을 채울 **작은 소품**입니다. 가게가 훨씬 꽉 차 보입니다.
+📎 같이 첨부할 그림: [`props_shop_existing.jpg`](refs/props_shop_existing.jpg) · [`shot_shops_new.png`](refs/shot_shops_new.png) · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate small indoor objects, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), seen from the front-left so the front faces down-left. Scale rule (very important, keep real-life proportions): an adult survivor is about 1.75 meters tall; a counter is 1.0 meter tall, a desk 0.75 meters, a chair seat 0.45 meters, a tall shelf 2.0 meters. In order, left to right, top to bottom: an office water cooler with a blue bottle on top (1.2 meters); a tall potted ficus plant in a cracked pot (1.5 meters); a red fire extinguisher on a small floor stand (0.6 meters); an umbrella stand with three umbrellas (0.8 meters); a round indoor metal trash bin overflowing (0.7 meters); a folding A-frame sidewalk menu board, blank (1.0 meter); a knocked over small metal shelf with goods spilling out (lying on the floor); a stack of plastic shopping baskets (0.6 meters); a messy pile of flattened cardboard boxes tied with string (0.5 meters). Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no letters, no logos or brand marks. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/props_shop6.png` 로 올려 주세요.)
+💾 처리 (제가): 가게마다 빈 구석 · 벽 앞 · 입구 옆에 1~3개씩.
+
+## 96. ✅ v2.1.29 반영 — 실내 벽 장식 9종 (벽에 붙는 것) · 3×3 · 📐 **16:9** · `wall_decor.png`
+
+실내 벽이 밋밋해서 **벽에 붙은 것들**을 답니다. 벽 앞면에 붙여 그리므로 **정면에서 납작하게** 그려 주세요.
+📎 같이 첨부할 그림: [`shot_dg_interior.png`](refs/shot_dg_interior.png) · [`props_shop_existing.jpg`](refs/props_shop_existing.jpg) · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate wall-mounted objects, each centered in its own equal cell with wide empty space between them, drawn flat and front-facing as if hanging on a wall, slightly worn. In order, left to right, top to bottom: a restaurant menu board with blank colored rows (no letters); a round analog wall clock with a cracked glass; a cork bulletin board covered in pinned blank papers; a framed faded poster of a mountain landscape; a torn advertisement poster with only shapes and color blocks; a green emergency exit sign with a running figure pictogram (no letters); a red wall fire hose cabinet with a small window; a wall-mounted air conditioner unit with a stain; a small CCTV camera on a wall bracket. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no letters, no logos or brand marks. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/wall_decor.png` 로 올려 주세요.)
+💾 처리 (제가): 실내 벽에 다는 기능을 새로 만들어 가게 종류별로 배치 (분식집 메뉴판 · 학원 게시판 …).
+
+## 97. ✅ v2.1.29 반영 — 캠프 식당 소품 9종 · 3×3 · 📐 **16:9** · `props_kitchen.png`
+
+허기 · 목마름이 들어가서 **캠프에 식당(취사장)**을 만들 준비입니다. 나중에 「캠프 식당 업그레이드 → 출격 전 식사 버프」로 이어집니다.
+📎 같이 첨부할 그림: [`props_shop_existing.jpg`](refs/props_shop_existing.jpg) · [`npc_existing.png`](refs/npc_existing.png) · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate survivor camp kitchen objects, each centered in its own equal cell with wide empty space between them, every object standing upright with its base at the bottom of its cell, all in the same isometric 3/4 top-down view (camera about 35 degrees above), seen from the front-left so the front faces down-left. Scale rule (very important, keep real-life proportions): an adult survivor is about 1.75 meters tall; a counter is 1.0 meter tall, a desk 0.75 meters, a chair seat 0.45 meters, a tall shelf 2.0 meters. In order, left to right, top to bottom: a large steel cooking pot on a gas burner with steam (1.0 meter); a makeshift serving counter made of planks with metal trays and ladles (1.0 meter); a long wooden dining table with two benches (0.75 meters); a stacked pile of rice sacks (0.8 meters); a pallet of stacked plastic water bottles wrapped in film (1.0 meter); a metal shelf with cans, jars and dried food (1.8 meters); a wooden rack with hanging dried fish and peppers (1.6 meters); a blue plastic water tank with a tap (1.2 meters); a raised wooden garden planter box with green vegetables (0.6 meters). Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no letters, no logos or brand marks. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/props_kitchen.png` 로 올려 주세요.)
+💾 처리 (제가): 캠프 한쪽에 취사장 구역 · 다음 단계로 「캠프 식당」 시설과 출격 전 식사 버프.

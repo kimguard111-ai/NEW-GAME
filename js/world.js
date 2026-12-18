@@ -48,6 +48,28 @@ const SHOP_LAYOUT = { // v2.1.21 87~89절 대표 가구 반영 (feature = 안쪽
   미용실: { part: 'back', side: ['sh_salon', 'in_salon'], counter: { keys: ['in_counter'], len: 1, at: 'front' }, frontRow: ['sh_sofa', 'in_wait'], back: ['sh_shampoo', 'sh_shampoo', 'sh_prodshelf'] },
   학원: { part: 'rooms', counter: { keys: ['sh_offdesk'], len: 2, at: 'front' }, back: ['sh_lockerwood'], rooms: { main: 'sh_school', extra: ['in_desk', 'in_desk', 'in_desk'] }, aisles: { key: 'in_desk', len: 2, gap: 2 } },
 };
+// v2.1.29 작은 소품 (95절) — 가게마다 어울리는 것을 loose(빈 곳 낱개)에 섞음
+const SMALL_PROPS = { 편의점: ['sh_waterdisp', 'sh_trashbin', 'sh_aframe', 'sh_baskets'], 약국: ['sh_waterdisp', 'sh_ficus', 'sh_trashbin'], 은행: ['sh_waterdisp', 'sh_ficus', 'sh_extinguisher', 'sh_umbstand'], 카페: ['sh_ficus', 'sh_umbstand', 'sh_trashbin', 'sh_aframe'], 병원: ['sh_waterdisp', 'sh_ficus', 'sh_extinguisher', 'sh_trashbin'], 마트: ['sh_baskets', 'sh_cardpile', 'sh_trashbin', 'sh_fallenshelf'], PC방: ['sh_waterdisp', 'sh_trashbin', 'sh_extinguisher'], 파출소: ['sh_waterdisp', 'sh_extinguisher', 'sh_trashbin', 'sh_ficus'], 분식집: ['sh_trashbin', 'sh_aframe', 'sh_cardpile'], 전자상가: ['sh_cardpile', 'sh_trashbin', 'sh_extinguisher', 'sh_fallenshelf'], 서점: ['sh_ficus', 'sh_umbstand', 'sh_cardpile'], 세탁소: ['sh_trashbin', 'sh_cardpile', 'sh_baskets'], 노래방: ['sh_waterdisp', 'sh_trashbin', 'sh_ficus', 'sh_extinguisher'], 미용실: ['sh_ficus', 'sh_trashbin', 'sh_umbstand'], 학원: ['sh_waterdisp', 'sh_ficus', 'sh_extinguisher', 'sh_umbstand'] };
+for (const [n, ks] of Object.entries(SMALL_PROPS)) if (SHOP_LAYOUT[n]) SHOP_LAYOUT[n].loose = [...(SHOP_LAYOUT[n].loose || []), ...ks];
+// v2.1.29 가게마다 바닥에 흩어진 것(94절 · fd_) · 벽에 거는 것(96절 · wd_)
+const DECOR = {
+  편의점: { floor: ['fd_receipt', 'fd_snack', 'fd_cups', 'fd_coins', 'fd_glass'], wall: ['wd_clock', 'wd_poster', 'wd_ac', 'wd_cctv'] },
+  마트: { floor: ['fd_receipt', 'fd_snack', 'fd_basket', 'fd_glass', 'fd_coins', 'fd_foot'], wall: ['wd_poster', 'wd_cctv', 'wd_exit', 'wd_ac'] },
+  카페: { floor: ['fd_cups', 'fd_receipt', 'fd_glass', 'fd_pot'], wall: ['wd_menu', 'wd_frame', 'wd_clock'] },
+  분식집: { floor: ['fd_cups', 'fd_snack', 'fd_receipt', 'fd_glass'], wall: ['wd_menu', 'wd_clock', 'wd_hose'] },
+  약국: { floor: ['fd_receipt', 'fd_coins', 'fd_foot'], wall: ['wd_clock', 'wd_poster', 'wd_cork'] },
+  은행: { floor: ['fd_receipt', 'fd_coins', 'fd_foot'], wall: ['wd_clock', 'wd_cctv', 'wd_frame', 'wd_exit'] },
+  병원: { floor: ['fd_receipt', 'fd_foot', 'fd_glass'], wall: ['wd_clock', 'wd_exit', 'wd_hose', 'wd_cork'] },
+  PC방: { floor: ['fd_cups', 'fd_snack', 'fd_foot', 'fd_coins'], wall: ['wd_ac', 'wd_poster', 'wd_clock'] },
+  파출소: { floor: ['fd_receipt', 'fd_foot', 'fd_glass', 'fd_coins'], wall: ['wd_cork', 'wd_clock', 'wd_cctv', 'wd_exit'] },
+  전자상가: { floor: ['fd_glass', 'fd_receipt', 'fd_coins'], wall: ['wd_poster', 'wd_cctv', 'wd_ac'] },
+  서점: { floor: ['fd_receipt', 'fd_umbrella', 'fd_foot', 'fd_pot'], wall: ['wd_frame', 'wd_clock', 'wd_cork'] },
+  세탁소: { floor: ['fd_receipt', 'fd_umbrella', 'fd_coins', 'fd_foot'], wall: ['wd_clock', 'wd_poster', 'wd_ac'] },
+  노래방: { floor: ['fd_glass', 'fd_cups', 'fd_snack', 'fd_coins'], wall: ['wd_poster', 'wd_ac', 'wd_exit'] },
+  미용실: { floor: ['fd_receipt', 'fd_pot', 'fd_cups', 'fd_foot'], wall: ['wd_frame', 'wd_clock', 'wd_poster', 'wd_ac'] },
+  학원: { floor: ['fd_receipt', 'fd_umbrella', 'fd_foot', 'fd_pot'], wall: ['wd_cork', 'wd_clock', 'wd_frame', 'wd_exit'] },
+  _: { floor: ['fd_receipt', 'fd_snack', 'fd_foot', 'fd_glass'], wall: ['wd_clock', 'wd_poster'] },
+};
 const BIG_SHOPS = new Set(['마트', '병원', '은행', '노래방', '학원', '파출소']); // v2.1.22 [E] 로 들어가는 큰 건물
 const BIG_SIZE = { 마트: [26, 20], 병원: [24, 20], 은행: [22, 16], 노래방: [22, 18], 학원: [22, 18], 파출소: [20, 15] }; // 별도 내부 크기 (칸)
 const SHOP_NAMES = ['편의점', '약국', '은행', '카페', '병원', '마트', 'PC방', '파출소', '분식집', '전자상가', '서점', '세탁소', '노래방', '미용실', '학원'];
@@ -74,7 +96,8 @@ const World = {
     this.shade = new Float32Array(W * H);
     this.height = new Float32Array(W * H);
     this.bid = new Int16Array(W * H).fill(-1); // 들어갈 수 있는 건물 번호
-    this.propKey = new Map(); this.propFlip = new Map(); this.buildings = []; this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
+    this.propKey = new Map(); this.propFlip = new Map(); this.floorDec = []; this.wallDec = new Map(); this.buildings = []; // v2.1.29 바닥 잡동사니 · 벽 장식
+    this.part = new Set(); this.partKind = new Map(); this.glass = new Set(); // v2.0.71 안쪽 칸막이 칸 · v2.0.76 칸막이 종류(1~6) · 유리 칸
     const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < W && y < H) this.tiles[y * W + x] = t; };
 
     // 도로와 블록 (v0.13: 블록 18칸 = 4차선 도로 + 보도 1칸 + 건물 부지 12×12)
@@ -543,6 +566,7 @@ const World = {
       for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { if (this.tiles[y * W + x] !== T.FLOOR) continue; const dd = Math.hypot(x - q0[0], y - q0[1]); if (dd > bd && !crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 2)) { bd = dd; best = [x, y]; } }
       if (best) crates.push({ tx: best[0], ty: best[1], x: best[0] * TILE + 16, y: best[1] * TILE + 16, openT: -1e9, big: true });
     }
+    this.decorate(id, x0, y0, x1, y1, door, rng, name, dg, crates); // v2.1.29 바닥 잡동사니 · 벽 장식
     this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style, dg, hall: this.hallTmp,
       doorX: (door[0][0] + door[1][0] + 1) / 2 * TILE, doorY: (door[0][1] + door[1][1] + 1) / 2 * TILE, spawnT: -1e9,
       cx: (x0 + x1 + 1) / 2 * TILE, cy: (y0 + y1 + 1) / 2 * TILE });
@@ -573,6 +597,24 @@ const World = {
   },
   // v2.1.20 가게별 배치 (SHOP_LAYOUT). 좌표: l = 문 벽을 따라 가로 · d = 문에서 안쪽으로 깊이 (0 = 문 바로 안쪽 줄)
   // 그림 방향: 기본 그림은 남쪽(+y)을 봄, 뒤집으면 동쪽(+x) — 그래서 벽 가구는 안쪽 벽(북 · 서)에만, 계산대는 문 쪽을 보게
+  // v2.1.29 바닥에 흩어진 것(바닥 기울임으로 깔림) · 안쪽(북 · 서) 벽에 거는 것 — 길을 막지 않음
+  decorate(id, x0, y0, x1, y1, door, rng, name, dg, crates) {
+    const W = this.W, D = DECOR[name] || DECOR._, T_ = this.tiles, fl = (x, y) => T_[y * W + x] === T.FLOOR && this.bid[y * W + x] === id;
+    const pk = a => a[Math.floor(rng() * a.length)], shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const farDoor = (x, y) => door.every(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) > 2);
+    // 벽: 북쪽 줄(ty = y0) · 서쪽 줄(tx = x0) 안쪽 면 — 앞 칸이 비어 있는 곳만 (가구에 가리지 않게) · 이웃과 한 칸 이상 띄움
+    const nN = Math.max(1, Math.min(4, Math.floor((x1 - x0 - 1) / 3))), nW = Math.max(0, Math.min(2, Math.floor((y1 - y0 - 1) / 4)));
+    const lay = (cells, n) => { const used = []; for (const [tx, ty] of shuffle(cells)) { if (n <= 0) break; if (used.some(([ux, uy]) => Math.abs(ux - tx) + Math.abs(uy - ty) < 3)) continue; this.wallDec.set(ty * W + tx, { key: pk(D.wall) }); used.push([tx, ty]); n--; } };
+    const cN = [], cW = [];
+    for (let x = x0 + 2; x < x1 - 1; x++) if (T_[y0 * W + x] === T.WALL && !this.part.has(y0 * W + x) && fl(x, y0 + 1) && !this.part.has((y0 + 1) * W + x)) cN.push([x, y0]);
+    for (let y = y0 + 2; y < y1 - 1; y++) if (T_[y * W + x0] === T.WALL && !this.part.has(y * W + x0) && fl(x0 + 1, y) && !this.part.has(y * W + x0 + 1)) cW.push([x0, y]);
+    lay(cN, nN); lay(cW, nW);
+    // 바닥: 빈 칸 몇 곳 (위험 건물은 더 어질러짐) — 보급 상자 · 문 근처 제외
+    const cells = [];
+    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) if (fl(x, y) && farDoor(x, y) && !(crates || []).some(c => c.tx === x && c.ty === y)) cells.push([x, y]);
+    const n = Math.min(cells.length >> 2, 4 + Math.floor(rng() * 4) + (dg ? 4 : 0));
+    for (const [x, y] of shuffle(cells).slice(0, n)) this.floorDec.push({ bid: id, x: x * TILE + 6 + rng() * 20, y: y * TILE + 6 + rng() * 20, key: pk(D.floor), rot: rng() * TAU, k: 0.9 + rng() * 0.35 });
+  },
   layoutShop(id, x0, y0, x1, y1, door, style, rng, roofH, name, south, LT) {
     const W = this.W, S = SHOP_STYLES[style] || SHOP_STYLES.shelf, HALL = this.hallTmp, L = south ? x1 - x0 - 1 : y1 - y0 - 1, D = south ? y1 - y0 - 1 : x1 - x0 - 1;
     this.propFlip = this.propFlip || new Map();
@@ -666,7 +708,7 @@ const World = {
       }
     }
     // ⑦ 빈 곳 몇 개 (폐허 느낌)
-    if (LT.loose) for (let k = 0; k < 3; k++) { const l = 1 + Math.floor(rng() * (L - 2)), d = 2 + Math.floor(rng() * Math.max(1, D - 4)), [x, y] = XY(l, d); place([[x, y]], pick(LT.loose, x, y)); }
+    if (LT.loose) for (let k = 0; k < 4; k++) { /* v2.1.29 3 → 4 (작은 소품) */ const l = 1 + Math.floor(rng() * (L - 2)), d = 2 + Math.floor(rng() * Math.max(1, D - 4)), [x, y] = XY(l, d); place([[x, y]], pick(LT.loose, x, y)); }
   },
   placeProps(id, x0, y0, x1, y1, door, style, rng, roofH, name) {
     const W = this.W, S = SHOP_STYLES[style], runs = [], HALL = this.hallTmp;

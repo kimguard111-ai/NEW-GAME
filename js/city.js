@@ -135,6 +135,8 @@ const City = {
         if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip });
       for (const [key, tx, ty, flip] of [['bd_rug', -8.6, .2], ['bd_tarp', -7.6, 8.4], ['bd_card', -.4, -7.6], ['bd_arrow', -2.4, 6.6, true], ['bd_tape', 6.8, 8], ['bd_hazard', 9.6, 2.3], ['bd_steps', 5.6, 6.9], ['bd_steps', .8, 2.8, true], ['bd_drain', -1.2, 3.4], ['bd_trash', 7.6, -.3], ['bd_trash', -5.2, 6.4, true], ['bd_trash', -3.6, -1.5]])
         if (ART.props && ART.props[key]) C('deco', tx * TILE, ty * TILE, { key, flip: !!flip, flat: true, noShadow: true });
+      // v2.1.29 캠프 식당 (97절) — 모닥불 광장 북쪽 빈터: 가마솥 · 배식대 · 식량 선반 · 물 · 쌀 · 건어물 · 텃밭 (NPC 자리 · 길은 비움)
+      for (const [key, dx, dy, flip] of [['ck_counter', 10, -98], ['ck_pot', -45, -62], ['ck_shelf', 78, -108, true], ['ck_water', -72, -108], ['ck_rice', 46, -58, true], ['ck_fish', 46, -142], ['ck_planter', -30, -18]]) if (ART.props && ART.props[key]) C('deco', dx, dy, { key, flip: !!flip });
       for (const [fac, pos] of Object.entries(CAMP_FAC_POS)) C('facility', pos[0], pos[1], { fac }); // v1.13 캠프 시설
       // 시청역 대합실 흔적: 개찰구 · 발권기(남동 출입구) · 스크린도어 조각(북쪽 벽) · 노선도(서쪽 벽) · 역 매점(북동) · 소화전함 · 모래주머니+작업등
       for (const [key, dx, dy, flip] of [['ticketm', 160, 290], ['ticketm', 275, 215, true], ['linemap', -356, 160],
@@ -145,8 +147,8 @@ const City = {
     if (World.map === 'camp') {
       const cc = World.campCenter(), cx0 = World.cx, cy0 = World.cy, T_ = World.tiles, Wd = World.W, Hd = World.H;
       const SOLIDS = { campfire: 1, tent: 2, bench: 2, maptable: 1, radio: 1, generator: 1, crates: 1, facility: 1 };
-      const DECO1 = ['cb_bunk', 'cb_tank', 'cb_table', 'cb_shelf', 'cb_board', 'cb_memorial', 'stationkiosk', 'ticketm', 'linemap', 'firebox', 'sandlamp', 'cb_pipe', 'cf_cot', 'lab_gurney', 'cf_clinic', 'camp_garden', 'cf_forklift', 'lab_barrels', 'lab_shelf', 'cf_drill', 'ys_crates', 'cf_locker', 'cf_target', 'camp_flag', 'ys_camonet', 'bk_pipes', 'bk_breaker', 'bk_rations', 'bk_filter', 'bk_battery', 'bk_stove', 'bk_rack'];
-      const DECO2 = new Set(['cf_clinic', 'cf_forklift', 'cb_table', 'camp_garden', 'cf_cot']); // 칸 두 개를 막는 큰 것
+      const DECO1 = ['ck_counter', 'ck_pot', 'ck_shelf', 'ck_water', 'ck_rice', 'ck_tank', 'ck_planter', 'ck_fish', 'cb_bunk', 'cb_tank', 'cb_table', 'cb_shelf', 'cb_board', 'cb_memorial', 'stationkiosk', 'ticketm', 'linemap', 'firebox', 'sandlamp', 'cb_pipe', 'cf_cot', 'lab_gurney', 'cf_clinic', 'camp_garden', 'cf_forklift', 'lab_barrels', 'lab_shelf', 'cf_drill', 'ys_crates', 'cf_locker', 'cf_target', 'camp_flag', 'ys_camonet', 'bk_pipes', 'bk_breaker', 'bk_rations', 'bk_filter', 'bk_battery', 'bk_stove', 'bk_rack'];
+      const DECO2 = new Set(['ck_counter', 'cf_clinic', 'cf_forklift', 'cb_table', 'camp_garden', 'cf_cot']); // 칸 두 개를 막는 큰 것
       const keyPts = [[-3.7, -2.2], [3.8, -2.2], [0, 3.4], [-5.3, 4.7], [4.7, 2.2], [0, -4.4], [0, 0], [-250 / 32, -215 / 32], [-60 / 32, 240 / 32], [60 / 32, -255 / 32], [-265 / 32, 215 / 32], [270 / 32, -200 / 32], [7.5, 8.9], [5, 9.1], [8.6, 6.7]].map(([x, y]) => [cx0 + Math.round(x), cy0 + Math.round(y)]);
       const ok = () => { const seen = new Uint8Array(Wd * Hd), q = [[cx0, cy0]]; seen[cy0 * Wd + cx0] = 1;
         while (q.length) { const [x, y] = q.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (y + b) * Wd + x + a; if (seen[k] || SOLID.has(T_[k]) || T_[k] === T.DEEP) continue; seen[k] = 1; q.push([x + a, y + b]); } }
@@ -547,6 +549,13 @@ function rand2(h, a, b) { return a + (h * 9301 % 1) * (b - a); }
 const CITY_ART = { lamp: 'lamp', trash: 'trash', cone: 'cone', barrel: 'barrel', hydrant: 'hydrant', bench: 'bench', signal: 'signal', bus: 'bus', police: 'police',
   tent: 'tent', crates: 'crates', bench_w: 'workbench', maptable: 'maptable', radio: 'radio', campfire: 'campfire', generator: 'generator', deco: null,
   pole: 'pole', busstop: 'busstop', pocha: 'pocha', scooter: 'scooter', subway: 'subway' }; // v1.22 서울 거리 소품 그림
+// v2.1.29 바닥 잡동사니: 위에서 본 그림을 바닥에 눕혀(쿼터뷰 기울임) 깜 — 돌려서 · 크기 조금씩 달리
+function drawFloorDecal(o) {
+  const a = propArt(o.key), fit = ART.propFit[o.key]; if (!a || !fit) return;
+  const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], gw = (fit.gw || 12) * (o.k || 1), gh = gw * rh / rw;
+  ctx.save(); ctx.translate(Iso.sx(o.x, o.y), Iso.sy(o.x, o.y)); ctx.transform(ISO_K, ISO_K / 2, -ISO_K, ISO_K / 2, 0, 0); ctx.rotate(o.rot || 0); ctx.globalAlpha = 0.95;
+  Mip.draw(a.img, rx, ry, rw, rh, -gw / 2, -gh / 2, gw, gh); ctx.restore();
+}
 function cityArt(o) {
   if (o.type === 'tree') return o.dead ? 'deadtree' : 'tree';
   if (o.type === 'car') { // v1.21 2칸 승용차

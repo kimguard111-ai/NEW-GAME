@@ -391,9 +391,27 @@ function drawInnerFace(ax, ay, bx, by, h, bd, hs) {
   const wz = Math.min(h, 15); quad(0, wz, f(0.55, 4)); // 징두리
   quad(0, 2.5, 'rgba(20,16,12,0.75)'); // 걸레받이
   if (h > wz) { ctx.strokeStyle = 'rgba(255,240,210,0.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S(ax, ay), Y(ax, ay, wz)); ctx.lineTo(S(bx, by), Y(bx, by, wz)); ctx.stroke(); }
-  if (h > 26 && hs < 0.22) { const k = 0.25 + hs * 2, px = ax + (bx - ax) * k, py = ay + (by - ay) * k, qx = ax + (bx - ax) * (k + 0.32), qy = ay + (by - ay) * (k + 0.32); // 벽보 · 액자
+  if (h > 26 && hs < 0.07) {  /* v2.1.29 0.22 → 0.07 (진짜 벽 장식이 생겨 빈 종이 · 액자는 드물게) */ const k = 0.25 + hs * 2, px = ax + (bx - ax) * k, py = ay + (by - ay) * k, qx = ax + (bx - ax) * (k + 0.32), qy = ay + (by - ay) * (k + 0.32); // 벽보 · 액자
     poly([S(px, py), Y(px, py, 20), S(qx, qy), Y(qx, qy, 20), S(qx, qy), Y(qx, qy, 32), S(px, py), Y(px, py, 32)], hs < 0.1 ? 'rgba(170,150,110,0.85)' : 'rgba(60,70,80,0.9)'); }
   else if (h > 20 && hs > 0.8) { ctx.fillStyle = 'rgba(40,30,20,0.25)'; ctx.beginPath(); ctx.ellipse((S(ax, ay) + S(bx, by)) / 2, (Y(ax, ay, h * 0.6) + Y(bx, by, h * 0.6)) / 2, 7, 4, 0, 0, TAU); ctx.fill(); } // 물 얼룩
+}
+// v2.1.29 벽 장식 (96절): 가게 안쪽(북 · 서) 벽 면에 쿼터뷰 기울임으로 붙임 · 가로 w(월드 단위) · z = 그림 윗변 높이 (벽 높이 38 · 징두리 15)
+const WALL_DECOR = { wd_menu: { w: 22, z: 31 }, wd_clock: { w: 11, z: 32 }, wd_cork: { w: 22, z: 30 }, wd_frame: { w: 20, z: 31 }, wd_poster: { w: 11, z: 31 }, wd_exit: { w: 12, z: 37 }, wd_hose: { w: 11, z: 26 }, wd_ac: { w: 20, z: 35 }, wd_cctv: { w: 7, z: 37 } };
+const wallDecCache = {};
+function wallDecor(tx, ty, face, ox, oy) {
+  const d = World.wallDec && World.wallDec.get(ty * World.W + tx); if (!d) return;
+  const a = propArt(d.key), F = WALL_DECOR[d.key]; if (!a || !F) return;
+  const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], K = ISO_K, hU = rh * F.w / rw, ck = d.key + face;
+  let c = wallDecCache[ck]; // 미리 줄이고 · 벽 그늘(남쪽 면 연하게 · 동쪽 면 진하게)을 입혀 둠
+  if (!c || c.src !== a.img) {
+    const cw = Math.max(8, Math.round(F.w * K * 3)), ch = Math.max(8, Math.round(hU * K * 3));
+    c = document.createElement('canvas'); c.width = cw; c.height = ch; c.src = a.img; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    if (rw > cw * 2) { const m = document.createElement('canvas'); m.width = Math.round(rw / 2); m.height = Math.round(rh / 2); m.getContext('2d').drawImage(a.img, rx, ry, rw, rh, 0, 0, m.width, m.height); g.drawImage(m, 0, 0, m.width, m.height, 0, 0, cw, ch); } else g.drawImage(a.img, rx, ry, rw, rh, 0, 0, cw, ch);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = face === 's' ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.32)'; g.fillRect(0, 0, cw, ch);
+    wallDecCache[ck] = c;
+  }
+  ctx.save(); ctx.translate(Iso.sx(ox, oy), Iso.sy(ox, oy, F.z)); ctx.transform(K, face === 's' ? K / 2 : -K / 2, 0, K, 0, 0);
+  ctx.drawImage(c, TILE / 2 - F.w / 2, 0, F.w, hU); ctx.restore();
 }
 function insideBid(tx, ty) { return G.inside && World.bid[ty * World.W + tx] === G.inside.id; }
 function tileHeight(tx, ty) {
@@ -498,8 +516,8 @@ function drawSolidTile(o) {
       if (!strips.length) strips.push([x0, y0, x1, y1, 'f']); // 안쪽 칸막이 (지금은 없음)
       for (const [a0, b0, a1, b1, k] of strips) {
         const sInner = k === 'n' || (k === 'f' && ty !== bd.y1), eInner = k === 'w' || (k === 'f' && tx !== bd.x1);
-        if (k === 'n' ? true : (sz >= 0 && sz < ht)) { if (sInner) drawInnerFace(a0, b1, a1, b1, ht, bd, h); else poly([S(a0, b1), Y(a0, b1, k === 'f' ? sz : 0), S(a1, b1), Y(a1, b1, k === 'f' ? sz : 0), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], south); }
-        if (k === 'w' ? true : (ez >= 0 && ez < ht)) { if (eInner) drawInnerFace(a1, b0, a1, b1, ht, bd, hash2(tx + 3, ty)); else poly([S(a1, b0), Y(a1, b0, k === 'f' ? ez : 0), S(a1, b1), Y(a1, b1, k === 'f' ? ez : 0), S(a1, b1), Y(a1, b1, ht), S(a1, b0), Y(a1, b0, ht)], east); }
+        if (k === 'n' ? true : (sz >= 0 && sz < ht)) { if (sInner) { drawInnerFace(a0, b1, a1, b1, ht, bd, World.wallDec && World.wallDec.has(ty * World.W + tx) ? 0.5 : h); wallDecor(tx, ty, 's', a0, b1); } else poly([S(a0, b1), Y(a0, b1, k === 'f' ? sz : 0), S(a1, b1), Y(a1, b1, k === 'f' ? sz : 0), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], south); }
+        if (k === 'w' ? true : (ez >= 0 && ez < ht)) { if (eInner) { drawInnerFace(a1, b0, a1, b1, ht, bd, World.wallDec && World.wallDec.has(ty * World.W + tx) ? 0.5 : hash2(tx + 3, ty)); wallDecor(tx, ty, 'e', a1, b1); } else poly([S(a1, b0), Y(a1, b0, k === 'f' ? ez : 0), S(a1, b1), Y(a1, b1, k === 'f' ? ez : 0), S(a1, b1), Y(a1, b1, ht), S(a1, b0), Y(a1, b0, ht)], east); }
         poly([S(a0, b0), Y(a0, b0, ht), S(a1, b0), Y(a1, b0, ht), S(a1, b1), Y(a1, b1, ht), S(a0, b1), Y(a0, b1, ht)], '#4a443b'); // 벽 윗면 (얇은 띠)
         ctx.strokeStyle = 'rgba(210,190,160,0.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(S(a0, b1), Y(a0, b1, ht)); ctx.lineTo(S(a1, b1), Y(a1, b1, ht)); ctx.lineTo(S(a1, b0), Y(a1, b0, ht)); ctx.stroke();
       }
@@ -1904,6 +1922,7 @@ function render() {
   if (G.inside) { for (const c of G.inside.crates) objs.push({ d: depth(c), draw: drawCrate, ent: c }); for (const o of interiorDeco(G.inside)) objs.push({ d: depth(o), draw: q => drawPropArt(q.key, Iso.sx(q.x, q.y), Iso.sy(q.x, q.y), q.flip), ent: o }); } // v1.25 실내 장식 (그림이 있을 때만)
   if (World.map !== 'camp' && !G.inside) { Scavenge.collect(objs); RaidEvents.collect(objs); } // v1.4 뒤질 곳 · 시체 가방 · v1.10 사건
   if (!G.inside) City.collect(objs, (x, y) => { const sx = Iso.sx(x, y), sy = Iso.sy(x, y); return sx > -120 && sx < VW + 120 && sy > -40 && sy < VH + 140; });
+  else if (World.floorDec) for (const p of World.floorDec) if (p.bid === G.inside.id && inB(p)) objs.push({ d: depth(p) - 0.95, draw: drawFloorDecal, ent: p }); // v2.1.29 안에 들어와 있는 가게의 바닥 잡동사니
   if (!G.inside) for (const l of World.landmarks) {
     const sx = Iso.sx(l.x, l.y);
     if (sx < -400 || sx > VW + 400) continue;
