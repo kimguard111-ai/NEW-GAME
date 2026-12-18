@@ -244,8 +244,8 @@ function walkWear(x, y, tx, ty) {
     const w = 12 + h2 * 12, hh = 8 + h * 80, ox = x + 3 + h2 * 8, oy = y + 4 + h * 60; ctx.fillStyle = 'rgba(96,94,90,0.55)'; ctx.fillRect(ox, oy, w, hh); ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.strokeRect(ox + 0.5, oy + 0.5, w, hh);
   } else if (h < 0.22) { // 틈새 잡초
     ctx.strokeStyle = 'rgba(80,106,52,0.85)'; ctx.lineWidth = 1; for (let i = 0; i < 5; i++) { const gx = x + (h2 > 0.5 ? 1 : 24) + i * 1.6 + h * 6, gy = y + 8 + hash2(tx + i, ty * 3) * 18; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 1.5, gy - 5 - i % 3); ctx.moveTo(gx, gy); ctx.lineTo(gx + 1.5, gy - 4); ctx.stroke(); }
-  } else if (h < 0.27) { // 기름 · 그을음
-    ctx.fillStyle = 'rgba(10,10,12,0.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 9 + h2 * 12, 6 + h2 * 6, h * 20, 0, TAU); ctx.fill();
+  } else if (h < 0.27) { // v2.1.30 기름 · 그을음: 검은 타원 대신 작은 부스러기
+    for (let i = 0; i < 4; i++) { const q = hash2(tx * 3 + i, ty * 5 - i); ctx.fillStyle = 'rgba(20,20,22,0.35)'; ctx.fillRect(x + 4 + hash2(tx - i, ty + i * 2) * 22, y + 4 + q * 22, 2 + q * 2, 1.5 + q * 1.5); }
   } else if (h < 0.32) { // 자갈 · 부서진 조각
     for (let i = 0; i < 6; i++) { const q = hash2(tx * 5 + i, ty * 3 - i); ctx.fillStyle = `rgba(${90 + q * 50},${88 + q * 46},${82 + q * 40},0.9)`; ctx.fillRect(x + 3 + hash2(tx - i, ty + i * 2) * 24, y + 3 + q * 24, 2 + q * 3, 2 + q * 2); }
   } else if (h < 0.35) { // 고인 물
@@ -259,8 +259,7 @@ function roadWear(x, y, h, tx, ty) {
     ctx.beginPath(); let px = x + h2 * 200 % 28, py = y + 2; ctx.moveTo(px, py);
     for (let i = 1; i < 5; i++) { px += (hash2(tx + i, ty - i) - 0.5) * 14; py += 7; ctx.lineTo(px, py); }
     ctx.stroke();
-  } else if (h2 < 0.16) { // 팬 곳
-    ctx.fillStyle = 'rgba(12,12,14,0.6)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 8 + h2 * 20, 5 + h2 * 10, h * 4, 0, TAU); ctx.fill();
+  } else if (h2 < 0.16) { // 팬 곳 (v2.1.30 검은 타원 → 자갈 부스러기만)
     ctx.fillStyle = 'rgba(80,76,70,0.5)'; ctx.fillRect(x + 10, y + 12, 3, 2); ctx.fillRect(x + 20, y + 19, 2, 2);
   } else if (h2 < 0.19) { // 물·기름 웅덩이 (살짝 반사)
     ctx.fillStyle = 'rgba(40,50,64,0.7)'; ctx.beginPath(); ctx.ellipse(x + 15, y + 17, 11, 7, h * 3, 0, TAU); ctx.fill();
@@ -272,19 +271,11 @@ function roadWear(x, y, h, tx, ty) {
 }
 
 // v1.10 맵 바깥: 검은 허공 대신 무너진 도시가 이어지는 바닥 (멀어질수록 안개로 어두워짐)
-function drawOutsideTile(tx, ty) {
-  const x = tx * TILE, y = ty * TILE, h = hash2(tx + 911, ty + 377);
-  const d = Math.max(-tx, -ty, tx - World.W + 1, ty - World.H + 1); // 맵 경계에서 몇 칸 떨어졌나
-  const lab = World.def && World.def.lab;
-  ctx.fillStyle = lab ? '#060709' : h < 0.55 ? '#2c2a28' : '#33302c'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
-  if (!lab) {
-    for (let i = 0; i < 4; i++) {
-      const hh = hash2(tx * 3 + i, ty * 5 - i), c = 52 + Math.floor(hh * 30);
-      ctx.fillStyle = `rgb(${c},${c - 4},${c - 9})`; ctx.fillRect(x + hh * 24, y + hash2(ty + i, tx * 2) * 24, 3 + hh * 8, 2 + hh * 5);
-    }
-    if (h < 0.08) { ctx.fillStyle = '#1a1816'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 14, 10, h * 20, 0, TAU); ctx.fill(); } // 그을린 자국
-  }
-  ctx.fillStyle = `rgba(6,7,10,${Math.min(0.92, 0.25 + d * 0.09)})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
+function drawOutsideTile(tx, ty) { // v2.1.30 맵 바깥: 네모 얼룩 · 검은 타원이 땅처럼 보여 맵이 떠 있는 것 같던 것 → 밋밋한 어둠 (경계에서 멀수록 더 어둡게)
+  const x = tx * TILE, y = ty * TILE, d = Math.max(-tx, -ty, tx - World.W + 1, ty - World.H + 1), lab = World.def && World.def.lab;
+  const k = Math.max(0, 1 - (d - 1) / 5); // 경계 바로 밖(d=1)은 1 → 6칸 밖은 0
+  const c = lab ? 6 : Math.round(7 + 17 * k);
+  ctx.fillStyle = `rgb(${c},${c - 1},${c + (lab ? 1 : 0)})`; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6);
 }
 
 // 정적인 바닥을 청크 단위로 미리 그려 캐시 (LRU)
@@ -434,16 +425,35 @@ const SHOP_ALT = { 카페: ['sh_cafetable', 'sh_cafetable', 'sh_cafetable', 'sh_
   미용실: ['sh_salon', 'sh_salon', 'sh_cafecounter', 'sh_boxes'], 서점: ['sh_books', 'sh_books', 'sh_boxes'], 마트: ['sh_mart', 'sh_mart', 'sh_cart', 'sh_boxes', 'sh_checkout'], 약국: ['sh_cabinet', 'sh_cabinet', 'sh_boxes'],
   병원: ['sh_bed', 'sh_bed', 'sh_cabinet'], 학원: ['sh_school', 'sh_school', 'sh_books', 'sh_boxes'], 세탁소: ['sh_washer', 'sh_boxes'], PC방: ['sh_pc', 'sh_pc', 'sh_boxes'], 은행: ['sh_bank', 'sh_cabinet', 'sh_boxes'], 파출소: ['sh_police', 'sh_cabinet', 'sh_boxes'] }; // v2.0.83 홀로 놓인 소품 변형
 const FadeA = new Map(); // v2.0.87 칸별 반투명 정도 (부드럽게 바뀜)
+// v2.1.30 맵 둘레 한 줄짜리 담: 건물이 아닌 길 · 인도 바로 뒤에 서 있는 높이 60 짜리 벽이 (1) 앞쪽 바닥을 두 칸 가리고 (2) 플레이어가 가까우면 반투명해져 바닥 위에 어두운 띠가 덮인 것처럼 보이던 것 → 낮고 단단한 콘크리트 담
+const RING_H = 26;
+function ringWall(tx, ty) {
+  if (World.map === 'camp' || (World.def && World.def.lab)) return false;
+  const W = World.W, H = World.H; if (tx > 0 && ty > 0 && tx < W - 1 && ty < H - 1) return false;
+  if (World.tiles[ty * W + tx] !== T.BUILDING) return false;
+  const ix = tx === 0 ? 1 : tx === W - 1 ? W - 2 : tx, iy = ty === 0 ? 1 : ty === H - 1 ? H - 2 : ty; // 한 칸 안쪽
+  return World.tiles[iy * W + ix] !== T.BUILDING; // 안쪽도 건물이면 진짜 건물의 바깥쪽 벽
+}
 function drawSolidTile(o) {
   const { tx, ty, t } = o, x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE;
   const h = hash2(tx, ty);
   if (o.fadeA < 1) ctx.globalAlpha = o.fadeA;
+  if (t === T.BUILDING && ringWall(tx, ty)) {
+    const g = 74 + Math.floor(h * 12), W = World.W, H = World.H, nb = (x, y) => (x >= 0 && y >= 0 && x < W && y < H && World.tiles[y * W + x] === T.BUILDING ? Math.min(RING_H, tileHeight(x, y)) : 0);
+    drawBox(x0, y0, x1, y1, RING_H, `rgb(${g + 12},${g + 9},${g + 4})`, `rgb(${g - 30},${g - 32},${g - 36})`, `rgb(${g - 18},${g - 20},${g - 24})`, nb(tx, ty + 1), nb(tx + 1, ty), 0);
+    ctx.globalAlpha = 1; return;
+  }
   if (t === T.BUILDING) {
     const s = World.shade[ty * World.W + tx], ht = World.height[ty * World.W + tx] || 60;
     const b = 72 + Math.floor(s * 38);
     const ruin = ht < 44, glass = World.def && World.def.tall && ht > FLOOR_H * 5.5; // v1.21 층 높이가 커진 만큼 기준 층수 ↓ // v1.6 강남 유리 고층 빌딩: 푸른 유리 외벽
     const top = ruin ? `rgb(${b - 8},${b - 14},${b - 20})` : glass ? `rgb(${b - 22},${b - 10},${b + 6})` : `rgb(${b},${b - 3},${b - 8})`;
     const south = glass ? `rgb(${b - 52},${b - 40},${b - 22})` : `rgb(${b - 34},${b - 37},${b - 42})`, east = glass ? `rgb(${b - 40},${b - 28},${b - 10})` : `rgb(${b - 20},${b - 23},${b - 28})`;
+    if (ruin && World.map !== 'camp' && (tx <= 1 || ty <= 1 || tx >= World.W - 2 || ty >= World.H - 2)) { // v2.1.30 맵 둘레의 무너진 건물 두 줄: 바닥처럼 납작한 잔해 판이라 땅이 이어지다 끊기는 것처럼 보이던 것 → 낮은 콘크리트 담 (창 없이 · 윗턱)
+      const g = 70 + Math.floor(h * 10), wh = 30;
+      drawBox(x0, y0, x1, y1, wh, `rgb(${g + 10},${g + 7},${g + 2})`, `rgb(${g - 32},${g - 34},${g - 38})`, `rgb(${g - 20},${g - 22},${g - 26})`, Math.min(wh, tileHeight(tx, ty + 1)), Math.min(wh, tileHeight(tx + 1, ty)), 0);
+      ctx.globalAlpha = 1; return;
+    }
     if (ruin) { drawRuinTile(tx, ty, x0, y0, ht, b, h); ctx.globalAlpha = 1; return; } // v1.10 무너진 건물
     const sz = tileHeight(tx, ty + 1), ez = tileHeight(tx + 1, ty);
     const fv = facadeVariant(tx, ty, glass, ht);
@@ -1905,6 +1915,7 @@ function render() {
   if (FadeA.sig !== World.map + ':' + World.H) { FadeA.clear(); FadeA.sig = World.map + ':' + World.H; }
   for (const o of solids) {
     if (o.t !== T.BUILDING && o.t !== T.LWALL && !SHOP_TILES.has(o.t)) continue;
+    if (o.t === T.BUILDING && ringWall(o.tx, o.ty)) continue; // v2.1.30 둘레 담은 반투명하게 안 함
     if (World.part.has(o.ty * World.W + o.tx) || (o.t === T.PROP && insideBid(o.tx, o.ty))) continue; // v2.0.83 낮은 칸막이 · 실내 소품은 반투명하게 안 함 (가까이 가면 사라져서 왜 막혔는지 몰랐음)
     const cx = o.tx * TILE + 16, cy = o.ty * TILE + 16;
     const sx = Iso.sx(cx, cy), ht = tileHeight(o.tx, o.ty), top = Iso.sy(cx, cy, ht) - 20, bot = Iso.sy(cx, cy) + 20;
