@@ -889,11 +889,11 @@ const Sprites = {
     if (d.x < 0) ctx.scale(-1, 1); // 그림은 오른쪽을 보는 기준, 왼쪽은 좌우 반전
     if (ol && !flash) { const o = this.outline(s); if (o) { ctx.globalAlpha = ol; const ok = s.olK || 1; Mip.draw(o, f * cw * ok, row * s.cell * ok, cw * ok, s.cell * ok, -cw * sc / 2, -size, cw * sc, size); ctx.globalAlpha = 1; } } // v1.46 적 윤곽
     if (flash && 'filter' in ctx) ctx.filter = flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)'; // v1.40 맞은 순간은 하얗게
-    else if (s.filter && 'filter' in ctx) ctx.filter = s.filter; // v2.0 같은 그림을 색만 바꿔 다른 적으로
+    else if ((s.filter || this.grade) && 'filter' in ctx) ctx.filter = ((s.filter || '') + ' ' + (this.grade || '')).trim(); // v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어)
     Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size);
     if (s.filter && !flash && !ol && fr.head && 'filter' in ctx) { // v2.1.40 몸 색만 바꾸는 filter 가 얼굴까지 물들이지 않게 — 머리 둘레는 원래 색으로 다시 그림
       const hw = (fr.head.w || 20) * sc, hxl = fr.head.x * sc, hyl = (fr.head.y - ART.feetPad) * sc;
-      ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip(); ctx.filter = 'none';
+      ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip(); ctx.filter = this.grade || 'none';
       Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size); ctx.restore();
     }
     ctx.restore();
@@ -904,6 +904,12 @@ const Sprites = {
 
 // 엔티티 상태 → 애니메이션 (lastAtk: 마지막 공격 시각)
 const NEW_BODY = /[?&]newbody/.test(location.search), NEW_BODY_ARMOR = false; // v2.1.37 새 주인공 몸 — v2.1.39 테스트에서 어색해서 기본은 예전 그림 · 주소 끝에 ?newbody 를 붙일 때만 켜짐 (방어구 없을 때만)
+// v2.1.41 플레이어 색 보정: 캠프(따뜻한 불빛)는 그대로 · 출격 맵(차가운 회청색 · 낮은 채도)에서는 살색 · 신발 · 옷 채도를 살짝 눌러 배경에 앉힘 (어두울수록 더)
+function playerGrade() {
+  if (World.map === 'camp' || G.inside) return null;
+  const d = clamp(G.darkness || 0, 0, 1);
+  return `saturate(${(0.9 - d * 0.18).toFixed(2)}) brightness(${(0.98 - d * 0.04).toFixed(2)}) contrast(0.97)`;
+}
 function animState(moving, hitT, lastAtk, key) {
   const s = Sprites.get(key);
   if (hitT > 0) return ['hit', 0.12 - hitT];
@@ -1071,10 +1077,11 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
     const back = ui ? ad.y < -0.15 : p.gunBack, fr = Sprites.frame(bodyKey, anim, at, face), hold = w && !heldKey && !p.dead && fr.anim.indexOf('death') < 0;
     const wGl = w ? gearGlow([w]) : null, bGl = gearGlow([arm, hel]);
     if (back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, fr); glowOff(); }
+    Sprites.grade = !ui ? playerGrade() : null; // v2.1.41
     glowOn(bGl); const info = Sprites.draw(bodyKey, anim, at, sxb, sy, face, p.hurtT > 0);
     { const ch = Looks.head(p), ca = ch && ART.heads[ch.key]; // v2.0.30 외형 머리 장식 (고르면 헬멧 대신 보임 · 성능은 그대로)
       if ((ca && ca.ready || hel) && info.anim.indexOf('death') < 0) drawHelmetOverlay(sxb, sy, info, hel, o.helmet, ca && ca.ready ? ca : null); }
-    glowOff();
+    Sprites.grade = null; glowOff();
     if (!back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, info); glowOff(); }
     if (!ui && !G.paused && maxPlus >= 10 && bGl && Math.random() < 0.06 && G.particles.length < partCap()) G.particles.push({ x: p.x + rand(-8, 8), y: p.y + rand(-4, 4), vx: 0, vy: 0, t: 0, life: 0.7, color: '#ffe9a8', size: 2, z: rand(8, 34), vz: 22 }); // +10 반짝임
   } else drawHuman(sx, sy, o);
@@ -1239,7 +1246,7 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over) {
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
-    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (art.filter && 'filter' in ctx) ctx.filter = art.filter; // v2.1.40 색만 다른 헬멧
+    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if ((art.filter || Sprites.grade) && 'filter' in ctx) ctx.filter = ((art.filter || '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정
     ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
     ctx.restore();
   } else {
