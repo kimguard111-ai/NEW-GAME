@@ -898,6 +898,7 @@ const Sprites = {
 };
 
 // 엔티티 상태 → 애니메이션 (lastAtk: 마지막 공격 시각)
+const NEW_BODY = !/[?&]oldbody/.test(location.search), NEW_BODY_ARMOR = /[?&]newbody/.test(location.search); // v2.1.37 새 주인공 몸 (?oldbody 로 예전 그림 비교 · ?newbody 는 방어구를 입어도 새 몸)
 function animState(moving, hitT, lastAtk, key) {
   const s = Sprites.get(key);
   if (hitT > 0) return ['hit', 0.12 - hitT];
@@ -1041,15 +1042,20 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
   let [anim, at] = animState(moving, p.hurtT, p.lastAtk, w && ART.weaponGroup[w.key] ? heldBody(p, w) : 'player');
   const baseKey = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player'; // 방어구별 몸 그림
   // v1.7.7 무기를 든 몸 그림 (예: player_long, player_vest_pistol) 이 있으면 그걸 쓰고 무기를 따로 붙이지 않음
-  const grp = w ? ART.weaponGroup[w.key] : null, backKey = baseKey + '_back', useBack = !ui && !!(grp && grp !== 'blade' && grp !== 'heavy' && Sprites.get(backKey) && upAim(p)); // v1.50.5 초상화(ui)는 조준 상태를 건드리지 않음 — 0.4초마다 오른쪽 보는 초상화가 상태를 지워 깜빡이던 것
-  if (!ui) p.backBody = useBack; const heldKey = grp && !useBack ? heldBody(p, w, true) : null; // v1.49.2 총마다 몸 그림 (없으면 장총 그룹) · v1.50.2 등 모습
-  const bodyKey = useBack ? backKey : heldKey || baseKey;
+  // v2.1.37 새 주인공 몸(5방향 · 무기 없음): 방어구를 안 입었을 때만 (입으면 예전 그림) · 조준 방향(화면 위아래)으로 정면 → 앞 대각 → 옆 → 뒤 대각 → 뒤 · 무기는 아래 코드가 손에 붙임
+  const nbOn = NEW_BODY && !!Sprites.get('pb_side') && (!arm || NEW_BODY_ARMOR); let nbKey = null;
+  if (nbOn) { const vy = Iso.dir(p.aim).y, raw = vy > 0.85 ? 0 : vy > 0.35 ? 1 : vy >= -0.35 ? 2 : vy >= -0.85 ? 3 : 4; nbKey = 'pb_' + ['front', 'f34', 'side', 'b34', 'back'][ui ? raw : settle(p, 'nbView', raw, 0.07)]; }
+  p.nbOn = nbOn;
+  const grp = w ? ART.weaponGroup[w.key] : null, backKey = baseKey + '_back', useBack = !nbOn && !ui && !!(grp && grp !== 'blade' && grp !== 'heavy' && Sprites.get(backKey) && upAim(p)); // v1.50.5 초상화(ui)는 조준 상태를 건드리지 않음 — 0.4초마다 오른쪽 보는 초상화가 상태를 지워 깜빡이던 것
+  if (!ui) p.backBody = useBack; const heldKey = grp && !useBack && !nbOn ? heldBody(p, w, true) : null; // v1.49.2 총마다 몸 그림 (없으면 장총 그룹) · v1.50.2 등 모습
+  const bodyKey = nbKey || (useBack ? backKey : heldKey || baseKey);
   let sxb = sx; // 몸을 그릴 x (총 반동으로 살짝 밀림)
   if (heldKey && (grp === 'long' || grp === 'pistol')) {
     // v1.7.9 총을 든 몸: 사격 동작(고개가 크게 젖혀짐 · 연사 때 계속 재시작)은 쓰지 않고 조준 자세 그대로 몸만 뒤로 1~3px
     if (anim === 'attack') [anim, at] = moving ? ['walk', G.time] : ['idle', G.time];
     if (p.recoilT > 0) sxb = sx - (p.faceX || (Iso.dir(p.aim).x < 0 ? -1 : 1)) * (b.pellets || wbase(w.key) === 'sniper' ? 3 : 1.5) * p.recoilT / 0.07;
   }
+  if (nbOn && (anim === 'attack' || anim === 'hit')) [anim, at] = moving ? ['walk', G.time] : ['idle', G.time]; // v2.1.37 새 몸은 사격 · 피격 그림이 없어 걷기 · 서기로 (피격은 번쩍임이 대신)
   if (Sprites.get(bodyKey)) {
     // 몸 그림(무기·헬멧 없음) + 헬멧을 머리에, 무기를 손에 붙여 그림. 화면 위쪽을 보면 무기가 몸 뒤로
     // v1.7.5 무기는 이번 프레임의 머리 위치를 따라감 (걷기 흔들림·피격 젖힘과 함께 움직임) · 쓰러지는 중엔 손에서 놓음
@@ -1399,7 +1405,7 @@ function drawWeaponOverlay(sx, sy, w, p, fr) {
   const d = Iso.dir(p.aim + swing);
   let ang = Math.atan2(d.y, d.x);
   const bk = !b.melee && p.backBody; // v1.50.3 등 모습: 총을 조준 방향 그대로 (세워도 어색하지 않음)
-  if (!b.melee && !bk) { // v1.7.5 총은 수평에 가깝게: 몸 그림은 좌우만 보므로 거의 수직으로 세우면 몸과 따로 놀아 보임 (총알 방향은 그대로)
+  if (!b.melee && !bk && !p.nbOn) { // v1.7.5 총은 수평에 가깝게: 몸 그림은 좌우만 보므로 거의 수직으로 세우면 몸과 따로 놀아 보임 (총알 방향은 그대로)
     const right = Math.cos(ang) >= 0, rel = right ? ang : Math.atan2(d.y, -d.x), r2 = clamp(rel * 0.75, -0.96, 0.96);
     ang = right ? r2 : Math.PI - r2; d.x = Math.cos(ang); d.y = Math.sin(ang);
   }
@@ -1408,7 +1414,7 @@ function drawWeaponOverlay(sx, sy, w, p, fr) {
   // 손(가슴) 위치: 몸 그림의 이번 프레임 머리 위치 기준 (없으면 예전처럼 키 비율)
   let cx = sx, cy = sy - H * ART.handY;
   if (fr && fr.head) {
-    const hf = ART.handFromHead;
+    const hf = p.nbOn ? ART.handFromHeadNB : ART.handFromHead; // v2.1.37 새 몸은 가슴 높이에 손
     cx = sx + fr.head.x * fr.sc * (fr.flip ? -1 : 1) + (fr.flip ? -1 : 1) * H * hf.x;
     cy = sy + fr.head.y * fr.sc + H * hf.y;
     if (bk) { cx = sx + fr.head.x * fr.sc * (fr.flip ? -1 : 1) + (fr.flip ? -1 : 1) * H * 0.1; cy = sy + fr.head.y * fr.sc + H * 0.26; } // 등 모습: 오른쪽 어깨 (개머리판을 어깨에 대고 총구는 화면 위 = 멀어지는 쪽)

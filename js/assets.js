@@ -11,7 +11,7 @@ const ART = {
   fps: { idle: 6, walk: 8, /* v1.33 10 → 8 (느려진 걸음에 맞춰) */ attack: 16, hit: 12, death: 10 },
   // 화면에 표시할 대기 자세 키 (px)
   // player_vest 등 방어구별 몸 그림은 player 키를 따름
-  height: { player: 44, drowned: 44, zombie: 44, zombie_myeongdong: 44, zombie_jongno: 44, zombie_yongsan: 44, zombie_yeouido: 44, zombie_gangnam: 44, zombie_jamsil: 44, dog: 26, raider: 44, brute: 74, drone: 26, subject: 44, spitter: 50, sentry: 30, boss: 120, merchant: 44, captain: 44, medic: 44, mechanic: 44, deploy: 44, stash: 44,
+  height: { pb: 42, player: 44, drowned: 44, zombie: 44, zombie_myeongdong: 44, zombie_jongno: 44, zombie_yongsan: 44, zombie_yeouido: 44, zombie_gangnam: 44, zombie_jamsil: 44, dog: 26, raider: 44, brute: 74, drone: 26, subject: 44, spitter: 50, sentry: 30, boss: 120, merchant: 44, captain: 44, medic: 44, mechanic: 44, deploy: 44, stash: 44,
     // v0.15 보스 전용 그림 (등록하면 기본 적 그림을 키워 쓰는 대신 이 그림 사용)
     glutton: 66, panther: 56, argos: 46, redfang: 50, viper: 58, goliath: 118, warden: 100, sumun: 100, leech: 118, butcher: 58, cerberus: 50, colony: 118, chimera: 120, merc: 44, shield: 48, stalker: 46,
     raven: 54, babel: 120, root: 124, researcher: 44, guardbot: 48, /* v1.83 */ hawk: 54, shade: 66, anvil: 62, queen: 118, heuksu: 104 /* v1.98.24 */,
@@ -43,6 +43,7 @@ const ART = {
     pipe: 'heavy', axe: 'heavy', katana: 'blade' }, // v1.7.9 근접 그룹 · v1.8.0 근접은 모두 둔기(도끼) 그림으로 통일 · v1.31 블레이드는 칼 든 몸 그림
   // v1.8.1 총을 든 몸 그림 속 총구 위치 (발 기준, 플레이어 키 대비: 앞으로, 위로) — 그림에서 측정
   muzzle: { long: [0.61, 0.71], pistol: [0.42, 0.73] },
+  handFromHeadNB: { x: 0.03, y: 0.30 }, // v2.1.37 새 몸(성인 7등신)은 머리에서 손까지가 짧음
   handFromHead: { x: 0.1, y: 0.46 }, // v1.7.5 손 위치 = 이번 프레임 머리 꼭대기에서 (앞으로 x, 아래로 y) × 플레이어 키
   weaponThick: 1.7, // 코드로 그린 총의 세로 과장 배율 (작은 화면에서 실처럼 가늘어 보이지 않게)
   weaponThickArt: 1.0, // v1.7.6 무기 그림의 세로 배율 (그림은 원래 비율 그대로 — 1.7배였을 때 권총이 덩어리처럼 보였음)
@@ -410,6 +411,12 @@ const ART = {
     // 예시 (도구가 만들어 주는 형식):
     // zombie: { file: 'zombie.png', cell: 128, w: 192, anims: { idle: [0, 4], walk: [1, 6], attack: [2, 4], hit: [3, 2], death: [4, 6] } },
 
+    // v2.1.37 새 주인공 몸 (5방향 · 무기 없음 · 오른쪽 보는 기준 · 걷기 6칸) — render.js 의 NEW_BODY 가 조준 방향으로 고름
+    pb_front: { file: 'pb_front.png', cell: 128, w: 192, anims: { idle: [0, 1, [1]], walk: [0, 6] }, headW: 21, heads: { idle: [[0,-103],[0,-102],[0,-104],[0,-103],[0,-102],[0,-104]], walk: [[0,-103],[0,-102],[0,-104],[0,-103],[0,-102],[0,-104]] } },
+    pb_f34: { file: 'pb_f34.png', cell: 128, w: 192, anims: { idle: [0, 1, [1]], walk: [0, 6] }, headW: 23, heads: { idle: [[0,-100],[0,-100],[-1,-102],[1,-101],[0,-100],[-1,-104]], walk: [[0,-100],[0,-100],[-1,-102],[1,-101],[0,-100],[-1,-104]] } },
+    pb_side: { file: 'pb_side.png', cell: 128, w: 192, anims: { idle: [0, 1, [1]], walk: [0, 6] }, headW: 19, heads: { idle: [[4,-102],[8,-101],[4,-104],[2,-102],[8,-101],[4,-103]], walk: [[4,-102],[8,-101],[4,-104],[2,-102],[8,-101],[4,-103]] } },
+    pb_b34: { file: 'pb_b34.png', cell: 128, w: 192, anims: { idle: [0, 1, [1]], walk: [0, 6] }, headW: 19, heads: { idle: [[0,-103],[-2,-104],[-1,-103],[0,-102],[-1,-104],[-1,-103]], walk: [[0,-103],[-2,-104],[-1,-103],[0,-102],[-1,-104],[-1,-103]] } },
+    pb_back: { file: 'pb_back.png', cell: 128, w: 192, anims: { idle: [0, 1, [1]], walk: [0, 6] }, headW: 18, heads: { idle: [[-1,-103],[-1,-101],[-1,-103],[-1,-103],[-1,-101],[-1,-104]], walk: [[-1,-103],[-1,-101],[-1,-103],[-1,-103],[-1,-101],[-1,-104]] } },
     // v1.7.2 Gemini 아트 (art_raw → 가공 도구): 기본 몸 + 방어구 4종
     player: { file: 'player.png', cell: 128, w: 192, anims: { idle: [0, 4], walk: [1, 8], hit: [2, 2], death: [3, 5] }, headW: 19, heads: { idle: [[4,-100],[4,-100],[4,-100],[4,-100]], walk: [[5,-97],[-1,-97],[0,-95],[2,-94],[3,-95],[-2,-95],[2,-95],[0,-93]], hit: [[-4,-99],[13,-95]], death: [[3,-100],[-36,-86],[-49,-79],[-52,-56],[-36,-51]] } },
     player_vest: { file: 'player_vest.png', cell: 128, w: 192, anims: { idle: [0, 4], walk: [1, 8], hit: [2, 2], death: [3, 5] }, headW: 20, heads: { idle: [[3,-102],[3,-99],[3,-102],[3,-99]], walk: [[4,-95],[-1,-98],[-1,-95],[2,-95],[2,-95],[-2,-95],[2,-95],[-1,-95]], hit: [[-3,-99],[13,-102]], death: [[4,-100],[-34,-84],[-49,-80],[-52,-57],[-35,-50]] } },
