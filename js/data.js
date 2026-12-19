@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.52' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.53' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -350,7 +350,7 @@ const ZONES = [
     desc: '약탈자들이 무리 지어 매복한다 · 길목은 약탈자가 막고 있다', packs: { raider: [1, 2], dog: [2, 3] },
     gear: ['shotgun', 'axe', 'tactical', 'tacHelmet'], gearText: '산탄총·소방 도끼·전술 조끼·전술 헬멧' },
   { /* v2.1.4 후반 사냥터는 레벨 범위를 위로 넓힘 (한 맵에서 더 오래) */ name: '용산 군사구역', maxDist: 58, lvl: [10, 16], dark: 0.52, tint: 'rgba(40,20,10,0.12)',
-    spawns: [['drone', 30], ['walker', 20], ['brute', 26], ['zombie', 24]], // v1.96 원거리 60% → 45% · v2.1.44 군이 남긴 경비 드론 + 탈주한 변이 거한 (드론은 사람도 변이체도 가리지 않고 쏨) · 약탈자 · 개 제거 · 원거리 38%
+    spawns: [['drone', 24], ['walker', 16], ['brute', 26], ['zombie', 34]], // v2.1.51 원거리(드론 + 워커) 40% — v1.96 이후 45% 이하 유지 // v1.96 원거리 60% → 45% · v2.1.44 군이 남긴 경비 드론 + 탈주한 변이 거한 (드론은 사람도 변이체도 가리지 않고 쏨) · 약탈자 · 개 제거 · 원거리 38%
     desc: '경비 드론 편대가 순찰한다 · 드론은 변이체도 쏜다', packs: { drone: [2, 3] },
     gear: ['rifle', 'lmg', 'military'], gearText: '돌격소총·기관총·군용 강화복' },
   { name: '여의도 방사능 지대', maxDist: 999, lvl: [15, 21], dark: 0.6, tint: 'rgba(40,120,30,0.12)',
