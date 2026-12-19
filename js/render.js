@@ -1665,7 +1665,7 @@ function drawNpc(n) {
   let mark = null;
   if (n.id === 'captain') {
     const p = G.player, c = Story.chapter(p);
-    if (c && !p.quest.active) mark = ['!', '#ffd700']; // 새 장 시작 가능
+    if (c && !p.quest.active && p.level >= c.minLevel) mark = ['!', '#ffd700']; // 새 장 시작 가능
   } else if (n.id === 'merchant') mark = ['₵', '#bbb'];
   else if (n.id === 'medic') mark = ['✚', '#f55'];
   else if (n.id === 'mechanic') mark = ['@settings', '#ddd'];

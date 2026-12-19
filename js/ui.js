@@ -251,7 +251,7 @@ const UI = {
   trackerHtml(p) {
     const c = Story.chapter(p);
     if (!c) return `<b>모든 장 완료</b><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
-    if (!p.quest.active) return `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작 <span class="muted">(권장 Lv${c.minLevel})</span>`;
+    if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
     if (mapId && World.map !== mapId) h += `<br><span style="color:#8cf">${ICON('map')} ${World.map === 'camp' ? '작전 장교 윤씨에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
@@ -651,11 +651,11 @@ const UI = {
     let h = Journal.tabsHtml();
     CHAPTERS.forEach((c, i) => {
       if (i === 0 || partOfChapter(i) !== partOfChapter(i - 1)) h += `<div class="part-head">${partLabel(partOfChapter(i))}</div>`; // v2.0.49
-      const state = i < p.quest.ch ? '✓' : i === p.quest.ch ? (p.quest.active ? '▶' : '!') : ICON('lock');
-      h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">권장 Lv${c.minLevel}</span></div>`;
+      const state = i < p.quest.ch ? '✓' : i === p.quest.ch ? (p.quest.active ? '▶' : p.level >= c.minLevel ? '!' : ICON('lock')) : ICON('lock');
+      h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
       if (i !== p.quest.ch) return;
       if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
-      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">캠프의 생존자 대장 한씨에게 말을 걸어 시작하세요. ${p.level < c.minLevel ? `(권장 Lv${c.minLevel} — 지금은 조금 위험할 수 있어요)` : ''}</div>`; return; }
+      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 생존자 대장 한씨에게 말을 걸어 시작하세요.' : `Lv${c.minLevel}이 되면 시작할 수 있습니다.`}</div>`; return; }
       c.steps.forEach((st, j) => {
         const mark = j < p.quest.step ? '✓' : j === p.quest.step ? '▶' : '·';
         h += `<div class="step-row${j === p.quest.step ? ' cur' : ''}">${mark} ${Story.objective(st)}${j === p.quest.step && (st.type === 'kill' || st.type === 'collect') ? ` <b>${p.quest.progress} / ${st.count}</b>` : ''}</div>`;
@@ -974,6 +974,8 @@ const UI = {
     } else if (p.quest.active) {
       const st = c.steps[p.quest.step];
       UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${st.text}"<br><span class="muted">끝나면 무전으로 연락하지. 캠프로 돌아올 필요 없네.</span>`, [fac, comp, ppl, bye]);
+    } else if (p.level < c.minLevel) {
+      UI.dialog(npc.name, `"아직은 위험해. 좀 더 강해져서 오게."<br><span class="muted">${c.title}: Lv${c.minLevel} 이상 · 앞 장의 보스를 처치해야 합니다</span>`, [fac, comp, ppl, bye]);
     } else {
       UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${c.intro}"<br><br><span class="muted">${c.steps.map((st, i) => `${i + 1}. ${Story.objective(st)}`).join('<br>')}</span>`, [
         ['수락', () => { UI.close('dialog'); Story.start(p); }],

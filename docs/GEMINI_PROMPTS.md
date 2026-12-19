@@ -176,7 +176,7 @@
 | 105 | 105. NPC 표정 세트 B · `npc_expr_b.png` — ❌ 취소 (필요 없음) | ❌ 취소 | — |
 | 106 | 106. 스팀 상점 스크린샷용 장면 5컷 · `shot_1~5.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 107 | 107. 예고편용 컷 10장 · `trailer_1~10.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 108 | 108. 플레이어 새 디자인 후보 3종 · `player_design.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 108 | 108. 플레이어 새 디자인 (일러스트 속 주인공 · 2×5 돌려 보기) · `player_design.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
