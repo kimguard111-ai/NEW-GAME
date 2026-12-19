@@ -186,6 +186,7 @@
 | 115 | 115. 세력 표식 9종 · `faction_marks.png` | ✅ v2.1.52 | [`02_world.md`](prompts/02_world.md) |
 | 116 | 116. 세력 구역 소품 9종 · `faction_props.png` | ✅ v2.1.52 | [`02_world.md`](prompts/02_world.md) |
 | 117 | 117. 가방 아이콘 4종 (1×4) · `bags4.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 118 | 118. 헬멧 뒷모습 8종 (4×2) · `helmets_back8.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
