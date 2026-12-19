@@ -28,9 +28,9 @@ const TUT = [
   { id: 'move', text: '움직이기', how: () => IS_TOUCH ? '화면 왼쪽을 끌기' : `${keyLabel(keyOf('up'))}${keyLabel(keyOf('left'))}${keyLabel(keyOf('down'))}${keyLabel(keyOf('right'))} 키`, done: p => (p.hints || []).includes('move') || !!p.raid },
   { id: 'deploy', text: '작전 장교 윤씨에게 가서 출격', how: () => `노란 화살표 · 윤씨 곁에서 ${IS_TOUCH ? 'E 버튼' : keyLabel(keyOf('interact'))} → 카드 누르기`, done: p => !!p.raid },
   { id: 'kill', text: '감염자 쓰러뜨리기', how: () => IS_TOUCH ? '화면 오른쪽을 끌면 그쪽으로 조준·사격' : '마우스로 조준 · 클릭(누르고 있기)으로 사격', done: p => (p.totalKills || 0) > 0 },
-  { id: 'loot', text: '상자·차 뒤지기', how: () => `가까이 가서 ${IS_TOUCH ? 'E 버튼' : keyLabel(keyOf('interact'))} · 끝날 때까지 가만히`, done: p => !!p.tutLoot },
-  { id: 'extract', text: '탈출해서 주운 것 챙기기', how: () => '초록 ◎ 지점(화살표·미니맵)에 5초 서 있기', done: p => !!(p.rec && p.rec.extracts) },
-  { id: 'equip', text: '가방 열어 주운 것 확인', how: () => `${IS_TOUCH ? '위쪽 가방 버튼' : `가방 (${keyLabel(keyOf('inventory'))})`} · ▲ 표시 = 지금보다 좋은 장비 → 눌러서 장착`, done: p => !!p.tutEquip },
+  { id: 'loot', text: '상자·차 뒤지기', how: () => `가까이 가서 ${IS_TOUCH ? 'E 버튼' : keyLabel(keyOf('interact'))} 누르고 가만히 서 있기`, done: p => !!p.tutLoot },
+  { id: 'extract', text: '탈출해서 주운 것 챙기기', how: () => '미니맵의 초록 ◎까지 가서 5초 버티기', done: p => !!(p.rec && p.rec.extracts) },
+  { id: 'equip', text: '가방 열어 주운 것 확인', how: () => `${IS_TOUCH ? '위쪽 가방 버튼' : `가방(${keyLabel(keyOf('inventory'))})`}을 열고, 초록 ▲ 붙은 걸 눌러 낀다`, done: p => !!p.tutEquip },
 ];
 const Tut = {
   on() { const p = G.player; return !!p && Settings.tips && !p.tutDone; },
@@ -42,7 +42,7 @@ const Tut = {
     const i = this.step();
     if (i !== this.last && this.last !== undefined && i > this.last) { SFX.play('click', 0.7); floatText(p.x, p.y - 46, '✓ ' + TUT[this.last].text, '#7fe08a', 13); }
     this.last = i;
-    if (i < 0) { p.tutDone = true; UI.toast('기본 끝!', '이제 「현재 목표」(한씨의 이야기)를 따라가면 된다'); SFX.play('levelup'); }
+    if (i < 0) { p.tutDone = true; UI.toast('기본 끝!', '이제 한씨가 맡긴 일을 따라가 보자'); SFX.play('levelup'); }
     this.guide(p);
   },
   // 첫 출격 시작: 조작 그림 한 장 (모바일 = 왼쪽 이동 · 오른쪽 조준·사격 영역 / PC = 키 목록) · 움직이고 쏘거나 15초면 사라짐 · 조작은 막지 않음
@@ -131,7 +131,7 @@ const FirstRun = {
       const dx = tx - psx, dy = ty - (psy - 6), l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, ax = psx + ux * 58, ay = psy - 6 + uy * 42;
       ctx.save(); ctx.translate(ax + ux * bob, ay + uy * bob); ctx.rotate(Math.atan2(uy, ux)); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); ctx.lineWidth = 1;
-      nameTag(ax + ux * 24, ay + uy * 18 + 4, `${Math.round(d / TILE * 2)}m`, col, 'bold 11px "Malgun Gothic", sans-serif');
+      nameTag(ax + ux * 24, ay + uy * 18 + 4, `${Math.round(d / TILE * 2)}m`, col, 'bold 11px GameSans, "Malgun Gothic", sans-serif');
     }
   },
 

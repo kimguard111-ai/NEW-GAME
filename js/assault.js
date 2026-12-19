@@ -83,7 +83,7 @@ const Assault = {
 
   start(l, tier = 1) {
     const p = G.player, a = ASSAULTS[l.id];
-    if (p.level < a.minLevel - 2) { log(`${a.name}: Lv${a.minLevel - 2} 이상부터 도전할 수 있습니다.`, '#f88'); return; }
+    if (p.level < a.minLevel - 2) { log(`${a.name}: Lv${a.minLevel - 2}부터 도전할 수 있다.`, '#f88'); return; }
     // 봉쇄 구역 안 일반 적은 철수 (이후 일반 스폰 중지)
     G.enemies = G.enemies.filter(e => e.def.boss || dist(e, l) > 1400);
     G.assault = { id: l.id, l, wave: -1, phase: 'ready', t: 0, wait: 3, boss: null, tier, muts: tierMutators(tier) };
@@ -320,8 +320,8 @@ const Ops = {
   },
   shop() {
     const p = G.player, btns = OPS_SHOP.map(o => [`${o.name} — 훈장 ${o.cost}`, () => {
-      if ((p.medals || 0) < o.cost) return log('작전 훈장이 부족합니다.', '#f88');
-      const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 가득 찼습니다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
+      if ((p.medals || 0) < o.cost) return log('작전 훈장이 모자란다.', '#f88');
+      const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 꽉 찼다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
       p.medals -= o.cost; Journal.onItem(it); SFX.play('coin'); log(`훈장 교환: ${itemName(it)}`, it.rarity >= 3 ? RARITIES[it.rarity].color : '#8cf'); saveGame(); this.shop(); }]);
     btns.push(['돌아가기', () => Raid.openMap()]);
     UI.dialog('훈장 교환 · 작전 장교 윤씨', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b style="color:#ffd76a">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1 · 이번 주 작전 ×2)</span>`, btns);

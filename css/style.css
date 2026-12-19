@@ -2,7 +2,7 @@
 html, body {
   margin: 0; padding: 0; overflow: hidden;
   background: #0b0c0e; color: #ddd;
-  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-family: GameSans, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   user-select: none;
 }
 canvas#game { display: block; cursor: crosshair; }

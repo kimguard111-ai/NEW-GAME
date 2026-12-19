@@ -30,7 +30,7 @@ const Pause = {
   init() {
     $('btn-resume').onclick = () => Pause.toggle();
     $('btn-pause').onclick = () => Pause.toggle();
-    $('btn-save').onclick = () => { saveGame(false); $('pause-stats').innerHTML = Pause.statsHtml() + '<br>저장했습니다.'; };
+    $('btn-save').onclick = () => { saveGame(false); $('pause-stats').innerHTML = Pause.statsHtml() + '<br>저장했다.'; };
     $('btn-pause-settings').onclick = () => { Pause.toggle(); UI.open('settings'); };
     $('btn-title').onclick = () => { saveGame(); location.reload(); };
     $('btn-summary-ok').onclick = () => $('raid-summary').classList.add('hidden');
@@ -192,7 +192,7 @@ const UI = {
     UI.html('hud-buffs', buffs.map(b => `<span class="bf">${b}</span>`).join(' &nbsp;'));
     const z = ZONES[G.zone];
     UI.html('hud-zone', (G.zone === 0 ? z.name : `${z.name}${World.def && World.def.lab && DUNGEONS[World.map] ? ' ' + DUNGEONS[World.map].label(World.labFloor || 1) : ''}  ·  Lv${z.lvl[0]}~${z.lvl[1]}<div class="zone-sub">${World.def && World.def.lab ? z.desc : `${z.desc} · 특산 ${z.gearText}`}</div>`)
-      + (p.inRad ? `<div class="zone-rad">${ICON('rad')} ${p.radKind === 'toxic' ? '오염수 중독 중' : '방사능 피폭 중'}! 웅덩이에서 벗어나세요</div>` : ''));
+      + (p.inRad ? `<div class="zone-rad">${ICON('rad')} ${p.radKind === 'toxic' ? '오염수 중독 중' : '방사능 피폭 중'}! 웅덩이에서 나와라</div>` : ''));
 
     const w = curWeapon();
     if (IS_TOUCH) { const gb = document.querySelector('#touch-side .gl'), L = glOf(w); if (gb) { gb.classList.toggle('hidden', !L); if (L) { $('gl-n').textContent = w.glCd > 0 ? Math.ceil(w.glCd) : '●'; gb.classList.toggle('off', glLeft(w) < 1); } } } // v1.52 OX-20 유탄 버튼
@@ -383,7 +383,7 @@ const UI = {
 
   renderDetail() {
     const box = $('item-detail'), it = UI.selected, p = G.player;
-    if (!it) { box.innerHTML = '<span class="muted">아이템을 선택하세요. ▲ = 지금 장비보다 좋음</span>'; return; }
+    if (!it) { box.innerHTML = '<span class="muted">물건을 눌러 보자. ▲ 붙은 건 지금 낀 것보다 좋다.</span>'; return; }
     const equippedSlot = Object.keys(p.equip).find(k => p.equip[k] === it);
     const sellPrice = itemSellPrice(it);
     const cmp = UI.cmpHtml(it, equippedSlot); // v1.92 PC 마우스 설명에도 같이
@@ -395,7 +395,7 @@ const UI = {
     if (IS_TOUCH) box.prepend(btns); // v2.0.37 폰: 장착·판매 버튼을 맨 위 (옵션이 길어도 스크롤 없이)
     const add = (label, fn) => { const b = document.createElement('button'); b.innerHTML = label; b.onclick = fn; btns.appendChild(b); };
     if (it.kind !== 'cons') add(it.locked ? `${ICON('lock')} 잠금 해제` : `${ICON('lock')} 잠금`, () => { it.locked = !it.locked; SFX.play('ui'); UI.refreshInventory(); }); // v1.15 잠금: 판매·분해·버리기 막음
-    if (equippedSlot === 'bag') { btns.insertAdjacentHTML('beforeend', '<span class="muted">가방은 벗지 않고 더 큰 가방으로 바꿔 멥니다 (이번 출격에서 주운 가방은 죽으면 잃고, 가져온 가방으로 돌아갑니다)</span>'); return; } // v2.1.50
+    if (equippedSlot === 'bag') { btns.insertAdjacentHTML('beforeend', '<span class="muted">가방은 벗을 수 없고, 더 큰 걸로 바꿔 멜 수만 있다. 출격 중에 주운 가방은 죽으면 사라지고, 원래 메던 가방으로 돌아간다.</span>'); return; } // v2.1.50
     if (equippedSlot === 'belt') { add('칸 등록 (B)', () => Hotbar.edit()); return; } // v1.24 벨트는 바꿔 차기만
     if (equippedSlot) {
       add('장착 해제', () => UI.unequip(equippedSlot));
@@ -418,11 +418,11 @@ const UI = {
   // v2.1.50 가방 바꿔 메기: 새 가방 줄 수 안에 지금 물건이 다 들어가야 함 (안 들어가면 막음) · 벗은 가방은 가방 안으로
   equipBag(it) {
     const p = G.player;
-    if (p.level < itemReqLevel(it)) { log(`레벨이 부족합니다. (요구 Lv${itemReqLevel(it)})`, '#f88'); return; }
+    if (p.level < itemReqLevel(it)) { log(`레벨이 모자란다. Lv${itemReqLevel(it)}부터 쓴다.`, '#f88'); return; }
     if (p.inventory.indexOf(it) < 0) return;
     const old = p.equip.bag, rest = p.inventory.filter(o => o !== it), trial = old ? rest.concat(old) : rest;
     p.equip.bag = it; const pos = Bag.plan(trial);
-    if (!pos) { p.equip.bag = old; log('이 가방으로 바꾸면 들어가지 않는 물건이 있습니다. 먼저 물건을 정리하세요.', '#f88'); SFX.play('empty'); return; }
+    if (!pos) { p.equip.bag = old; log('그 가방엔 지금 짐이 다 안 들어간다. 먼저 좀 비우자.', '#f88'); SFX.play('empty'); return; }
     p.inventory.length = 0; p.inventory.push(...trial); Bag.apply(pos);
     SFX.play('equip'); it.isNew = false; UI.selected = it;
     log(`가방: ${itemName(it)} (${Bag.cells()}칸)`, RARITIES[it.rarity].color);
@@ -431,14 +431,14 @@ const UI = {
 
   equip(it, slot) {
     const p = G.player;
-    if (p.level < itemReqLevel(it)) { log(`레벨이 부족합니다. (요구 Lv${itemReqLevel(it)})`, '#f88'); return; }
-    if (isSealed(it)) { log(`${ICON('lock')} 봉인된 장비입니다. 탈출에 성공하면 착용할 수 있습니다.`, '#c77dff'); SFX.play('ui'); return; } // v2.0.35
+    if (p.level < itemReqLevel(it)) { log(`레벨이 모자란다. Lv${itemReqLevel(it)}부터 쓴다.`, '#f88'); return; }
+    if (isSealed(it)) { log(`${ICON('lock')} 봉인된 장비다. 탈출해야 낄 수 있다.`, '#c77dff'); SFX.play('ui'); return; } // v2.0.35
     const idx = p.inventory.indexOf(it);
     if (idx < 0) return; // v1.96.3 이미 장착했거나 가방에 없는 것 (두 번 눌림)
     const old = p.equip[slot];
     if (old && idx >= 0) { // v1.87 칸 격자: 벗은 장비가 들어갈 자리 (새 장비 자리 먼저 · 없으면 아무 데나)
       const rest = p.inventory.filter(o => o !== it); old.gx = it.gx; old.gy = it.gy;
-      if (!Bag.fitsAt(old, old.gx, old.gy, Bag.occ(rest)) && !Bag.place(old, rest)) { log('가방에 벗은 장비를 넣을 자리가 없습니다.', '#f88'); return; }
+      if (!Bag.fitsAt(old, old.gx, old.gy, Bag.occ(rest)) && !Bag.place(old, rest)) { log('벗은 장비를 넣을 자리가 가방에 없다.', '#f88'); return; }
     }
     SFX.play('equip'); // v1.35
     p.equip[slot] = it;
@@ -455,7 +455,7 @@ const UI = {
 
   unequip(slot) {
     const p = G.player; if (!p.equip[slot]) return; // v1.96.3 두 번 눌림
-    if (!Bag.place(p.equip[slot])) { log('가방에 자리가 없습니다.', '#f88'); return; } // v1.87
+    if (!Bag.place(p.equip[slot])) { log('가방에 자리가 없다.', '#f88'); return; } // v1.87
     p.inventory.push(p.equip[slot]);
     p.equip[slot] = null;
     if (slot === p.active) { const o = slot === 'w1' ? 'w2' : 'w1'; if (p.equip[o]) p.active = o; }
@@ -566,7 +566,7 @@ const UI = {
     $('settings-body').innerHTML = `<div class="set-tabs">${[["screen", "화면"], ["play", "전투"], ["sound", "소리"], ["keys", "조작"], ["data", "저장 · 기타"]].map(([id, n]) => `<button class="set-tab${id === tab ? ' on' : ''}" data-tab="${id}">${n}</button>`).join('')}</div>`
       + page('screen', ''
         + (Lang.show ? `<div class="set-row"><b>언어</b> <span class="muted">Language · 영어는 일부만 번역됨 (시험)</span><br>${[['ko', '한국어'], ['en', 'English']].map(([c, n]) => `<button style="padding:1px 10px;${Lang.code === c ? 'border-color:#e0b23a;color:#e0b23a' : ''}" onclick="Lang.set('${c}')">${n}</button>`).join(' ')}</div>` : '') // v2.1.16
-        + `<div class="set-row"><b>글자 크기</b> <span class="muted">화면 · 창 글씨</span><br>${[[1, '보통'], [1.15, '크게'], [1.3, '아주 크게']].map(([v, n]) => `<button class="ts-btn${Math.abs(textScale() - v) < 0.01 ? ' on' : ''}" data-ts="${v}">${n}</button>`).join(' ')}</div>` // v1.64
+        + `<div class="set-row"><b>글자 크기</b> <span class="muted">화면 · 창 글씨</span><br>${[[0, '자동'], [1, '작게'], [1.15, '보통'], [1.3, '크게'], [1.5, '아주 크게']].map(([v, n]) => `<button class="ts-btn${(Settings.textScale || 0) === v ? ' on' : ''}" data-ts="${v}">${n}</button>`).join(' ')}</div>` // v1.64
         + `<div class="set-row"><b>화면 확대</b> <span id="zoom-val">${ZOOM.toFixed(1)}배</span>${IS_TOUCH ? '' : ' <button id="zoom-reset" style="padding:1px 8px">기본 2.6배로</button> <span class="muted">(켤 때마다 2.6배로 시작)</span>'}<br><input type="range" id="zoom-range" min="${ZOOM_MIN}" max="${ZOOM_MAX}" step="0.1" value="${ZOOM}"></div>`
         + `<div class="set-row"><b>화면 해상도</b> <span class="muted">낮추면 가벼움 · 지금 ${['높음', '보통', '낮음'][resLevel()]}</span><br>${[['auto', '자동'], ['0', '높음'], ['1', '보통'], ['2', '낮음']].map(([v, n]) => `<button class="res-btn${Settings.resMode === v ? ' on' : ''}" data-res="${v}">${n}</button>`).join(' ')}</div>`
         + (window.desktop ? (() => { const di = window.desktop.info || {}, mx = di.maxW || 1920; return `<div class="set-row"><b>화면 모드</b> <span class="muted">Alt+Enter로 전환</span><br><button class="disp-btn${Settings.pcFull ? ' on' : ''}" data-full="1">전체 화면</button> ${[1280, 1600, 1920, 2560].filter(w => w <= mx).map(w => `<button class="disp-btn${!Settings.pcFull && Settings.winW === w ? ' on' : ''}" data-w="${w}">${w}×${Math.round(w * 9 / 16)}</button>`).join(' ')}</div>`; })() : '')
@@ -641,7 +641,7 @@ const UI = {
     };
     $('zoom-range').oninput = e => { setZoom(+e.target.value); $('zoom-val').textContent = ZOOM.toFixed(1) + '배'; };
     if ($('zoom-reset')) $('zoom-reset').onclick = () => { setZoom(2.6); $('zoom-range').value = ZOOM; $('zoom-val').textContent = ZOOM.toFixed(1) + '배'; }; // v2.0.114
-    $('btn-lowspec').onclick = () => { Object.assign(Settings, { light: false, detail: false, reverb: false, ambient: false }); Settings.save(); GroundCache.clear(); UI.refreshSettings(); log('저사양 모드: 조명 · 세부 묘사 · 울림 · 환경음을 껐습니다.', '#8cf'); };
+    $('btn-lowspec').onclick = () => { Object.assign(Settings, { light: false, detail: false, reverb: false, ambient: false }); Settings.save(); GroundCache.clear(); UI.refreshSettings(); log('저사양 모드: 조명 · 세부 묘사 · 울림 · 환경음을 껐다.', '#8cf'); };
     // v1.37 키 바꾸기: 버튼 누름 → 다음 키 입력으로 바꿈 (겹치면 서로 맞바꿈)
     $('settings-body').querySelectorAll('.key-btn').forEach(b => { b.onclick = () => {
       b.textContent = '키 입력…'; b.classList.add('wait');
@@ -656,7 +656,7 @@ const UI = {
       UI.keyCaptureFn = ev => UI.keyCapture && UI.keyCapture(ev);
       window.addEventListener('keydown', UI.keyCaptureFn, true);
     }; });
-    if ($('btn-keyreset')) $('btn-keyreset').onclick = () => { Settings.keys = null; Settings.save(); UI.refreshSettings(); UI.buildHotbar(); log('조작 키를 기본으로 되돌렸습니다.', '#8cf'); };
+    if ($('btn-keyreset')) $('btn-keyreset').onclick = () => { Settings.keys = null; Settings.save(); UI.refreshSettings(); UI.buildHotbar(); log('조작 키를 처음대로 되돌렸다.', '#8cf'); };
   },
 
   // ---------------- 임무 ----------------
@@ -672,7 +672,7 @@ const UI = {
       h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
       if (i !== p.quest.ch) return;
       if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
-      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 생존자 대장 한씨에게 말을 걸어 시작하세요.' : `Lv${c.minLevel}이 되면 시작할 수 있습니다.`}</div>`; return; }
+      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 대장 한씨에게 말을 걸면 시작한다.' : `Lv${c.minLevel}부터 시작할 수 있다.`}</div>`; return; }
       c.steps.forEach((st, j) => {
         const mark = j < p.quest.step ? '✓' : j === p.quest.step ? '▶' : '·';
         h += `<div class="step-row${j === p.quest.step ? ' cur' : ''}">${mark} ${Story.objective(st)}${j === p.quest.step && (st.type === 'kill' || st.type === 'collect') ? ` <b>${p.quest.progress} / ${st.count}</b>` : ''}</div>`;
@@ -711,7 +711,7 @@ const UI = {
       const mh = PlayerStats.maxHp(p);
       const cost = respecCost(p);
       UI.dialog(npc.name, (p.hp < mh ? '"많이 다쳤군. 이리 와, 치료해 줄게."' : '"멀쩡해 보이네. 몸 조심하고."')
-        + '<br><span class="muted">신체 재조정: 모든 능력치를 5로 되돌리고 포인트를 돌려받습니다. ' + (cost ? `비용 ${fmt(cost)}₵` : '첫 1회 무료') + '</span>', [
+        + '<br><span class="muted">능력치를 전부 5로 되돌리고 포인트를 돌려받는다. ' + (cost ? `비용 ${fmt(cost)}₵` : '첫 1회 무료') + '</span>', [
         ['치료받기 (무료)', () => { p.hp = mh; log('의무병이 상처를 치료해 주었다.', '#6f6'); UI.close('dialog'); }],
         [`능력치 초기화 (${cost ? fmt(cost) + '₵' : '무료'})`, () => UI.respec()], bye]);
     } else if (npc.id === 'captain') UI.captainDialog(npc);
@@ -751,7 +751,7 @@ const UI = {
       list.appendChild(d);
     }
     const it = UI.enhSel;
-    if (!it) { box.innerHTML = '<span class="muted">강화할 장비를 선택하세요.</span>'; return; }
+    if (!it) { box.innerHTML = '<span class="muted">강화할 장비를 골라라.</span>'; return; }
     let h = `<b class="r${it.rarity}">${itemIcon(it)} ${itemName(it)}</b><br>`;
     if (it.plus >= ENHANCE.max) { box.innerHTML = h + '<span class="plus">최대 강화 단계입니다.</span>'; return; }
     const next = Object.assign({}, it, { plus: it.plus + 1 });
@@ -766,7 +766,7 @@ const UI = {
     h += `<br><span class="muted">실패 시: ${it.plus >= ENHANCE.dropFrom ? (protect ? '<span style="color:#8fe08a">단계 유지 (보호 부품)</span>' : '<span style="color:#f88">강화 단계 -1</span>') : '단계 유지'} · 장비는 파괴되지 않음</span>`;
     if (pc > 0) h += `<br><label style="cursor:pointer"><input type="checkbox" id="enh-protect" ${UI.enhProtect ? 'checked' : ''} ${p.mats.chip < pc ? 'disabled' : ''}> 보호 부품 사용 <span class="muted">(${ICON('chip')}${pc}개 · 보유 ${p.mats.chip} · 실패해도 단계가 내려가지 않음)</span></label>`; // v2.1.4
     box.innerHTML = h + `<div class="btns"><button id="btn-enhance" ${p.credits < cost ? 'disabled' : ''}>강화 (${fmt(cost)}₵${protect ? ` + ${ICON('chip')}${pc}` : ''})</button></div>`
-      + (p.credits < cost ? '<span style="color:#f88;font-size:12px">크레딧이 부족합니다.</span>' : '');
+      + (p.credits < cost ? '<span style="color:#f88;font-size:12px">크레딧이 모자란다.</span>' : '');
     if ($('enh-protect')) $('enh-protect').onchange = e => { UI.enhProtect = e.target.checked; UI.renderEnhance(); };
     $('btn-enhance').onclick = () => UI.doEnhance(it);
   },
@@ -816,14 +816,14 @@ const UI = {
   respec() {
     const p = G.player, cost = respecCost(p);
     const spent = Object.values(p.stats).reduce((a, v) => a + Math.max(0, v - 5), 0), np = p.perks.filter(Boolean).length;
-    if (!spent && !np) { log('초기화할 능력치·특성이 없습니다.', '#aaa'); return; }
-    if (p.credits < cost) { log('크레딧이 부족합니다.', '#f88'); return; }
-    if (!Ask.ok(`능력치 ${spent}포인트와 특성 ${np}개를 모두 돌려받습니다.${cost ? ` 비용 ${fmt(cost)}₵` : ''} 진행할까요?`, () => this.respec())) return;
+    if (!spent && !np) { log('되돌릴 능력치도 특성도 없다.', '#aaa'); return; }
+    if (p.credits < cost) { log('크레딧이 모자란다.', '#f88'); return; }
+    if (!Ask.ok(`능력치 ${spent}포인트와 특성 ${np}개를 전부 돌려받는다.${cost ? ` 비용 ${fmt(cost)}₵.` : ''} 초기화할까?`, () => this.respec())) return;
     p.credits -= cost; p.respecs++; p.perks = []; // v1.11 특성도 초기화
     for (const k of Object.keys(p.stats)) p.stats[k] = Math.min(p.stats[k], 5);
     p.statPoints += spent;
     p.hp = Math.min(p.hp, PlayerStats.maxHp(p));
-    log(`능력치 초기화 완료: 포인트 ${spent} 반환. 능력치 창(C)에서 다시 분배하세요.`, '#8cf');
+    log(`능력치 초기화: 포인트 ${spent}점을 돌려받았다. (C)에서 다시 나누자.`, '#8cf');
     UI.close('dialog'); UI.open('stats'); UI.buildHotbar(); UI.refreshInventory(); saveGame();
   },
 
@@ -869,7 +869,7 @@ const UI = {
       if (n.mod && n.own) { // 갈래 바꾸기 (캠프)
         const on = p.skillMods[s.id] === k;
         if (inCamp) btns.push([on ? '기본형으로 쓰기' : '이 갈래로 쓰기', () => { p.skillMods[s.id] = on ? null : k; SFX.play('ui'); UI.buildHotbar(); saveGame(); this.renderSkills(); }]);
-        else h += '<div class="muted">갈래는 캠프에서 바꿀 수 있습니다.</div>';
+        else h += '<div class="muted">갈래는 캠프에서 바꿀 수 있다.</div>';
       }
     }
     if (inCamp && Object.keys(p.skills).length) btns.push([`스킬 초기화 (₵${fmt(skillResetCost(p))})`, () => this.resetSkills()]);
@@ -885,7 +885,7 @@ const UI = {
     if (k === 'root') return this.buySkill(s);
     if (k === 'a' || k === 'b') return this.buySkill(s, k);
     const n = SKILL_TREE[s.id][k];
-    if ((p.sp || 0) < SKILL_SP[k]) { log('스킬 포인트가 부족합니다.', '#f88'); SFX.play('empty'); return; }
+    if ((p.sp || 0) < SKILL_SP[k]) { log('스킬 포인트가 모자란다.', '#f88'); SFX.play('empty'); return; }
     p.sp -= SKILL_SP[k]; p.stree[s.id + '_' + k] = true;
     log(`${s.name} 강화: ${n.name} (${n.desc})`, '#7fd'); UI.toast(k === 'cap' ? '궁극 기술' : '스킬 강화', `${s.name}: ${n.name}`);
     SFX.play('levelup'); UI.refreshStats(); saveGame(); this.renderSkills();
@@ -893,7 +893,7 @@ const UI = {
   // v1.25 스킬 초기화 (캠프 · 크레딧): 배운 스킬·등급·갈래·트리를 지우고 SP를 전부 돌려줌
   resetSkills() {
     const p = G.player, cost = skillResetCost(p);
-    if (p.credits < cost) { log('크레딧이 부족합니다.', '#f88'); SFX.play('empty'); return; }
+    if (p.credits < cost) { log('크레딧이 모자란다.', '#f88'); SFX.play('empty'); return; }
     if (!Ask.ok(`스킬을 모두 초기화하고 스킬 포인트를 돌려받을까요? (₵${fmt(cost)})`, () => this.resetSkills())) return;
     const back = spSpent(p);
     p.credits -= cost; p.sp = (p.sp || 0) + back; p.skills = {}; p.srank = {}; p.smodOwned = {}; p.skillMods = {}; p.stree = {};
@@ -949,13 +949,14 @@ const UI = {
     }
     btns.push(['닫기', () => { this.ptSel = null; UI.close('dialog'); }]);
     const keep = $('dialog-text').scrollTop, same = $('dialog-name').textContent.startsWith('패시브 트리'); // 노드를 누를 때 스크롤 위치 유지
+    if (UI.isOpen('stats')) UI.close('stats'); // v2.1.54 능력치 창이 특성 창을 덮던 것 (둘 다 넓어져 겹침)
     UI.dialog('특성 · 단련', h, btns); if (same) $('dialog-text').scrollTop = keep;
     $('dialog-text').querySelectorAll('[data-pt]').forEach(el => { el.onclick = () => { this.ptSel = el.dataset.pt; SFX.play('ui'); this.passiveTree(); }; });
   },
   buyPassive(b, i) {
     const p = G.player, n = PASSIVES[b][i];
-    if (passiveUsed(p) >= passivePoints(p)) { log('단련 포인트가 없습니다. (레벨 5마다 1점)', '#f88'); SFX.play('empty'); return; } // v2.1.43
-    if (p.credits < n.price) { log('크레딧이 부족합니다.', '#f88'); SFX.play('empty'); return; }
+    if (passiveUsed(p) >= passivePoints(p)) { log('단련 포인트가 없다. 레벨 5마다 1점씩 생긴다.', '#f88'); SFX.play('empty'); return; } // v2.1.43
+    if (p.credits < n.price) { log('크레딧이 모자란다.', '#f88'); SFX.play('empty'); return; }
     const before = PlayerStats.maxHp(p);
     p.credits -= n.price; p.passive[n.id] = true; p.hp += Math.max(0, PlayerStats.maxHp(p) - before);
     log(`단련: ${n.name} (${n.desc})`, '#7fd'); UI.toast('패시브 단련', `${PASSIVE_BRANCHES[b].name}: ${n.name}`);
@@ -963,7 +964,7 @@ const UI = {
   },
   buySkill(s, k) {
     const p = G.player, cost = k ? SKILL_SP[k] : SKILL_SP.root; // v1.25 스킬 포인트
-    if ((p.sp || 0) < cost) { log('스킬 포인트가 부족합니다.', '#f88'); SFX.play('empty'); return; }
+    if ((p.sp || 0) < cost) { log('스킬 포인트가 모자란다.', '#f88'); SFX.play('empty'); return; }
     p.sp -= cost; p.srank = p.srank || {};
     if (k) { p.smodOwned[s.id + '_' + k] = true; if (!p.skillMods[s.id]) p.skillMods[s.id] = k; log(`${s.name} 갈래: ${SKILL_MODS[s.id][k].name}`, '#7fd'); }
     else if (p.skills[s.id]) { p.srank[s.id] = srank(s.id) + 1; log(`${s.name} ${p.srank[s.id]}등급, 위력 +${Math.round((rankMul(s.id) - 1) * 100)}%`, '#7fd'); } // v1.26 등급
@@ -977,10 +978,10 @@ const UI = {
     if (UI.anyOpen()) return;
     const k = (pc, m) => IS_TOUCH ? m : pc;
     UI.dialog('생존 수칙', `<div class="welcome">`
-      + `<b>1. 출격</b> 캠프의 <b>작전 장교 윤씨</b>에게서 맵을 골라 나간다.<br>`
-      + `<b>2. 뒤지고 싸운다</b> 노란 반짝임 = 뒤질 곳 ${k('[E]', '(E 버튼)')} · 미니맵 노란 ◆ = 사건 · 붉은 예고(「!」·원·선)가 보이면 ${k('Space', '회피 버튼')}로 회피.<br>`
-      + `<b>3. 탈출해야 내 것</b> 주운 장비·크레딧은 맵 끝 초록 ◎에 5초 머물러야 확정. 죽으면 그 자리에 시체 가방.<br>`
-      + `<b>4. 캠프에서 성장</b> 레벨 업 능력치·특성 ${k('(C)', '(능력치 버튼)')} · 정비공 강화 · 대장 한씨의 캠프 시설 · 창고에 귀중품 보관.<br><br>`
+      + `<b>1. 나가기</b> 캠프의 <b>작전 장교 윤씨</b>한테 말을 걸면 나갈 맵을 고른다.<br>`
+      + `<b>2. 뒤지고 싸우기</b> 노란 반짝임은 뒤질 수 있는 곳이다 ${k('[E]', '(E 버튼)')}. 붉은 느낌표나 붉은 원이 보이면 곧 맞는다. ${k('Space', '회피 버튼')}로 빠져라. 미니맵의 노란 ◆는 사건이 터진 자리.<br>`
+      + `<b>3. 탈출해야 내 것</b> 주운 건 맵 끝 초록 ◎에서 5초 버텨야 챙긴다. 죽으면 그 자리에 시체 가방이 남는다.<br>`
+      + `<b>4. 캠프에서 키우기</b> 레벨이 오르면 능력치 ${k('(C)', '(능력치 버튼)')}. 정비공 최씨는 장비를 강화하고, 한씨는 캠프 시설을 맡고, 정씨 창고엔 귀한 걸 맡겨 둔다.<br><br>`
       + `<span class="muted">${k('WASD 이동 · 마우스 조준·클릭 공격 · R 재장전 · Q 무기 교체 · 1~8 벨트 칸 (스킬·구급상자·소모품, B로 등록) · K 스킬 · I 가방 · J 임무', '왼쪽 끌기 이동 · 오른쪽 끌기 조준·공격 · 아래 칸 스킬·소모품')}</span></div>`,
       [['출발하자', () => UI.close('dialog')]]);
   },
@@ -993,7 +994,7 @@ const UI = {
       const st = c.steps[p.quest.step];
       UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${st.text}"<br><span class="muted">끝나면 무전으로 연락하지. 캠프로 돌아올 필요 없네.</span>`, [fac, comp, ppl, bye]);
     } else if (p.level < c.minLevel) {
-      UI.dialog(npc.name, `"아직은 위험해. 좀 더 강해져서 오게."<br><span class="muted">${c.title}: Lv${c.minLevel} 이상 · 앞 장의 보스를 처치해야 합니다</span>`, [fac, comp, ppl, bye]);
+      UI.dialog(npc.name, `"아직은 위험해. 좀 더 강해져서 오게."<br><span class="muted">${c.title}: Lv${c.minLevel}부터. 앞 장 보스를 잡고 오게</span>`, [fac, comp, ppl, bye]);
     } else {
       UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${c.intro}"<br><br><span class="muted">${c.steps.map((st, i) => `${i + 1}. ${Story.objective(st)}`).join('<br>')}</span>`, [
         ['수락', () => { UI.close('dialog'); Story.start(p); }],
@@ -1051,7 +1052,7 @@ const UI = {
   sellJunk() {
     const p = G.player;
     const junk = p.inventory.filter(it => it.kind !== 'cons' && it.rarity <= 1 && !it.plus && !it.locked && !it.set && !isUpgrade(p, it));
-    if (!junk.length) { log('판매할 일반·고급 장비가 없습니다. (▲ 표시·강화된 장비는 제외)', '#aaa'); return; }
+    if (!junk.length) { log('팔 만한 장비가 없다. ▲ 붙은 것과 강화한 것은 안 판다.', '#aaa'); return; }
     let total = 0;
     for (const it of junk) { total += itemSellPrice(it); removeItem(it); }
     p.credits += total;
@@ -1061,8 +1062,8 @@ const UI = {
 
   buy(it, price) {
     const p = G.player;
-    if (p.credits < price) { log('크레딧이 부족합니다.', '#f88'); return; }
-    if (!addItem(it)) { log('인벤토리가 가득 찼습니다.', '#f88'); return; }
+    if (p.credits < price) { log('크레딧이 모자란다.', '#f88'); return; }
+    if (!addItem(it)) { log('가방이 꽉 찼다.', '#f88'); return; }
     p.credits -= price;
     log(`구매: ${itemName(it)} (-${fmt(price)}₵)`, '#ffd76a'); SFX.play('buy'); // v1.35
     saveGame();
@@ -1101,7 +1102,7 @@ const Hotbar = {
     if (!k) return;
     if (k === 'medkit') return quickMedkit();
     if (CONSUMABLES[k] && CONSUMABLES[k].food) { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === k); if (it) useItem(it); else log(`${CONSUMABLES[k].name}이(가) 없다.`, '#aaa'); return; } // v2.1.23
-    if (k === 'ammo') { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === 'ammo'); if (it) useItem(it); else log('탄약 상자가 없습니다.', '#aaa'); return; }
+    if (k === 'ammo') { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === 'ammo'); if (it) useItem(it); else log('탄약 상자가 없다.', '#aaa'); return; }
     const slot = CONSUMABLES[k].slot; G.player.gsel = G.player.gsel || {}; G.player.gsel[slot] = k; Gadgets.use(slot);
   },
   use(i) { // 벨트 칸

@@ -3,8 +3,10 @@
    각진 철판 · 마스킹 테이프 라벨 · 갱지 · 타자기 숫자 · 손글씨 명단 · 딱딱한 그림자
    (style.css 위에 덮어씀 — 이 파일을 빼면 예전 모습) */
 
-@font-face { font-family: 'BlackHan'; src: url(../assets/fonts/BlackHanSans.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: 'Typer'; src: url(../assets/fonts/NanumGothicCoding.woff2) format('woff2'); font-display: swap; }
+/* v2.1.54 글꼴: 예전엔 제목 = 블랙한산스 · 숫자 = 코딩용 고정폭이라 「AI가 만든 전술 UI」 느낌이 났음 → 신문 · 공문 같은 명조 계열 제목 + 보통 고딕 본문 */
+@font-face { font-family: 'GameHead'; font-weight: 100 900; src: url(../assets/fonts/NotoSerifKR-Black.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'GameSans'; font-weight: 400; src: url(../assets/fonts/NotoSansKR-Regular.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'GameSans'; font-weight: 700; src: url(../assets/fonts/NotoSansKR-Bold.woff2) format('woff2'); font-display: swap; }
 @font-face { font-family: 'Pen'; src: url(../assets/fonts/NanumPenScript.woff2) format('woff2'); font-display: swap; }
 
 :root {
@@ -14,8 +16,8 @@
   --grain: repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px);
   --tape: repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 3px, transparent 3px 7px);
 }
-.stencil, .panel-head, #hud-zone, #mm-label, #toast-title, .sum-head, #summary-title, .logo { font-family: 'BlackHan', "Malgun Gothic", sans-serif !important; font-weight: normal !important; }
-.mono, #weapon-ammo, .bar span, #hud-credits, #hud-lv, .hot .key, #menu-buttons i, #doll-stats, #version-label, .controls, #log, .key-btn, #st-text { font-family: 'Typer', "Malgun Gothic", monospace !important; }
+.stencil, .panel-head, #hud-zone, #mm-label, #toast-title, .sum-head, #summary-title, .logo { font-family: 'GameHead', "Malgun Gothic", sans-serif !important; font-weight: normal !important; }
+.mono, #weapon-ammo, .bar span, #hud-credits, #hud-lv, .hot .key, #menu-buttons i, #doll-stats, #version-label, .controls, #log, .key-btn, #st-text { font-family: 'GameSans', "Malgun Gothic", monospace !important; }
 
 /* ---------- 버튼: 각진 철판 ---------- */
 button { border-radius: 0 !important; background: var(--steel2); border: 2px solid var(--edge); color: #e6dfcc;
@@ -29,7 +31,7 @@ button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
 .panel-head { position: relative; border-radius: 0 !important; background: var(--tape), var(--paper) !important; color: var(--ink) !important;
   border-bottom: 2px solid #000 !important; font-size: 17px; letter-spacing: 1px; padding: 5px 12px 4px !important;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 3% 100%, 0 82%); }
-.panel-head .close { color: var(--ink) !important; font-family: 'Typer', monospace; font-weight: bold; }
+.panel-head .close { color: var(--ink) !important; font-family: 'GameSans', monospace; font-weight: bold; }
 .panel-head .close:hover { color: var(--red) !important; }
 .panel .muted, .muted { color: #8f877a; }
 .inv-cell, .equip-slot, .doll .equip-slot { border-radius: 0 !important; background: #11100c !important; border-color: #2f2b22 !important; }
@@ -47,7 +49,7 @@ button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
   border-radius: 0 !important; background: var(--grain), var(--pn) !important; border: 2px solid #000 !important;
   box-shadow: 0 0 0 1px var(--edge), 3px 3px 0 rgba(0,0,0,.5) !important; }
 #portrait-box { border-radius: 0 !important; border: 2px solid #000 !important; box-shadow: 0 0 0 1px var(--edge); }
-#hud-name { font-family: 'BlackHan', sans-serif; font-size: 14px !important; color: var(--paper) !important; letter-spacing: 1px; }
+#hud-name { font-family: 'GameHead', sans-serif; font-size: 14px !important; color: var(--paper) !important; letter-spacing: 1px; }
 .bar { border-radius: 0 !important; border: 1px solid #000 !important; background: #0d0c0a !important; }
 .bar::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,.55) 9px 10px); } /* 눈금 */
@@ -62,11 +64,11 @@ button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
 #mm-label { border-radius: 0 !important; background: var(--tape), var(--paper) !important; color: var(--ink) !important; border: 1px solid #000 !important; transform: rotate(-3deg); }
 #quest-tracker { border-left: 2px solid #000 !important; padding-top: 22px !important; }
 #quest-tracker::before { content: '목표' !important; position: absolute; left: -2px; top: -2px; padding: 1px 10px; color: var(--ink) !important;
-  background: var(--tape), var(--paper); font-family: 'BlackHan', sans-serif; font-size: 13px !important; letter-spacing: 2px; font-weight: normal !important; }
+  background: var(--tape), var(--paper); font-family: 'GameHead', sans-serif; font-size: 13px !important; letter-spacing: 2px; font-weight: normal !important; }
 #quest-tracker b { color: #e0a060 !important; }
 #weapon-ammo { color: #efe6cf !important; letter-spacing: 0 !important; }
 #weapon-ammo small { color: #8f877a !important; }
-#weapon-name { font-family: 'BlackHan', sans-serif; font-size: 14px !important; color: var(--paper); letter-spacing: 1px; }
+#weapon-name { font-family: 'GameHead', sans-serif; font-size: 14px !important; color: var(--paper); letter-spacing: 1px; }
 #weapon-role { color: #7d766a !important; }
 #menu-buttons button { color: #cfc6b0 !important; }
 #menu-buttons button:hover, .hot:hover { box-shadow: 0 0 0 1px var(--acc), 3px 3px 0 rgba(0,0,0,.5) !important; }
@@ -87,19 +89,19 @@ button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
 .logo { font-size: 96px !important; letter-spacing: 0 !important; color: #e9e1cc !important; line-height: .95 !important;
   text-shadow: 4px 4px 0 #000 !important; }
 .logo span { display: inline-block; margin-left: 14px; color: var(--red) !important; text-shadow: 4px 4px 0 #000 !important; transform: rotate(-4deg) translateY(-6px); }
-.logo small { display: block; font-family: 'Typer', monospace; font-size: 15px; letter-spacing: 9px; color: #a89f8a; margin-top: 10px; text-shadow: none; }
-.title-main h2 { font-family: 'Typer', monospace; font-size: 13px !important; letter-spacing: 1px !important; color: #b8ae96 !important; margin: 14px 0 16px !important; font-weight: normal; }
+.logo small { display: block; font-family: 'GameSans', monospace; font-size: 15px; letter-spacing: 9px; color: #a89f8a; margin-top: 10px; text-shadow: none; }
+.title-main h2 { font-family: 'GameSans', monospace; font-size: 13px !important; letter-spacing: 1px !important; color: #b8ae96 !important; margin: 14px 0 16px !important; font-weight: normal; }
 .title-main #version-label { position: fixed; right: 14px; bottom: 10px; color: #6d6656; font-size: 12px; margin: 0 !important; }
 .roster { position: relative; background: var(--tape), linear-gradient(#0000 0 30px, rgba(0,0,0,.08) 30px 31px, #0000 31px) 0 6px / 100% 31px, var(--paper);
   color: var(--ink); padding: 34px 18px 12px; box-shadow: 6px 8px 0 rgba(0,0,0,.6); border: 1px solid #000; margin-bottom: 16px; }
-.roster::before { content: '시청역 캠프 · 생존자 명단'; position: absolute; left: 12px; top: 6px; font-family: 'BlackHan', sans-serif; font-size: 15px; letter-spacing: 1px; color: var(--rust); }
+.roster::before { content: '시청역 캠프 · 생존자 명단'; position: absolute; left: 12px; top: 6px; font-family: 'GameHead', sans-serif; font-size: 15px; letter-spacing: 1px; color: var(--rust); }
 .roster::after { content: ''; position: absolute; right: 26px; top: -10px; width: 70px; height: 20px; background: rgba(220,210,170,.55); transform: rotate(3deg); box-shadow: 0 1px 0 rgba(0,0,0,.2); } /* 테이프 */
 #slot-row { display: block !important; margin: 0 0 6px !important; }
 #slot-row .slot { display: flex; width: 100%; align-items: baseline; gap: 10px; background: transparent !important; border: 0 !important; box-shadow: none !important;
   color: var(--ink) !important; text-align: left !important; padding: 2px 4px !important; opacity: 1 !important; font-size: 13px; line-height: 1.6; }
-#slot-row .slot b { font-family: 'Typer', monospace; font-weight: normal; font-size: 12px; color: #6a604c; min-width: 46px; }
+#slot-row .slot b { font-family: 'GameSans', monospace; font-weight: normal; font-size: 12px; color: #6a604c; min-width: 46px; }
 #slot-row .slot .who { font-family: 'Pen', cursive; font-size: 24px; line-height: 1; color: #1a2a5a; }
-#slot-row .slot .meta { font-family: 'Typer', monospace; font-size: 11px; color: #5a5242; margin-left: auto; }
+#slot-row .slot .meta { font-family: 'GameSans', monospace; font-size: 11px; color: #5a5242; margin-left: auto; }
 #slot-row .slot .empty { font-family: 'Pen', cursive; font-size: 20px; color: #9a8f74; }
 #slot-row .slot.on { background: rgba(184,53,42,.12) !important; outline: 2px solid var(--red); outline-offset: -2px; }
 #slot-row .slot:hover { background: rgba(0,0,0,.06) !important; }
@@ -107,7 +109,7 @@ button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
   color: #1a2a5a !important; font-family: 'Pen', cursive !important; font-size: 26px !important; text-align: left !important; padding: 2px 4px !important; }
 .roster #name-input::placeholder { color: #9a8f74; }
 .title-main .title-buttons { display: flex; gap: 10px; }
-.title-main .title-buttons button { flex: 1; font-family: 'BlackHan', sans-serif; font-size: 20px !important; letter-spacing: 2px; padding: 10px 0 !important; margin: 0 !important; min-width: 0 !important;
+.title-main .title-buttons button { flex: 1; font-family: 'GameHead', sans-serif; font-size: 20px !important; letter-spacing: 2px; padding: 10px 0 !important; margin: 0 !important; min-width: 0 !important;
   background: var(--steel2) !important; border: 2px solid #000 !important; box-shadow: 0 0 0 1px var(--edge), 3px 3px 0 #000 !important; }
 .title-main .title-buttons button:first-child { background: var(--red) !important; color: #f2ead6 !important; }
 .title-main .title-buttons button:hover { box-shadow: 0 0 0 1px var(--acc), 3px 3px 0 #000 !important; }
@@ -119,16 +121,16 @@ body.touch .roster { padding: 28px 12px 8px; } body.touch #slot-row .slot .who {
 /* v1.38 손질 */
 .bar span { z-index: 2; } .bar::after { z-index: 1; }
 .bar .fill { position: relative; z-index: 0; }
-#log { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif !important; }
+#log { font-family: GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif !important; }
 .logo small { letter-spacing: 3px !important; }
-.sum-head .muted, .sum-head span { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif !important; font-size: 11px; letter-spacing: 0; }
+.sum-head .muted, .sum-head span { font-family: GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif !important; font-size: 11px; letter-spacing: 0; }
 #panel-dialog { max-height: calc(100vh - 150px); display: flex; flex-direction: column; }
 #dialog-text { overflow-y: auto; min-height: 0; }
 #panel-stats, #panel-quest, #panel-skills, #panel-shop, #panel-inventory { max-height: calc(100vh - 90px); overflow-y: auto; }
 .map-row.cx b::after { content: ' ▶ 받기' !important; } .map-row.cx[data-cx="cancel"] b::after { content: ' ✕ 포기' !important; }
-#hud-zone .zone-sub { color: #5a5242 !important; font-family: 'Typer', monospace !important; letter-spacing: 0 !important; }
+#hud-zone .zone-sub { color: #5a5242 !important; font-family: 'GameSans', monospace !important; letter-spacing: 0 !important; }
 /* v1.40.1 작은 글씨는 포스터 글꼴이 뭉개짐 → 일반 굵은 글꼴 */
-#weapon-name { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif !important; font-weight: bold !important; font-size: 13px !important; letter-spacing: 0 !important; }
+#weapon-name { font-family: GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif !important; font-weight: bold !important; font-size: 13px !important; letter-spacing: 0 !important; }
 #hud-name { font-size: 15px !important; }
 #summary-title, .title-box h1 { text-shadow: 3px 3px 0 #000 !important; } /* v1.43 남은 발광 제거 */
 
@@ -137,11 +139,11 @@ body.touch .roster { padding: 28px 12px 8px; } body.touch #slot-row .slot .who {
   padding: 7px 14px 7px 10px; background: var(--grain), rgba(22,20,15,.94); border: 2px solid #000; box-shadow: 0 0 0 1px var(--edge), 3px 3px 0 rgba(0,0,0,.5); color: #e6dfcc;
   animation: khIn .28s ease-out; white-space: nowrap; }
 #keyhint.out { animation: khOut .45s ease-in forwards; }
-#keyhint .kh-text { font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 15px; letter-spacing: .5px; }
+#keyhint .kh-text { font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 15px; letter-spacing: .5px; }
 #keyhint .kh-text b { color: #ffd76a; font-weight: normal; }
 #keyhint .kh-ring { color: #6ef082; font-size: 22px; line-height: 1; }
 kbd.kc { display: inline-block; min-width: 26px; height: 26px; line-height: 23px; padding: 0 5px; margin: 1px; text-align: center; box-sizing: border-box;
-  font-family: 'Typer', "Malgun Gothic", monospace; font-size: 13px; font-weight: bold; color: var(--ink);
+  font-family: 'GameSans', "Malgun Gothic", monospace; font-size: 13px; font-weight: bold; color: var(--ink);
   background: linear-gradient(#ece2c6, var(--paper2)); border: 2px solid #0c0b08; border-bottom-width: 4px; }
 kbd.kc.wide { min-width: 48px; font-size: 11px; }
 .kc-wasd { display: inline-block; text-align: center; line-height: 0; }
@@ -156,7 +158,7 @@ body.touch #keyhint .kh-text { font-size: 13px; }
 .rules3 { display: flex; align-items: stretch; gap: 6px; margin: 10px 0 8px; }
 .rules3 .r3 { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--edge); background: rgba(0,0,0,.25); font-size: 12px; line-height: 1.5; }
 .rules3 .r3 > .ico { width: 30px; height: 30px; }
-.rules3 .r3 b { font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-weight: normal; font-size: 15px; color: #e6dfcc; }
+.rules3 .r3 b { font-family: 'GameHead', "Malgun Gothic", sans-serif; font-weight: normal; font-size: 15px; color: #e6dfcc; }
 .rules3 .r3-ring { color: #6ef082; font-size: 26px; line-height: 30px; }
 .rules3 .r3-arrow { align-self: center; color: var(--acc); font-size: 20px; }
 .tag-raid, .inv-cell .mark.raid { font-style: normal; color: #1c1a14; background: #ffd76a; padding: 0 3px; font-size: 10px; font-weight: bold; }
@@ -230,12 +232,12 @@ body.touch #item-detail { max-height: none; font-size: 12px; }
   background: var(--steel); border: 2px solid var(--edge); box-shadow: 2px 2px 0 #000; cursor: pointer; text-align: center; }
 .hbx-slot .ico { width: 26px; height: 26px; }
 .hbx-slot small { font-size: 10px; line-height: 1.15; color: #cfc6b0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hbx-slot .k { position: absolute; left: 3px; top: 1px; font-family: 'Typer', monospace; font-size: 11px; color: var(--acc); }
+.hbx-slot .k { position: absolute; left: 3px; top: 1px; font-family: 'GameSans', monospace; font-size: 11px; color: var(--acc); }
 .hbx-slot .plus { font-size: 20px; color: #6a6250; font-weight: normal; }
 .hbx-slot.empty small { color: #6a6250; }
 .hbx-slot.on { border-color: #ffd76a; background: #2e2a1c; box-shadow: 0 0 0 1px #ffd76a, 2px 2px 0 #000; }
 .hbx-slot.off { opacity: .4; cursor: default; } .hbx-slot.off .ico { width: 16px; height: 16px; } .hbx-slot.off small { font-size: 9px; white-space: normal; }
-.hbx-head { font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 14px; color: #ffd76a; margin: 2px 0 6px; }
+.hbx-head { font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 14px; color: #ffd76a; margin: 2px 0 6px; }
 .hbx-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
 .hbx-item { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 6px 8px; cursor: pointer;
   background: rgba(0,0,0,.25); border: 1px solid var(--edge); }
@@ -311,7 +313,7 @@ body:not(.touch) #tip { top: 62px; bottom: auto; } /* 도움말은 위쪽 가운
 .st2 .stat-eff { margin-bottom: 3px; }
 .st2-sum { margin-top: 6px; padding-top: 6px; border-top: 1px solid #2f2b22; font-size: 12px; }
 .st2-sum .stat-row { padding: 1px 0; }
-.st2-head { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 4px; font-family: 'BlackHan', "Malgun Gothic", sans-serif; color: #e6dfcc; }
+.st2-head { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 4px; font-family: 'GameHead', "Malgun Gothic", sans-serif; color: #e6dfcc; }
 .st2-head + .stat-eff { margin-bottom: 8px; }
 .pk-row { display: flex; align-items: baseline; gap: 6px; padding: 3px 0; border-bottom: 1px dashed #2a261d; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-row .muted { overflow: hidden; text-overflow: ellipsis; }
@@ -352,7 +354,7 @@ body.touch #item-detail .btns { flex-wrap: wrap; gap: 3px; } body.touch #item-de
 /* v1.48 하단 칸: [소모품] [스킬(벨트)] [슬라이딩] — 무엇이 스킬인지 바로 구분 */
 #hotbar { align-items: flex-end; gap: 10px !important; }
 .hb-group { position: relative; display: flex; gap: 4px; padding: 12px 4px 4px; border: 1px solid #2f2b22; background: rgba(12,11,8,.55); }
-.hb-group .hb-label { position: absolute; left: 4px; top: -1px; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 10px; letter-spacing: 1px; color: #8f8670; }
+.hb-group .hb-label { position: absolute; left: 4px; top: -1px; font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 10px; letter-spacing: 1px; color: #8f8670; }
 .hb-group.cons { border-color: #3a4a2a; } .hb-group.cons .hb-label { color: #9fbf6a; }
 .hb-group.skills { border-color: #2a3a52; } .hb-group.skills .hb-label { color: #7ab0e8; }
 .hb-group.skills .hot.free { opacity: .55; }
@@ -393,7 +395,7 @@ body.touch #interact-hint { bottom: 64px !important; }
 .kh-x { margin-left: 8px; padding: 0 4px; font-size: 12px; color: #8f8670; font-family: sans-serif; }
 #tip .kh-x { margin-left: 6px; }
 body.touch #keyhint, body.touch #tip { top: 46px !important; max-width: 40vw !important; padding: 3px 8px !important; gap: 6px; opacity: .93; }
-body.touch #keyhint .kh-text { font-family: "Malgun Gothic", sans-serif !important; font-weight: bold; font-size: 11px !important; letter-spacing: 0; line-height: 1.35; }
+body.touch #keyhint .kh-text { font-family: GameSans, "Malgun Gothic", sans-serif !important; font-weight: bold; font-size: 11px !important; letter-spacing: 0; line-height: 1.35; }
 body.touch #tip { font-size: 10.5px !important; line-height: 1.35; }
 body.touch kbd.kc { min-width: 20px; height: 20px; line-height: 17px; font-size: 11px; border-bottom-width: 3px; }
 body.touch #keyhint .kh-ring { font-size: 16px; }
@@ -431,7 +433,7 @@ body.touch #touch-skills:empty { display: none; }
 /* v1.49 첫 로딩 막대 · 오류 안내 */
 #load-bar { position: relative; width: min(360px, 80vw); height: 16px; margin: 8px auto 0; background: #11100c; border: 1px solid var(--edge); transition: opacity .5s; }
 #load-bar .lb-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #8a4a22, #d8732a); transition: width .15s; }
-#load-bar span { position: relative; display: block; text-align: center; font-size: 10px; line-height: 16px; color: #e6dfcc; font-family: 'Typer', monospace; }
+#load-bar span { position: relative; display: block; text-align: center; font-size: 10px; line-height: 16px; color: #e6dfcc; font-family: 'GameSans', monospace; }
 #load-bar.done { opacity: 0; }
 #err-note { position: fixed; left: 50%; top: 8px; transform: translateX(-50%); z-index: 200; max-width: min(640px, 94vw); padding: 8px 12px; font-size: 12px; line-height: 1.5;
   background: var(--grain), rgba(40,16,12,.97); border: 2px solid #000; box-shadow: 0 0 0 1px #b8352a, 3px 3px 0 rgba(0,0,0,.5); color: #f0dcc8; }
@@ -522,7 +524,7 @@ body.touch #quest-tracker.tut.min :is(.tut-list, .tut-how, .tut-dots, br) { disp
 /* v1.56 긴급재난문자 */
 #sms { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); width: min(380px, 70vw); z-index: 30; background: rgba(22,22,26,.94); border-radius: 12px; padding: 7px 11px 8px; box-shadow: 0 4px 16px rgba(0,0,0,.5); pointer-events: none; animation: smsIn .35s ease-out; }
 #sms .sms-h { display: flex; justify-content: space-between; font-size: 11px; color: #ff6a5a; font-weight: bold; margin-bottom: 3px; } #sms .sms-h i { color: #8a8a90; font-style: normal; font-weight: normal; }
-#sms-t { font-size: 12.5px; line-height: 1.35; color: #ecebe6; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+#sms-t { font-size: 12.5px; line-height: 1.35; color: #ecebe6; font-family: GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
 @keyframes smsIn { from { transform: translate(-50%, -14px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 body.touch #sms { top: 48px; width: min(360px, 52vw); padding: 5px 9px 6px; } body.touch #sms-t { font-size: 11px; }
 
@@ -658,7 +660,7 @@ body.touch #touch-side button.auto.on { border-color: #7fe08a; color: #0b0c0e; b
 #ask .ask-msg { font-size: 15px; line-height: 1.5; margin-bottom: 12px; white-space: pre-line; }
 #ask .ask-btns { display: flex; gap: 10px; justify-content: center; } #ask button { min-width: 90px; padding: 8px 14px; }
 #ask .ask-yes { border-color: #e0b23a; color: #e0b23a; }
-.panel-head .shop-cr { margin-left: 10px; color: #ffd76a; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 14px; letter-spacing: 0; } /* v1.96.1 */
+.panel-head .shop-cr { margin-left: 10px; color: #ffd76a; font-family: GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 14px; letter-spacing: 0; } /* v1.96.1 */
 body.touch #touch-side button.gl { font-size: 10px; letter-spacing: -0.5px; border-color: #ff8a3a; color: #ffb070; line-height: 1; } /* v1.96.3 유탄 (E·Q·R 줄) */
 body.touch #touch-side button.gl i { display: block; font-style: normal; font-size: 9px; color: #ffd76a; }
 
@@ -729,7 +731,7 @@ body.touch #panel-dialog.newsdlg { width: calc(100vw - 24px); }
 .ops-shop { border-color: #ffd76a; color: #ffd76a; margin-left: 6px; }
 body.touch .ops-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 /* v1.98.38 타이틀 감사 줄 */
-#title-thanks { margin: 12px 0 0; padding: 7px 12px; text-align: center; border-top: 1px solid #5a4a22; border-bottom: 1px solid #5a4a22; background: rgba(0,0,0,.35); font-family: 'Typer', monospace; line-height: 1.5; }
+#title-thanks { margin: 12px 0 0; padding: 7px 12px; text-align: center; border-top: 1px solid #5a4a22; border-bottom: 1px solid #5a4a22; background: rgba(0,0,0,.35); font-family: 'GameSans', monospace; line-height: 1.5; }
 #title-thanks .tt-h { display: block; font-size: 11px; letter-spacing: 2px; color: #a89f8a; }
 #title-thanks .tt-n { display: block; font-size: 15px; color: #ffd76a; text-shadow: 0 0 6px rgba(255,200,80,.35); }
 #title-thanks .tt-s { display: block; font-size: 11px; color: #8d8470; }
@@ -820,8 +822,8 @@ body.touch #quest-tracker:not(.min) { max-height: calc(100vh - 150px) !important
 body.touch #hud-name { display: block !important; font-size: 9px !important; letter-spacing: 0; margin: 0 0 1px !important; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.touch .title-main #version-label { top: 6px !important; bottom: auto !important; right: 10px !important; }
 /* v2.0.49 파트 표기 */
-.title-part { margin: 8px 0 8px; color: #d9c9a0; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 13px; letter-spacing: .18em; text-align: center; opacity: .9; white-space: pre; }
-.part-head { margin: 10px 0 4px; padding: 2px 6px; color: #e0b23a; background: rgba(224,178,58,.1); border-left: 3px solid #e0b23a; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 12px; letter-spacing: .12em; }
+.title-part { margin: 8px 0 8px; color: #d9c9a0; font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 13px; letter-spacing: .18em; text-align: center; opacity: .9; white-space: pre; }
+.part-head { margin: 10px 0 4px; padding: 2px 6px; color: #e0b23a; background: rgba(224,178,58,.1); border-left: 3px solid #e0b23a; font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 12px; letter-spacing: .12em; }
 .sum-head.part-sum { margin: 8px 0 3px; font-size: 12px; letter-spacing: .12em; border-left: 3px solid #e0b23a; padding-left: 6px; }
 body.touch .title-part { font-size: 11px; margin: 4px 0 4px; }
 /* v2.0.51 이모지 → 픽셀 아이콘: 꺼진 별(미달성) */
@@ -878,7 +880,7 @@ body, #quest-tracker, .panel, .overlay, #toast, #tip, #sms, .modal, .muted, .mc-
 #reload-gauge.hidden { display: none; }
 #reload-gauge .rg-win { position: absolute; top: 0; bottom: 0; background: rgba(255,200,50,.55); }
 #reload-gauge .rg-fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: #e8e4d8; }
-#reload-gauge span { position: absolute; inset: 0; text-align: center; font: 10px/14px 'Typer', monospace; color: #fff; mix-blend-mode: difference; }
+#reload-gauge span { position: absolute; inset: 0; text-align: center; font: 10px/14px 'GameSans', monospace; color: #fff; mix-blend-mode: difference; }
 #hud-credits .cr { display: inline-flex; align-items: center; gap: 3px; } #hud-credits .cr .ico { width: 14px; height: 14px; }
 
 /* v2.0.71 출격 지도: PART 탭 */
@@ -909,8 +911,8 @@ body, #quest-tracker, .panel, .overlay, #toast, #tip, #sms, .modal, .muted, .mc-
 #boss-intro .bi-bar { position: absolute; left: 0; right: 0; height: 0; background: #000; animation: biBar 2.8s ease-in-out forwards; }
 #boss-intro .bi-bar.top { top: 0; } #boss-intro .bi-bar.bot { bottom: 0; }
 #boss-intro .bi-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 52%, var(--bi) 160%); opacity: 0; animation: biVig 2.8s ease-out forwards; mix-blend-mode: screen; }
-#boss-intro .bi-warn { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: 15px; letter-spacing: 8px; color: #fff; background: linear-gradient(90deg, transparent, var(--bi) 18%, var(--bi) 82%, transparent); padding: 3px 0; opacity: 0; animation: biWarn 2.8s linear forwards; text-shadow: 0 1px 2px #000; font-family: 'BlackHan', "Malgun Gothic", sans-serif; }
-#boss-intro .bi-name { position: absolute; left: 0; right: 0; top: 29%; text-align: center; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 44px; color: #fff3df; letter-spacing: 6px; text-shadow: 0 0 18px var(--bi), 0 3px 0 #000, 0 0 3px #000; opacity: 0; animation: biName 2.8s cubic-bezier(.2,.8,.2,1) forwards; padding: 0 20px; }
+#boss-intro .bi-warn { position: absolute; left: 0; right: 0; top: 24%; text-align: center; font-size: 15px; letter-spacing: 8px; color: #fff; background: linear-gradient(90deg, transparent, var(--bi) 18%, var(--bi) 82%, transparent); padding: 3px 0; opacity: 0; animation: biWarn 2.8s linear forwards; text-shadow: 0 1px 2px #000; font-family: 'GameHead', "Malgun Gothic", sans-serif; }
+#boss-intro .bi-name { position: absolute; left: 0; right: 0; top: 29%; text-align: center; font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 44px; color: #fff3df; letter-spacing: 6px; text-shadow: 0 0 18px var(--bi), 0 3px 0 #000, 0 0 3px #000; opacity: 0; animation: biName 2.8s cubic-bezier(.2,.8,.2,1) forwards; padding: 0 20px; }
 #boss-intro .bi-sub { position: absolute; left: 0; right: 0; top: calc(29% + 58px); text-align: center; font-size: 15px; color: #f3e8cc; background: linear-gradient(90deg, transparent, rgba(0,0,0,.7) 18%, rgba(0,0,0,.7) 82%, transparent); padding: 5px 0; letter-spacing: 2px; text-shadow: 0 1px 3px #000, 0 0 2px #000; opacity: 0; animation: biSub 2.8s ease-out forwards; }
 @keyframes biBar { 0% { height: 0; } 12% { height: 8vh; } 82% { height: 8vh; } 100% { height: 0; } }
 @keyframes biVig { 0% { opacity: 0; } 8% { opacity: .95; } 22% { opacity: .35; } 34% { opacity: .75; } 70% { opacity: .3; } 100% { opacity: 0; } }
@@ -930,7 +932,7 @@ body.touch #boss-intro .bi-name { font-size: 28px; top: 26%; } body.touch #boss-
 .enh-fx.hi i.g { background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.95), rgba(255,215,106,.55) 35%, transparent 72%); }
 .enh-fx i.r { position: absolute; left: 50%; top: 55%; width: 40px; height: 40px; margin: -20px; border: 3px solid #ffd76a; border-radius: 50%; opacity: 0; animation: enhRing .8s ease-out; }
 .enh-fx.hi i.r { border-color: #fff; border-width: 4px; } .enh-fx.max i.r { animation-duration: 1.1s; border-color: #ff9a3a; }
-.enh-fx b.n { position: relative; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 58px; color: #ffe38a; text-shadow: 0 0 20px #ff9a3a, 0 3px 0 #000; animation: enhNum 1.3s cubic-bezier(.2,.9,.2,1) forwards; }
+.enh-fx b.n { position: relative; font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 58px; color: #ffe38a; text-shadow: 0 0 20px #ff9a3a, 0 3px 0 #000; animation: enhNum 1.3s cubic-bezier(.2,.9,.2,1) forwards; }
 .enh-fx.hi b.n { font-size: 78px; color: #fff; text-shadow: 0 0 26px #ffb347, 0 0 8px #ff9a3a, 0 4px 0 #000; } .enh-fx.max b.n { font-size: 96px; }
 .enh-fx s { position: absolute; left: 50%; top: 55%; width: 5px; height: 5px; background: #fff3b0; box-shadow: 0 0 8px #ffb347; border-radius: 50%; animation: enhSpark var(--t) ease-out forwards; }
 .enh-fx.fail i.g, .enh-fx.down i.g { background: radial-gradient(circle at 50% 55%, rgba(255,60,40,.65), rgba(120,10,10,.35) 45%, transparent 72%); }
@@ -947,7 +949,7 @@ body.touch #boss-intro .bi-name { font-size: 28px; top: 26%; } body.touch #boss-
 @keyframes fxFlash { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
 .lv-banner { position: fixed; left: 0; right: 0; top: 18%; text-align: center; pointer-events: none; z-index: 40; animation: lvBan 2.1s ease-out forwards; }
 .lv-banner i { display: block; height: 2px; margin: 0 auto 6px; width: 0; background: linear-gradient(90deg, transparent, #ffd76a, #fff, #ffd76a, transparent); box-shadow: 0 0 12px #ffb347; animation: lvLine .7s ease-out forwards; }
-.lv-banner b { display: block; font-family: 'BlackHan', "Malgun Gothic", sans-serif; font-size: 40px; letter-spacing: 10px; color: #ffe38a; text-shadow: 0 0 18px #ff9a3a, 0 3px 0 #000; }
+.lv-banner b { display: block; font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 40px; letter-spacing: 10px; color: #ffe38a; text-shadow: 0 0 18px #ff9a3a, 0 3px 0 #000; }
 .lv-banner span { display: block; font-size: 18px; color: #fff3d0; letter-spacing: 6px; text-shadow: 0 1px 3px #000; margin-top: 2px; }
 @keyframes lvBan { 0% { opacity: 0; transform: translateY(-8px) scale(1.15); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lvLine { to { width: min(520px, 70vw); } }
@@ -991,8 +993,23 @@ body.touch .mc-art.scene { width: 76px; height: 44px; } body.touch .map-card.wid
 #ch-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 70%); }
 .chc-txt { position: absolute; left: 6vw; top: 9vh; z-index: 1; max-width: 46vw; color: #efe4c8; text-shadow: 0 2px 12px #000; }
 .chc-no { font: 600 clamp(14px, 2vw, 22px) sans-serif; letter-spacing: .3em; color: #e0b23a; }
-.chc-name { font-family: BlackHan, sans-serif; font-size: clamp(30px, 5.4vw, 68px); line-height: 1.12; margin-top: 6px; }
+.chc-name { font-family: GameHead, sans-serif; font-size: clamp(30px, 5.4vw, 68px); line-height: 1.12; margin-top: 6px; }
 .chc-sub { font-size: clamp(12px, 1.5vw, 17px); margin-top: 14px; color: #cfc6ad; max-width: 38ch; line-height: 1.5; }
 .chc-skip { position: absolute; right: 24px; bottom: 18px; z-index: 1; font-size: 12px; color: rgba(255,255,255,.55); }
 .qch-cover { display: block; width: calc(100% - 18px); max-height: 120px; object-fit: cover; margin: 4px 0 8px 18px; border: 1px solid #2f2b22; border-radius: 4px; }
 body.touch .qch-cover { max-height: 70px; }
+
+/* v2.1.54 PC 하단 칸 키움: 칸 이름이 칸 테두리에 걸리던 것 · 넓은 화면(1500px~)에서는 --hs 배 더 (JS applyTextScale) */
+body:not(.touch) .hot { white-space: nowrap; letter-spacing: -.3px; line-height: 1.2; }
+body:not(.touch) .hb-group .hb-label { font-size: 11px; top: 1px; left: 6px; letter-spacing: .5px; }
+body:not(.touch) .hb-group { padding: 17px 5px 5px; }
+@media (min-width: 1500px) {
+  body:not(.touch) .hot { width: 64px; height: 64px; font-size: 12.5px; padding-top: 8px; }
+  body:not(.touch) .hot .icon { font-size: 25px; height: 28px; line-height: 28px; }
+  body:not(.touch) .hot .key { font-size: 11px; left: 4px; top: 2px; }
+  body:not(.touch) .hot .cnt { font-size: 13px; right: 4px; top: 2px; bottom: auto; font-weight: bold; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+  body:not(.touch) .hot.edit { width: 44px; }
+  body:not(.touch) #menu-buttons button { width: 64px; height: 64px; font-size: 12.5px; }
+  body:not(.touch) #hotbar, body:not(.touch) #menu-buttons { zoom: var(--hs, 1); }
+  body:not(.touch) #interact-hint { bottom: calc(112px * var(--hs, 1) / var(--ts, 1)); }
+}

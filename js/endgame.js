@@ -26,7 +26,7 @@ const Bounty = {
       list.push({ k, need: randInt(b.n[0], b.n[1]), have: 0, done: false });
     }
     p.bounty = { day, list, bonus: false };
-    if (G.running) log(`${ICON('bounty')} 오늘의 의뢰가 갱신되었습니다. (임무 창 J)`, '#8cf');
+    if (G.running) log(`${ICON('bounty')} 오늘 의뢰가 새로 들어왔다. (J)`, '#8cf');
   },
 
   on(kind, v = 1) {
@@ -103,7 +103,7 @@ const Weekly = {
     const keys = Object.keys(WEEKLIES).filter(k => p.level >= WEEKLIES[k].minLv), list = [];
     while (list.length < 3 && keys.length) { const k = keys.splice(Math.floor(Math.random() * keys.length), 1)[0], b = WEEKLIES[k]; list.push({ k, need: randInt(b.n[0], b.n[1]), have: 0, done: false }); }
     p.weekly = { week: wk, list, bonus: false };
-    if (G.running) log(`${ICON('bounty')} 이번 주 도전이 갱신되었습니다. (임무 창 J)`, '#ffb07a');
+    if (G.running) log(`${ICON('bounty')} 이번 주 도전이 새로 올라왔다. (J)`, '#ffb07a');
   },
   on(kind, v = 1) {
     const p = G.player; if (!p || !p.weekly) return;

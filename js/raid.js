@@ -30,8 +30,8 @@ const Raid = {
     const p = G.player, btns = [], med = (p.inventory.find(i => i.key === 'medkit') || { count: 0 }).count;
     let h = '<div class="mc-intro">"어디로 나갈 건가? 뭘 줍든 살아서 돌아와야 네 거야." <span class="muted">카드를 누르면 바로 나간다</span></div>'
       + `<div class="prep">출격 준비: 체력 <b style="color:${p.hp < PlayerStats.maxHp(p) * 0.7 ? '#ff8a8a' : 'inherit'}">${Math.round(p.hp)}/${PlayerStats.maxHp(p)}</b>${p.hp < PlayerStats.maxHp(p) * 0.7 ? ' <span style="color:#ff8a8a">(의무병 이씨에게 치료부터)</span>' : ''} · ${ICON('medkit')} 구급상자 <b>${med}</b> · 탄약 ${Object.entries(AMMO).map(([k, a]) => `<span title="${a.name}">${ICON('ammo_' + k)} <b>${fmt(p.ammo[k] || 0)}</b></span>`).join(' ')} · 가방 <b>${Bag.used()}/${Bag.cells()}칸</b> · ₵${fmt(p.credits)}</div>`;
-    const mn = Math.min(3, medRoom()), m3 = medPrice(p.level) * mn; if (mn > 0) btns.push([`${ICON('medkit')} +${mn} (${fmt(m3)}₵)`, () => { if (p.credits < m3) return log('크레딧이 부족합니다.', '#f88'); if (!addItem(makeConsumable('medkit', mn))) return log('가방이 가득 찼습니다.', '#f88'); p.credits -= m3; SFX.play('coin'); this.openMap(); }]);
-    for (const [k, a] of Object.entries(AMMO)) btns.push([`${ICON('ammo_' + k)} ${a.name} +${a.pack} (${a.price}₵)`, () => { if ((p.ammo[k] || 0) >= ammoCap(p, k)) return log(`${a.name}은(는) 더 들 수 없다 (최대 ${ammoCap(p, k)})`, '#f88'); if (p.credits < a.price) return log('크레딧이 부족합니다.', '#f88'); addAmmo(p, k, a.pack); p.credits -= a.price; SFX.play('ammo'); this.openMap(); }]); // v1.33 탄약 4종
+    const mn = Math.min(3, medRoom()), m3 = medPrice(p.level) * mn; if (mn > 0) btns.push([`${ICON('medkit')} +${mn} (${fmt(m3)}₵)`, () => { if (p.credits < m3) return log('크레딧이 모자란다.', '#f88'); if (!addItem(makeConsumable('medkit', mn))) return log('가방이 꽉 찼다.', '#f88'); p.credits -= m3; SFX.play('coin'); this.openMap(); }]);
+    for (const [k, a] of Object.entries(AMMO)) btns.push([`${ICON('ammo_' + k)} ${a.name} +${a.pack} (${a.price}₵)`, () => { if ((p.ammo[k] || 0) >= ammoCap(p, k)) return log(`${a.name}은(는) 더 들 수 없다 (최대 ${ammoCap(p, k)})`, '#f88'); if (p.credits < a.price) return log('크레딧이 모자란다.', '#f88'); addAmmo(p, k, a.pack); p.credits -= a.price; SFX.play('ammo'); this.openMap(); }]); // v1.33 탄약 4종
     const TAB = Ops.on() ? (this.mapTab || 'go') : 'go', opList = Ops.on() ? Ops.list(p) : [], opNew = opList.some(id => !(p.opSeen || []).includes(id)); // v2.0.5 새 작전을 발견하면 탭에 「!」 // v2.0.4 출격 · 작전 · 도전 탭
     if (Ops.on()) h += `<div class="jtabs mtabs">${[['go', '출격'], ['ops', `작전${opNew && TAB !== 'ops' ? ' <b class="mtab-new">!</b>' : ''}`], ['chal', '도전']].map(([id, n]) => `<button class="jtab${TAB === id ? ' on' : ''}" data-mtab="${id}">${n}</button>`).join('')}</div>`;
     // v1.53.1 3×2 카드 (지하 연구소는 아래 가로 한 줄) · 지금 갈 곳에 「추천」 — 한 줄 목록이라 출격 버튼을 못 찾던 것
@@ -200,7 +200,7 @@ const Raid = {
     const ex = G.exits.find(e => !e.locked && Math.hypot(p.x - e.x, p.y - e.y) < EXTRACT_R); // v1.10 잠긴 특수 탈출은 안 됨
     if (!ex || G.assault) { if (G.extractT > 0) log('탈출이 취소되었다.', '#aaa'); G.extractT = 0; return; }
     const need = ex.time || EXTRACT_TIME; G.extractNeed = need;
-    if (G.extractT === 0) log(`탈출 중... ${need}초 동안 머무르세요.`, '#7fe08a');
+    if (G.extractT === 0) log(`탈출 중… ${need}초만 버텨라.`, '#7fe08a');
     G.extractT += dt;
     if (G.extractT >= need) this.extract();
   },
@@ -253,7 +253,7 @@ const Raid = {
     Scavenge.makeGrave(lostItems, 0); // v1.4: 다음 출격 때 같은 맵에서 장비 회수 · v2.0.35 이번 출격에서 번 크레딧은 시체 가방에도 안 남고 사라짐
     p.raid = null;
     this.lastDeath = { r, items: lostItems, credits: lost, kept };
-    return lostItems.length || lost ? `${lostItems.length ? `이번 출격의 장비 ${lostItems.length}개가 시체 가방에 남았다. 다음에 「${MAPS[r.map].name}」에 출격해 회수할 수 있다.` : ''}${lost ? ` 이번에 번 ₵${fmt(lost)}는 사라졌다.` : ''}` : '캠프로 돌아갑니다.';
+    return lostItems.length || lost ? `${lostItems.length ? `이번에 주운 장비 ${lostItems.length}개는 시체 가방에 남았다. 「${MAPS[r.map].name}」에 다시 나가면 찾을 수 있다.` : ''}${lost ? ` 이번에 번 ₵${fmt(lost)}는 날아갔다.` : ''}` : '캠프로 돌아왔다.';
   },
 
   toCamp() {
@@ -264,7 +264,7 @@ const Raid = {
     G.fade = { bg: Math.random() < 0.6 ? 'bg_load2.webp' : 'bg_load3.webp', tip: loadTip(), t: 0, hold: 2.6, life: 3.5, text: '시청역 생존자 캠프', sub: '' }; // v1.17 · v2.1.30 배경 그림
     Needs.reset(p); // v2.1.23
     p.dead = false; p.hp = Math.max(1, Math.min(p.hp, PlayerStats.maxHp(p))); p.stam = 100; // v1.57 돌아와도 체력 그대로 → 의무병 이씨(무료 · 바로) 또는 캠프에서 천천히 회복
-    if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무병 이씨에게 가면 바로 치료해 준다. (캠프에 있으면 천천히 회복)', '#8f8');
+    if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무병 이씨한테 가면 바로 고쳐 준다. 캠프에 가만히 있어도 조금씩 낫는다.', '#8f8');
     UI.refreshAll();
   },
 
@@ -280,7 +280,7 @@ const Raid = {
       + `<div class="sum-row"><span>처치</span><b>${r.kills || 0}</b></div>`
       + `<div class="sum-row"><span>${ok ? '확보한 크레딧' : '잃은 크레딧 (회수 불가)'}</span><b>₵${fmt(ok ? r.credits : this.lastDeath.credits)}</b></div>`
       + `<div class="sum-head">${ok ? '가져온 장비' : '시체 가방에 남은 장비'} (${items.length})</div><div class="sum-items">${li}</div>`
-      + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>${ICON('unlock')} 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">장비는 다음에 「${MAPS[r.map].name}」에 출격하면 쓰러진 자리(미니맵 붉은 ✚)에서 회수할 수 있습니다. 크레딧은 회수할 수 없습니다. 다시 죽으면 새 가방으로 바뀝니다.</div>`);
+      + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>${ICON('unlock')} 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">「${MAPS[r.map].name}」에 다시 나가면 쓰러진 자리(미니맵 붉은 ✚)에서 장비를 찾을 수 있다. 크레딧은 못 찾는다. 또 죽으면 그 가방은 새것으로 바뀐다.</div>`);
     $('raid-summary').classList.toggle('ok', !!ok); $('raid-summary').classList.toggle('bad', !ok); // v1.83 50절 배경 그림
     $('raid-summary').classList.remove('hidden');
   },
@@ -311,8 +311,8 @@ const Stash = {
       }
     };
     $('stash-bag-n').textContent = `${Bag.used()} / ${Bag.cells()}칸`; $('stash-n').textContent = `${p.stash.length} / ${Camp.stashSize()}`;
-    Bag.render($('stash-bag'), it => { if (!p.inventory.includes(it)) return; if (p.stash.length >= Camp.stashSize()) return log('창고가 가득 찼습니다.', '#f88'); removeItem(it); delete it.gx; delete it.gy; p.stash.push(it); this.after(); }, { drag: true }); // v1.87 가방은 칸 격자 (PC 끌어 놓기 · 누르면 창고로)
-    grid($('stash-grid'), p.stash, Camp.stashSize(), it => { if (!p.stash.includes(it) || p.inventory.includes(it)) return; /* v1.96.3 두 번 눌림 */ if (!Bag.place(it)) return log('가방에 자리가 없습니다.', '#f88'); p.stash.splice(p.stash.indexOf(it), 1); p.inventory.push(it); this.after(); });
+    Bag.render($('stash-bag'), it => { if (!p.inventory.includes(it)) return; if (p.stash.length >= Camp.stashSize()) return log('창고가 꽉 찼다.', '#f88'); removeItem(it); delete it.gx; delete it.gy; p.stash.push(it); this.after(); }, { drag: true }); // v1.87 가방은 칸 격자 (PC 끌어 놓기 · 누르면 창고로)
+    grid($('stash-grid'), p.stash, Camp.stashSize(), it => { if (!p.stash.includes(it) || p.inventory.includes(it)) return; /* v1.96.3 두 번 눌림 */ if (!Bag.place(it)) return log('가방에 자리가 없다.', '#f88'); p.stash.splice(p.stash.indexOf(it), 1); p.inventory.push(it); this.after(); });
   },
   after() { this.render(); UI.refreshInventory(); saveGame(); SFX.play('ui'); },
 };
@@ -328,7 +328,7 @@ function drawLabLift(e) {
     ctx.fillStyle = `rgba(122,208,255,${0.5 + k * 0.5})`; ctx.fillRect(sx - 3, sy - 62, 6, 4);
   }
   if (Settings.light) addLight(sx, sy - 30, 110, 0.5 + k * 0.2, tw ? 'rgba(255,200,110,A)' : 'rgba(122,208,255,A)');
-  { const D = DUNGEONS[World.map] || DUNGEONS.lab, f = G.player.raid ? G.player.raid.floor : 1; nameTag(sx, sy - 72, `${D.lift} ${D.arrow} ${D.label(f + 1)}`, D.col, 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); }
+  { const D = DUNGEONS[World.map] || DUNGEONS.lab, f = G.player.raid ? G.player.raid.floor : 1; nameTag(sx, sy - 72, `${D.lift} ${D.arrow} ${D.label(f + 1)}`, D.col, 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); }
 }
 
 // v1.79 던전 비상 계단 (탈출 지점 뒤에 세움 · 45절)

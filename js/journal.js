@@ -86,7 +86,7 @@ const Journal = {
       const n = r - prev, R = RARITIES[r]; floatText(p.x, p.y - 58, `도감 +${n}`, R.color, 13);
       log(`${ICON('quest')} 도감 새 칸: ${R.name} ${GEAR_DEFS(it.key).name}${n > 1 ? ` (아래 등급 ${n - 1}칸 포함)` : ''}`, R.color); p.cxNew = true; this.badge();
     }
-    if (r === 5 && p.raid && it.raid && !Object.values(p.equip).includes(it) && !p.mythTip) { p.mythTip = true; setTimeout(() => UI.toast('신화 무기 — 장착해 두세요', '무기 칸(1·2번)에 낀 신화 무기는 죽어도 잃지 않습니다. 가방에 두면 시체 가방으로'), 1500); } // v1.70 v1.69 규칙 안내 (한 번)
+    if (r === 5 && p.raid && it.raid && !Object.values(p.equip).includes(it) && !p.mythTip) { p.mythTip = true; setTimeout(() => UI.toast('신화 무기는 끼고 있자', '무기 칸(1·2번)에 끼워 둔 신화 무기는 죽어도 남는다. 가방에 넣어 두면 시체 가방행이다.'), 1500); } // v1.70 v1.69 규칙 안내 (한 번)
     if (it.unique && !p.codex.uniq[it.unique] && p.raid) { log(`${ICON('quest')} 도감 새 칸: 고유 ${UNIQUES[it.unique].name}`, '#ff5aa0'); p.cxNew = true; this.badge(); }
     if (it.unique) p.codex.uniq[it.unique] = true;
     if (it.set) for (const [slot, key] of Object.entries(SETS[it.set].pieces)) if (key === it.key) p.codex.sets[it.set + ':' + slot] = true;
@@ -207,7 +207,7 @@ const Journal = {
       return h + '</div>';
     }
     if (this.tab === 'ach') {
-      let h = this.bonusLine(p) + '<div class="muted">조건을 채우면 자동으로 보상을 받습니다.</div>';
+      let h = this.bonusLine(p) + '<div class="muted">조건을 채우면 보상은 알아서 들어온다.</div>';
       for (const a of ACHIEVEMENTS) {
         const ok = p.ach[a.id], rw = [a.r.credits ? `${fmt(a.r.credits)}₵` : '', a.r.chip ? `전자 부품 ${a.r.chip}` : ''].filter(Boolean).join(' · ');
         h += `<div class="ach${ok ? ' ok' : ''}">${ok ? ICON('star') : ICON('star', 'dim')} <b>${a.name}</b> <span class="muted">${a.desc} (${rw})</span></div>`;

@@ -56,7 +56,7 @@ const Companion = {
   canGive(it) { return it && it.kind === 'weapon' && !WEAPONS[it.key].melee && G.player.comp && !it.raid && World.map === 'camp'; },
   give(it) {
     const p = G.player, d = this.def(), cd = this.data(); if (!this.canGive(it)) return;
-    if (it.locked) return log('잠긴 장비는 넘길 수 없습니다.', '#f88');
+    if (it.locked) return log('잠가 둔 장비는 못 넘긴다.', '#f88');
     removeItem(it); if (cd.gun) stowItem(cd.gun); // v1.84.3 가방이 차 있으면 창고로
     cd.gun = it; it.isNew = false; SFX.play('equip');
     log(`${d.name}에게 ${itemName(it)}을(를) 넘겼다.`, '#9fd0ff'); this.bark('"좋은 총이군요. 아껴 쓰겠습니다."');
@@ -64,7 +64,7 @@ const Companion = {
   },
   takeBack(id) {
     const p = G.player, cd = this.data(id); if (!cd.gun) return;
-    if (!Bag.place(cd.gun)) return log('가방에 자리가 없습니다.', '#f88'); // v1.87
+    if (!Bag.place(cd.gun)) return log('가방에 자리가 없다.', '#f88'); // v1.87
     p.inventory.push(cd.gun); log(`${itemName(cd.gun)}을(를) 돌려받았다.`, '#9fd0ff'); cd.gun = null; SFX.play('equip'); saveGame();
   },
   gunStats(p, d) {
@@ -110,7 +110,7 @@ const Companion = {
       h += `<div class="map-row" style="padding:4px 6px;border:1px solid #2f2b22;margin:4px 0"><b style="color:${on ? '#9fbf6a' : '#e6dfcc'}">${d.name}</b> <span class="muted">${d.role}</span>${on ? ' <span style="color:#9fbf6a">· 함께 가는 중</span>' : ''}<br><span class="muted">${d.desc}${hired ? '' : ` 고용 ₵${fmt(d.price)}`}${lock ? ` (Lv${d.lvl}부터)` : ''}</span>${info}</div>`;
       if (lock) continue;
       if (!hired) btns.push([`${d.name} 고용 (₵${fmt(d.price)})`, () => {
-        if (p.credits < d.price) return log('크레딧이 부족합니다.', '#f88');
+        if (p.credits < d.price) return log('크레딧이 모자란다.', '#f88');
         p.credits -= d.price; p.compHired.push(id); p.comp = id; G.comp = null; SFX.play('buy'); log(`${d.name}: ${d.bark.hire}`, '#9fd0ff'); saveGame(); this.open();
       }]);
       else if (!on) btns.push([`${d.name} 데려가기`, () => { p.comp = id; G.comp = null; SFX.play('equip'); log(`${d.name}: ${d.bark.hire}`, '#9fd0ff'); saveGame(); this.open(); }]);
@@ -250,14 +250,14 @@ const Companion = {
     const o = { s: 1, body: d.look.body, skin: '#c49a78', helmet: d.look.helmet, legs: d.look.legs, aim: c.face || 0, gun: this.gunStats(G.player, d).gun, flash: c.hitT > 0, walk: c.state === 'follow' ? c.walk * 6 : 0 };
     if (c.state === 'down') { if (Sprites.get(d.sprite)) Sprites.draw(d.sprite, 'death', 9, sx, sy, c.face || 0, false); /* v1.49.3 쓰러진 그림 = 죽는 동작 마지막 칸 */ else { ctx.save(); ctx.translate(sx, sy); ctx.rotate(1.35); ctx.translate(-sx, -sy); drawHuman(sx, sy, o); ctx.restore(); }
       const k = c.downT / 25; ctx.strokeStyle = '#7ad0ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy - 6, 16, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); ctx.lineWidth = 1;
-      nameTag(sx, sy - 30, `[E] ${d.name} 일으키기`, '#7ad0ff', 'bold 12px "Malgun Gothic", sans-serif'); return; }
+      nameTag(sx, sy - 30, `[E] ${d.name} 일으키기`, '#7ad0ff', 'bold 12px GameSans, "Malgun Gothic", sans-serif'); return; }
     if (Sprites.get(d.sprite)) { // v1.49.3 동료 전용 그림 (없으면 코드 그림)
       const [anim, at] = animState(c.state === 'follow' && c.walk > 0 && G.time - (c.movedT || -9) < 0.15, c.hitT, c.lastAtk, d.sprite);
       ctx.save(); if ('filter' in ctx) ctx.filter = d.tint; Sprites.draw(d.sprite, anim, at, sx, sy, c.face || 0, c.hitT > 0); ctx.restore();
     } else drawHuman(sx, sy, o);
     const mh = this.maxHp(G.player);
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - 14, sy - 50, 28, 3); ctx.fillStyle = '#7ad0ff'; ctx.fillRect(sx - 14, sy - 50, 28 * Math.max(0, c.hp / mh), 3);
-    nameTag(sx, sy - 54, d.name, '#9fd0ff', 'bold 11px "Malgun Gothic", sans-serif');
-    if (c.say) { ctx.globalAlpha = Math.min(1, c.say.t * 2); nameTag(sx, sy - 68, c.say.text, '#e6dfcc', 'bold 12px "Malgun Gothic", sans-serif'); ctx.globalAlpha = 1; }
+    nameTag(sx, sy - 54, d.name, '#9fd0ff', 'bold 11px GameSans, "Malgun Gothic", sans-serif');
+    if (c.say) { ctx.globalAlpha = Math.min(1, c.say.t * 2); nameTag(sx, sy - 68, c.say.text, '#e6dfcc', 'bold 12px GameSans, "Malgun Gothic", sans-serif'); ctx.globalAlpha = 1; }
   },
 };

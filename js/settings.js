@@ -62,9 +62,16 @@ function cbText(s) { return Settings.cb && typeof s === 'string' ? s.replace(/�
 Settings.load();
 if (document.body) document.body.classList.toggle('cb', Settings.cb);
 // v1.64 글자 크기: HUD 글자 칸은 그대로 · 창은 덜 키움 (화면 밖으로 안 넘치게)
-function textScale() { return Settings.textScale || ((('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 1 : 1.15); }
-function applyTextScale() { const t = textScale(), r = document.documentElement.style; r.setProperty('--ts', t); r.setProperty('--tsp', 1 + (t - 1) * 0.6); }
-applyTextScale();
+// v2.1.54 PC는 화면 높이에 맞춰 자동으로 키움 (1080p 에서 1.3배 · 720p 1.15배) · 설정에서 직접 고르면 그 값 · 모바일은 1
+function autoScale() { return (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 1 : Math.round(Math.max(1.15, Math.min(1.45, innerHeight / 830)) * 20) / 20; }
+function textScale() { return Settings.textScale || autoScale(); }
+function applyTextScale() {
+  const t = textScale(), r = document.documentElement.style;
+  r.setProperty('--ts', t); r.setProperty('--tsp', 1 + (t - 1) * 0.6);
+  // 하단 칸(벨트·스킬·메뉴 버튼)은 넓은 화면에서만 키움 · 가운데 칸과 왼쪽 메뉴 버튼이 겹치지 않는 한도까지
+  r.setProperty('--hs', innerWidth >= 1500 && !(('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? Math.max(1, Math.min(1 + (t - 1) * 0.7, (innerWidth / 2 - 28) / 700)).toFixed(3) : 1);
+}
+applyTextScale(); window.addEventListener('resize', applyTextScale);
 // v2.0.110 웹(PC 브라우저): 새 게임 · 이어하기를 누르면 전체 화면으로 시작 (브라우저는 클릭이 있어야 전체 화면이 됨)
 if (!window.desktop && !IS_TOUCH) document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#btn-new, #btn-continue') && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }, true);
 // v2.0.48 웹(PC 브라우저)에서도 Alt+Enter = 전체 화면 ↔ 창 (PC 앱은 앱 쪽에서 처리)

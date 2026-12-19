@@ -255,7 +255,7 @@ const Story = {
     p.quest.step++; p.quest.progress = 0;
     if (p.quest.step >= c.steps.length) {
       radio(c.outro);
-      UI.toast(`${c.title} 완료!`, CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한씨` : '모든 장을 완료했습니다');
+      UI.toast(`${c.title} 완료!`, CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한씨` : '모든 장을 마쳤다');
       p.quest.ch++; p.quest.step = 0; p.quest.active = false;
       p.sp = (p.sp || 0) + 1; log('장 완료 보상: 스킬 포인트 +1', '#7fd'); // v1.25
       if (c.finale && !p.seoulEnd) { p.seoulEnd = true; setTimeout(() => Pause.ending('seoul'), 2500); } // v2.x 7장 끝 = 서울 편 마지막 엔딩

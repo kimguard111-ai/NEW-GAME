@@ -19,7 +19,7 @@ const CAMP_PA = [
   '시청역 캠프에서 알려드립니다. 오늘 배급은 저녁 여섯 시, 2번 출구 앞입니다.',
   '정수 시설 점검으로 오후에는 물 사용을 자제해 주시기 바랍니다.',
   '분실물 안내입니다. 파란 배낭을 잃어버리신 분은 창고 관리인에게 와 주십시오.',
-  '지상 출입은 작전 장교의 허가를 받은 분만 가능합니다. 협조 부탁드립니다.',
+  '지상 출입은 작전 장교 허가를 받은 사람만 가능합니다. 멋대로 나가지 마세요.',
   '주민 여러분, 밤에는 불빛이 밖으로 새지 않도록 해 주시기 바랍니다.',
   '의무실 진료는 오전 열 시부터입니다. 물린 상처가 있으면 즉시 신고해 주십시오.',
   '발전기 연료가 부족합니다. 고철과 전자 부품을 모아 오시는 분께 보상해 드립니다.',
@@ -79,8 +79,8 @@ const Camp = {
   upgrade(id) {
     const p = G.player, l = this.lv(id), c = FAC_COST[l], F = FACILITIES[id];
     if (!c) return;
-    if (p.level < c.lvl) { log(`${F.name} ${l + 1}단계는 Lv${c.lvl}부터 지을 수 있습니다.`, '#f88'); return; }
-    if (!Workshop.canPay(c)) { log('재료나 크레딧이 부족합니다.', '#f88'); SFX.play('empty'); return; }
+    if (p.level < c.lvl) { log(`${F.name} ${l + 1}단계는 Lv${c.lvl}부터 지을 수 있다.`, '#f88'); return; }
+    if (!Workshop.canPay(c)) { log('재료나 크레딧이 모자란다.', '#f88'); SFX.play('empty'); return; }
     Workshop.pay(c);
     p.camp = p.camp || {}; p.camp[id] = l + 1;
     if (id === 'radio') this.plan = {}; // 사건 수가 바뀔 수 있으니 다시 굴림
@@ -125,8 +125,12 @@ function drawFacility(o) {
   const l = Camp.lv(o.fac), sx = Iso.sx(o.x, o.y), sy = Iso.sy(o.x, o.y), S = Iso.sx, Y = Iso.sy;
   if (!l && o.fac !== 'radio') { // 공사 예정 표지 · v1.64 처음 할 일 중엔 숨기고, 그 뒤엔 가까이 갔을 때만 (첫 화면이 빽빽하던 것)
     if (Tut.on() || Math.hypot(o.x - G.player.x, o.y - G.player.y) > 220) return;
-    ctx.strokeStyle = '#5a4a2e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 22); ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = '#8a6a3e'; ctx.fillRect(sx - 14, sy - 32, 28, 12); ctx.fillStyle = '#2a1e10'; ctx.font = 'bold 8px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('공사 예정', sx, sy - 26);
+    ctx.strokeStyle = '#5a4a2e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 24); ctx.stroke(); ctx.lineWidth = 1;
+    // v2.1.54 표지판: 글자 크기에 맞춰 판자 폭을 잡고 (예전엔 글자가 판자 밖으로 삐져나왔음) · 바닥에 그림자 · 굵은 테두리
+    ctx.font = 'bold 7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; const tw = Math.ceil(ctx.measureText('공사 예정').width) + 8, px = Math.round(sx - tw / 2), py = Math.round(sy - 34);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(px + 1, py + 2, tw, 12);
+    ctx.fillStyle = '#6f5430'; ctx.fillRect(px - 1, py - 1, tw + 2, 14); ctx.fillStyle = '#a98a54'; ctx.fillRect(px, py, tw, 12);
+    ctx.fillStyle = '#e8c04a'; ctx.fillRect(px, py + 10, tw, 2); ctx.fillStyle = '#2a1e10'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('공사 예정', sx, py + 5.5);
     ctx.strokeStyle = 'rgba(255,200,60,0.35)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     return;
   }

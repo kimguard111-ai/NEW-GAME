@@ -692,7 +692,7 @@ function drawDongNo(tx, ty, ht, ez, h) {
   if (ht < FLOOR_H * 4 || ez > ht - FLOOR_H * 2 || h < 0.3 || h > (World.map === 'jamsil' || World.map === 'yeouido' ? 0.48 : 0.38) || World.map === 'camp') return; // v1.56 아파트 동 번호 더 자주 (잠실·여의도 특히)
   if (World.tileAt(tx, ty - 1) !== T.BUILDING || World.height[(ty - 1) * World.W + tx] !== ht) return; // 넓은 벽에만
   ctx.save(); City.faceTransform(tx, ty, 'e', ht - 10);
-  ctx.font = 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillStyle = 'rgba(235,232,220,0.75)'; ctx.fillText(`${101 + Math.floor(h * 1000) % 12}동`, TILE / 2, 0);
   ctx.fillStyle = 'rgba(80,120,170,0.55)'; ctx.fillRect(3, 14, TILE - 6, 2); // 단지 띠
   ctx.restore();
@@ -789,7 +789,7 @@ function drawHoldFade(f) {
   ctx.fillStyle = `rgba(4,5,8,${a})`; ctx.fillRect(0, 0, VW, VH);
   if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); }
   ctx.globalAlpha = a; ctx.textAlign = 'center';
-  if (f.text) { ctx.font = '26px BlackHan, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
+  if (f.text) { ctx.font = '26px GameHead, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
   if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + f.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; }
   if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
@@ -924,9 +924,10 @@ function animState(moving, hitT, lastAtk, key) {
 function upAim(p) { const y = Iso.dir(p.aim).y, firing = (typeof input !== 'undefined' && input.down) || G.time - (p.lastAtk || -9) < 0.3; return (p.upAim = settle(p, 'upAim', p.upAim ? y < -0.3 : y < -0.45, firing ? 0 : 0.12)); } // v1.50.6 나올 때 -0.6 · v2.1.27 들어가는 기준 -0.8 → -0.45 (약 27° 위) · 나올 때 -0.3 · 쏘는 중엔 바로 바꿈 (총은 옆인데 총알이 위로 나가 어색하던 것)
 // v1.50.7 바뀐 상태가 t초 동안 이어져야 실제로 바꿈 (어떤 이유로든 매 프레임 왔다 갔다 하면 화면에서 깜빡이지 않게)
 function settle(o, k, want, t) { const cur = o[k] === undefined ? want : o[k], sk = k + 'Since'; if (want === cur) { o[sk] = 0; return cur; } if (!o[sk]) o[sk] = G.time; if (G.time - o[sk] >= t) { o[sk] = 0; return want; } return cur; }
+const SHEET_OFF = { player_vest_shotgun: 1, player_exo_shotgun: 1 }; // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
 function heldBody(p, w, strict) {
   const arm = p.equip.armor, base = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player', grp = ART.weaponGroup[w.key];
-  if (Sprites.get(base + '_' + w.key)) return base + '_' + w.key;
+  if (Sprites.get(base + '_' + w.key) && !SHEET_OFF[base + '_' + w.key]) return base + '_' + w.key; // v2.1.54 아래 목록은 같은 방어구인데 옷차림이 달라 보이는 그림 → 장총 그림으로
   if (grp && Sprites.get(base + '_' + grp)) return base + '_' + grp;
   return strict ? null : base + '_' + grp;
 }
@@ -1659,20 +1660,20 @@ function drawEnemyTags(e, sx, sy, topY) {
   if (e.alertT > 0) { // v1.29 처음 알아챔 「!」 (튀어 오르며 나타남)
     const t = 0.9 - e.alertT, pop = t < 0.12 ? t / 0.12 * 1.3 : t < 0.2 ? 1.3 - (t - 0.12) / 0.08 * 0.3 : 1, by = topY - 20 - Math.min(t, 0.12) * 40;
     ctx.save(); ctx.globalAlpha = (e.visA ?? 1) * Math.min(1, e.alertT / 0.2); ctx.translate(sx, by); ctx.scale(pop, pop);
-    ctx.fillStyle = FACTION[e.type] === 'machine' ? '#5ad0ff' : '#ff3a2a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.font = '18px BlackHan, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = FACTION[e.type] === 'machine' ? '#5ad0ff' : '#ff3a2a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.font = '18px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeText('!', 0, 0); ctx.fillText('!', 0, 0); ctx.restore();
   }
   if (e.elite || e.bossName) {
-    nameTag(sx, topY - 2, `★ ${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 9.5px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); // v2.0.111 몬스터 이름표 글씨 줄임 (화면 배율 2.6에서 너무 커 가시성이 떨어짐)
+    nameTag(sx, topY - 2, `★ ${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 9.5px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); // v2.0.111 몬스터 이름표 글씨 줄임 (화면 배율 2.6에서 너무 커 가시성이 떨어짐)
   } else if (e.affix) {
     const A = ELITE_AFFIXES[e.affix];
-    nameTag(sx, topY - 4, `◆ Lv${e.level} ${A.name} ${e.def.name}`, A.color, 'bold 9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    nameTag(sx, topY - 4, `◆ Lv${e.level} ${A.name} ${e.def.name}`, A.color, 'bold 9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
     ctx.fillStyle = '#300'; ctx.fillRect(sx - 15, topY + 1, 30, 3);
     ctx.fillStyle = A.color; ctx.fillRect(sx - 15, topY + 1, 30 * e.hp / e.maxHp, 3);
   } else if (!e.def.boss) { // v1.28 일반 적은 이름표 없이 (마우스를 올리면 이름 · 레벨이 훨씬 높으면 붉은 !! · 맞으면 체력 바)
     const lvDiff = e.level - G.player.level, hover = !IS_TOUCH && hoverFoe() === e; // v2.0.111 마우스 밑 적은 한 마리만 이름 표시 (겹친 무리에서 이름이 층층이 쌓이던 것)
-    if (hover) nameTag(sx, topY, `Lv${e.level} ${e.def.name}`, lvDiff >= 4 ? '#f66' : lvDiff >= 1 ? '#fc8' : lvDiff <= -4 ? '#999' : '#eee', '9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
-    else if (lvDiff >= 4) nameTag(sx, topY, '!!', '#f66', 'bold 9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    if (hover) nameTag(sx, topY, `Lv${e.level} ${e.def.name}`, lvDiff >= 4 ? '#f66' : lvDiff >= 1 ? '#fc8' : lvDiff <= -4 ? '#999' : '#eee', '9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    else if (lvDiff >= 4) nameTag(sx, topY, '!!', '#f66', 'bold 9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
     if (e.hp < e.maxHp && (hover || G.time - (e.hurtAt || -99) < 5)) { // v2.0.116 체력 바는 최근 5초 안에 맞은 적 · 마우스 밑 적만 (무리에서 빨간 줄이 쌓이던 것)
       ctx.fillStyle = '#300'; ctx.fillRect(sx - 12, topY + 4, 24, 3);
       ctx.fillStyle = '#e33'; ctx.fillRect(sx - 12, topY + 4, 24 * e.hp / e.maxHp, 3);
@@ -1693,7 +1694,7 @@ function drawNpc(n) {
     drawHuman(sx, sy, { s: 1.05, skin: '#d9b48f', aim: angleTo(n, G.player), ...look });
   const foc = Tut.focusNpc(), far = Math.hypot(n.x - G.player.x, n.y - G.player.y) > 260; // v1.54 출격 차례엔 윤씨만 또렷하게 · v1.64 멀리 있는 사람 이름도 흐리게 (첫 화면에 노란 이름 7개가 한꺼번에 보이던 것)
   if (foc ? foc !== n.id : far) ctx.globalAlpha = foc ? 0.25 : 0.55; // v2.1.44 이름표를 작게 · 멀어도 또렷하게 (예전엔 36px 가까운 큰 반투명 글씨가 소품 위에 겹침)
-  nameTag(sx, sy - 50 * (ART.charScale || 1) - 4, n.name, '#ffd76a', `bold ${foc === n.id ? 12 : far ? 8.5 : 10}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`);
+  nameTag(sx, sy - 50 * (ART.charScale || 1) - 4, n.name, '#ffd76a', `bold ${foc === n.id ? 12 : far ? 8.5 : 10}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`);
   ctx.globalAlpha = 1;
   if (foc === n.id) { const by = sy - 50 * (ART.charScale || 1) - 26 - Math.abs(Math.sin(G.time * 3)) * 8; ctx.fillStyle = '#ffd76a'; ctx.beginPath(); ctx.moveTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.lineTo(sx, by); ctx.closePath(); ctx.fill(); } // v1.64 ▼
   if (foc === n.id) { const k = 0.5 + 0.5 * Math.sin(G.time * 4); ctx.strokeStyle = `rgba(127,224,138,${0.5 + 0.4 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, sy, 26 + 6 * k, 13 + 3 * k, 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; }
@@ -1706,7 +1707,7 @@ function drawNpc(n) {
   else if (n.id === 'mechanic') mark = ['@settings', '#ddd'];
   if (mark && mark[0][0] === '@') Icons.draw(mark[0].slice(1), sx, sy - 72 + Math.sin(G.time * 3) * 3, 22); // 아이콘 표시
   else if (mark) {
-    ctx.font = '20px BlackHan, sans-serif'; ctx.fillStyle = mark[1];
+    ctx.font = '20px GameHead, sans-serif'; ctx.fillStyle = mark[1];
     ctx.fillText(mark[0], sx, sy - 66 + Math.sin(G.time * 3) * 3);
   }
 }
@@ -2031,7 +2032,7 @@ function render() {
       const k = 1 - e.windT / (e.windMax || 0.3), sx = Iso.sx(e.x, e.y), sy = Iso.sy(e.x, e.y);
       ctx.strokeStyle = `rgba(255,60,40,${0.4 + k * 0.5})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(sx, sy, (e.r + 16) * (1.4 - k * 0.4), (e.r + 16) * (0.7 - k * 0.2), 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
-      ctx.fillStyle = '#ff4030'; ctx.font = '16px BlackHan, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#ff4030'; ctx.font = '16px GameHead, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('!', sx, sy - (ART.height[e.type] || 44) * (e.scale || 1) - 10);
     }
   }
@@ -2157,7 +2158,7 @@ function render() {
     if (k >= 1) G.fade = null; else { ctx.fillStyle = `rgba(4,5,8,${1 - k})`; ctx.fillRect(0, 0, VW, VH);
       const fb = G.fade.bg && fadeBg(G.fade.bg); // v2.1.30 로딩 · 이동 화면 배경 그림 (프롬프트 98): 처음 0.6초는 또렷하게 → 서서히 걷힘
       if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
-      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + G.fade.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px BlackHan, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
+      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + G.fade.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
   }
 
   // 목표 방향 화살표 + 거리
@@ -2170,7 +2171,7 @@ function render() {
     ctx.fillStyle = '#ffd76a'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.stroke(); ctx.fill();
     ctx.restore(); ctx.lineWidth = 1;
-    nameTag(ax + ux * 22, ay + uy * 16 + 4, `${Math.round(dist(p, tg) / TILE * 2)}m`, '#ffd76a', 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    nameTag(ax + ux * 22, ay + uy * 16 + 4, `${Math.round(dist(p, tg) / TILE * 2)}m`, '#ffd76a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
   }
 
   // 5) 떠오르는 텍스트
@@ -2178,7 +2179,7 @@ function render() {
   for (const t of G.texts) {
     const sx = Iso.sx(t.x, t.y), sy = Iso.sy(t.x, t.y, t.z);
     ctx.globalAlpha = 1 - t.t / t.life;
-    ctx.font = t.size >= 14 ? `${t.size}px BlackHan, sans-serif` : `bold ${t.size}px "Malgun Gothic", sans-serif`; ctx.lineJoin = 'round'; // v1.39 포스터 글꼴 + 외곽선 (v1.40.1 작은 글씨는 일반 굵은 글꼴)
+    ctx.font = t.size >= 14 ? `${t.size}px GameHead, sans-serif` : `bold ${t.size}px GameSans, "Malgun Gothic", sans-serif`; ctx.lineJoin = 'round'; // v1.39 포스터 글꼴 + 외곽선 (v1.40.1 작은 글씨는 일반 굵은 글꼴)
     ctx.lineWidth = t.size >= 14 ? 3 : 2; ctx.strokeStyle = '#0c0b08'; ctx.strokeText(t.text, sx, sy); ctx.lineWidth = 1;
     ctx.fillStyle = t.color; ctx.fillText(t.text, sx, sy);
     if (t.icon) { const w = ctx.measureText(t.text).width, s = t.size + 8; Icons.draw(t.icon, sx - w / 2 - s / 2 - 2, sy - t.size * 0.35, s); } // v2.0.53 글자 왼쪽 아이콘
@@ -2270,7 +2271,7 @@ function drawLandmark(l) {
   }
   ctx.restore();
   ctx.globalAlpha = 1;
-  if (G.player.found.includes(l.id)) nameTag(Iso.sx(l.x, l.y), Iso.sy(l.x, l.y) + l.size * 9, '★ ' + l.name, '#ffd76a', 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+  if (G.player.found.includes(l.id)) nameTag(Iso.sx(l.x, l.y), Iso.sy(l.x, l.y) + l.size * 9, '★ ' + l.name, '#ffd76a', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
 }
 
 // 희귀 이상 장비 빛기둥 (v0.16): 멀리서도 보이게
@@ -2344,7 +2345,7 @@ function drawCampRoomLabels() {
   for (const k in CAMP_ROOMS) {
     const R = CAMP_ROOMS[k], x = c.x + R.at[0] * TILE, y = c.y + R.at[1] * TILE, d = Math.hypot(p.x - x, p.y - y), sx = Iso.sx(x, y), sy = Iso.sy(x, y);
     if (sx < -100 || sx > VW + 100 || sy < -40 || sy > VH + 60) continue;
-    ctx.save(); ctx.globalAlpha = clamp(1.15 - d / 420, 0.38, 0.9); ctx.font = 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.save(); ctx.globalAlpha = clamp(1.15 - d / 420, 0.38, 0.9); ctx.font = 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const w = ctx.measureText(R.name).width + 14; ctx.fillStyle = 'rgba(10,12,16,0.62)'; ctx.fillRect(sx - w / 2, sy - 9, w, 18); ctx.strokeStyle = 'rgba(224,192,112,0.55)'; ctx.lineWidth = 1; ctx.strokeRect(sx - w / 2 + 0.5, sy - 8.5, w - 1, 17);
     ctx.fillStyle = '#e8d9a8'; ctx.fillText(R.name, sx, sy + 1); ctx.restore();
   }
@@ -2358,7 +2359,7 @@ function drawDgMarks() {
     const sx = Iso.sx(b.outX, b.outY), sy = Iso.sy(b.outX, b.outY), pu = 0.5 + Math.sin(G.time * (b.dg ? 4 : 2)) * 0.5, c1 = b.dg ? '#ff7a2a' : '#e0c070', c2 = b.dg ? '#ffb060' : '#f3dc9a'; // v2.1.22 큰 건물 입구는 노란빛 (위험 건물은 주황)
     ctx.save(); ctx.globalAlpha = (b.dg ? 0.25 : 0.15) + pu * (b.dg ? 0.3 : 0.15); ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = b.dg ? 0.7 : 0.5; ctx.strokeStyle = c2; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 34 + pu * 6, 17 + pu * 3, 0, 0, TAU); ctx.stroke(); ctx.restore();
-    if (d < 400) nameTag(sx, sy - 56 - pu * 4, b.dg ? '▼ [E] 위험 건물 입장' : `▼ [E] ${b.name}`, c2, 'bold 13px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+    if (d < 400) nameTag(sx, sy - 56 - pu * 4, b.dg ? '▼ [E] 위험 건물 입장' : `▼ [E] ${b.name}`, c2, 'bold 13px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
   }
 }
 // 상가 이름 (바깥에서 가까이 가면 출입문 위에 표시)
@@ -2370,8 +2371,8 @@ function drawShopSigns() {
     const [dx, dy] = b.door[0]; // 문 위 노란 간판에 상호
     ctx.save(); City.faceTransform(dx, dy, b.south ? 's' : 'e', 54 + 22); if (!b.south) ctx.translate(-TILE, 0);
     const da = City.signArt('door'); ctx.fillStyle = da ? da.ink[doorSignVar(b.name)] : '#2a1c08'; // v1.47 판 색에 맞는 글자색
-    ctx.font = 'bold 11px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8 + (da && da.bo ? da.bo[doorSignVar(b.name)] * 16 / da.bh[doorSignVar(b.name)] : 0)); ctx.restore(); // v2.0.99 판이 아래쪽에 있는 그림(나무 판 위 기와)은 글자도 내려줌
-    nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.dg ? '⚠ ' : ''}${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+    ctx.font = 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8 + (da && da.bo ? da.bo[doorSignVar(b.name)] * 16 / da.bh[doorSignVar(b.name)] : 0)); ctx.restore(); // v2.0.99 판이 아래쪽에 있는 그림(나무 판 위 기와)은 글자도 내려줌
+    nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.dg ? '⚠ ' : ''}${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
   }
 }
 
@@ -2443,7 +2444,7 @@ function drawDrop(d) { // v2.0.107 떨어진 것은 바닥에 놓인 느낌으�
       ctx.fillRect(sx - 1.5 - r * 0.5, gy - hgt, 3 + r, hgt); ctx.globalAlpha = 1;
     }
     put(d.item.kind === 'att' ? 'att_' + d.item.key : d.item.key, (d.item.kind === 'att' ? 24 : 20) + (r >= 3 ? 4 : 0)); // v2.0.107 총기 부품은 그림 아이콘(att_) 으로
-    if (d.landed) nameTag(sx, gy - 24 - (r >= 3 ? 4 : 0), itemName(d.item), c, r >= 3 ? 'bold 12px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif' : undefined);
+    if (d.landed) nameTag(sx, gy - 24 - (r >= 3 ? 4 : 0), itemName(d.item), c, r >= 3 ? 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif' : undefined);
   }
 }
 

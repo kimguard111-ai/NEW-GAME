@@ -90,7 +90,7 @@ const Workshop = {
       const y = this.salvageYield(it);
       h += `<b class="r${it.rarity}">${itemIcon(it)} ${itemName(it)}</b><br>${itemHtml(it)}<br>분해 시 ${ICON('scrap')} 고철 ${y.scrap}${y.chip ? `, ${ICON('chip')} 전자 부품 ${y.chip}` : ''}`
         + `<div class="btns"><button id="ws-salvage">분해</button></div>`;
-    } else h += '<span class="muted">분해할 장비가 없습니다.</span>';
+    } else h += '<span class="muted">분해할 장비가 없다.</span>';
     h += `<div class="btns"><button id="ws-bulk">일반·고급 일괄 분해</button><button id="ws-bulkall" title="잠금하지 않은 장비를 전부 (장착한 것 · 소모품 · 총기 부품 제외)">잠금 안 한 장비 전부 분해</button></div><hr style="border-color:#333">소모품 제작`;
     for (const k of Object.keys(CRAFTS)) {
       const need = CRAFTS[k].bench || 0;
@@ -113,8 +113,8 @@ const Workshop = {
   salvage(it) {
     const p = G.player;
     if (Object.values(p.equip).includes(it)) return;
-    if (it.locked) { log('잠긴 장비는 분해할 수 없습니다. (가방에서 잠금 해제)', '#f88'); return; } // v1.15
-    if ((it.rarity >= 3 || it.plus >= 3) && !Ask.ok(it.rarity >= 5 ? `신화 장비 ${itemName(it)}을(를) 정말 분해할까요? 다시 얻기 매우 어렵습니다.` : `${itemName(it)}을(를) 분해할까요? 되돌릴 수 없습니다.`, () => this.salvage(it))) return;
+    if (it.locked) { log('잠가 둔 장비는 분해 못 한다. 가방에서 잠금부터 풀자.', '#f88'); return; } // v1.15
+    if ((it.rarity >= 3 || it.plus >= 3) && !Ask.ok(it.rarity >= 5 ? `신화 장비 ${itemName(it)}을(를) 정말 분해할까? 다시 구하기 거의 불가능하다.` : `${itemName(it)}을(를) 분해할까? 되돌릴 수 없다.`, () => this.salvage(it))) return;
     const y = this.salvageYield(it);
     removeItem(it); this.gain(y.scrap, y.chip, `분해: ${itemName(it)}`);
     this.sel = null; this.after();
@@ -122,7 +122,7 @@ const Workshop = {
   // 일반·고급 일괄 분해 (▲ 표시·강화된 장비 제외, 상점 일괄 판매와 같은 기준)
   bulkSalvage() {
     const p = G.player, junk = p.inventory.filter(it => it.kind !== 'cons' && it.kind !== 'att' && it.rarity <= 1 && !it.plus && !it.locked && !it.set && !isUpgrade(p, it));
-    if (!junk.length) { log('분해할 일반·고급 장비가 없습니다. (▲ 표시·강화된 장비는 제외)', '#aaa'); return; }
+    if (!junk.length) { log('분해할 만한 장비가 없다. ▲ 붙은 것과 강화한 것은 건드리지 않는다.', '#aaa'); return; }
     let s = 0, c = 0;
     for (const it of junk) { const y = this.salvageYield(it); s += y.scrap; c += y.chip; removeItem(it); }
     this.gain(s, c, `장비 ${junk.length}개 일괄 분해`);
@@ -131,11 +131,11 @@ const Workshop = {
   // v2.0.25 잠금하지 않은 장비를 전부 분해 (장착 중 · 소모품 · 총기 부품 제외) — 확인창에 개수 · 등급 · 얻는 재료를 보여 줌 (하누라님 제안)
   bulkSalvageAll() {
     const p = G.player, eq = Object.values(p.equip), list = p.inventory.filter(it => it.kind !== 'cons' && it.kind !== 'att' && !it.locked && !eq.includes(it));
-    if (!list.length) { log('분해할 장비가 없습니다. (잠금한 장비 · 장착 중인 장비는 제외)', '#aaa'); return; }
+    if (!list.length) { log('분해할 장비가 없다. 잠근 것과 끼고 있는 것은 뺀다.', '#aaa'); return; }
     let s = 0, c = 0; const by = [0, 0, 0, 0, 0, 0];
     for (const it of list) { const y = this.salvageYield(it); s += y.scrap; c += y.chip; by[it.rarity]++; }
     const names = RARITIES.map((r, i) => by[i] ? `${r.name} ${by[i]}` : '').filter(Boolean).join(' · '), hi = by[3] + by[4] + by[5];
-    if (!Ask.ok(`잠금하지 않은 장비 ${list.length}개 (${names})를 모두 분해할까요?\n고철 ${s}${c ? ` · 전자 부품 ${c}` : ''}을 얻습니다.${hi ? `\n주의: 영웅 이상 ${hi}개가 들어 있어요. 아끼는 건 먼저 잠그세요.` : ''}\n되돌릴 수 없습니다.`, () => this.bulkSalvageAll())) return;
+    if (!Ask.ok(`잠금하지 않은 장비 ${list.length}개 (${names})를 모두 분해할까?\n고철 ${s}${c ? ` · 전자 부품 ${c}` : ''}을 얻는다.${hi ? `\n주의: 영웅 이상이 ${hi}개 섞여 있다. 아끼는 건 먼저 잠가 두자.` : ''}\n되돌릴 수 없다.`, () => this.bulkSalvageAll())) return;
     for (const it of list) removeItem(it);
     this.gain(s, c, `장비 ${list.length}개 전부 분해`);
     this.sel = null; this.after();
@@ -144,12 +144,12 @@ const Workshop = {
   attCost(k) { const r = ATTACHMENTS[k].r; return [null, { scrap: 8, chip: 1, bench: 1 }, { scrap: 14, chip: 2, bench: 2 }, { scrap: 22, chip: 4, bench: 3 }][r]; },
   craftAtt(k) {
     const c = this.attCost(k); if (!this.canPay(c) || c.bench > Camp.lv('bench')) return;
-    if (!addItem(makeAttach(k))) { log('인벤토리가 가득 찼습니다.', '#f88'); return; }
+    if (!addItem(makeAttach(k))) { log('가방이 꽉 찼다.', '#f88'); return; }
     this.pay(c); log(`제작: ${ATTACHMENTS[k].name} (가방에서 총을 골라 끼우기)`, '#9fd'); this.after();
   },
   craft(k) {
     if (!this.canPay(CRAFTS[k]) || (CRAFTS[k].bench || 0) > Camp.lv('bench')) return;
-    if (!addItem(makeConsumable(k, 1))) { log('인벤토리가 가득 찼습니다.', '#f88'); return; }
+    if (!addItem(makeConsumable(k, 1))) { log('가방이 꽉 찼다.', '#f88'); return; }
     this.pay(CRAFTS[k]);
     log(`제작: ${CONSUMABLES[k].name}`, '#9fd');
     this.after();
@@ -157,7 +157,7 @@ const Workshop = {
 
   renderReroll(box) {
     const it = this.sel;
-    if (!it) { box.innerHTML = '<span class="muted">추가 옵션이 있는 장비(고급 이상)가 없습니다.</span>'; return; }
+    if (!it) { box.innerHTML = '<span class="muted">옵션 붙은 장비(고급 이상)가 없다.</span>'; return; }
     const full = this.rerollCost(it, true), val = this.rerollCost(it, false);
     let h = `<b class="r${it.rarity}">${itemIcon(it)} ${itemName(it)}</b><br><span class="muted">${itemDesc(it)}</span>`;
     it.affixes.forEach((a, i) => {

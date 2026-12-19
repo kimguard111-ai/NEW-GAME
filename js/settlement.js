@@ -128,13 +128,13 @@ const Settlement = {
     const key = ['resident_a', 'resident_b', 'resident_c', 'resident_a'][m.look], tint = ['none', 'none', 'none', 'sepia(0.45) brightness(0.95)'][m.look]; // v1.49.3 주민 그림 3종 (넷째는 아저씨 그림 색만 바꿈)
     if (Sprites.get(key)) { ctx.save(); if ('filter' in ctx) ctx.filter = tint; Sprites.draw(key, m.moving ? 'walk' : 'idle', m.moving ? G.time : G.time + m.hx, sx, sy, m.face, false); ctx.restore(); }
     else drawHuman(sx, sy, { s: 0.95, body: '#6a5a4a', skin: '#c49a78', legs: '#3a3428', aim: m.face, walk: m.moving ? m.walk * 6 : 0 });
-    if (Math.hypot(G.player.x - m.x, G.player.y - m.y) < 140) nameTag(sx, sy - 52, `${m.r.name} · ${RES_JOBS[m.r.job].name}`, '#cfc6b0', 'bold 11px "Malgun Gothic", sans-serif');
-    if (m.say) { ctx.globalAlpha = Math.min(1, m.say.t * 2); nameTag(sx, sy - 66, m.say.text, '#e6dfcc', 'bold 12px "Malgun Gothic", sans-serif'); ctx.globalAlpha = 1; }
+    if (Math.hypot(G.player.x - m.x, G.player.y - m.y) < 140) nameTag(sx, sy - 52, `${m.r.name} · ${RES_JOBS[m.r.job].name}`, '#cfc6b0', 'bold 11px GameSans, "Malgun Gothic", sans-serif');
+    if (m.say) { ctx.globalAlpha = Math.min(1, m.say.t * 2); nameTag(sx, sy - 66, m.say.text, '#e6dfcc', 'bold 12px GameSans, "Malgun Gothic", sans-serif'); ctx.globalAlpha = 1; }
   },
   drawCrate(k) {
     const sx = Iso.sx(k.x, k.y), sy = Iso.sy(k.x, k.y);
     if (!drawPropArt('crates', sx, sy)) drawBox(k.x - 12, k.y - 10, k.x + 12, k.y + 10, 16, '#7a6a4a', '#4a3e2a', '#5a4e34', 0, 0, 0);
     const b = Math.sin(G.time * 4) * 2; ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.moveTo(sx, sy - 40 + b); ctx.lineTo(sx - 5, sy - 48 + b); ctx.lineTo(sx + 5, sy - 48 + b); ctx.fill();
-    nameTag(sx, sy - 54, `모아 둔 것 ${G.player.campGifts.length}`, '#ffd27a', 'bold 11px "Malgun Gothic", sans-serif');
+    nameTag(sx, sy - 54, `모아 둔 것 ${G.player.campGifts.length}`, '#ffd27a', 'bold 11px GameSans, "Malgun Gothic", sans-serif');
   },
 };

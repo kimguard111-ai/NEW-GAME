@@ -203,8 +203,8 @@ function itemDesc(it) {
   }
   if (it.kind === 'armor') return `방어력 ${armorDef(it)} · 요구 Lv${itemReqLevel(it)}`;
   if (it.kind === 'helmet') return `방어력 ${armorDef(it)}${HELMETS[it.key].radRes ? ` · 방사능 피해 -${HELMETS[it.key].radRes * 100}%` : ''} · 요구 Lv${itemReqLevel(it)}`;
-  if (it.kind === 'bag') return `가방 ${BAGS[it.rarity].rows * 8}칸 (가로 8 × ${BAGS[it.rarity].rows}줄) · 이번 출격에서 주운 가방은 죽으면 잃음 · 요구 Lv${BAGS[it.rarity].lvl}`;
-  if (it.kind === 'belt') return `핫바 ${BELTS[it.rarity].slots}칸 · 칸마다 스킬·구급상자·소모품 등록 · 요구 Lv${BELTS[it.rarity].lvl}`;
+  if (it.kind === 'bag') return `${BAGS[it.rarity].rows * 8}칸 (${BAGS[it.rarity].rows}줄) · 요구 Lv${BAGS[it.rarity].lvl}`;
+  if (it.kind === 'belt') return `벨트 ${BELTS[it.rarity].slots}칸 · 구급상자와 소모품을 끼워 쓴다 · 요구 Lv${BELTS[it.rarity].lvl}`;
   if (it.kind === 'att') return ATTACHMENTS[it.key].desc;
   return CONSUMABLES[it.key].desc;
 }

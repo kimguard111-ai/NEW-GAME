@@ -163,7 +163,7 @@ function saveGame(silent = true) { if (GameData.wiped) return; /* v2.0.27 삭제
     const old = localStorage.getItem(key);
     if (old && Date.now() - (G.bakT || 0) > 120000 && validSave(old)) { try { localStorage.setItem(key + '-bak', old); G.bakT = Date.now(); } catch (e) { /* v1.84.1 백업이 실패해도 본 저장은 시도 */ } }
     localStorage.setItem(key, str);
-    if (!silent) log('게임이 저장되었습니다.', '#8f8');
+    if (!silent) log('저장했다.', '#8f8');
   } catch (e) { if (!G.saveWarned) { G.saveWarned = true; log('저장하지 못했다. 브라우저 저장 공간이 꽉 찼거나 막혀 있다. 설정 → 세이브 코드 만들기로 따로 보관해 두자.', '#f88'); } }
 }
 // v1.84.1 외부 점검: 불러온 세이브를 고쳐 씀 — 없는 무기·장비 키는 버리고 · 깨진 가방·동료 칸 정리 · 모든 글자에서 < > 제거 (세이브 코드로 HTML 이 끼어들지 않게)
@@ -256,8 +256,8 @@ function startGame(save, name) {
       for (const it of Raid.allItems()) delete it.raid;
       G.player.raid = null; log('지난 출격에서 무사히 돌아왔다. 가져온 물건은 확정되었다.', '#8cf');
     }
-    log(`${G.player.name}님, 다시 오신 것을 환영합니다.`, '#e0b23a');
-    if (save.fromBak) { log('마지막 저장이 깨져 있어서 직전 백업(최대 2분 전)으로 불러왔습니다.', '#ffd76a'); saveGame(); } // v1.49
+    log(`${G.player.name} 복귀. 오늘도 살아서 돌아오자.`, '#e0b23a');
+    if (save.fromBak) { log('마지막 저장이 깨져서 직전 백업(최대 2분 전)으로 불러왔다.', '#ffd76a'); saveGame(); } // v1.49
   } else {
     G.player = newPlayer(name || '생존자');
     G.player.hp = PlayerStats.maxHp(G.player);
@@ -344,8 +344,8 @@ function startGame(save, name) {
   { const NEWS = V2_READY ? NEWS_V2 : NEWS_V1; let seen = null; try { seen = localStorage.getItem('seoul2049-news'); } catch (e) { /* 막힘 */ } // v1.98.16 업데이트 소식 (돌아온 사람만 · 버전마다 한 번)
     if (save && seen !== NEWS.ver) setTimeout(() => { if (!G.running) return; UI.dialog(NEWS.title, `<ul class="news">${NEWS.items.map(t => `<li>${t}</li>`).join('')}</ul><div class="muted" style="font-size:11px">${GAME_VERSION} · 자세한 내용은 커뮤니티 공지</div>`, [['확인', () => UI.close('dialog')]]); $('panel-dialog').classList.add('newsdlg'); }, 1200);
     try { localStorage.setItem('seoul2049-news', NEWS.ver); } catch (e) { /* 막힘 */ } }
-  if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점으로 다시 고르세요. (K · 패시브 트리)`), 4500); }
-  if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 씁니다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (암시장 상인 박씨 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 상인에게서 배워야 쓸 수 있도록 바뀌었습니다. 이전 스킬·갈래 값 ₵${fmt(r)} 반환.`, '#7fd'); }, 1200); }
+  if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점씩, 다시 골라 보자. (K · 패시브 트리)`), 4500); }
+  if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (암시장 상인 박씨 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 상인에게서 배워야 쓸 수 있도록 바뀌었습니다. 이전 스킬·갈래 값 ₵${fmt(r)} 반환.`, '#7fd'); }, 1200); }
   if (G.autoStory) { G.autoStory = false; Story.start(G.player); }
   saveGame();
 }
@@ -401,7 +401,7 @@ function moveInput() {
 
 function swapWeapon() {
   const p = G.player, other = p.active === 'w1' ? 'w2' : 'w1';
-  if (!p.equip[other]) { log('교체할 무기가 없습니다.', '#aaa'); return; }
+  if (!p.equip[other]) { log('바꿔 들 무기가 없다.', '#aaa'); return; }
   p.active = other; p.reloadT = 0; p.atkT = Math.max(p.atkT, WEAPONS[p.equip[other].key].quickDraw ? 0.03 : 0.2); // v1.9 권총은 즉시 뽑음
   p.mStep = 0; p.mLast = -9; // 근접 콤보 초기화
   log(`무기 교체: ${itemName(p.equip[other])}`, '#aaa');
@@ -425,7 +425,7 @@ function startReload() {
   w.arBoost = false; p.arTried = false;
   if (!p.arTold && G.player.raid) { p.arTold = true; log(`재장전 중 막대가 금색 칸에 왔을 때 ${IS_TOUCH ? '장전 버튼' : keyLabel(keyOf('reload'))}을 한 번 더 → 완벽 장전 (즉시 · 이 탄창 피해 +20%). 빗나가면 조금 늦어짐.`, '#ffd76a'); } // v1.65
   if ((p.ammo[b.ammo] || 0) <= 0 && !b.infinite) {
-    if (G.noAmmoT <= 0) { log(`${ICON('ammo_' + b.ammo)} ${AMMO[b.ammo].name}이 없습니다! 다른 총이나 근접 무기로 교체(Q)하거나 출격 지도에서 사세요.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
+    if (G.noAmmoT <= 0) { log(`${ICON('ammo_' + b.ammo)} ${AMMO[b.ammo].name}이 떨어졌다! Q로 다른 무기를 들거나, 탄은 윤씨한테서 사자.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
     return;
   }
   p.reloadT = p.reloadMax = b.reload * PlayerStats.reloadMul(p) * attMul(w, 'reload'); // v1.50 탄창 부품
@@ -604,7 +604,7 @@ function explode(x, y, dmg, r, opts = {}) {
 
 function useSkill(i) {
   const p = G.player, s = SKILLS[i];
-  if (p.level < s.lvl) { log(`${s.name}: Lv${s.lvl}부터 배울 수 있습니다 (암시장 상인 박씨).`, '#aaa'); return; }
+  if (p.level < s.lvl) { log(`${s.name}: Lv${s.lvl}부터 배울 수 있다. (암시장 상인 박씨)`, '#aaa'); return; }
   if (!p.skills[s.id]) { log(`${s.name}: 아직 안 배웠다. 스킬 창(K)에서 배울 수 있다`, '#aaa'); SFX.play('empty'); return; } // v1.16
   if ((p.skillCd[i] || 0) > 0) return;
   SFX.play(s.id === 'heal' ? 'heal' : 'skill');
@@ -642,7 +642,7 @@ function useSkill(i) {
 
 function quickMedkit() {
   const it = G.player.inventory.find(i => i && i.key === 'medkit');
-  if (!it) { log('구급상자가 없습니다.', '#aaa'); return; }
+  if (!it) { log('구급상자가 없다.', '#aaa'); return; }
   useItem(it);
 }
 
@@ -650,7 +650,7 @@ function useItem(it) {
   const p = G.player;
   if (it.key === 'medkit') {
     const mh = PlayerStats.maxHp(p);
-    if (p.hp >= mh) { log('체력이 이미 가득합니다.', '#aaa'); return; }
+    if (p.hp >= mh) { log('체력은 이미 가득이다.', '#aaa'); return; }
     if ((p.medCd || 0) > G.time) { floatText(p.x, p.y - 34, `구급상자 ${Math.ceil(p.medCd - G.time)}초`, '#aaa', 12); SFX.play('empty'); return; } // v1.57 쿨타임
     p.medCd = G.time + MED_CD;
     const amt = Math.round(mh * 0.4 * (perk('fieldMedic') ? 1.5 : 1) * (pas('s4') ? 1.2 : 1) * (1 + gearBonus(p, 'medHeal')) * (Camp.lv('med') >= 2 ? 1.1 : 1)); // v1.98.26 의무실 2단계
@@ -827,9 +827,9 @@ function playerDie() {
   const p = G.player;
   p.hp = 0; p.dead = true; clearInput(); p.rollT = 0; p.kbx = p.kby = 0; p.deaths++; Haptic.die(); // v1.90
   burst(p.x, p.y, '#a00', 12, 160, 0.8, 4); dropSpray(p.x, p.y, rand(0, TAU), 14, TAU / 2, 200, ['#8a1010', '#a31414', '#5a0a0a']); puffAt(p.x, p.y, '#6a0c0c', 12, 44, 0.7, 0.5, 14); // v2.1.11
-  const rr = p.raid, msg = Raid.onDeath() || '캠프로 돌아갑니다.'; // v1.3: 이번 출격에서 주운 것만 잃음 · v1.4 시체 가방
+  const rr = p.raid, msg = Raid.onDeath() || '캠프로 돌아왔다.'; // v1.3: 이번 출격에서 주운 것만 잃음 · v1.4 시체 가방
   if (rr) { Raid.summary(false, rr, Raid.lastDeath.items); Journal.onMythSecured(Raid.lastDeath.kept || []); } // v1.69 장착해서 지킨 신화도 도감 등록
-  log(`사망했습니다. ${msg}`, '#f55');
+  log(`쓰러졌다. ${msg}`, '#f55');
   document.querySelector('#death-screen p').textContent = msg;
   UI.closeAll();
   document.getElementById('death-screen').classList.remove('hidden');
@@ -1246,7 +1246,7 @@ function updateLandmarks() {
     floatText(p.x, p.y - 44, `★ ${l.name} 발견`, '#ffd76a', 18);
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 1, color: '#ffd76a', r: 120 });
     gainExp(l.exp);
-    if (ASSAULTS[l.id]) log(`  이곳에서 [E]로 어설트 「${ASSAULTS[l.id].name}」를 시작할 수 있습니다.`, '#ff9a5a');
+    if (ASSAULTS[l.id]) log(`  여기서 [E]를 누르면 어설트 「${ASSAULTS[l.id].name}」을 시작한다.`, '#ff9a5a');
     saveGame();
   }
 }
@@ -1754,7 +1754,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
         b.innerHTML = `<p style="line-height:1.7">서울 편 마지막 장이 열리면서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작합니다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 초기화돼요 (설정은 그대로). 그동안 밸런스를 크게 바꿔서 다 같이 새로 출발하는 게 맞다고 봤어요. 양해 부탁드려요 </span></p><div class="cr-head">v2.0 에서 달라진 것</div><ul class="news">${NEWS_V2.items.filter(t => !t.includes('새 시즌')).map(t => `<li>${t}</li>`).join('')}</ul>`;
         sc.classList.remove('hidden'); document.getElementById('btn-season-close').onclick = () => sc.classList.add('hidden'); } }
   }
-  if (document.fonts) for (const f of ['12px BlackHan', '12px Typer', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
+  if (document.fonts) for (const f of ['12px GameHead', '12px GameSans', 'bold 12px GameSans', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
   Sprites.loadAll();
   { const tp = document.getElementById('title-part'); if (tp) tp.textContent = (V3_OPEN ? PARTS.map(x => partLabel(x.n)).join('   ') : partLabel(1)); } // v2.0.49 타이틀 파트 표기
   document.getElementById('version-label').textContent = GAME_VERSION + (/\.vercel\.app$/.test(location.hostname) ? ' · ' + location.hostname : ''); // v1.83.1 접속 주소도 (기기마다 같은 주소인지 확인용)

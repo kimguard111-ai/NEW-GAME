@@ -447,7 +447,7 @@ const City = {
       const w = 11, h = s.text.length * 12 + 6;
       this.faceTransform(tx, ty, s.face, s.z + h + 10); ctx.translate(TILE - w - 3, 0);
       ctx.fillStyle = '#0d0d10'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = on ? s.color : '#333'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
-      ctx.fillStyle = on ? s.color : '#444'; ctx.font = 'bold 10px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = on ? s.color : '#444'; ctx.font = 'bold 10px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       [...s.text].forEach((ch, i) => ctx.fillText(ch, w / 2, 4 + i * 12));
     } else {
       const w = TILE - 2, h = 16;
@@ -481,12 +481,12 @@ const City = {
       const bk = s.st[0] === '#c22a2a' ? 'bn_cloth_red' : s.st[0] === '#d9e6ee' ? 'bn_cloth_blue' : 'bn_cloth_white', ba = ART.props && ART.props[bk]; // v2.0.92 천 그림 (글자는 코드)
       if (ba && ba.ready) {
         const [rx, ry, rw, rh] = ba.rect; ctx.drawImage(ba.img, rx, ry, rw, rh, -1, -2, w + 2, h + 5);
-        ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5 : s.text.length >= 5 ? 6 : 7}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5 : s.text.length >= 5 ? 6 : 7}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(s.text, w / 2, h / 2 + 0.8); ctx.restore(); return;
       }
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); if (s.torn) { ctx.lineTo(w * 0.6, h + 1); ctx.lineTo(w * 0.5, h - 3); } ctx.quadraticCurveTo(w / 2, h + s.sag * 0.2, 0, h); ctx.closePath(); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, h - 2, w, 2); // 때
-      ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5.5 : s.text.length >= 5 ? 6.5 : 7.5}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5.5 : s.text.length >= 5 ? 6.5 : 7.5}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(s.text, w / 2, h / 2 + 0.5);
       ctx.fillStyle = '#222'; ctx.fillRect(-1, -1, 2, 2); ctx.fillRect(w - 1, -1, 2, 2); // 끈
     } else {
@@ -513,7 +513,7 @@ const City = {
       this.faceTransform(tx, ty, s.face, s.z + h + 8); ctx.translate(TILE - w - 2, 0);
       if (!on) ctx.globalAlpha = 0.75;
       this.draw3(art.img, r, 0, 0, w, h, true); ctx.globalAlpha = 1;
-      ctx.fillStyle = ink; ctx.font = 'bold 9px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = ink; ctx.font = 'bold 9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       if (on && glow) { ctx.shadowColor = glow; ctx.shadowBlur = 4; }
       [...s.text].forEach((ch, i) => ctx.fillText(ch, w / 2, 6 + i * 12));
     } else {
@@ -522,7 +522,7 @@ const City = {
       if (!on) ctx.globalAlpha = 0.75;
       if (s.flick) ctx.drawImage(art.img, r[0], r[1], r[2], r[3], 0, -1, w, h + 2); else this.draw3(art.img, r, 0, 0, w, h, false);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = ink; ctx.font = `bold ${s.text.length >= 4 ? 7 : s.text.length === 3 ? 8.5 : 10}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = ink; ctx.font = `bold ${s.text.length >= 4 ? 7 : s.text.length === 3 ? 8.5 : 10}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (on && glow) { ctx.shadowColor = glow; ctx.shadowBlur = 4; }
       ctx.fillText(s.text, w / 2, h / 2 + 0.5);
     }
@@ -592,8 +592,8 @@ function subwaySign(o) { // v1.50.8 깨끗한 흰 판 → 폐허에 맞게: 어�
   ctx.fillStyle = 'rgba(110,70,40,0.45)'; ctx.fillRect(-w / 2 + 4 + h * 18, -ht / 2 + 3, 2, ht - 3); ctx.fillRect(-w / 2 + 22 - h * 10, ht / 2 - 5, 7, 3); // 녹 줄 · 때
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-w / 2, ht / 2 - 4, w, 4);
   lines.forEach(([ln, col], i) => { const cx = -w / 2 + 6 + i * 8; ctx.fillStyle = '#16181b'; ctx.beginPath(); ctx.arc(cx, 2, 4.6, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.75; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, 2, 3.8, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = '#e6e0d0'; ctx.font = 'bold 6px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ln, cx, 2.3); });
-  ctx.fillStyle = 'rgba(214,206,186,0.82)'; ctx.font = '7px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.name, (o.line2 ? 7 : 4), 2.5);
+    ctx.fillStyle = '#e6e0d0'; ctx.font = 'bold 6px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ln, cx, 2.3); });
+  ctx.fillStyle = 'rgba(214,206,186,0.82)'; ctx.font = '7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.name, (o.line2 ? 7 : 4), 2.5);
   ctx.restore();
   if (h > 0.72 && Settings.light && Light.list.length < LIGHT_CAP && Math.sin(G.time * 13 + h * 50) > 0.2) addLight(px, py - 82, 34, 0.3, 'rgba(200,220,240,A)'); // 몇 곳만 깜빡이는 고장 난 불
 }
@@ -769,7 +769,7 @@ function drawCityProp(o) {
       drawBox(o.x - L - 3, o.y - Wd - 3, o.x + L + 3, o.y + Wd + 3, 54, '#2a6a4a', '#1a4a32', '#22583e', 50, 50, 0);
       const px = S(o.x + (o.side === 'x' ? L + 8 : -Wd), o.y + (o.side === 'x' ? -Wd : L + 8)), py = Y(o.x + (o.side === 'x' ? L + 8 : -Wd), o.y + (o.side === 'x' ? -Wd : L + 8));
       ctx.fillStyle = '#3a3e44'; ctx.fillRect(px - 1.5, py - 70, 3, 70);
-      ctx.fillStyle = '#1f6fbf'; ctx.fillRect(px - 9, py - 78, 18, 14); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('정류장', px, py - 74); ctx.fillText(String(o.n), px, py - 67);
+      ctx.fillStyle = '#1f6fbf'; ctx.fillRect(px - 9, py - 78, 18, 14); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('정류장', px, py - 74); ctx.fillText(String(o.n), px, py - 67);
       break;
     }
     case 'pocha': { // v1.21 포장마차: 주황 천막 + 플라스틱 의자 (버려진)
