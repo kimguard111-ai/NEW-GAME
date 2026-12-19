@@ -898,7 +898,7 @@ const Sprites = {
 };
 
 // 엔티티 상태 → 애니메이션 (lastAtk: 마지막 공격 시각)
-const NEW_BODY = !/[?&]oldbody/.test(location.search), NEW_BODY_ARMOR = /[?&]newbody/.test(location.search); // v2.1.37 새 주인공 몸 (?oldbody 로 예전 그림 비교 · ?newbody 는 방어구를 입어도 새 몸)
+const NEW_BODY = /[?&]newbody/.test(location.search), NEW_BODY_ARMOR = false; // v2.1.37 새 주인공 몸 — v2.1.39 테스트에서 어색해서 기본은 예전 그림 · 주소 끝에 ?newbody 를 붙일 때만 켜짐 (방어구 없을 때만)
 function animState(moving, hitT, lastAtk, key) {
   const s = Sprites.get(key);
   if (hitT > 0) return ['hit', 0.12 - hitT];
