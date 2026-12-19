@@ -176,10 +176,10 @@
 | 105 | 105. NPC 표정 세트 B · `npc_expr_b.png` — ❌ 취소 (필요 없음) | ❌ 취소 | — |
 | 106 | 106. 스팀 상점 스크린샷용 장면 5컷 · `shot_1~5.png` | ✅ 받음 (art_raw/done/steam/shots) | [`02_world.md`](prompts/02_world.md) |
 | 107 | 107. 예고편용 컷 10장 · `trailer_1~10.png` | ⏸ 보류 (프롬프트 삭제 · 받은 2~6번은 보관) | — |
-| 108 | 108. 플레이어 새 디자인 (일러스트 속 주인공 · 2×5 돌려 보기) · `player_design.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 109 | 109. 플레이어 몸 기본형 (무기 없음 · 2×5) · `player_body.png` | ✅ 받음 (art_raw/new/player_body.png) | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 110 | 110. 플레이어 옆모습 걷기 시험 (1×6) · `player_walk_side.png` | ✅ 받음 (art_raw/done/player/walk_side) | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 111 | 111. 플레이어 걷기 나머지 4방향 (정면 · 앞 대각 · 뒤 대각 · 뒤) · `player_walk_*.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 108 | 108. 플레이어 새 디자인 (일러스트 속 주인공 · 2×5 돌려 보기) · `player_design.png` | ⏸ 보류 (플레이어 캐릭터 작업 — 프롬프트 삭제) | — |
+| 109 | 109. 플레이어 몸 기본형 (무기 없음 · 2×5) · `player_body.png` | ⏸ 보류 (플레이어 캐릭터 작업 — 프롬프트 삭제 · 받은 그림은 art_raw/done/player 보관) | — |
+| 110 | 110. 플레이어 옆모습 걷기 시험 (1×6) · `player_walk_side.png` | ⏸ 보류 (플레이어 캐릭터 작업 — 프롬프트 삭제 · 받은 그림은 art_raw/done/player 보관) | — |
+| 111 | 111. 플레이어 걷기 나머지 4방향 (정면 · 앞 대각 · 뒤 대각 · 뒤) · `player_walk_*.png` | ⏸ 보류 (플레이어 캐릭터 작업 — 프롬프트 삭제 · 받은 그림은 art_raw/done/player 보관) | — |
 | 112 | 112. 새 스킬 3종 아이콘 · 효과 · `skills3_icons.png` · `skills3_vfx.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 113 | 113. 새 무기 10종 (2×5) · `weapons_new10.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 114 | 114. 세력별 새 적 6종 · `enemy_*.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
