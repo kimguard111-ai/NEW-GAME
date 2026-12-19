@@ -258,6 +258,8 @@ function hasLegend(p, id) { const w = p.equip[p.active]; return !!(w && w.legend
 //  민첩: 이동·공격속도 +0.8%, 치명타 +0.8% → 기동형
 // v1.11 특성 · 스킬 갈래 확인
 const perk = id => !!(G.player && G.player.perks && G.player.perks.includes(id));
+const passivePoints = p => Math.floor((p.level || 1) / 5); // v2.1.43 패시브 단련 포인트: 레벨 5마다 1점 (Lv40 = 8점 · 15개 중 고르기)
+const passiveUsed = p => Object.keys(p.passive || {}).filter(k => p.passive[k]).length;
 const pas = id => !!(G.player && G.player.passive && G.player.passive[id]); // v1.23 패시브 트리 단련
 const branchOn = b => !!(G.player && G.player.perks && G.player.perks.filter(id => id && PERK_BRANCH[id] === b).length >= 3); // 같은 갈래 특성 3개 → 갈래 보너스
 const smod = sid => (G.player && G.player.skillMods && G.player.skillMods[sid]) || null;
@@ -289,12 +291,12 @@ const STAT_NAMES = { str: '근력', dex: '사격', vit: '체력', agi: '민첩' 
 const statUp = (p, k) => Math.max(0, p.stats[k] - 5);
 const SkillCalc = {
   rapidDur: p => (4 + Math.min(4, statUp(p, 'agi') * 0.1) + (stree('rapid', 'r1') ? 1.5 : 0)) * (smod('rapid') === 'b' ? 1.25 : 1) * rankMul('rapid'), // v1.98.10 갈래 b = 사냥 본능 (지속 +25%)
-  grenadeR: p => (110 + Math.min(50, statUp(p, 'dex') * 2)) * (perk('demolition') ? 1.3 : 1) * (stree('grenade', 'r1') ? 1.15 : 1),
-  grenadeDmg: p => (30 + p.level * 6) * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * rankMul('grenade'), // v1.16 너프: 45+레벨×9 · 사격 능력치 전부 → 30+레벨×6 · 절반만
+  grenadeR: p => (130 /* v2.1.43 110→130 */ + Math.min(50, statUp(p, 'dex') * 2)) * (perk('demolition') ? 1.3 : 1) * (stree('grenade', 'r1') ? 1.15 : 1),
+  grenadeDmg: p => (60 + p.level * 12) /* v2.1.43 30+6L → 60+12L: 단일 대상 주무기의 약 7% → 17% · 뭉친 적엔 주무기보다 큼 */ * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * rankMul('grenade'), // v1.16 너프: 45+레벨×9 · 사격 능력치 전부 → 30+레벨×6 · 절반만
   healPct: p => Math.min(0.6, 0.35 + statUp(p, 'vit') * 0.006) * rankMul('heal') + (stree('heal', 'r1') ? 0.1 : 0),
   adrenDur: p => 10 + (stree('adren', 'r1') ? 2 : 0), // v1.22 · v1.98.10 8 → 10
   turretDmg: p => (8 + p.level * 3.4) /* v1.98.10 ×1.4 */ * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * Camp.dmgMul() * rankMul('turret'), // v1.26 포탑 한 발
-  turretDur: p => 18 + (stree('turret', 'r1') ? 6 : 0), // v1.98.10 14 → 18
+  turretDur: p => 22 /* v2.1.43 18→22 */ + (stree('turret', 'r1') ? 6 : 0), // v1.98.10 14 → 18
   cdMul: id => (1 - gearBonus(G.player, 'cdr')) * (stree(id, 'r2') ? 0.85 : 1) * (pas('t3') ? 0.94 : 1) * (branchOn('tac') ? 0.9 : 1), // v1.22 숙달 · v1.23 전술 단련·갈래 보너스
   adrenDmg: p => Math.min(0.6, 0.3 + statUp(p, 'str') * 0.01) * (smod('adren') === 'b' ? 0.75 : 1) * rankMul('adren'), // v1.98.10 진통제 피해 증가 절반 → 3/4
 };

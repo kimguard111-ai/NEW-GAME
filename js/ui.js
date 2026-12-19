@@ -904,12 +904,12 @@ const UI = {
     const n = PASSIVES[b][i], own = pas(n.id), pre = i === 0 || pas(PASSIVES[b][i - 1].id);
     const st = own ? 'own' : !pre ? 'lock' : p.level < n.lvl ? 'lvl' : 'avail';
     return { name: n.name, desc: n.desc, lvl: n.lvl, price: n.price, st, label: st === 'own' ? '보유' : st === 'lock' ? ICON('lock') : st === 'lvl' ? 'Lv' + n.lvl : fmt(n.price) + '₵',
-      why: st === 'own' ? '보유 중' : st === 'lock' ? `먼저 「${PASSIVES[b][i - 1].name}」` : st === 'lvl' ? `Lv${n.lvl}부터` : p.credits < n.price ? `크레딧 부족 (${fmt(n.price)}₵)` : World.map !== 'camp' ? '캠프에서 구입' : '' };
+      why: st === 'own' ? '보유 중' : st === 'lock' ? `먼저 「${PASSIVES[b][i - 1].name}」` : st === 'lvl' ? `Lv${n.lvl}부터` : passiveUsed(p) >= passivePoints(p) ? `단련 포인트 없음 (레벨 5마다 +1 · ${passiveUsed(p)}/${passivePoints(p)})` : p.credits < n.price ? `크레딧 부족 (${fmt(n.price)}₵)` : World.map !== 'camp' ? '캠프에서 구입' : '' };
   },
   ptSel: null,
   passiveTree() {
     const p = G.player;
-    let h = `<div class="st-head"><span class="muted">₵${fmt(p.credits)} 보유 · <b>큰 칸 = 특성</b> (Lv5마다 한 단계에서 하나, 무료) · <b>작은 칸 = 단련</b> (크레딧, 캠프에서 위부터) · 같은 갈래 특성 3개 → 갈래 보너스</span></div><div class="stree pt">`;
+    let h = `<div class="st-head"><span class="muted">₵${fmt(p.credits)} 보유 · <b>단련 포인트 ${passivePoints(p) - passiveUsed(p)} / ${passivePoints(p)}</b> (레벨 5마다 +1) · <b>큰 칸 = 특성</b> (Lv5마다 한 단계에서 하나, 무료) · <b>작은 칸 = 단련</b> (크레딧, 캠프에서 위부터) · 같은 갈래 특성 3개 → 갈래 보너스</span></div><div class="stree pt">`;
     for (const b of Object.keys(PASSIVE_BRANCHES)) {
       const B = PASSIVE_BRANCHES[b], n = p.perks.filter(id => id && PERK_BRANCH[id] === b).length;
       h += `<div class="st-col"><div class="st-title" style="color:${B.color}"><b>${B.name}</b> · 특성 ${n}/6</div><div class="pt-bonus${n >= 3 ? ' on' : ''}" title="같은 갈래 특성 3개">${n >= 3 ? ICON('star') : ICON('star', 'dim')} ${B.bonus}</div>`;
@@ -937,6 +937,7 @@ const UI = {
   },
   buyPassive(b, i) {
     const p = G.player, n = PASSIVES[b][i];
+    if (passiveUsed(p) >= passivePoints(p)) { log('단련 포인트가 없습니다. (레벨 5마다 1점)', '#f88'); SFX.play('empty'); return; } // v2.1.43
     if (p.credits < n.price) { log('크레딧이 부족합니다.', '#f88'); SFX.play('empty'); return; }
     const before = PlayerStats.maxHp(p);
     p.credits -= n.price; p.passive[n.id] = true; p.hp += Math.max(0, PlayerStats.maxHp(p) - before);

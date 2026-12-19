@@ -306,6 +306,14 @@ function startGame(save, name) {
     P.skills = {}; P.smodOwned = {}; P.skillMods = {}; P.skillsV120 = true;
     if (refund) { P.credits += refund; G.skillRefund = refund; }
   }
+  if (save && !save.p.passiveV2) { // v2.1.43 패시브 단련은 포인트제(레벨 5마다 1점): 포인트보다 많이 산 세이브는 산 값을 전부 돌려받고 다시 고르게 함 (손해 없음)
+    P.passiveV2 = true;
+    const own = Object.keys(P.passive).filter(k => P.passive[k]);
+    if (own.length > passivePoints(P)) {
+      let refund = 0; for (const b of Object.keys(PASSIVES)) for (const n of PASSIVES[b]) if (P.passive[n.id]) refund += n.price;
+      P.passive = {}; P.credits += refund; G.passiveRefund = refund;
+    }
+  } else if (!save) P.passiveV2 = true;
   if (save && !save.p.hotbar) { // v1.24 기존 세이브: 쓰던 칸(배운 스킬 + 구급상자 + 투척 + 보조)이 다 들어가는 벨트를 채워 줌
     const acts = SKILLS.map((s, i) => P.skills[s.id] ? 'sk' + i : null).filter(Boolean).concat(['med', 'throw', 'util']);
     P.hotbar = acts.concat(Array(HOT_MAX).fill(null)).slice(0, HOT_MAX);
@@ -335,6 +343,7 @@ function startGame(save, name) {
   { const NEWS = V2_READY ? NEWS_V2 : NEWS_V1; let seen = null; try { seen = localStorage.getItem('seoul2049-news'); } catch (e) { /* 막힘 */ } // v1.98.16 업데이트 소식 (돌아온 사람만 · 버전마다 한 번)
     if (save && seen !== NEWS.ver) setTimeout(() => { if (!G.running) return; UI.dialog(NEWS.title, `<ul class="news">${NEWS.items.map(t => `<li>${t}</li>`).join('')}</ul><div class="muted" style="font-size:11px">${GAME_VERSION} · 자세한 내용은 커뮤니티 공지</div>`, [['확인', () => UI.close('dialog')]]); $('panel-dialog').classList.add('newsdlg'); }, 1200);
     try { localStorage.setItem('seoul2049-news', NEWS.ver); } catch (e) { /* 막힘 */ } }
+  if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점으로 다시 고르세요. (K · 패시브 트리)`), 4500); }
   if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 씁니다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (암시장 상인 박씨 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 상인에게서 배워야 쓸 수 있도록 바뀌었습니다. 이전 스킬·갈래 값 ₵${fmt(r)} 반환.`, '#7fd'); }, 1200); }
   if (G.autoStory) { G.autoStory = false; Story.start(G.player); }
   saveGame();
