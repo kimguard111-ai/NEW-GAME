@@ -1080,7 +1080,7 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
     Sprites.grade = !ui ? playerGrade() : null; // v2.1.41
     glowOn(bGl); const info = Sprites.draw(bodyKey, anim, at, sxb, sy, face, p.hurtT > 0);
     { const ch = Looks.head(p), ca = ch && ART.heads[ch.key]; // v2.0.30 외형 머리 장식 (고르면 헬멧 대신 보임 · 성능은 그대로)
-      if ((ca && ca.ready || hel) && info.anim.indexOf('death') < 0) drawHelmetOverlay(sxb, sy, info, hel, o.helmet, ca && ca.ready ? ca : null); }
+      if ((ca && ca.ready || hel) && info.anim.indexOf('death') < 0) drawHelmetOverlay(sxb, sy, info, hel, o.helmet, ca && ca.ready ? ca : null, useBack); }
     Sprites.grade = null; glowOff();
     if (!back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, info); glowOff(); }
     if (!ui && !G.paused && maxPlus >= 10 && bGl && Math.random() < 0.06 && G.particles.length < partCap()) G.particles.push({ x: p.x + rand(-8, 8), y: p.y + rand(-4, 4), vx: 0, vy: 0, t: 0, life: 0.7, color: '#ffe9a8', size: 2, z: rand(8, 34), vz: 22 }); // +10 반짝임
@@ -1239,15 +1239,24 @@ function drawWeaponIcon(cv, w) {
 }
 
 // 몸 그림의 머리 위치에 헬멧 씌우기 (헬멧 그림이 없으면 코드로 그린 반구)
-function drawHelmetOverlay(sx, sy, info, hel, color, over) {
+// v2.1.48 헬멧 그림 윗부분의 평균 색 (뒷모습 헬멧 아랫면 채우기용 · 그림마다 한 번)
+function helmetAvg(art, rx, ry, rw, rh) {
+  try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(art.img, rx + rw * 0.2, ry + rh * 0.1, rw * 0.6, rh * 0.8, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return `rgb(${Math.round(d[0] * 0.85)},${Math.round(d[1] * 0.85)},${Math.round(d[2] * 0.85)})`; } catch (e) { return null; }
+}
+function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   const sc = info.sc, hd = info.head || { x: 0, y: -(ART.height.player || 44) / sc, w: 20 };
   const hx = sx + hd.x * sc * (info.flip ? -1 : 1), hy = sy + hd.y * sc, hw = hd.w * sc * ART.helmetFit.w * (over ? over.k || 1 : 1);
   const art = over || ART.helmets[hel.key], upK = ART.helmetFit.up + (over ? over.up || 0 : 0);
   if (art && art.ready) {
-    const [rx, ry, rw, rh] = art.rect || [0, 0, art.img.width, art.img.height];
+    const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
     ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if ((art.filter || Sprites.grade) && 'filter' in ctx) ctx.filter = ((art.filter || '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정
-    ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
+    if (back && !over) { // v2.1.48 뒷모습(위를 겨눌 때): 헬멧 그림은 앞모습뿐이라 고글 · 바이저 · 마스크가 뒤통수에 그려지던 것 → 위쪽 둥근 부분만 쓰고 아래는 헬멧 색 면으로 이어 뒤통수를 덮음
+      const fr = art.backCut || 0.5; if (art.avg === undefined) art.avg = helmetAvg(art, rx, ry, rw, rh * 0.3);
+      const bh = h * fr;
+      ctx.drawImage(art.img, rx, ry, rw, rh * fr, -hw / 2, 0, hw, bh);
+      ctx.fillStyle = art.avg || '#3a3d38'; ctx.beginPath(); ctx.moveTo(-hw / 2 + 0.5, bh - 0.5); ctx.lineTo(hw / 2 - 0.5, bh - 0.5); ctx.quadraticCurveTo(hw * 0.5, h * 0.8, hw * 0.18, h * 0.84); ctx.lineTo(-hw * 0.18, h * 0.84); ctx.quadraticCurveTo(-hw * 0.5, h * 0.8, -hw / 2 + 0.5, bh - 0.5); ctx.fill();
+    } else ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
     ctx.restore();
   } else {
     ctx.fillStyle = color || '#333';

@@ -51,8 +51,8 @@ const ART = {
   // 헬멧 그림 (1장, 오른쪽을 보는 3/4 시점). 몸 그림의 프레임별 머리 위치(heads)에 씌움
   helmets: {
     // v1.7.4 Gemini 아트 4종 한 장 (인벤토리 아이콘도 이 그림)
-    cap: { file: 'helmets.png', rect: [0, 0, 180, 208] },
-    tacHelmet: { file: 'helmets.png', rect: [188, 0, 212, 208] },
+    cap: { file: 'helmets.png', rect: [0, 0, 180, 208], headRect: [0, 0, 180, 130] }, // v2.1.48 headRect = 머리에 쓸 때 그림 (턱끈 고리를 잘라 얼굴을 안 가림 · 아이콘은 rect 전체)
+    tacHelmet: { file: 'helmets.png', rect: [188, 0, 212, 208], headRect: [188, 0, 212, 126] },
     gasmask: { file: 'helmets.png', rect: [408, 0, 188, 228] },
     exoHelm: { file: 'helmets.png', rect: [604, 0, 164, 204] },
     // v2.0 52-3 갑옷 단계 헬멧
@@ -556,6 +556,7 @@ for (const key of Object.keys(ART.sprites)) {
   else if (/^player_vest(_|$)/.test(key)) ART.sprites[key].filter = 'contrast(1.15) saturate(1.3) brightness(1.08)'; // v2.1.46 1단계 방탄 조끼: 가슴의 얼룩무늬 판이 작아 기본 차림과 구분이 어려움 → 대비 · 채도를 올려 조끼가 또렷이
   // v2.1.47 처리반 강화복은 색 보정을 뺌: 푸른 색조가 몸에 박힌 무기까지 물들여 도끼 머리가 청록색이 되던 것 (원래 은빛이라 외골격(갈색) · 블랙선(검정)과 구분됨)
 }
+if (ART.helmets.hazHood) ART.helmets.hazHood.backCut = 0.34; // v2.1.48 뒷모습에서 바이저 창이 보이지 않게 위쪽만 쓰는 비율
 if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'hue-rotate(20deg) saturate(0.6) brightness(0.98) contrast(1.1)'; // 군용 헬멧: 방탄모(올리브)와 구분되는 회녹색 (v2.1.47 너무 어두워 검은 두건처럼 보이던 것 밝힘)
 for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eodHelm', 'exoHelm']]) if (!ART.helmets[nk] && ART.helmets[from]) ART.helmets[nk] = { ...ART.helmets[from] };
 
