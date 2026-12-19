@@ -77,6 +77,21 @@ const Raid = {
     const k = Math.max(0.5, Math.floor(el.clientHeight / el.scrollHeight * 100) / 100); el.style.setProperty('--mfit', k);
   },
 
+  // v2.1.33 시작 시야: 카메라가 남동쪽에서 보므로, 플레이어 앞(x · y 가 큰 쪽)에 높은 건물이 빽빽하면 시작하자마자 화면이 벽으로 막힘 (종로 · 용산 · 강남 · 남동 …)
+  // → 앞쪽 7×7 칸의 높은 건물 수(가까울수록 크게)를 세어 가장 트인 곳들 중에서 고름 (맵 바깥 둘레 담은 세지 않음)
+  startOcclusion(q) {
+    const W = World.W, H = World.H, tx = Math.floor(q.x / TILE), ty = Math.floor(q.y / TILE); let s = 0;
+    for (let dy = 0; dy <= 7; dy++) for (let dx = 0; dx <= 7; dx++) {
+      if (!dx && !dy) continue; const x = tx + dx, y = ty + dy;
+      if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+      if (World.tiles[y * W + x] === T.BUILDING && (World.height[y * W + x] || 60) >= 44) s += 9 - Math.max(dx, dy);
+    }
+    return s;
+  },
+  openStart(sp) {
+    const sc = sp.map(q => this.startOcclusion(q)), best = Math.min(...sc), pool = sp.filter((q, i) => sc[i] <= best + 8);
+    return pool[Math.floor(Math.random() * pool.length)];
+  },
   deploy(id, diff = 0) {
     const p = G.player; G.hurtLog = []; Needs.reset(p); // v2.1.23 허기 · 목마름 가득 · v1.70 사망 원인 기록 초기화
     // v1.7 비상 보급: 구급상자도 돈도 없으면 2개, 예비 탄약이 바닥이면 120발 (죽음의 악순환 방지 — 봇 측정에서 발견)
@@ -89,7 +104,7 @@ const Raid = {
     if (MAPS[id].lab) this.labFloor(1, id); // v1.77 첫 층부터 (v1.78 타워 포함)
     World.generate(id);
     this.resetWorld();
-    const pts = World.edgePts, sp = World.river ? pts.filter(q => q.side === 'S') : pts, start = sp[Math.floor(Math.random() * sp.length)];
+    const pts = World.edgePts, sp = World.river ? pts.filter(q => q.side === 'S') : pts, start = MAPS[id].lab ? sp[Math.floor(Math.random() * sp.length)] : this.openStart(sp); // v2.1.33 시작 자리는 앞(화면 오른쪽 아래)에 높은 건물이 적은 곳 중에서
     G.exits = World.river ? pts.filter(q => q.side === 'N') : pts.filter(q => q !== start); // v2.0.69 한강은 무조건 강 건너 탈출
     if (MAPS[id].lab) G.exits = [dunExitPick(G.exits, start)];
     else { const n = FirstRun.rookie() ? 2 : Math.random() < 0.5 ? 1 : 2; G.exits = G.exits.sort(() => Math.random() - 0.5).slice(0, n); } // v1.82 일반 맵 탈출 지점 3 → 1~2 (첫 출격은 2) // v1.81 도전 던전: 탈출구 하나 (시작 자리에서 가장 먼 방)
