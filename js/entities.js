@@ -184,6 +184,7 @@ function enhanceProtectCost(it) { return it.plus >= ENHANCE.dropFrom && it.plus 
 function enhanceRate(it) { return Math.min(1, ENHANCE.rates[it.plus] + (it.fails || 0) * ENHANCE.failBonus + Camp.enhanceBonus()); }
 
 function itemReqLevel(it) {
+  if (typeof G !== 'undefined' && G.player && G.player.tester) return 1; // v2.1.55 테스트 계정은 뭐든 입어 봄
   if (it.kind === 'weapon') return MYTH_TEST && WEAPONS[it.key].myth ? Math.min(25, WEAPONS[it.key].lvl) : WEAPONS[it.key].lvl; // v1.61.1 시험 중엔 신화도 Lv25
   if (it.reqLv) return it.reqLv; // v1.98.21 v2.0 전에 얻은 외골격
   if (it.kind === 'armor') return ARMORS[it.key].lvl;

@@ -1025,7 +1025,7 @@ function killEnemy(e) {
     if (Math.random() < 0.12) dropAt('item', { item: randomGear(e.level, 1.8, 2, ZONES[World.zoneIndex(e.x, e.y)].gear) }); // v2.0.117 15% → 12% · 등급 보정 1.5 → 1.8 // v1.25 확정 → 50% · v2.0.21 30% · v2.0.22 15%
     dropAt('credits', { amount: e.level * 40 });
     rollUnique(e.elite, e.level, dropAt); // v1.12 레이븐 · 바벨
-    { const bg = rollBagDrop([0.22, 0.1, 0.03], p.level); if (bg) dropAt('item', { item: bg }); } // v2.1.50 가방 (네임드: 더플백 22% · 군용 10% · 전술 3%)
+    // v2.1.55 가방은 일반 몹 · 네임드에게서 안 나옴 (타이탄 · 필드 보스 · 건물 큰 상자에서만)
     if (e.elite === 'babel') rollMyth('babel', e.level, dropAt); // v1.53 신화
     if (Math.random() < 0.15) dropAt('item', { item: randomAttach(e.level) }); // v1.50 부품 · v1.51 30% → 15%
     hitstop(0.12); G.shake = Math.max(G.shake, 10);
@@ -1377,7 +1377,9 @@ function makeTester() {
   P.labKills = 1; P.towerKills = 1; P.hellOpen = 1; P.god = true; P.tips = Object.keys(TIPS); P.hints = [];
   const w = (k, r) => { const it = makeWeapon(k, L, r); return it; };
   P.equip = { w1: w('rifle', 4), w2: w('shotgun', 4), armor: makeArmor('bsuit', L, 4), helmet: makeHelmet('bvisor', L, 4), belt: makeBelt(2), bag: makeBag(3) };
-  P.stash = [w('smg', 4), w('lmg', 4), makeMyth('blaster', L), makeMyth('f20', L), makeMyth('ox20', L), makeArmor('eod', L, 4), makeHelmet('eodHelm', L, 4)];
+  // v2.1.55 입어 보기용: 무기 · 방어구 · 헬멧 · 벨트 · 가방 전부 (창고 증축 3단계 = 96칸) · 요구 레벨은 무시 (P.tester)
+  P.tester = true; P.camp = Object.assign(P.camp || {}, { store: 3 });
+  P.stash = [...Object.keys(WEAPONS).map(k => WEAPONS[k].myth ? makeMyth(k, L) : makeWeapon(k, L, 4)), ...Object.keys(ARMORS).map(k => makeArmor(k, L, 4)), ...Object.keys(HELMETS).map(k => makeHelmet(k, L, 4)), ...[1, 2, 3].map(t => makeBelt(t, L)), ...[1, 2, 3].map(t => makeBag(t))];
   P.inventory = [makeConsumable('medkit', 20), makeConsumable('ammo', 20)];
   for (const k of Object.keys(AMMO)) P.ammo[k] = AMMO_CAP[k] || 300;
   P.hp = PlayerStats.maxHp(P);
