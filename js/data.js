@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.49' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.50' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -497,6 +497,14 @@ const BELTS = [
   { name: '전투 장구 벨트', slots: 4, lvl: 10, price: 4000 },
   { name: '특수부대 장구류', slots: 6, lvl: 18, price: 12000 },
 ];
+// v2.1.50 가방 = 장비 (칸 수 = 가로 8칸 × 줄 수) · 등급이 곧 단계 (일반 · 고급 · 희귀 · 영웅) · 가방이 없으면 주머니 1줄(8칸) · 캠프 창고 증축은 그 위에 줄이 더해짐
+const BAGS = [
+  { name: '천가방', rows: 5, lvl: 1, price: 60 },      // 40칸 (예전 기본과 같음 · 시작 가방)
+  { name: '더플백', rows: 6, lvl: 3, price: 700 },     // 48칸
+  { name: '군용 배낭', rows: 7, lvl: 10, price: 3000 }, // 56칸
+  { name: '전술 배낭', rows: 8, lvl: 20, price: 9000 }, // 64칸
+];
+const POCKET_ROWS = 1; // 가방 없음 = 주머니 8칸
 const HOT_MAX = 6;
 
 // v1.23 패시브 트리: 특성(위 PERK_TIERS)을 세 갈래로 나눠 트리로 보여 줌. 단계마다 고르는 규칙은 그대로 (3개 중 1개, 무료)

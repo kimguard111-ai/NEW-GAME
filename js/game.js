@@ -320,6 +320,7 @@ function startGame(save, name) {
     if (!P.equip.belt) P.equip.belt = makeBelt(Math.min(3, Math.ceil(acts.length / 2) - 1));
   }
   if (!('belt' in P.equip)) P.equip.belt = null;
+  if (!P.equip.bag) P.equip.bag = makeBag(0); // v2.1.50 가방은 장비 (기존 세이브는 천가방 = 예전과 같은 40칸)
   if (save && !save.p.hb150) { // v1.50 옛 벨트(스킬) → 스킬 퀵바 · 벨트는 가진 소모품으로 채움
     P.skillbar = (P.hotbar || []).filter(a => a && a.startsWith('sk')).concat([null, null, null, null]).slice(0, 4);
     const own = BELT_ITEMS.filter(k => k !== 'ammo' && P.inventory.some(i => i && i.kind === 'cons' && i.key === k));
@@ -1000,6 +1001,7 @@ function killEnemy(e) {
     dropAt('credits', { amount: 3000 + randInt(0, 2000) });
     for (let i = 0; i < 3; i++) if (i === 0 || Math.random() < 0.4) dropAt('item', { item: randomGear(20, 2.5) }); // v2.1.14 첫 1개만 확정 (타이탄 = 출격당 한 번 나오는 거대 보스) · 나머지 40%
     rollUnique('titan', 20, dropAt); // v1.12
+    { const bg = rollBagDrop([0.3, 0.2, 0.06], p.level); if (bg) dropAt('item', { item: bg }); } // v2.1.50
     rollMyth('titan', e.level, dropAt); // v1.53 신화
     dropAt('item', { item: makeConsumable('medkit', 2) }); // v1.98.26 5 → 2
     Workshop.gain(30, 8, '타이탄 잔해 회수');
@@ -1019,6 +1021,7 @@ function killEnemy(e) {
     if (Math.random() < 0.12) dropAt('item', { item: randomGear(e.level, 1.8, 2, ZONES[World.zoneIndex(e.x, e.y)].gear) }); // v2.0.117 15% → 12% · 등급 보정 1.5 → 1.8 // v1.25 확정 → 50% · v2.0.21 30% · v2.0.22 15%
     dropAt('credits', { amount: e.level * 40 });
     rollUnique(e.elite, e.level, dropAt); // v1.12 레이븐 · 바벨
+    { const bg = rollBagDrop([0.22, 0.1, 0.03], p.level); if (bg) dropAt('item', { item: bg }); } // v2.1.50 가방 (네임드: 더플백 22% · 군용 10% · 전술 3%)
     if (e.elite === 'babel') rollMyth('babel', e.level, dropAt); // v1.53 신화
     if (Math.random() < 0.15) dropAt('item', { item: randomAttach(e.level) }); // v1.50 부품 · v1.51 30% → 15%
     hitstop(0.12); G.shake = Math.max(G.shake, 10);
@@ -1369,7 +1372,7 @@ function makeTester() {
   P.quest = { ch: V3_OPEN ? 7 : CHAPTERS.length, step: 0, active: false, progress: 0 }; // 이야기 끝 (모든 지역 열림) · v2.0.42 인천 편이 열려 있으면 8장 직전(서울 편 끝)에서 시작
   P.labKills = 1; P.towerKills = 1; P.hellOpen = 1; P.god = true; P.tips = Object.keys(TIPS); P.hints = [];
   const w = (k, r) => { const it = makeWeapon(k, L, r); return it; };
-  P.equip = { w1: w('rifle', 4), w2: w('shotgun', 4), armor: makeArmor('bsuit', L, 4), helmet: makeHelmet('bvisor', L, 4), belt: makeBelt(2) };
+  P.equip = { w1: w('rifle', 4), w2: w('shotgun', 4), armor: makeArmor('bsuit', L, 4), helmet: makeHelmet('bvisor', L, 4), belt: makeBelt(2), bag: makeBag(3) };
   P.stash = [w('smg', 4), w('lmg', 4), makeMyth('blaster', L), makeMyth('f20', L), makeMyth('ox20', L), makeArmor('eod', L, 4), makeHelmet('eodHelm', L, 4)];
   P.inventory = [makeConsumable('medkit', 20), makeConsumable('ammo', 20)];
   for (const k of Object.keys(AMMO)) P.ammo[k] = AMMO_CAP[k] || 300;

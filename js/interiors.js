@@ -139,6 +139,7 @@ const Interiors = {
     if (Math.random() < 0.1) drop('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 30% → 10%
     { const fs = Needs.SHOP[b.name], fr = Math.random(), n = fs ? (fr < 0.35 ? 0 : fr < 0.8 ? 1 : 2) : fr < 0.18 ? 1 : 0; /* v2.1.34 먹을거리는 건물 상자에서만 · v2.1.49 너무 흔해 줍는 맛이 없음 → 가게 1~3개(평균 2) → 0~2개(평균 0.85) · 그 밖 건물 55% → 18% */ for (let i = 0; i < n; i++) drop('item', { item: makeConsumable(Needs.roll(fs), 1) }); } // v2.1.23 먹을거리 (편의점 · 마트 · 분식집은 1~3개)
     if (Math.random() < 0.07 * ECON.gear * tm) drop('item', { item: randomGear(lvl, 0.9, 0, zone.gear) }); // v1.7.1 0.12 → 0.07
+    { const bg = rollBagDrop(big ? [0.08, 0.03, 0.01] : [0.012 * tm, 0.003 * tm, 0], p.level); if (bg) drop('item', { item: bg }); } // v2.1.50 가방: 건물 상자에서 아주 가끔 (큰 상자는 더 자주)
     if (Math.random() < 0.06 * tm) drop('item', { item: randomAttach(lvl) }); // v1.50 부품: 건물 안 보급 상자 · v1.51 15% → 6%
     Workshop.gain(randInt(2, 4), Math.random() < 0.15 ? 1 : 0);
     floatText(c.x, c.y - 30, big ? '큰 보급 상자' : '보급 상자', '#e0c070', 14);

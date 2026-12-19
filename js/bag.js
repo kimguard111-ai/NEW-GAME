@@ -7,12 +7,12 @@ const BAG_SHAPE = { // 무기는 계열(wbase)로 · 그림이 가로로 길어�
   sniper: [4, 1], lmg: [4, 1], ox20: [4, 1], blaster: [3, 2],
 };
 const Bag = {
-  rows() { return 5 + [0, 0, 1, 2][Camp.lv('store')]; }, // 40 · 40 · 48 · 56칸 (예전 24 · 24 · 28 · 32개)
+  rows() { const b = G.player && G.player.equip && G.player.equip.bag; return b ? BAGS[b.rarity].rows + [0, 0, 1, 2][Camp.lv('store')] : POCKET_ROWS; }, // v2.1.50 가방 아이템의 줄 수 + 캠프 창고 증축 (가방 없음 = 주머니 1줄 8칸 · 증축 없음)
   cells() { return BAG_COLS * this.rows(); },
   shape(it) {
     if (!it) return [1, 1];
     if (it.kind === 'weapon') return BAG_SHAPE[it.key] || BAG_SHAPE[wbase(it.key)] || [3, 1];
-    return { armor: [2, 3], helmet: [2, 2], belt: [2, 1] }[it.kind] || [1, 1]; // 소모품 · 부품 1칸
+    return { armor: [2, 3], helmet: [2, 2], belt: [2, 1], bag: [2, 2] }[it.kind] || [1, 1]; // 소모품 · 부품 1칸
   },
   area(it) { const [w, h] = this.shape(it); return w * h; },
   used(list = G.player.inventory) { return list.reduce((s, it) => s + this.area(it), 0); },

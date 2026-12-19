@@ -343,7 +343,7 @@ const UI = {
 
   // v1.15 가방 정렬: 소모품 → 무기 → 방어구 → 헬멧, 각각 고유·세트 → 등급 → 강화 → 레벨 높은 순
   sortBag() {
-    const p = G.player, ord = { cons: 0, weapon: 1, armor: 2, helmet: 3, belt: 4, att: 5 };
+    const p = G.player, ord = { cons: 0, weapon: 1, armor: 2, helmet: 3, belt: 4, bag: 4.5, att: 5 };
     p.inventory.sort((a, b) => (ord[a.kind] - ord[b.kind]) || ((b.unique ? 2 : b.set ? 1 : 0) - (a.unique ? 2 : a.set ? 1 : 0)) || ((b.rarity || 0) - (a.rarity || 0)) || ((b.plus || 0) - (a.plus || 0)) || ((b.ilvl || 0) - (a.ilvl || 0)) || String(a.key).localeCompare(String(b.key)));
     Bag.sortPack(p.inventory); // v1.87 정렬 순서대로 격자에 다시
     SFX.play('ui'); UI.refreshInventory();
@@ -395,6 +395,7 @@ const UI = {
     if (IS_TOUCH) box.prepend(btns); // v2.0.37 폰: 장착·판매 버튼을 맨 위 (옵션이 길어도 스크롤 없이)
     const add = (label, fn) => { const b = document.createElement('button'); b.innerHTML = label; b.onclick = fn; btns.appendChild(b); };
     if (it.kind !== 'cons') add(it.locked ? `${ICON('lock')} 잠금 해제` : `${ICON('lock')} 잠금`, () => { it.locked = !it.locked; SFX.play('ui'); UI.refreshInventory(); }); // v1.15 잠금: 판매·분해·버리기 막음
+    if (equippedSlot === 'bag') { btns.insertAdjacentHTML('beforeend', '<span class="muted">가방은 벗지 않고 더 큰 가방으로 바꿔 멥니다 (이번 출격에서 주운 가방은 죽으면 잃고, 가져온 가방으로 돌아갑니다)</span>'); return; } // v2.1.50
     if (equippedSlot === 'belt') { add('칸 등록 (B)', () => Hotbar.edit()); return; } // v1.24 벨트는 바꿔 차기만
     if (equippedSlot) {
       add('장착 해제', () => UI.unequip(equippedSlot));
@@ -404,6 +405,7 @@ const UI = {
     if (Companion.canGive(it) && !it.locked) add(`${COMPANIONS[G.player.comp].name}에게 주기`, () => Companion.give(it)); // v1.44
     if (it.kind === 'armor') add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '장착', () => UI.equip(it, 'armor'));
     if (it.kind === 'helmet') add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '장착', () => UI.equip(it, 'helmet'));
+    if (it.kind === 'bag') add('메기', () => UI.equipBag(it)); // v2.1.50
     if (it.kind === 'belt') add(isSealed(it) ? `${ICON('lock')} 탈출 후 착용` : '차기', () => { UI.equip(it, 'belt'); UI.buildHotbar(); }); // 칸이 늘면 못 넣었던 스킬을 채움
     if (it.kind === 'cons') add('사용', () => useItem(it));
     if (it.kind === 'att') Attach.partButtons(add, it); // v1.50
@@ -411,6 +413,20 @@ const UI = {
     if (UI.shopOpen) add(`판매 (${fmt(sellPrice)}₵)`, () => UI.sell(it, sellPrice));
     if (Raid.inRaid() && !G.player.dead) add('내려놓기', () => { BagSwap.putDown(it); UI.selected = null; UI.refreshInventory(); }); // v1.88 출격 중엔 발밑에 (다시 주울 수 있어서 확인 없이)
     else add('버리기', () => Ask.show(`${itemName(it)}을(를) 버릴까요?`, () => { removeItem(it); UI.selected = null; UI.refreshInventory(); }));
+  },
+
+  // v2.1.50 가방 바꿔 메기: 새 가방 줄 수 안에 지금 물건이 다 들어가야 함 (안 들어가면 막음) · 벗은 가방은 가방 안으로
+  equipBag(it) {
+    const p = G.player;
+    if (p.level < itemReqLevel(it)) { log(`레벨이 부족합니다. (요구 Lv${itemReqLevel(it)})`, '#f88'); return; }
+    if (p.inventory.indexOf(it) < 0) return;
+    const old = p.equip.bag, rest = p.inventory.filter(o => o !== it), trial = old ? rest.concat(old) : rest;
+    p.equip.bag = it; const pos = Bag.plan(trial);
+    if (!pos) { p.equip.bag = old; log('이 가방으로 바꾸면 들어가지 않는 물건이 있습니다. 먼저 물건을 정리하세요.', '#f88'); SFX.play('empty'); return; }
+    p.inventory.length = 0; p.inventory.push(...trial); Bag.apply(pos);
+    SFX.play('equip'); it.isNew = false; UI.selected = it;
+    log(`가방: ${itemName(it)} (${Bag.cells()}칸)`, RARITIES[it.rarity].color);
+    UI.refreshInventory(); UI.refreshStats(); saveGame();
   },
 
   equip(it, slot) {

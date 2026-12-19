@@ -218,7 +218,7 @@ body.touch #combo { right: 124px !important; }
 }
 }
 /* 모바일 가방: 큰 인물 그림 빼고 칸·설명에 자리 */
-body.touch .doll { grid-template-columns: 92px 104px !important; grid-template-areas: "hel st" "arm st" "w1 w2" "blt blt" !important; }
+body.touch .doll { grid-template-columns: 92px 104px !important; grid-template-areas: "hel st" "arm st" "w1 w2" "blt bag" !important; }
 body.touch .doll > [style*="grid-area:fig"] { display: none !important; }
 body.touch #panel-inventory.panel { top: 4px !important; max-height: calc(100vh - 8px) !important; display: flex; flex-direction: column; }
 body.touch #panel-inventory .inv-body { flex: 1; min-height: 0; overflow-y: auto; }
@@ -345,7 +345,7 @@ body.touch .pk-row { padding: 1px 0; } body.touch .pk-row button { padding: 0 6p
 body.touch .st2-head { font-size: 12px; margin: 0 0 2px; } body.touch .st2-head .smod { font-size: 10px; padding: 1px 6px; }
 body.touch #stats-body { padding: 6px 10px !important; }
 /* 모바일 가방: 장비칸 2줄로 납작하게 · 요약은 맨 아래 */
-body.touch .doll { grid-template-areas: "hel arm" "w1 w2" "blt blt" "st st" !important; align-content: start; }
+body.touch .doll { grid-template-areas: "hel arm" "w1 w2" "blt bag" "st st" !important; align-content: start; }
 body.touch .doll .equip-slot { min-height: 30px !important; }
 body.touch #doll-stats { line-height: 1.3; font-size: 9px; }
 body.touch #item-detail .btns { flex-wrap: wrap; gap: 3px; } body.touch #item-detail .btns button { padding: 2px 6px; font-size: 10.5px; white-space: nowrap; }

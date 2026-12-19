@@ -81,6 +81,7 @@ const Bosses = {
     if (Math.random() < 0.7) dropAt('item', { item: randomGear(e.level + 1, 1.5, Math.random() < 0.3 ? 3 : 2, ZONES[e.fieldBoss].gear) }); else Workshop.gain(6, 3, '필드 보스'); // v2.1.14 확정 → 70% (못 받으면 부품)
     if (Math.random() < 0.25 * ECON.gear) dropAt('item', { item: randomGear(e.level + 1, 1, 1, ZONES[e.fieldBoss].gear) });
     dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 2 → 1
+    { const bg = rollBagDrop([0.3, 0.14, 0.04], G.player.level); if (bg) dropAt('item', { item: bg }); } // v2.1.50 필드 보스 가방
     if (e.echo && World.def && World.def.lab && DUNGEONS[World.map]) { const D = DUNGEONS[World.map]; log(`${ICON('star')} 메아리를 쓰러뜨렸다 — ${D.lift}이(가) 열렸다 (미니맵 ${D.arrow})`, '#8f8'); UI.toast(`${D.lift} 열림`, '다음 층으로 갈 수 있다'); } // v2.1.28
     rollUnique(e.art, e.level + 1, dropAt, e.echo ? (curDiff() || {}).uniq || 1 : 1); // v1.12 보스 고유 장비 · v1.98.13 하드 메아리 ×1.5
     for (const o of G.enemies) if (o.guardOf === e) o.hp = 0; // 부하 정리

@@ -240,6 +240,11 @@ const Raid = {
     for (const k of Object.keys(p.equip)) if (p.equip[k] && p.equip[k].raid) { lostItems.push(p.equip[k]); p.equip[k] = null; }
     lostItems.push(...p.inventory.filter(it => it.raid));
     p.inventory = p.inventory.filter(it => !it.raid);
+    if (!p.equip.bag) { // v2.1.50 이번 출격에서 주운 가방을 메고 있었으면 잃음 → 가져온 가방(가방 안에 있던 것) 중 가장 큰 것으로, 없으면 천가방으로 돌아감
+      const alt = p.inventory.filter(i => i.kind === 'bag').sort((a, b) => b.rarity - a.rarity)[0];
+      if (alt) { p.inventory = p.inventory.filter(i => i !== alt); p.equip.bag = alt; } else p.equip.bag = makeBag(0);
+      let pos = Bag.plan(p.inventory); while (!pos && p.inventory.length) { lostItems.push(p.inventory.pop()); pos = Bag.plan(p.inventory); } if (pos) Bag.apply(pos);
+    }
     if (!p.equip.w1) p.equip.w1 = makeWeapon('pistol', 1, 0); // 주무기가 비면 기본 권총
     if (!p.equip[p.active]) p.active = 'w1';
     const lost = Math.min(p.credits, r.credits);

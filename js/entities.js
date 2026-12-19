@@ -112,6 +112,16 @@ function makeBelt(tier, ilvl) {
   const affixes = rollAffixes('belt', 'belt', r, lv); // v1.25 벨트 옵션 (등급만큼 0~3개)
   return { id: nextItemId++, kind: 'belt', key: 'belt', rarity: r, ilvl: lv, plus: 0, name: b.name, affixes, isNew: true, value: Math.round(b.price * (1 + affixes.length * 0.2)) };
 }
+// v2.1.50 가방: 등급(rarity)이 곧 단계
+function makeBag(tier) {
+  const t = Math.max(0, Math.min(3, tier | 0)), b = BAGS[t];
+  return { id: nextItemId++, kind: 'bag', key: 'bag', rarity: t, ilvl: b.lvl, plus: 0, name: b.name, affixes: [], isNew: true, value: b.price };
+}
+// 드랍: chances = [더플백, 군용, 전술] 확률 — 하나만 (높은 단계부터 굴림)
+function rollBagDrop(chances, lvl) { // lvl: 요구 레벨이 (내 레벨 + 4) 보다 높은 단계는 안 나옴
+  for (let t = 3; t >= 1; t--) if (BAGS[t].lvl <= (lvl || 99) + 4 && Math.random() < (chances[t - 1] || 0)) return makeBag(t);
+  return null;
+}
 function beltSlots(p) { const b = p.equip.belt; return Math.max(2, b ? BELTS[b.rarity].slots : 2); }
 function makeGear(k, level, r) { return WEAPONS[k] ? makeWeapon(k, level, r) : ARMORS[k] ? makeArmor(k, level, r) : makeHelmet(k, level, r); }
 
@@ -179,6 +189,7 @@ function itemReqLevel(it) {
   if (it.kind === 'armor') return ARMORS[it.key].lvl;
   if (it.kind === 'helmet') return HELMETS[it.key].lvl;
   if (it.kind === 'belt') return BELTS[it.rarity].lvl;
+  if (it.kind === 'bag') return BAGS[it.rarity].lvl;
   return 1;
 }
 
@@ -192,6 +203,7 @@ function itemDesc(it) {
   }
   if (it.kind === 'armor') return `방어력 ${armorDef(it)} · 요구 Lv${itemReqLevel(it)}`;
   if (it.kind === 'helmet') return `방어력 ${armorDef(it)}${HELMETS[it.key].radRes ? ` · 방사능 피해 -${HELMETS[it.key].radRes * 100}%` : ''} · 요구 Lv${itemReqLevel(it)}`;
+  if (it.kind === 'bag') return `가방 ${BAGS[it.rarity].rows * 8}칸 (가로 8 × ${BAGS[it.rarity].rows}줄) · 이번 출격에서 주운 가방은 죽으면 잃음 · 요구 Lv${BAGS[it.rarity].lvl}`;
   if (it.kind === 'belt') return `핫바 ${BELTS[it.rarity].slots}칸 · 칸마다 스킬·구급상자·소모품 등록 · 요구 Lv${BELTS[it.rarity].lvl}`;
   if (it.kind === 'att') return ATTACHMENTS[it.key].desc;
   return CONSUMABLES[it.key].desc;
@@ -228,7 +240,7 @@ function newPlayer(name) {
     level: 1, exp: 0, credits: 150, statPoints: 0, sp: 1, spV125: true, srank: {}, spV126: true, // v1.25 스킬 포인트
     stats: { str: 5, dex: 5, vit: 5, agi: 5 },
     hp: 1, ammo: Object.fromEntries(Object.entries(AMMO).map(([k, a]) => [k, a.start])), // v1.33 탄약 4종
-    equip: { w1: makeWeapon('pistol', 1, 0), w2: makeWeapon('axe', 1, 0), armor: null, helmet: null, belt: makeBelt(0) }, // v1.24 벨트 // 방어구 없이 시작 (첫 임무 보상·상점으로 획득)
+    equip: { w1: makeWeapon('pistol', 1, 0), w2: makeWeapon('axe', 1, 0), armor: null, helmet: null, belt: makeBelt(0), bag: makeBag(0) }, // v1.24 벨트 // 방어구 없이 시작 (첫 임무 보상·상점으로 획득)
     active: 'w1',
     inventory: [makeConsumable('medkit', 3), makeConsumable('ammo', 1)],
     quest: { ch: 0, step: 0, active: false, progress: 0 }, // v0.7 챕터
@@ -390,6 +402,7 @@ function isUpgrade(p, it) {
     const best = same.length ? Math.max(...same.map(w => weaponDps(p, w))) : 0;
     return weaponDps(p, it) > best * 1.02;
   }
+  if (it.kind === 'bag') { const cur = p.equip.bag; return !cur || it.rarity > cur.rarity; } // v2.1.50
   if (it.kind === 'belt') { const cur = p.equip.belt; return BELTS[it.rarity].slots > beltSlots(p) || (!!cur && it.rarity === cur.rarity && it.affixes.length > cur.affixes.length); } // v1.24 · v1.25 옵션
   if (it.kind === 'armor' || it.kind === 'helmet') {
     const cur = p.equip[it.kind];

@@ -185,6 +185,7 @@
 | 114 | 114. 세력별 새 적 6종 · `enemy_*.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 115 | 115. 세력 표식 9종 · `faction_marks.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 116 | 116. 세력 구역 소품 9종 · `faction_props.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 117 | 117. 가방 아이콘 4종 (1×4) · `bags4.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 

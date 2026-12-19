@@ -501,7 +501,7 @@ button.mini { font-size: 10px; padding: 1px 6px; margin-left: 6px; background: #
 .stree.pt .tl { height: 6px; }
 .st-detail { position: sticky; bottom: -14px; box-shadow: 0 -6px 12px rgba(0,0,0,.6); }
 /* v1.24 벨트 · 핫바 칸 등록 */
-.doll { grid-template-rows: auto auto auto auto; grid-template-areas: "hel fig st" "arm fig st" "w1 fig w2" "blt blt blt"; }
+.doll { grid-template-rows: auto auto auto auto; grid-template-areas: "hel fig st" "arm fig st" "w1 fig w2" "blt blt bag"; }
 .doll .equip-slot[data-slot="belt"] { min-height: 34px; }
 #hotbar .hot { pointer-events: auto; cursor: pointer; }
 .hot.free { border-style: dashed; color: #777; } .hot.free .icon { color: #888; }
