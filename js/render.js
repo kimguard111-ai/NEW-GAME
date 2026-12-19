@@ -1429,6 +1429,14 @@ function drawWeaponOverlay(sx, sy, w, p, fr) {
     const sc = len / rw, grip = art.grip ?? ART.weaponGrip[w.key] ?? 0.3, h = rh * sc * (ART.weaponThickArt ?? 1); // v1.7.6 그림은 원래 두께 그대로 (과장은 코드 총용)
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 2; // 어두운 테두리로 몸·바닥과 구분
     ctx.drawImage(art.img, rx, ry, rw, rh, -rw * sc * grip, -h / 2, rw * sc, h);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    if (p.nbOn && !p.gunBack) { // v2.1.37 새 몸: 총 위에 장갑 낀 손을 덧그려 「쥐고 있는」 느낌 (뒤 몸일 땐 총이 몸 뒤라 생략)
+      const gl = (gx, gy, r) => { ctx.fillStyle = '#2a2420'; ctx.strokeStyle = '#120e0b'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.ellipse(gx, gy, r * 1.15, r, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.ellipse(gx - r * 0.2, gy - r * 0.35, r * 0.6, r * 0.3, 0, 0, TAU); ctx.fill(); };
+      const gw = rw * sc, g0 = -gw * grip; // 총 그림 앞 끝 = g0 + gw
+      if (b.melee) gl(0, 0, 1.6);
+      else if (wbase(w.key) === 'pistol') { gl(g0 + gw * 0.22, -0.8, 1.5); gl(g0 + gw * 0.36, -0.4, 1.4); }
+      else { gl(g0 + gw * 0.30, -1.0, 1.6); gl(g0 + gw * 0.64, -1.4, 1.6); }
+    }
   } else {
     ctx.lineCap = 'round';
     if (b.melee) { ctx.strokeStyle = w.key === 'katana' ? '#bfe6ff' : w.key === 'axe' ? '#b33' : '#999'; ctx.lineWidth = 3; }
