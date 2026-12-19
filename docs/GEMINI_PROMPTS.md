@@ -180,6 +180,11 @@
 | 109 | 109. 플레이어 몸 기본형 (무기 없음 · 2×5) · `player_body.png` | ✅ 받음 (art_raw/new/player_body.png) | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 110 | 110. 플레이어 옆모습 걷기 시험 (1×6) · `player_walk_side.png` | ✅ 받음 (art_raw/done/player/walk_side) | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 111 | 111. 플레이어 걷기 나머지 4방향 (정면 · 앞 대각 · 뒤 대각 · 뒤) · `player_walk_*.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 112 | 112. 새 스킬 3종 아이콘 · 효과 · `skills3_icons.png` · `skills3_vfx.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 113 | 113. 새 무기 10종 (2×5) · `weapons_new10.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 114 | 114. 세력별 새 적 6종 · `enemy_*.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 115 | 115. 세력 표식 9종 · `faction_marks.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 116 | 116. 세력 구역 소품 9종 · `faction_props.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
