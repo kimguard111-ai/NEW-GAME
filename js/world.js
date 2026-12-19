@@ -52,6 +52,8 @@ const SHOP_LAYOUT = { // v2.1.21 87~89절 대표 가구 반영 (feature = 안쪽
 const SMALL_PROPS = { 편의점: ['sh_waterdisp', 'sh_trashbin', 'sh_aframe', 'sh_baskets'], 약국: ['sh_waterdisp', 'sh_ficus', 'sh_trashbin'], 은행: ['sh_waterdisp', 'sh_ficus', 'sh_extinguisher', 'sh_umbstand'], 카페: ['sh_ficus', 'sh_umbstand', 'sh_trashbin', 'sh_aframe'], 병원: ['sh_waterdisp', 'sh_ficus', 'sh_extinguisher', 'sh_trashbin'], 마트: ['sh_baskets', 'sh_cardpile', 'sh_trashbin', 'sh_fallenshelf'], PC방: ['sh_waterdisp', 'sh_trashbin', 'sh_extinguisher'], 파출소: ['sh_waterdisp', 'sh_extinguisher', 'sh_trashbin', 'sh_ficus'], 분식집: ['sh_trashbin', 'sh_aframe', 'sh_cardpile'], 전자상가: ['sh_cardpile', 'sh_trashbin', 'sh_extinguisher', 'sh_fallenshelf'], 서점: ['sh_ficus', 'sh_umbstand', 'sh_cardpile'], 세탁소: ['sh_trashbin', 'sh_cardpile', 'sh_baskets'], 노래방: ['sh_waterdisp', 'sh_trashbin', 'sh_ficus', 'sh_extinguisher'], 미용실: ['sh_ficus', 'sh_trashbin', 'sh_umbstand'], 학원: ['sh_waterdisp', 'sh_ficus', 'sh_extinguisher', 'sh_umbstand'] };
 for (const [n, ks] of Object.entries(SMALL_PROPS)) if (SHOP_LAYOUT[n]) SHOP_LAYOUT[n].loose = [...(SHOP_LAYOUT[n].loose || []), ...ks];
 // v2.1.29 가게마다 바닥에 흩어진 것(94절 · fd_) · 벽에 거는 것(96절 · wd_)
+// v2.1.52 지역 번호 → 그 세력의 벽 표식 (1 명동 · 4 여의도 · 7 잠실 · 9 한강 = 변이체 / 2 종로 = 약탈자 / 3 용산 = 옛 군 / 6 강남 = 블랙선)
+const ZONE_MARKS = { 1: ['fm_claw', 'fm_slime'], 2: ['fm_skull', 'fm_tally', 'fm_arrow'], 3: ['fm_star'], 4: ['fm_claw', 'fm_eggs'], 6: ['fm_sun'], 7: ['fm_claw', 'fm_slime', 'fm_eggs'], 9: ['fm_slime', 'fm_eggs'] };
 const DECOR = {
   편의점: { floor: ['fd_receipt', 'fd_snack', 'fd_cups', 'fd_coins', 'fd_glass'], wall: ['wd_clock', 'wd_poster', 'wd_ac', 'wd_cctv'] },
   마트: { floor: ['fd_receipt', 'fd_snack', 'fd_basket', 'fd_glass', 'fd_coins', 'fd_foot'], wall: ['wd_poster', 'wd_cctv', 'wd_exit', 'wd_ac'] },
@@ -604,7 +606,8 @@ const World = {
     const farDoor = (x, y) => door.every(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) > 2);
     // 벽: 북쪽 줄(ty = y0) · 서쪽 줄(tx = x0) 안쪽 면 — 앞 칸이 비어 있는 곳만 (가구에 가리지 않게) · 이웃과 한 칸 이상 띄움
     const nN = Math.max(1, Math.min(4, Math.floor((x1 - x0 - 1) / 3))), nW = Math.max(0, Math.min(2, Math.floor((y1 - y0 - 1) / 4)));
-    const lay = (cells, n) => { const used = []; for (const [tx, ty] of shuffle(cells)) { if (n <= 0) break; if (used.some(([ux, uy]) => Math.abs(ux - tx) + Math.abs(uy - ty) < 3)) continue; this.wallDec.set(ty * W + tx, { key: pk(D.wall) }); used.push([tx, ty]); n--; } };
+    const zi = this.zoneIndex(), ZM = ZONE_MARKS[zi]; // v2.1.52 세력 표식: 이 지역 세력의 흔적을 벽 장식 일부에
+    const lay = (cells, n) => { const used = []; for (const [tx, ty] of shuffle(cells)) { if (n <= 0) break; if (used.some(([ux, uy]) => Math.abs(ux - tx) + Math.abs(uy - ty) < 3)) continue; this.wallDec.set(ty * W + tx, { key: ZM && rng() < 0.45 ? pk(ZM) : pk(D.wall) }); used.push([tx, ty]); n--; } };
     const cN = [], cW = [];
     for (let x = x0 + 2; x < x1 - 1; x++) if (T_[y0 * W + x] === T.WALL && !this.part.has(y0 * W + x) && fl(x, y0 + 1) && !this.part.has((y0 + 1) * W + x)) cN.push([x, y0]);
     for (let y = y0 + 2; y < y1 - 1; y++) if (T_[y * W + x0] === T.WALL && !this.part.has(y * W + x0) && fl(x0 + 1, y) && !this.part.has(y * W + x0 + 1)) cW.push([x0, y]);

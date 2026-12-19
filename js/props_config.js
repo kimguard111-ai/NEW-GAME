@@ -21,6 +21,15 @@ const PROP_SIZE = {
   bench: { m: 1.55, va: 0.975 },
   barricades: { m: 1.8, va: 0.8679 },
   workbench: { m: 2.4, va: 1.0125 },
+  fp_rd_barricade: { m: 1.5, va: 0.8026 },
+  fp_rd_lookout: { m: 4.2, va: 1.3419 },
+  fp_rd_stall: { m: 2.8, va: 1.0141 },
+  fp_mil_checkpoint: { m: 1.5, va: 0.8028 },
+  fp_mil_sentry: { m: 1.6, va: 1.1961 },
+  fp_mil_crates: { m: 1.5, va: 0.8143 },
+  fp_bs_container: { m: 3.0, va: 0.8947 },
+  fp_bs_cart: { m: 1.6, va: 1.1111 },
+  fp_bs_cases: { m: 1.3, va: 0.9275 },
 };
 function applyPropSizes() {
   if (typeof ART === 'undefined' || !ART.propFit) return;

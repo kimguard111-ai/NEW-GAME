@@ -334,9 +334,9 @@ const City = {
       zone === 4 || zone === 7 ? ['parasol', 'parasol'] : [], map === 'yeouido' ? ['yd_tree', 'yd_tree', 'yd_picnic'] : [], zone === 3 || zone === 6 ? ['barricades', 'barricades'] : []);
     const BIG = { // [키, 막는 칸 n, 맵당 개수]
       jamsil: [['carousel', 2, 1], ['coaster', 3, 1], ['gondola', 1, 2], ['ticketbooth', 1, 2], ['floodlight', 1, 3]],
-      gangnam: [['billboard', 1, 4]], yongsan: [['tank', 2, 2], ['floodlight', 1, 2]], yeouido: [['riverboat', 2, 1], ['floodlight', 1, 1]],
-      jongno: [['gate', 7, 1], ['pavilion', 2, 1]], myeongdong: [['fountain', 2, 1]] }[map] || [];
-    const SIZE = { pavilion: 2, fountain: 2, palacewall: 2 }, SOLIDK = new Set(['bust', 'haechi', 'fountain', 'pavilion', 'palacewall', 'barricades']);
+      gangnam: [['billboard', 1, 4], ['fp_bs_container', 2, 3], ['fp_bs_cart', 1, 3], ['fp_bs_cases', 1, 3]], yongsan: [['tank', 2, 2], ['floodlight', 1, 2], ['fp_mil_checkpoint', 1, 4], ['fp_mil_sentry', 1, 3], ['fp_mil_crates', 1, 3]], yeouido: [['riverboat', 2, 1], ['floodlight', 1, 1]],
+      jongno: [['gate', 7, 1], ['pavilion', 2, 1], ['fp_rd_barricade', 1, 5], ['fp_rd_lookout', 1, 2], ['fp_rd_stall', 1, 3]], /* v2.1.52 세력 구역 소품 */ myeongdong: [['fountain', 2, 1]] }[map] || [];
+    const SIZE = { pavilion: 2, fountain: 2, palacewall: 2 }, SOLIDK = new Set(['bust', 'haechi', 'fountain', 'pavilion', 'palacewall', 'barricades', 'fp_rd_barricade', 'fp_rd_lookout', 'fp_rd_stall', 'fp_mil_checkpoint', 'fp_mil_sentry', 'fp_mil_crates', 'fp_bs_container', 'fp_bs_cart', 'fp_bs_cases']);
     const PARKONLY = new Set(['gym', 'gym2', 'bust', 'fountain', 'haechi', 'pavilion', 'palacewall', 'yd_tree', 'yd_picnic']);
     const tryPut = (key, n, solid, tries) => {
       for (let k = 0; k < tries; k++) {

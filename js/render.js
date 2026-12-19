@@ -387,7 +387,7 @@ function drawInnerFace(ax, ay, bx, by, h, bd, hs) {
   else if (h > 20 && hs > 0.8) { ctx.fillStyle = 'rgba(40,30,20,0.25)'; ctx.beginPath(); ctx.ellipse((S(ax, ay) + S(bx, by)) / 2, (Y(ax, ay, h * 0.6) + Y(bx, by, h * 0.6)) / 2, 7, 4, 0, 0, TAU); ctx.fill(); } // 물 얼룩
 }
 // v2.1.29 벽 장식 (96절): 가게 안쪽(북 · 서) 벽 면에 쿼터뷰 기울임으로 붙임 · 가로 w(월드 단위) · z = 그림 윗변 높이 (벽 높이 38 · 징두리 15)
-const WALL_DECOR = { wd_menu: { w: 22, z: 31 }, wd_clock: { w: 11, z: 32 }, wd_cork: { w: 22, z: 30 }, wd_frame: { w: 20, z: 31 }, wd_poster: { w: 11, z: 31 }, wd_exit: { w: 12, z: 37 }, wd_hose: { w: 11, z: 26 }, wd_ac: { w: 20, z: 35 }, wd_cctv: { w: 7, z: 37 } };
+const WALL_DECOR = { fm_claw: { w: 20, z: 28 }, fm_slime: { w: 18, z: 26 }, fm_eggs: { w: 14, z: 22 }, fm_skull: { w: 16, z: 30 }, fm_tally: { w: 20, z: 28 }, fm_arrow: { w: 22, z: 20 }, fm_sun: { w: 16, z: 28 }, fm_star: { w: 16, z: 30 }, wd_menu: { w: 22, z: 31 }, wd_clock: { w: 11, z: 32 }, wd_cork: { w: 22, z: 30 }, wd_frame: { w: 20, z: 31 }, wd_poster: { w: 11, z: 31 }, wd_exit: { w: 12, z: 37 }, wd_hose: { w: 11, z: 26 }, wd_ac: { w: 20, z: 35 }, wd_cctv: { w: 7, z: 37 } };
 const wallDecCache = {};
 function wallDecor(tx, ty, face, ox, oy) {
   const d = World.wallDec && World.wallDec.get(ty * World.W + tx); if (!d) return;

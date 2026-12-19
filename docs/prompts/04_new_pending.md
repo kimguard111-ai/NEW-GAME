@@ -71,24 +71,6 @@ Match the art style of the attached images. Create ONE sprite sheet image of a m
 ```
 (받으면 `art_raw/new/enemy_<이름>.png`)
 
-## 115. 세력 표식 · 9종 · 3×3 · 📐 **16:9** · `faction_marks.png`
-
-한 구역에 들어서자마자 **누구의 영역인지** 알 수 있게 벽 · 상자에 붙이는 표식입니다 (변이체 · 약탈자 · 블랙선 · 옛 군 방어 시스템).
-📎 같이 첨부할 그림: [`props_shop_existing.jpg`](refs/props_shop_existing.jpg) · [`shot_street_dark.jpg`](refs/shot_street_dark.jpg) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate flat wall and crate decals, each centered in its own equal cell with wide empty space between them, drawn flat and perfectly front-facing as if painted on a wall (no perspective). Row 1, mutants: large parallel claw gouge marks scratched into concrete with dark dried blood; a glossy dark slime trail and puddle smear with small dripping streaks; a cluster of pale pulsing egg sacs with veins stuck to a wall corner. Row 2, raiders (human scavenger gang): a crude spray-painted skull with crossed arrows in red; rows of tally marks scratched on a wall with a rusty chain hanging; a spray-painted arrow and a crossed-out circle warning mark in orange. Row 3: a military stencil on a wooden crate: a plain black circle with a white sun-disc symbol inside (a private military company mark, no letters); the same black sun-disc mark large on the side of a grey steel shipping container panel; a faded old army sign: a star in a circle with yellow-black diagonal hazard stripes. No readable text in any decal. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground. Do not use pink or magenta on the objects.
-```
-(받으면 `art_raw/new/faction_marks.png`)
-
-## 116. 세력 구역 소품 · 9종 · 3×3 · 📐 **16:9** · `faction_props.png`
-
-종로(약탈자) · 용산(군 방어 시스템) · 강남(블랙선) 구역을 꾸미는 소품입니다. 쿼터뷰 시점입니다.
-📎 같이 첨부할 그림: [`props_shop_existing.jpg`](refs/props_shop_existing.jpg) · [`shot_street_dark.jpg`](refs/shot_street_dark.jpg) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate environment props, each centered in its own equal cell with wide empty space between them, isometric 3/4 top-down view (camera about 35 degrees above), consistent real-world scale. Row 1, raider territory: a barricade made of stacked car doors, wooden pallets and barbed wire; a raider lookout post: a small scaffold platform with a tarp and a rusty bucket; a market stall made of a shopping cart and scrap sheet roofing hung with chains and trophies. Row 2, old military defense system: a concrete checkpoint barrier with a rusted boom gate arm and a faded star symbol; an automated sentry gun post on a tripod with a red light, dormant; a broken military supply crate pile with torn camouflage netting. Row 3, private military company: a grey steel shipping container with a black sun-disc mark, doors slightly open; a mobile equipment cart with sealed grey transport cases and a dim blue light; a toppled armored transport pallet with scattered empty sample cases. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground. Do not use pink or magenta on the objects.
-```
-(받으면 `art_raw/new/faction_props.png`)
-
 ## 117. 가방 아이콘 4종 · 1×4 · 📐 **16:9** · `bags4.png`
 
 가방이 장비(파밍 요소)가 되어 단계별 아이콘이 필요합니다 (지금은 모두 같은 배낭 그림). 외형(캐릭터에 메는 모습)은 아직 안 넣습니다.

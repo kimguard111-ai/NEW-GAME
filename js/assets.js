@@ -556,6 +556,28 @@ const ART = {
 // 방호 강화복 Lv30 = 화학 방호 노랑 · 블랙선 전투복 Lv40 = 흑연 + 노란 모서리 · 처리반 강화복 Lv50 = 강철 회색 / 칸 · 동작 · 머리 위치는 군용 강화복과 같음
 for (const nk of ['hazmat', 'bsuit', 'eod'])
   for (const k of Object.keys(ART.sprites)) if (k === 'player_military' || k.startsWith('player_military_')) { const n = k.replace('military', nk); if (!ART.sprites[n]) ART.sprites[n] = { ...ART.sprites[k], file: ART.sprites[k].file.replace('military', nk) }; }
+// v2.1.52 세력 표식(벽 장식) · 세력 구역 소품 — tools/art/cut_faction.py
+Object.assign(ART.props, {
+  fm_claw: { file: 'marks_faction.png', rect: [2, 2, 134, 134] },
+  fm_slime: { file: 'marks_faction.png', rect: [138, 2, 130, 118] },
+  fm_eggs: { file: 'marks_faction.png', rect: [270, 2, 134, 134] },
+  fm_skull: { file: 'marks_faction.png', rect: [406, 2, 114, 116] },
+  fm_tally: { file: 'marks_faction.png', rect: [522, 2, 134, 134] },
+  fm_arrow: { file: 'marks_faction.png', rect: [658, 2, 120, 68] },
+  fm_crate: { file: 'marks_faction.png', rect: [780, 2, 134, 134] },
+  fm_sun: { file: 'marks_faction.png', rect: [2, 138, 134, 134] },
+  fm_star: { file: 'marks_faction.png', rect: [138, 138, 134, 114] },
+  fp_rd_barricade: { file: 'props_faction.png', rect: [2, 2, 152, 122] },
+  fp_rd_lookout: { file: 'props_faction.png', rect: [156, 2, 117, 157] },
+  fp_rd_stall: { file: 'props_faction.png', rect: [275, 2, 142, 144] },
+  fp_mil_checkpoint: { file: 'props_faction.png', rect: [419, 2, 142, 114] },
+  fp_mil_sentry: { file: 'props_faction.png', rect: [563, 2, 102, 122] },
+  fp_mil_crates: { file: 'props_faction.png', rect: [667, 2, 140, 114] },
+  fp_bs_container: { file: 'props_faction.png', rect: [809, 2, 152, 136] },
+  fp_bs_cart: { file: 'props_faction.png', rect: [2, 161, 117, 130] },
+  fp_bs_cases: { file: 'props_faction.png', rect: [121, 161, 138, 128] },
+});
+Object.assign(ART.propFit, { fp_rd_barricade: { w: 37.4, y: 8 }, fp_rd_lookout: { w: 62.6, y: 8 }, fp_rd_stall: { w: 55.2, y: 8 }, fp_mil_checkpoint: { w: 37.4, y: 8 }, fp_mil_sentry: { w: 26.8, y: 8 }, fp_mil_crates: { w: 36.8, y: 8 }, fp_bs_container: { w: 67.1, y: 8 }, fp_bs_cart: { w: 28.8, y: 8 }, fp_bs_cases: { w: 28.0, y: 8 } });
 // v2.1.40 방어구 단계 구분: 외골격 · 블랙선 · 처리반이 비슷한 회색이라 헷갈림 → 색만 코드로 바꿈 (그림은 그대로 · 같은 몸에 filter)
 for (const key of Object.keys(ART.sprites)) {
   if (/^player_bsuit(_|$)/.test(key)) ART.sprites[key].filter = 'brightness(0.62) contrast(1.2) saturate(0.6)';   // 블랙선 전투복 = 검정

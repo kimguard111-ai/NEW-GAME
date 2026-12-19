@@ -182,9 +182,9 @@
 | 111 | 111. 플레이어 걷기 나머지 4방향 (정면 · 앞 대각 · 뒤 대각 · 뒤) · `player_walk_*.png` | ⏸ 보류 (플레이어 캐릭터 작업 — 프롬프트 삭제 · 받은 그림은 art_raw/done/player 보관) | — |
 | 112 | 112. 새 스킬 3종 아이콘 · 효과 · `skills3_icons.png` · `skills3_vfx.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 113 | 113. 새 무기 10종 (2×5) · `weapons_new10.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 114 | 114. 세력별 새 적 6종 · `enemy_*.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 115 | 115. 세력 표식 9종 · `faction_marks.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 116 | 116. 세력 구역 소품 9종 · `faction_props.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 114 | 114. 세력별 새 적 6종 · `enemy_*.png` | ✅ v2.1.51 | [`02_world.md`](prompts/02_world.md) |
+| 115 | 115. 세력 표식 9종 · `faction_marks.png` | ✅ v2.1.52 | [`02_world.md`](prompts/02_world.md) |
+| 116 | 116. 세력 구역 소품 9종 · `faction_props.png` | ✅ v2.1.52 | [`02_world.md`](prompts/02_world.md) |
 | 117 | 117. 가방 아이콘 4종 (1×4) · `bags4.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
