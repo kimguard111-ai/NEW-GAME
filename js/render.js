@@ -791,7 +791,7 @@ function drawHoldFade(f) {
   ctx.globalAlpha = a; ctx.textAlign = 'center';
   if (f.text) { ctx.font = '26px GameHead, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
   if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + f.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; }
-  if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
+  if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
 }
 (() => { const skip = () => { const f = G.fade; if (f && f.hold && f.t > 0.7 && f.t < f.hold) f.t = f.hold; }; window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); })();
@@ -855,7 +855,7 @@ const Sprites = {
     const [row, n0, seq] = s.anims[anim], n = seq ? seq.length : n0, fps = ART.fps[anim.replace('back_', '')] || 8; // v1.49.5 seq = 칸 순서 (어색한 칸 빼기 · 거꾸로 그려진 줄 바로잡기)
     const once = /attack|hit|death/.test(anim);
     const fi = once ? Math.min(n - 1, Math.floor(t * fps)) : Math.floor(t * fps) % n, f = seq ? seq[fi] : fi;
-    const sc = (ART.height[key] || ART.height[key.split('_')[0]] || 44) / (s.cell * ART.charFill) * (ART.charScale || 1); // v1.21 실제 스케일
+    const sc = (ART.height[key] || ART.height[key.split('_')[0]] || 44) / (s.cell * ART.charFill) * (ART.charScale || 1) * (s.fit || 1); // v1.21 실제 스케일 · v2.1.56 그림마다 크기 맞춤(fit)
     let hd = s.heads && s.heads[anim] && s.heads[anim][f];
     // v1.15 무기를 머리 위로 휘두르는 프레임은 가공 도구가 무기 끝을 머리로 잡기도 함 → 기본 자세 머리에서 8px 넘게 벗어나면 기본 자세 x
     if (hd && /attack|hit/.test(anim) && s.heads.idle) {
@@ -887,6 +887,7 @@ const Sprites = {
     ctx.save();
     ctx.translate(sx, sy + ART.feetPad * sc);
     if (d.x < 0) ctx.scale(-1, 1); // 그림은 오른쪽을 보는 기준, 왼쪽은 좌우 반전
+    if (s.fitX) ctx.scale(s.fitX, 1); // v2.1.56 뒷모습 그림 가로 보정
     if (ol && !flash) { const o = this.outline(s); if (o) { ctx.globalAlpha = ol; const ok = s.olK || 1; Mip.draw(o, f * cw * ok, row * s.cell * ok, cw * ok, s.cell * ok, -cw * sc / 2, -size, cw * sc, size); ctx.globalAlpha = 1; } } // v1.46 적 윤곽
     if (flash && 'filter' in ctx) ctx.filter = flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)'; // v1.40 맞은 순간은 하얗게
     else if ((s.filter || this.grade) && 'filter' in ctx) ctx.filter = ((s.filter || '') + ' ' + (this.grade || '')).trim(); // v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어)
@@ -1241,9 +1242,10 @@ function drawWeaponIcon(cv, w) {
 
 // 몸 그림의 머리 위치에 헬멧 씌우기 (헬멧 그림이 없으면 코드로 그린 반구)
 // v2.1.48 헬멧 그림 윗부분의 평균 색 (뒷모습 헬멧 아랫면 채우기용 · 그림마다 한 번)
-function helmetAvg(art, rx, ry, rw, rh) {
-  try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(art.img, rx + rw * 0.2, ry + rh * 0.1, rw * 0.6, rh * 0.8, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return `rgb(${Math.round(d[0] * 0.85)},${Math.round(d[1] * 0.85)},${Math.round(d[2] * 0.85)})`; } catch (e) { return null; }
+function helmetAvg(art, rx, ry, rw, rh) { // [r,g,b] (투명한 곳은 빼고 평균)
+  try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(art.img, rx + rw * 0.15, ry + rh * 0.05, rw * 0.7, rh * 0.9, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let r = 0, gg = 0, bb = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; bb += d[i + 2]; n++; } return n ? [r / n, gg / n, bb / n] : null; } catch (e) { return null; }
 }
+const HELM_TONE = 'saturate(0.82) brightness(0.9) contrast(1.04)';
 function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   const sc = info.sc, hd = info.head || { x: 0, y: -(ART.height.player || 44) / sc, w: 20 };
   const hx = sx + hd.x * sc * (info.flip ? -1 : 1), hy = sy + hd.y * sc, hw = hd.w * sc * ART.helmetFit.w * (over ? over.k || 1 : 1);
@@ -1251,13 +1253,20 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
-    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if ((art.filter || Sprites.grade) && 'filter' in ctx) ctx.filter = ((art.filter || '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정
-    if (back && !over) { // v2.1.48 뒷모습(위를 겨눌 때): 헬멧 그림은 앞모습뿐이라 고글 · 바이저 · 마스크가 뒤통수에 그려지던 것 → 위쪽 둥근 부분만 쓰고 아래는 헬멧 색 면으로 이어 뒤통수를 덮음
-      const fr = art.backCut || 0.5; if (art.avg === undefined) art.avg = helmetAvg(art, rx, ry, rw, rh * 0.3);
-      const bh = h * fr;
-      ctx.drawImage(art.img, rx, ry, rw, rh * fr, -hw / 2, 0, hw, bh);
-      ctx.fillStyle = art.avg || '#3a3d38'; ctx.beginPath(); ctx.moveTo(-hw / 2 + 0.5, bh - 0.5); ctx.lineTo(hw / 2 - 0.5, bh - 0.5); ctx.quadraticCurveTo(hw * 0.5, h * 0.8, hw * 0.18, h * 0.84); ctx.lineTo(-hw * 0.18, h * 0.84); ctx.quadraticCurveTo(-hw * 0.5, h * 0.8, -hw / 2 + 0.5, bh - 0.5); ctx.fill();
-    } else ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
+    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
+    if (back && !over) { // v2.1.56 뒷모습: 헬멧 그림은 앞모습뿐 → 그림 조각을 잘라 붙이던 것(이음매가 보임) 대신, 그림의 평균 색으로 둥근 뒤통수 헬멧을 그림 (밝은 윗면 → 어두운 아랫단 + 테두리)
+      if (art.avg === undefined) art.avg = helmetAvg(art, rx, ry, rw, rh * 0.4) || null;
+      const c = art.avg || [70, 74, 66], sh = (k, a = 1) => `rgba(${Math.min(255, c[0] * k) | 0},${Math.min(255, c[1] * k) | 0},${Math.min(255, c[2] * k) | 0},${a})`;
+      const cy = hw * 0.46, rx2 = hw * 0.45, ry2 = hw * 0.48, g = ctx.createLinearGradient(-hw * 0.2, cy - ry2, hw * 0.15, cy + ry2);
+      g.addColorStop(0, sh(1.35)); g.addColorStop(0.45, sh(1)); g.addColorStop(1, sh(0.62));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, cy, rx2, ry2, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(8,8,8,0.42)'; ctx.lineWidth = Math.max(1, hw * 0.05); ctx.beginPath(); ctx.ellipse(0, cy, rx2, ry2, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); // 아랫단 테두리
+      ctx.strokeStyle = 'rgba(8,8,8,0.28)'; ctx.lineWidth = Math.max(0.7, hw * 0.035); ctx.beginPath(); ctx.ellipse(0, cy, rx2, ry2, 0, 1.05 * Math.PI, 1.95 * Math.PI); ctx.stroke(); // 윗면 윤곽 (옅게)
+    } else {
+      // v2.1.56 헬멧 아래 테두리 밑으로 얼굴에 살짝 그림자 (헬멧이 얼굴 위에 뜬 것처럼 보이던 것) — 헬멧보다 먼저 그려 위쪽은 헬멧이 덮음
+      if (!over) { const sf = ctx.filter; ctx.filter = 'none'; const sy2 = h * 0.8, g2 = ctx.createRadialGradient(0, sy2, 0, 0, sy2, hw * 0.42); g2.addColorStop(0, 'rgba(0,0,0,0.38)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(0, sy2); ctx.scale(1, 0.38); ctx.translate(0, -sy2); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, sy2, hw * 0.42, 0, TAU); ctx.fill(); ctx.restore(); ctx.filter = sf; }
+      ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
+    }
     ctx.restore();
   } else {
     ctx.fillStyle = color || '#333';

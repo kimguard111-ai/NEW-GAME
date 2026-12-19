@@ -71,7 +71,7 @@ const ART = {
     straw: { file: 'heads_cosmetic.png', rect: [336, 192, 256, 187], k: 1.3, up: 0 },
     aviator: { file: 'heads_cosmetic.png', rect: [596, 192, 160, 189], k: 0.95, up: 0 },
   },
-  helmetFit: { w: 1.35, up: 0.18 }, // 헬멧 폭 = 머리 폭 × w, 머리 꼭대기보다 (헬멧 폭 × up) 만큼 위에서 시작
+  helmetFit: { w: 1.24, up: 0.2 }, // 헬멧 폭 = 머리 폭 × w, 머리 꼭대기보다 (헬멧 폭 × up) 만큼 위에서 시작
 
   // v1.18 소품 그림 (가공 도구의 「v1.18 … 소품」 한 장 모드). 등록한 것만 코드 그림 대신 그림으로 바뀜
   // 예: lamp: { file: 'props_street.png', rect: [0, 0, 120, 300] },
@@ -585,6 +585,10 @@ for (const key of Object.keys(ART.sprites)) {
   else if (/^player_vest(_|$)/.test(key)) ART.sprites[key].filter = 'contrast(1.15) saturate(1.3) brightness(1.08)'; // v2.1.46 1단계 방탄 조끼: 가슴의 얼룩무늬 판이 작아 기본 차림과 구분이 어려움 → 대비 · 채도를 올려 조끼가 또렷이
   // v2.1.47 처리반 강화복은 색 보정을 뺌: 푸른 색조가 몸에 박힌 무기까지 물들여 도끼 머리가 청록색이 되던 것 (원래 은빛이라 외골격(갈색) · 블랙선(검정)과 구분됨)
 }
+// v2.1.56 무기마다 몸 크기가 달라 보이던 것: 그림마다 머리 폭 · 키를 재서(tools 측정, 기준 머리 20px · 키 97.5px) 배율을 맞춤 · 뒷모습 그림은 앞모습보다 몸이 홀쭉해 가로로 12% 넓힘
+const PLAYER_FIT = {'player_blade': 1.037, 'player_blaster': 1.048, 'player_bsuit': 0.968, 'player_bsuit_blade': 1.03, 'player_bsuit_blaster': 1.074, 'player_bsuit_f20': 1.075, 'player_bsuit_heavy': 1.03, 'player_bsuit_ox20': 1.072, 'player_bsuit_shotgun': 1.07, 'player_eod': 0.968, 'player_eod_blade': 1.03, 'player_eod_blaster': 1.074, 'player_eod_f20': 1.075, 'player_eod_heavy': 1.03, 'player_eod_ox20': 1.072, 'player_eod_shotgun': 1.07, 'player_exo': 0.966, 'player_exo_blade': 1.017, 'player_exo_blaster': 1.026, 'player_exo_f20': 1.016, 'player_exo_heavy': 1.044, 'player_exo_long': 0.98, 'player_exo_ox20': 1.016, 'player_exo_shotgun': 0.972, 'player_exo_smg': 1.029, 'player_f20': 1.054, 'player_hazmat': 0.968, 'player_hazmat_blade': 1.03, 'player_hazmat_blaster': 1.074, 'player_hazmat_f20': 1.075, 'player_hazmat_heavy': 1.03, 'player_hazmat_ox20': 1.072, 'player_hazmat_shotgun': 1.07, 'player_long': 0.958, 'player_military': 0.968, 'player_military_blade': 1.03, 'player_military_blaster': 1.074, 'player_military_f20': 1.075, 'player_military_heavy': 1.03, 'player_military_ox20': 1.072, 'player_military_shotgun': 1.07, 'player_ox20': 1.061, 'player_pistol': 0.979, 'player_tactical': 0.966, 'player_tactical_blade': 1.051, 'player_tactical_blaster': 1.04, 'player_tactical_f20': 1.03, 'player_tactical_heavy': 0.983, 'player_tactical_pistol': 0.973, 'player_tactical_shotgun': 1.037, 'player_tactical_smg': 0.979, 'player_vest': 0.966, 'player_vest_blade': 1.024, 'player_vest_blaster': 1.077, 'player_vest_f20': 1.083, 'player_vest_heavy': 0.983, 'player_vest_ox20': 1.068, 'player_vest_pistol': 0.983, 'player_vest_shotgun': 1.037};
+for (const [k, v] of Object.entries(PLAYER_FIT)) if (ART.sprites[k]) ART.sprites[k].fit = v;
+for (const k of Object.keys(ART.sprites)) if (/^player(_[a-z]+)?_back$/.test(k)) ART.sprites[k].fitX = 1.12;
 if (ART.helmets.hazHood) ART.helmets.hazHood.backCut = 0.34; // v2.1.48 뒷모습에서 바이저 창이 보이지 않게 위쪽만 쓰는 비율
 if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'hue-rotate(20deg) saturate(0.6) brightness(0.98) contrast(1.1)'; // 군용 헬멧: 방탄모(올리브)와 구분되는 회녹색 (v2.1.47 너무 어두워 검은 두건처럼 보이던 것 밝힘)
 for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eodHelm', 'exoHelm']]) if (!ART.helmets[nk] && ART.helmets[from]) ART.helmets[nk] = { ...ART.helmets[from] };
