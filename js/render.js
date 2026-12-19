@@ -1242,26 +1242,23 @@ function drawWeaponIcon(cv, w) {
 
 // 몸 그림의 머리 위치에 헬멧 씌우기 (헬멧 그림이 없으면 코드로 그린 반구)
 // v2.1.48 헬멧 그림 윗부분의 평균 색 (뒷모습 헬멧 아랫면 채우기용 · 그림마다 한 번)
-function helmetAvg(art, rx, ry, rw, rh) { // [r,g,b] (투명한 곳은 빼고 평균)
-  try { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.drawImage(art.img, rx + rw * 0.15, ry + rh * 0.05, rw * 0.7, rh * 0.9, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let r = 0, gg = 0, bb = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; gg += d[i + 1]; bb += d[i + 2]; n++; } return n ? [r / n, gg / n, bb / n] : null; } catch (e) { return null; }
+function helmetAvg(art, rx, ry, rw, rh) {
+  try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(art.img, rx + rw * 0.2, ry + rh * 0.1, rw * 0.6, rh * 0.8, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return `rgb(${Math.round(d[0] * 0.85)},${Math.round(d[1] * 0.85)},${Math.round(d[2] * 0.85)})`; } catch (e) { return null; }
 }
 const HELM_TONE = 'saturate(0.82) brightness(0.9) contrast(1.04)';
 function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   const sc = info.sc, hd = info.head || { x: 0, y: -(ART.height.player || 44) / sc, w: 20 };
-  const hx = sx + hd.x * sc * (info.flip ? -1 : 1), hy = sy + hd.y * sc, hw = hd.w * sc * ART.helmetFit.w * (over ? over.k || 1 : 1);
+  const hx = sx + hd.x * sc * (info.flip ? -1 : 1), hy = sy + hd.y * sc, hw = hd.w * sc * (back && !over ? 1.35 : ART.helmetFit.w) * (over ? over.k || 1 : 1); // v2.1.57 뒷모습은 예전 크기 그대로
   const art = over || ART.helmets[hel.key], upK = ART.helmetFit.up + (over ? over.up || 0 : 0);
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
-    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
-    if (back && !over) { // v2.1.56 뒷모습: 헬멧 그림은 앞모습뿐 → 그림 조각을 잘라 붙이던 것(이음매가 보임) 대신, 그림의 평균 색으로 둥근 뒤통수 헬멧을 그림 (밝은 윗면 → 어두운 아랫단 + 테두리)
-      if (art.avg === undefined) art.avg = helmetAvg(art, rx, ry, rw, rh * 0.4) || null;
-      const c = art.avg || [70, 74, 66], sh = (k, a = 1) => `rgba(${Math.min(255, c[0] * k) | 0},${Math.min(255, c[1] * k) | 0},${Math.min(255, c[2] * k) | 0},${a})`;
-      const cy = hw * 0.46, rx2 = hw * 0.45, ry2 = hw * 0.48, g = ctx.createLinearGradient(-hw * 0.2, cy - ry2, hw * 0.15, cy + ry2);
-      g.addColorStop(0, sh(1.35)); g.addColorStop(0.45, sh(1)); g.addColorStop(1, sh(0.62));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, cy, rx2, ry2, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(8,8,8,0.42)'; ctx.lineWidth = Math.max(1, hw * 0.05); ctx.beginPath(); ctx.ellipse(0, cy, rx2, ry2, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); // 아랫단 테두리
-      ctx.strokeStyle = 'rgba(8,8,8,0.28)'; ctx.lineWidth = Math.max(0.7, hw * 0.035); ctx.beginPath(); ctx.ellipse(0, cy, rx2, ry2, 0, 1.05 * Math.PI, 1.95 * Math.PI); ctx.stroke(); // 윗면 윤곽 (옅게)
+    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = ((back && !over ? '' : HELM_TONE) + ' ' + (art.filter || '') + ' ' + (Sprites.grade || '')).trim() || 'none'; // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
+    if (back && !over) { // v2.1.48 뒷모습(위를 겨눌 때): 헬멧 그림은 앞모습뿐이라 고글 · 바이저 · 마스크가 뒤통수에 그려지던 것 → 위쪽 둥근 부분만 쓰고 아래는 헬멧 색 면으로 이어 뒤통수를 덮음
+      const fr = art.backCut || 0.5; if (art.avg === undefined) art.avg = helmetAvg(art, rx, ry, rw, rh * 0.3);
+      const bh = h * fr;
+      ctx.drawImage(art.img, rx, ry, rw, rh * fr, -hw / 2, 0, hw, bh);
+      ctx.fillStyle = art.avg || '#3a3d38'; ctx.beginPath(); ctx.moveTo(-hw / 2 + 0.5, bh - 0.5); ctx.lineTo(hw / 2 - 0.5, bh - 0.5); ctx.quadraticCurveTo(hw * 0.5, h * 0.8, hw * 0.18, h * 0.84); ctx.lineTo(-hw * 0.18, h * 0.84); ctx.quadraticCurveTo(-hw * 0.5, h * 0.8, -hw / 2 + 0.5, bh - 0.5); ctx.fill();
     } else {
       // v2.1.56 헬멧 아래 테두리 밑으로 얼굴에 살짝 그림자 (헬멧이 얼굴 위에 뜬 것처럼 보이던 것) — 헬멧보다 먼저 그려 위쪽은 헬멧이 덮음
       if (!over) { const sf = ctx.filter; ctx.filter = 'none'; const sy2 = h * 0.8, g2 = ctx.createRadialGradient(0, sy2, 0, 0, sy2, hw * 0.42); g2.addColorStop(0, 'rgba(0,0,0,0.38)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(0, sy2); ctx.scale(1, 0.38); ctx.translate(0, -sy2); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, sy2, hw * 0.42, 0, TAU); ctx.fill(); ctx.restore(); ctx.filter = sf; }
