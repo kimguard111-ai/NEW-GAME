@@ -1456,3 +1456,36 @@ Match the art style of the attached images (use them only as style and scale ref
 Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE tall vertical 9:16 key art illustration in the same pixel art style and world as the attached image: in the UPPER half, a huge half-collapsed skyscraper wrapped in dark vines with a faint cyan glow at its top towering over ruined Seoul at dusk, with a lone armed survivor with a backpack small in the lower-left of that upper half, seen from behind on a cracked rooftop. The LOWER 45 percent of the image is a calm dark low-detail area of smoke and rain haze so menu buttons can be placed there. Keep the very top 12 percent darker and plain for a game logo. No text, no letters, no numbers, no logos, no UI.
 ```
 (받으면 `art_raw/new/title2_tall.png` 로 올려 주세요.)
+
+## 106. ✅ 받음 · 정리 완료 (art_raw/done/steam/shots) — 스팀 상점 스크린샷용 장면 5컷 · 📐 **16:9** · `shot_1.png` ~ `shot_5.png` (한 장씩 따로)
+
+스팀 상점 페이지 맨 앞에 걸 **게임 장면 느낌의 일러스트**입니다 (실제 게임 화면 캡처도 같이 쓰되, 첫인상용). 글자 · 인터페이스 없이.
+📎 같이 첨부할 그림: [`key_art.jpg`](refs/key_art.jpg) · [`shot_street_dark.jpg`](refs/shot_street_dark.jpg) · [`shot_camp_now.png`](refs/shot_camp_now.png)
+
+
+### 106-1 · 전투 — 명동 거리 · `shot_1.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 isometric-leaning illustration in the same pixel art style as the attached images, a dramatic in-game-looking scene: a survivor firing an assault rifle in a ruined Myeongdong shopping street at dusk, muzzle flash, infected zombies and a mutated dog charging from the left, burnt cars, neon signs flickering, shell casings in the air. Strong lighting contrast, readable silhouettes, game-screenshot composition with the main action in the center. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 106-2 · 파밍 — 가게 안 · `shot_2.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 isometric-leaning illustration in the same pixel art style as the attached images, a dramatic in-game-looking scene: a survivor searching a dark ruined convenience store interior with a flashlight, open supply crate glowing faintly, scattered snacks and cups on the floor, shelves with dim goods, a faint silhouette of an infected at the far end. Strong lighting contrast, readable silhouettes, game-screenshot composition with the main action in the center. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 106-3 · 캠프 — 밤 · `shot_3.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 isometric-leaning illustration in the same pixel art style as the attached images, a dramatic in-game-looking scene: the underground survivor camp at night around a small fire: tents, string lights, people eating at a long table, a medic tent with a red cross, guards on the platform, warm orange glow against cold blue shadows. Strong lighting contrast, readable silhouettes, game-screenshot composition with the main action in the center. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 106-4 · 보스전 · `shot_4.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 isometric-leaning illustration in the same pixel art style as the attached images, a dramatic in-game-looking scene: a huge mutated brute boss with exposed ribs and chained shields facing a lone survivor in a ruined plaza, dust and sparks, the survivor small in the foreground, dramatic low-angle composition. Strong lighting contrast, readable silhouettes, game-screenshot composition with the main action in the center. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 106-5 · 탈출 — 헬기 · `shot_5.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 isometric-leaning illustration in the same pixel art style as the attached images, a dramatic in-game-looking scene: a survivor running toward a glowing green extraction marker on a rooftop at dawn, an old military helicopter descending with searchlights, pursued by distant infected silhouettes, loot backpack heavy on the back. Strong lighting contrast, readable silhouettes, game-screenshot composition with the main action in the center. No text, no letters, no numbers, no logos, no UI.
+```
+
+(받으면 `art_raw/new/shot_1.png` ~ `shot_5.png` 로 올려 주세요. 제가 스팀 규격 크기로 맞춰 `steam/` 폴더에 둡니다.)
