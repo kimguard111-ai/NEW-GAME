@@ -11,67 +11,8 @@
 
 ---
 
-# (아래는 로드맵 1단계 — 첫인상 · 스팀 상점 · 프롬프트 99~107)
-(자세한 순서와 이유는 `docs/QUALITY_ROADMAP.md` 3절. **UI 스킨(99~101)이 가장 효과가 크니 먼저** 만들어 주세요. 모양이 마음에 안 들면 한 장씩 다시 뽑아도 됩니다 — 제가 잘라서 UI에 입힙니다.)
+# (아래는 지금 진행 중인 플레이어 캐릭터 프롬프트 108~109)
 
-
-## 107. (2~6번 받음 · 1, 7~10번 대기) 예고편용 컷 10장 · 📐 **16:9** · `trailer_1.png` ~ `trailer_10.png` (한 장씩 따로)
-
-예고편 영상에 쓸 짧은 컷들입니다. 같은 화풍으로 10장.
-📎 같이 첨부할 그림: [`key_art.jpg`](refs/key_art.jpg) · [`shot_street_dark.jpg`](refs/shot_street_dark.jpg)
-
-
-### 107-1 · `trailer_1.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: a close-up of a survivor loading a magazine, tense eyes under a worn helmet, rain on the visor. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-2 · `trailer_2.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: a wide shot of the ruined Seoul skyline with the vine-wrapped tower and a flock of birds scattering. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-3 · `trailer_3.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: a flashlight beam sweeping across a dark subway tunnel revealing a crouching infected. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-4 · `trailer_4.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: a dropped supply crate being pried open, golden light spilling out. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-5 · `trailer_5.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: an extraction helicopter leaving a rooftop at dawn with a lone survivor looking up. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-6 · `trailer_6.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: a mutated beast bursting through a shop window in a spray of glass. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-7 · `trailer_7.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: the survivor camp at night, people looking up as a distant explosion lights the sky. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-8 · `trailer_8.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: a rainy neon street in Gangnam with armored soldiers in formation. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-9 · `trailer_9.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: an old radio crackling on a crate with a red warning light. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-### 107-10 · `trailer_10.png`
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style: the survivor walking away down a long empty road toward a burning horizon. Dramatic lighting, strong silhouettes, atmospheric haze. No text, no letters, no numbers, no logos, no UI.
-```
-
-(받으면 `art_raw/new/trailer_N.png` 로 올려 주세요.)
 
 ## 108. 플레이어 캐릭터 새 디자인 · 일러스트 속 주인공 그대로 · 2×5 · 📐 **16:9** · `player_design.png`
 
