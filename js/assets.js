@@ -552,6 +552,7 @@ for (const nk of ['hazmat', 'bsuit', 'eod'])
 // v2.1.40 방어구 단계 구분: 외골격 · 블랙선 · 처리반이 비슷한 회색이라 헷갈림 → 색만 코드로 바꿈 (그림은 그대로 · 같은 몸에 filter)
 for (const key of Object.keys(ART.sprites)) {
   if (/^player_bsuit(_|$)/.test(key)) ART.sprites[key].filter = 'brightness(0.62) contrast(1.2) saturate(0.6)';   // 블랙선 전투복 = 검정
+  else if (/^player(_(back|blade|blaster|f20|heavy|lmg|long|ox20|pistol|shotgun|smg))?$/.test(key)) ART.sprites[key].filter = 'sepia(0.22) hue-rotate(26deg) saturate(1.15) brightness(0.92)'; // v2.1.45 방어구 없는 기본 차림: 후드티 · 가방을 일러스트 속 주인공처럼 어두운 올리브 야전복 톤으로 (얼굴은 원래 색)
   else if (/^player_eod(_|$)/.test(key)) ART.sprites[key].filter = 'sepia(0.55) hue-rotate(165deg) saturate(1.5) brightness(1.04)'; // 처리반 강화복 = 푸른 강철
 }
 if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'hue-rotate(28deg) saturate(0.55) brightness(0.8)'; // 군용 헬멧: 방탄모(올리브)와 구분되는 어두운 회녹색
