@@ -177,7 +177,8 @@
 | 106 | 106. 스팀 상점 스크린샷용 장면 5컷 · `shot_1~5.png` | ✅ 받음 (art_raw/done/steam/shots) | [`02_world.md`](prompts/02_world.md) |
 | 107 | 107. 예고편용 컷 10장 · `trailer_1~10.png` | ⏸ 보류 (프롬프트 삭제 · 받은 2~6번은 보관) | — |
 | 108 | 108. 플레이어 새 디자인 (일러스트 속 주인공 · 2×5 돌려 보기) · `player_design.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 109 | 109. 플레이어 몸 기본형 (무기 없음 · 2×5) · `player_body.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 109 | 109. 플레이어 몸 기본형 (무기 없음 · 2×5) · `player_body.png` | ✅ 받음 (art_raw/new/player_body.png) | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 110 | 110. 플레이어 옆모습 걷기 시험 (1×6) · `player_walk_side.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 

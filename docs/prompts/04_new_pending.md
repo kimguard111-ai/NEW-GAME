@@ -34,3 +34,13 @@ Use the character in the first attached image exactly as designed (same face, ha
 (받으면 `art_raw/new/player_body.png` 로 올려 주세요.)
 💾 다음 단계 (제가): ① 서 있기 · 걷기 프레임 시트 프롬프트 ② 방어구 몸통 변형 시트 프롬프트 (같은 자세 · 실루엣이 다른 것) ③ 코드: 몸은 방향별 · 무기는 겨누는 방향으로 회전.
 
+## 110. 플레이어 옆모습 걷기 시험 · 1×6 · 📐 **16:9** · `player_walk_side.png`
+
+109 에서 받은 몸으로 **걷기 6프레임이 한 사람처럼 이어지는지** 시험합니다. 이게 되면 나머지 4방향도 같은 방법으로 뽑습니다.
+📎 같이 첨부할 그림: **109 로 받은 그림 (같은 대화에서 이어서 하면 가장 좋음)** — 위 줄 셋째 칸(왼쪽을 보는 옆모습)이 기준
+```
+Use the character in the attached image exactly as designed, specifically the pure side view facing left in the top row (same face, clean-shaven, hair, olive field jacket, olive backpack with rolled mat and water bottle, utility belt with pouches, knee pads, brown boots, small orange shoulder patch), same pixel art style, same adult 7-head proportions, same camera angle. Create ONE image with a single row of 6 separate full-body figures of this character in pure side view facing left, forming a smooth 6-frame walking cycle in this order: contact with the left leg forward, passing with the body slightly lowered, high point with the right leg lifting, contact with the right leg forward, passing with the body slightly lowered, high point with the left leg lifting. Both forearms stay raised in front of the chest as if gripping an invisible rifle, hands loosely closed, nothing in the hands, with only a small natural bob; the backpack stays attached and bounces slightly with the steps. No weapon. Every figure is exactly the same size and the same design, standing on the same invisible baseline, each centered in its own equal cell with wide empty space between figures, evenly spaced in one horizontal row. Dark detailed pixel art, thick dark outline, readable at 120 pixels tall. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no ground, no shadow. Do not use pink or magenta on the character.
+```
+(받으면 `art_raw/new/player_walk_side.png` 로 올려 주세요.)
+💾 확인할 것: 6칸 모두 같은 옷 · 같은 크기 · 같은 발 높이인지 / 다리 움직임이 걷는 것처럼 이어지는지 / 배낭이 어긋나지 않는지.
+
