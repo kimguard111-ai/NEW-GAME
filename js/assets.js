@@ -554,9 +554,9 @@ for (const key of Object.keys(ART.sprites)) {
   if (/^player_bsuit(_|$)/.test(key)) ART.sprites[key].filter = 'brightness(0.62) contrast(1.2) saturate(0.6)';   // 블랙선 전투복 = 검정
   else if (/^player(_(back|blade|blaster|f20|heavy|lmg|long|ox20|pistol|shotgun|smg))?$/.test(key)) ART.sprites[key].filter = 'sepia(0.22) hue-rotate(26deg) saturate(1.15) brightness(0.92)'; // v2.1.45 방어구 없는 기본 차림: 후드티 · 가방을 일러스트 속 주인공처럼 어두운 올리브 야전복 톤으로 (얼굴은 원래 색)
   else if (/^player_vest(_|$)/.test(key)) ART.sprites[key].filter = 'contrast(1.15) saturate(1.3) brightness(1.08)'; // v2.1.46 1단계 방탄 조끼: 가슴의 얼룩무늬 판이 작아 기본 차림과 구분이 어려움 → 대비 · 채도를 올려 조끼가 또렷이
-  else if (/^player_eod(_|$)/.test(key)) ART.sprites[key].filter = 'sepia(0.55) hue-rotate(165deg) saturate(1.5) brightness(1.04)'; // 처리반 강화복 = 푸른 강철
+  // v2.1.47 처리반 강화복은 색 보정을 뺌: 푸른 색조가 몸에 박힌 무기까지 물들여 도끼 머리가 청록색이 되던 것 (원래 은빛이라 외골격(갈색) · 블랙선(검정)과 구분됨)
 }
-if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'hue-rotate(28deg) saturate(0.55) brightness(0.8)'; // 군용 헬멧: 방탄모(올리브)와 구분되는 어두운 회녹색
+if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'hue-rotate(20deg) saturate(0.6) brightness(0.98) contrast(1.1)'; // 군용 헬멧: 방탄모(올리브)와 구분되는 회녹색 (v2.1.47 너무 어두워 검은 두건처럼 보이던 것 밝힘)
 for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eodHelm', 'exoHelm']]) if (!ART.helmets[nk] && ART.helmets[from]) ART.helmets[nk] = { ...ART.helmets[from] };
 
 
