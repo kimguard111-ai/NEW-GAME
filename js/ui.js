@@ -250,7 +250,7 @@ const UI = {
 
   trackerHtml(p) {
     const c = Story.chapter(p);
-    if (!c) return `<b>모든 장 완료</b><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
+    if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천) — 출격 지도에서 확인</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
     if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
@@ -479,7 +479,8 @@ const UI = {
       agi: ['민첩', '기동형', `이동·공속 +${pc(Math.min(0.3, (st.agi - 5) * 0.008))} · 치명타 +${(up('agi') * 0.8).toFixed(1)}%`, '포인트당 이동·공격속도 +0.8%, 치명타 +0.8% (속도 최대 30%)'],
     };
     // v1.48 두 칸 배치 (스크롤 없이): 왼쪽 = 포인트 · 능력치 4 · 요약 수치 / 오른쪽 = 특성 한 줄씩 · 스킬 · 세트
-    let L = `<div class="stat-row"><span>남은 포인트</span><b style="color:#ffd76a">${remain}</b></div>`;
+    const w1k = p.equip.w1 && WEAPONS[p.equip.w1.key], hintStat = w1k && w1k.melee ? '근력(근접 피해 · 방어력)' : '사격(총 피해 · 재장전)'; // v2.1.44 처음 보는 사람을 위한 추천
+    let L = `<div class="stat-row"><span>남은 포인트</span><b style="color:#ffd76a">${remain}</b></div>${remain > 0 ? `<div class="muted" style="font-size:11px;margin:-2px 0 4px">${ICON('tip')} 어디에 찍을지 모르겠다면 <b>${hintStat}</b> 먼저 · 자주 죽으면 체력</div>` : ''}`;
     for (const k of Object.keys(rows)) {
       const [n, role, eff, tip] = rows[k];
       const sk = SKILLS.find(s2 => s2.stat === k);

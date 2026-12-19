@@ -1683,8 +1683,8 @@ function drawNpc(n) {
   if (!Sprites.draw(n.id, 'idle', G.time + n.x * 0.01, sx, sy, angleTo(n, G.player), false))
     drawHuman(sx, sy, { s: 1.05, skin: '#d9b48f', aim: angleTo(n, G.player), ...look });
   const foc = Tut.focusNpc(), far = Math.hypot(n.x - G.player.x, n.y - G.player.y) > 260; // v1.54 출격 차례엔 윤씨만 또렷하게 · v1.64 멀리 있는 사람 이름도 흐리게 (첫 화면에 노란 이름 7개가 한꺼번에 보이던 것)
-  if (foc ? foc !== n.id : far) ctx.globalAlpha = foc ? 0.25 : 0.45;
-  nameTag(sx, sy - 50 * (ART.charScale || 1) - 4, n.name, '#ffd76a', `bold ${foc === n.id ? 14 : far ? 11 : 12}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`);
+  if (foc ? foc !== n.id : far) ctx.globalAlpha = foc ? 0.25 : 0.55; // v2.1.44 이름표를 작게 · 멀어도 또렷하게 (예전엔 36px 가까운 큰 반투명 글씨가 소품 위에 겹침)
+  nameTag(sx, sy - 50 * (ART.charScale || 1) - 4, n.name, '#ffd76a', `bold ${foc === n.id ? 12 : far ? 8.5 : 10}px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`);
   ctx.globalAlpha = 1;
   if (foc === n.id) { const by = sy - 50 * (ART.charScale || 1) - 26 - Math.abs(Math.sin(G.time * 3)) * 8; ctx.fillStyle = '#ffd76a'; ctx.beginPath(); ctx.moveTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.lineTo(sx, by); ctx.closePath(); ctx.fill(); } // v1.64 ▼
   if (foc === n.id) { const k = 0.5 + 0.5 * Math.sin(G.time * 4); ctx.strokeStyle = `rgba(127,224,138,${0.5 + 0.4 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, sy, 26 + 6 * k, 13 + 3 * k, 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; }
