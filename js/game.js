@@ -979,6 +979,10 @@ function killEnemy(e) {
   if (FACTION[e.type] !== 'machine') G.decals.push({ x: e.x, y: e.y, r: e.r * rand(1, 1.6), a: rand(0, TAU), v: e.type === 'spitter' ? 'vacid' : pick(['blood', 'vblood_pool', 'vblood_streak']) }); // v2.1.19 피 자국 3종
   else G.decals.push({ x: e.x, y: e.y, r: e.r * rand(0.9, 1.2), a: rand(0, TAU), scorch: true }); // v1.84.7 기계는 피 대신 그을음
   if (G.decals.length > 150) G.decals.shift();
+  if (e.def.splitDeath && !e.minion) { // v2.1.51 분열체: 몸속 새끼 변이견 2마리
+    for (let i = 0; i < 2; i++) { const c = makeEnemy('dog', e.x + rand(-16, 16), e.y + rand(-16, 16), Math.max(1, e.level - 2)); if (World.circleBlocked(c.x, c.y, c.r)) continue; c.minion = true; c.state = 'chase'; G.enemies.push(c); }
+    floatText(e.x, e.y - 30, '새끼!', '#e8c8a0', 12);
+  }
   if (e.def.gasDeath) { G.pools.push({ x: e.x, y: e.y, r: 58, t: 0, life: 4.5, dps: e.dmg * 0.25, gas: true, by: '변이 연구원의 독가스' }); G.effects.push({ type: 'smoke', x: e.x, y: e.y, t: 0, life: 1, r: 40 }); SFX.playAt('boom', e.x, e.y, 0.3, 900); } // v1.83 가스통 폭발
   burst(e.x, e.y, FACTION[e.type] === 'machine' ? '#aab' : '#7a0d0d', e.def.boss ? 40 : 6, e.def.boss ? 260 : 150, 0.5, 4);
   deathFx(e, e.lastHit); // v2.1.11 핏안개 · 방향 있는 튐 / 기계는 불꽃 · 연기

@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.50' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.51' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -322,6 +322,16 @@ const ENEMIES = {
   researcher: { name: '변이 연구원', hp: 95, dmg: 14, speed: 96, r: 12, exp: 36, weight: 1, color: '#d8d0c8', atkCd: 0.9, aggro: 420, gasDeath: true }, // 죽으면 등의 가스통이 터져 보라 독가스 웅덩이
   guardbot:   { name: '경비 로봇', hp: 150, dmg: 6, speed: 72, r: 13, exp: 44, weight: 1.4, color: '#c8ccd0', atkCd: 1.0, aggro: 480,
                 ranged: true, range: 380, fireCd: 2.4, burst: 3, bulletSpeed: 500, front: 0.5 }, // 3점사 · 정면 장갑 (앞에서 맞으면 피해 절반 · 폭발·뒤·옆은 그대로)
+  // v2.1.51 세력별 새 적 (이야기 · 지역 정리와 함께)
+  hunter:  { name: '약탈자 사냥꾼', hp: 70, dmg: 16, speed: 88, r: 12, exp: 30, weight: 1.2, color: '#6a5a3a', atkCd: 1.0, aggro: 480,
+             ranged: true, range: 420, fireCd: 2.8, bulletSpeed: 720 }, // 석궁: 느리게 쏘는 대신 빠르고 아픈 볼트 한 발 (종로)
+  riot_raider: { name: '약탈자 방패수', hp: 150, dmg: 12, speed: 74, r: 14, exp: 40, weight: 2, color: '#4a4e56', atkCd: 1.5, aggro: 440, shield: true }, // 간이 방패 — 정면 피해 감소 (종로 시장 입구)
+  walker:  { name: '경비 워커', hp: 130, dmg: 6, speed: 80, r: 14, exp: 42, weight: 1.5, color: '#7a8a6a', atkCd: 1.0, aggro: 470,
+             ranged: true, range: 360, fireCd: 2.6, burst: 3, bulletSpeed: 500 }, // 군이 남긴 4족 경비 로봇 — 3점사 (용산)
+  sniper:  { name: '블랙선 저격수', hp: 90, dmg: 22, speed: 70, r: 12, exp: 52, weight: 1.3, color: '#22262e', atkCd: 1.0, aggro: 620,
+             ranged: true, range: 560, fireCd: 3.6, bulletSpeed: 820 }, // 먼 거리에서 한 발 (강남)
+  splitter: { name: '분열체', hp: 120, dmg: 14, speed: 62, r: 14, exp: 40, weight: 1.5, color: '#b89a8a', atkCd: 1.1, aggro: 380, splitDeath: true }, // 죽으면 몸속 새끼 변이견 2마리가 튀어나옴
+  pouncer: { name: '포식자', hp: 100, dmg: 18, speed: 138, r: 12, exp: 42, weight: 1, color: '#6a5a7a', atkCd: 0.8, aggro: 430, pounce: true }, // 웅크렸다 도약 (한강 · 잠실)
   drowned: { name: '물귀신 변이체', hp: 130, dmg: 13, speed: 108, r: 12, exp: 58, weight: 1, color: '#3a6a7a', atkCd: 0.9, aggro: 440 }, // v2.0 한강: 물가에서 올라옴 (그림은 실험체를 물빛으로 · 나중에 교체)
   stalker: { name: '은신 변이체', hp: 120, dmg: 16, /* v1.7 21→16: 위협은 은신, 피해까지 최고일 필요 없음 */ speed: 150, r: 12, exp: 46, weight: 0.9, color: '#4a3a5a', atkCd: 0.9, aggro: 420, pounce: true, cloak: true }, // 가까이 오거나 맞기 전엔 거의 안 보임
   boss:   { name: '방사능 군주 타이탄', hp: 52000, /* v1.7 90000→60000: 엔딩이 6장으로 옮겨져 중간 보스, 봇 측정상 Lv20 장비로 2분+ · v1.66 → 52000 · 피해 130 → 110 (봇 완주: 장비 운 나쁜 판에 타이탄에서 12번 사망 — 장판·폭발·돌진) */ dmg: 110, speed: 75, r: 36, exp: 20000, weight: 0, color: '#3fbf5a', atkCd: 1.2, aggro: 700, boss: true },
@@ -336,11 +346,11 @@ const ZONES = [
     desc: '감염자 무리가 몰려다닌다', packs: { zombie: [2, 4] },
     gear: ['pistol', 'smg', 'vest', 'cap'], gearText: '권총·기관단총·방탄모' } /* v1.57 도끼는 처음부터 있으니 특산에서 뺌 */,
   { name: '종로 폐허', maxDist: 44, lvl: [5, 9], dark: 0.42, tint: null,
-    spawns: [['zombie', 30], ['dog', 28], ['raider', 38]], // v1.57 약탈자 40 → 28 · v2.1.44 약탈자 중심으로 (감염자는 시장 밖 골목에만 — 약탈자가 막아 놓은 모습) · 변이견은 약탈자가 길들인 사냥개
+    spawns: [['zombie', 22], ['dog', 22], ['raider', 22], ['hunter', 17], ['riot_raider', 17]], // v1.57 약탈자 40 → 28 · v2.1.44 약탈자 중심으로 (감염자는 시장 밖 골목에만 — 약탈자가 막아 놓은 모습) · 변이견은 약탈자가 길들인 사냥개
     desc: '약탈자들이 무리 지어 매복한다 · 길목은 약탈자가 막고 있다', packs: { raider: [1, 2], dog: [2, 3] },
     gear: ['shotgun', 'axe', 'tactical', 'tacHelmet'], gearText: '산탄총·소방 도끼·전술 조끼·전술 헬멧' },
   { /* v2.1.4 후반 사냥터는 레벨 범위를 위로 넓힘 (한 맵에서 더 오래) */ name: '용산 군사구역', maxDist: 58, lvl: [10, 16], dark: 0.52, tint: 'rgba(40,20,10,0.12)',
-    spawns: [['drone', 38], ['brute', 28], ['zombie', 34]], // v1.96 원거리 60% → 45% · v2.1.44 군이 남긴 경비 드론 + 탈주한 변이 거한 (드론은 사람도 변이체도 가리지 않고 쏨) · 약탈자 · 개 제거 · 원거리 38%
+    spawns: [['drone', 30], ['walker', 20], ['brute', 26], ['zombie', 24]], // v1.96 원거리 60% → 45% · v2.1.44 군이 남긴 경비 드론 + 탈주한 변이 거한 (드론은 사람도 변이체도 가리지 않고 쏨) · 약탈자 · 개 제거 · 원거리 38%
     desc: '경비 드론 편대가 순찰한다 · 드론은 변이체도 쏜다', packs: { drone: [2, 3] },
     gear: ['rifle', 'lmg', 'military'], gearText: '돌격소총·기관총·군용 강화복' },
   { name: '여의도 방사능 지대', maxDist: 999, lvl: [15, 21], dark: 0.6, tint: 'rgba(40,120,30,0.12)',
@@ -354,11 +364,11 @@ const ZONES = [
     gear: ['katana', 'lmg', 'exo', 'exoHelm'], gearText: '고주파 블레이드·기관총·외골격 장비' },
   // v1.6
   { name: '강남 업무지구', maxDist: 999, lvl: [20, 27], dark: 0.55, tint: 'rgba(30,20,70,0.10)',
-    spawns: [['merc', 30], ['shield', 28], ['brute', 24], ['drone', 12], ['stalker', 6]], // v1.7 원거리 70% → 45% · v2.1.44 블랙선(용병 · 방패병) + 블랙선이 옮기다 놓친 탈주 실험체(거한 · 은신) · 개 · 약탈자 제거
+    spawns: [['merc', 26], ['shield', 24], ['sniper', 14], ['brute', 22], ['drone', 8], ['stalker', 6]], // v1.7 원거리 70% → 45% · v2.1.44 블랙선(용병 · 방패병) + 블랙선이 옮기다 놓친 탈주 실험체(거한 · 은신) · 개 · 약탈자 제거
     desc: '민간 군사 회사 「블랙선」 구역. 방패병은 뒤를 잡거나 폭발로', packs: { merc: [1, 2] },
     gear: ['rifle', 'lmg', 'military', 'exo', 'tacHelmet', 'exoHelm'], gearText: '돌격소총·기관총·강화복·외골격' },
   { name: '잠실 변이 지대', maxDist: 999, lvl: [25, 32], dark: 0.62, tint: 'rgba(60,10,60,0.10)',
-    spawns: [['stalker', 25], ['zombie', 30], ['brute', 15], ['dog', 18], ['spitter', 12]], // v1.7 변이 거한 25→15 (잠실 사망 원인 2위)
+    spawns: [['stalker', 22], ['zombie', 22], ['splitter', 14], ['pouncer', 14], ['brute', 12], ['dog', 10], ['spitter', 10]], // v1.7 변이 거한 25→15 (잠실 사망 원인 2위)
     desc: '보이지 않는 포식자 · 석촌호수 물가는 발이 느려진다', packs: { zombie: [3, 5] },
     gear: ['katana', 'lmg', 'exo', 'exoHelm', 'gasmask'], gearText: '고주파 블레이드·기관총·외골격·방독면' },
   // v1.78 스카이타워 (도전): 바벨이 뿌리내린 초고층 — 블랙선 잔당 · 은신 변이체 · 경비 드론
@@ -368,7 +378,7 @@ const ZONES = [
     gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
   // v2.0 한강 다리 (9): 끊어진 다리 · 한강공원 둔치 · 물에서 올라오는 변이체
   { name: '한강 다리', maxDist: 999, lvl: [30, 36], dark: 0.58, tint: 'rgba(20,50,80,0.10)',
-    spawns: [['drowned', 30], ['zombie', 24], ['brute', 12], ['spitter', 14], ['dog', 12], ['merc', 8]], // v2.1.44 한강 = 변이체(물귀신) 중심 · 블랙선은 잔당 조금
+    spawns: [['drowned', 30], ['zombie', 18], ['pouncer', 10], ['brute', 12], ['spitter', 14], ['dog', 8], ['merc', 8]], // v2.1.44 한강 = 변이체(물귀신) 중심 · 블랙선은 잔당 조금
     desc: '깊은 강은 다리로만 건넌다 · 물가에선 물귀신 변이체가 올라온다', packs: { drowned: [2, 4], zombie: [3, 5] },
     gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
 ];
