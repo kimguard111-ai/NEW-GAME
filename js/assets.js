@@ -4,7 +4,7 @@
 // 등록되지 않았거나 파일을 못 읽으면 기존 도형 그래픽을 그대로 사용합니다.
 const ART = {
   dir: 'assets/',
-  title: 'title.png', /* v2.1.19 85절 새 키아트 (새 장비) · 예전 그림은 art_raw/done/title/title_v1.png */ // 타이틀 키아트 (예: 'title.png'). 없으면 코드로 그린 서울 야경
+  title: 'title2.png', titleTall: 'title2_tall.png', /* v2.1.35 키아트 v2 (가로 · 세로) — 이전: title.png */ /* v2.1.19 85절 새 키아트 (새 장비) · 예전 그림은 art_raw/done/title/title_v1.png */ // 타이틀 키아트 (예: 'title.png'). 없으면 코드로 그린 서울 야경
   charFill: 0.78, // 가공 도구와 같은 값 (대기 자세 키 / 칸 높이)
   charScale: 0.8, // v1.21 실제 스케일: 사람 키 1.75m = 약 35단위 (1m = 20단위) — 캐릭터 그림 전체 배율
   feetPad: 4,     // 가공 도구와 같은 값 (칸 바닥 ~ 발)

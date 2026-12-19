@@ -4,7 +4,8 @@ const TitleBG = {
   cv: null, g: null, sky: null, t: 0, embers: [], art: null,
   init() {
     this.cv = document.getElementById('title-bg'); this.g = this.cv.getContext('2d');
-    if (ART.title) { const im = new Image(); im.onload = () => { this.art = im; }; loadArt(im, ART.title, () => {}); } // v1.50.9 webp
+    if (ART.title) { const im = new Image(); im.onload = () => { this.art = im; }; loadArt(im, ART.title, () => {}); }
+    if (ART.titleTall) { const im = new Image(); im.onload = () => { this.artTall = im; }; loadArt(im, ART.titleTall, () => {}); } // v2.1.35 세로 화면용 // v1.50.9 webp
     for (let i = 0; i < 70; i++) this.embers.push({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random() * 0.05, s: 1 + Math.random() * 2, ph: Math.random() * 6 });
     const loop = now => {
       if (!document.getElementById('title-screen').classList.contains('hidden')) { this.draw(now / 1000); if (typeof Music !== 'undefined') Music.titleTick(); } // v1.72 타이틀 곡
@@ -65,9 +66,10 @@ const TitleBG = {
   draw(t) {
     const W = window.innerWidth, H = window.innerHeight, cv = this.cv, g = this.g;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; this.sky = null; }
-    if (this.art) { // 키아트: 화면을 덮도록
-      const sc = Math.max(W / this.art.width, H / this.art.height);
-      g.drawImage(this.art, (W - this.art.width * sc) / 2, (H - this.art.height * sc) / 2, this.art.width * sc, this.art.height * sc);
+    const art = (H > W * 1.1 && this.artTall) ? this.artTall : this.art;
+    if (art) { // 키아트: 화면을 덮도록 (세로 화면이면 세로 그림)
+      const sc = Math.max(W / art.width, H / art.height);
+      g.drawImage(art, (W - art.width * sc) / 2, (H - art.height * sc) / 2, art.width * sc, art.height * sc);
     } else {
       if (!this.sky) this.sky = this.build(W, H);
       g.drawImage(this.sky, 0, 0);

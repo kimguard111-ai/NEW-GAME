@@ -1,0 +1,70 @@
+/* v2.1.35 UI 그림 틀 입히기 — Gemini 가 그린 틀(assets/ui/*.png, 만든 방법: tools/art/cut_ui.py)을 9분할(border-image)로 늘려 씀
+   이 파일을 index.html 에서 빼면 v2.1.34 이전 모습 그대로 (theme.css 위에 덮어씀) */
+:root { --ui: url(../assets/ui/); }
+
+/* ---------- 창: 금속 틀 ---------- */
+.panel, .summary-box {
+  border: 12px solid transparent !important;
+  border-image: url(../assets/ui/panel_metal.png) 13 / 12px stretch !important;
+  background-clip: padding-box !important;
+  box-shadow: 5px 6px 0 rgba(0,0,0,.5) !important;
+}
+.panel-head { margin: -4px -4px 0; }
+.roster { border: 10px solid transparent !important; border-image: url(../assets/ui/panel_paper.png) 18 / 12px stretch !important; background-clip: padding-box !important; box-shadow: none !important; }
+
+/* ---------- 버튼: 철판 (클래스 없는 일반 버튼) · 빨강은 시작 ---------- */
+button:not([class]), .title-main .title-buttons button, .title-main .title-buttons button:first-child {
+  background: transparent !important; box-shadow: none !important; color: #e6dfcc;
+  border: 6px solid transparent !important; border-image: url(../assets/ui/btn_steel.png) 14 fill / 6px stretch !important;
+}
+button:not([class]):hover:not(:disabled), .title-main .title-buttons button:hover:not(:disabled) { border-image-source: url(../assets/ui/btn_steel_hot.png) !important; }
+button:not([class]):active:not(:disabled) { transform: translate(1px, 1px); }
+#btn-new, .title-main .title-buttons button:first-child {
+  border-image-source: url(../assets/ui/btn_red.png) !important; color: #fff !important;
+}
+#btn-new:hover, .title-main .title-buttons button:first-child:hover { border-image-source: url(../assets/ui/btn_red.png) !important; filter: brightness(1.18); }
+#btn-new:active, .title-main .title-buttons button:first-child:active { border-image-source: url(../assets/ui/btn_red_dn.png) !important; }
+.title-main .title-buttons button { min-width: 150px; }
+
+/* ---------- 막대 (체력 · 회피 · 경험치 등) ---------- */
+.bar:not(.small) { border: 4px solid transparent !important; border-image: url(../assets/ui/bar_thin.png) 8 fill / 4px stretch !important; background: transparent !important; }
+.bar:not(.small) { height: 22px; }
+.bar:not(.small) span { line-height: 14px; }
+.bar:not(.small)::after { inset: 0; }
+
+/* ---------- 칸: 가방 · 장비 · 단축 (등급 색 틀) ---------- */
+.inv-cell, .equip-slot { position: relative; }
+.inv-cell::before, .equip-slot::before {
+  content: ''; position: absolute; inset: -1px; pointer-events: none; z-index: 3;
+  border: 6px solid transparent; border-image: url(../assets/ui/slot_r0.png) 12 / 6px stretch;
+}
+.bc1::before { border-image-source: url(../assets/ui/slot_r1.png) !important; }
+.bc2::before { border-image-source: url(../assets/ui/slot_r2.png) !important; }
+.bc3::before { border-image-source: url(../assets/ui/slot_r3.png) !important; }
+.bc4::before { border-image-source: url(../assets/ui/slot_r4.png) !important; }
+.bc5::before { border-image-source: url(../assets/ui/slot_r5.png) !important; }
+.inv-cell.sel::before, .equip-slot.active::before { border-image-source: url(../assets/ui/slot_sel.png) !important; }
+.inv-cell.sel { outline: 0 !important; } .equip-slot.active { border-color: transparent !important; }
+.inv-cell, .equip-slot, .doll .equip-slot { border-color: transparent !important; }
+.inv-cell.bc1, .inv-cell.bc2, .inv-cell.bc3, .inv-cell.bc4, .inv-cell.bc5,
+.equip-slot.bc1, .equip-slot.bc2, .equip-slot.bc3, .equip-slot.bc4, .equip-slot.bc5,
+.doll .equip-slot.bc1, .doll .equip-slot.bc2, .doll .equip-slot.bc3, .doll .equip-slot.bc4, .doll .equip-slot.bc5 { border-color: transparent !important; box-shadow: none; }
+.inv-cell.bc3, .inv-cell.bc4, .inv-cell.bc5, .equip-slot.bc3, .equip-slot.bc4, .equip-slot.bc5, .doll .equip-slot.bc3, .doll .equip-slot.bc4, .doll .equip-slot.bc5 { box-shadow: 0 0 5px rgba(var(--rg), .35); }
+
+/* ---------- 체크 상자 ---------- */
+input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 0 !important; box-shadow: none !important; cursor: pointer;
+  background: url(../assets/ui/chk_off.png) center / contain no-repeat !important; image-rendering: pixelated; }
+input[type=checkbox]:checked { background: url(../assets/ui/chk_on.png) center / contain no-repeat !important; }
+input[type=checkbox]:checked::after { content: none !important; }
+input[type=checkbox]:hover { filter: brightness(1.25); }
+
+/* ---------- 작은 화면 (폰) ---------- */
+body.touch .panel, body.touch .summary-box { border-width: 8px !important; border-image-width: 8px !important; }
+body.touch .inv-cell::before { border-width: 4px; border-image-width: 4px; }
+
+/* ---------- 화면 위 칸들 (HUD) ---------- */
+#hud-top-left, #hud-weapon, #quest-tracker {
+  border: 8px solid transparent !important; border-image: url(../assets/ui/frame_wide.png) 14 / 8px stretch !important;
+  background-clip: padding-box !important; box-shadow: 3px 3px 0 rgba(0,0,0,.45) !important; }
+.hot { border: 5px solid transparent !important; border-image: url(../assets/ui/slot_r0.png) 12 / 5px stretch !important; background-clip: padding-box !important; box-shadow: none !important; }
+.hot:hover { filter: brightness(1.3); }

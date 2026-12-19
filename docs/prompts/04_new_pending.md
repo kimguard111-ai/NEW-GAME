@@ -15,59 +15,6 @@
 (자세한 순서와 이유는 `docs/QUALITY_ROADMAP.md` 3절. **UI 스킨(99~101)이 가장 효과가 크니 먼저** 만들어 주세요. 모양이 마음에 안 들면 한 장씩 다시 뽑아도 됩니다 — 제가 잘라서 UI에 입힙니다.)
 
 
-## 99. UI 패널 · 틀 세트 · 3×3 · 📐 **16:9** · `ui_panels.png`
-
-지금 UI(가방 · 능력치 · 설정 창 등)는 **코드로 그린 단색 상자**라서 밋밋합니다. 그림 틀로 바꿉니다. 칸마다 **빈 가운데가 있는 틀**(가운데는 마젠타로 비워 둠)이라야 늘려 쓸 수 있습니다.
-📎 같이 첨부할 그림: [`ui_current_inventory.png`](refs/ui_current_inventory.png) (지금 모습) · [`ui_current_stats.png`](refs/ui_current_stats.png) · [`icons_ui2.png`](refs/icons_ui2.png) (그림 화풍) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate flat UI frame pieces for a dark survival game menu, each centered in its own equal cell with wide empty space between them, drawn flat and perfectly front-facing (no perspective), each with a clearly EMPTY center filled with solid #FF00FF magenta so it can be stretched. In order, left to right, top to bottom: a large rectangular window frame made of dark riveted worn metal with a thin orange inner line and four reinforced corners; a large rectangular window frame made of aged cream paper with torn dark brown borders and tape at the corners (survivor notebook look); a horizontal window title bar strip in dark metal with a small hazard stripe at the left end; a small square tooltip frame in thin dark metal with a single orange corner mark; an inventory panel frame with a subtle grid-ready inner rim in dark steel; a tab strip: one inactive tab (dark, low contrast) and one active tab (lighter, orange top edge) side by side; a long thin horizontal divider line made of worn metal with a small bolt in the middle; a decorative corner ornament piece (single corner, dark metal with an orange rivet); a round close button with an X made of two crossed worn metal bars. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos or brand marks. Do not use pink or magenta on the objects. Corner pieces must be square and symmetrical, edges straight and tileable.
-```
-(받으면 `art_raw/new/ui_panels.png` 로 올려 주세요.)
-💾 처리 (제가): 잘라서 9분할 틀로 모든 창에 입힘.
-
-
-## 100. UI 버튼 · 막대 틀 · 3×3 · 📐 **16:9** · `ui_buttons.png`
-
-버튼과 체력 · 회피 · 경험치 막대의 틀입니다.
-📎 같이 첨부할 그림: [`ui_current_stats.png`](refs/ui_current_stats.png) · [`shot_camp_now.png`](refs/shot_camp_now.png) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate flat UI pieces for a dark survival game, each centered in its own equal cell with wide empty space between them, flat and perfectly front-facing, readable at small size. In order, left to right, top to bottom: a wide rectangular primary button in rusty red painted metal with a worn edge and a dark outline (normal state, blank face); the same primary button pressed in, darker; a wide rectangular secondary button in dark steel with an orange thin edge (normal, blank face); the same secondary button highlighted with an orange glow edge; a long empty horizontal health bar frame (dark metal rim, empty dark glass inside, tiny rivets); a medium empty horizontal stamina bar frame, slimmer; a thin empty experience bar frame, very slim; a tiny round hunger indicator frame and a tiny round thirst indicator frame side by side; a small square toggle checkbox: unchecked and checked side by side. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos or brand marks. Do not use pink or magenta on the objects.
-```
-(받으면 `art_raw/new/ui_buttons.png` 로 올려 주세요.)
-💾 처리 (제가): 버튼 · 막대에 입힘 (막대 속 색은 제가 채움).
-
-
-## 101. UI 슬롯 · 희귀도 틀 · 3×3 · 📐 **16:9** · `ui_slots.png`
-
-가방 칸 · 벨트 칸 · 장비 칸과 아이템 **희귀도 틀**(일반 · 고급 · 희귀 · 영웅 · 전설 · 신화)입니다.
-📎 같이 첨부할 그림: [`ui_current_inventory.png`](refs/ui_current_inventory.png) · [`icons_items.png`](refs/icons_items.png) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate flat inventory slot frames, each a SQUARE frame with an EMPTY dark center filled with solid #FF00FF magenta, each centered in its own equal cell with wide empty space between them, flat and front-facing, readable at 48 pixels. In order, left to right, top to bottom: a plain empty inventory slot frame in dark steel; a selected slot frame with a bright orange highlight edge and corner brackets; a locked slot frame with a small padlock in the corner; common grade frame in grey metal; uncommon grade frame with a green edge; rare grade frame with a blue edge; epic grade frame with a purple edge and small corner ornaments; legendary grade frame with a gold edge, ornate corners and a faint glow; mythic grade frame with a white and cyan edge, fine ornate corners and a bright glow. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos or brand marks. Do not use pink or magenta on the objects.
-```
-(받으면 `art_raw/new/ui_slots.png` 로 올려 주세요.)
-💾 처리 (제가): 가방 · 벨트 · 장비 칸과 아이템 등급 표시에 입힘.
-
-
-## 102. 시작 화면 키 아트 v2 · 가로 · 📐 **16:9** · `title2.png`
-
-지금 시작 화면은 **슬롯 장부가 그림을 가립니다**. 장부가 놓일 **가운데 아래**를 비우고 인물과 탑은 양옆에 둔 구도로 새로 부탁드립니다.
-📎 같이 첨부할 그림: [`key_art.jpg`](refs/key_art.jpg) (지금 키 아트 — 같은 세계 · 같은 인물) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 key art illustration in the same pixel art style and the same world as the attached image: ruined Seoul at dusk, a lone armed survivor with a backpack seen from behind-left standing on the LEFT third on a cracked rooftop edge, and on the RIGHT third a huge half-collapsed skyscraper wrapped in dark vines with a faint cyan glow at its top. The CENTER and the BOTTOM-CENTER (about 40 percent of the image width and the lower 45 percent of the height) must be a calm, dark, low-detail area of smoke and distant city haze so a menu panel can be placed there. Strong silhouettes, orange fires in the far distance, rain-wet atmosphere. Keep the top-center darker and plain for a game logo. No text, no letters, no numbers, no logos, no UI.
-```
-(받으면 `art_raw/new/title2.png` 로 올려 주세요.)
-
-
-## 103. 시작 화면 키 아트 v2 · 세로(폰) · 📐 **9:16 세로** · `title2_tall.png`
-
-폰을 세로로 들고 보는 사람용입니다. 위쪽에 로고 자리, 아래쪽 절반은 메뉴 자리.
-📎 같이 첨부할 그림: [`key_art.jpg`](refs/key_art.jpg) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE tall vertical 9:16 key art illustration in the same pixel art style and world as the attached image: in the UPPER half, a huge half-collapsed skyscraper wrapped in dark vines with a faint cyan glow at its top towering over ruined Seoul at dusk, with a lone armed survivor with a backpack small in the lower-left of that upper half, seen from behind on a cracked rooftop. The LOWER 45 percent of the image is a calm dark low-detail area of smoke and rain haze so menu buttons can be placed there. Keep the very top 12 percent darker and plain for a game logo. No text, no letters, no numbers, no logos, no UI.
-```
-(받으면 `art_raw/new/title2_tall.png` 로 올려 주세요.)
-
-
 ## 106. 스팀 상점 스크린샷용 장면 5컷 · 📐 **16:9** · `shot_1.png` ~ `shot_5.png` (한 장씩 따로)
 
 스팀 상점 페이지 맨 앞에 걸 **게임 장면 느낌의 일러스트**입니다 (실제 게임 화면 캡처도 같이 쓰되, 첫인상용). 글자 · 인터페이스 없이.
