@@ -49,6 +49,13 @@ const ART = {
   weaponThickArt: 1.0, // v1.7.6 무기 그림의 세로 배율 (그림은 원래 비율 그대로 — 1.7배였을 때 권총이 덩어리처럼 보였음)
 
   // 헬멧 그림 (1장, 오른쪽을 보는 3/4 시점). 몸 그림의 프레임별 머리 위치(heads)에 씌움
+  // v2.1.59 헬멧 뒷모습 (프롬프트 118) — 위를 겨눌 때 이 그림 · headRect = 턱끈을 잘라낸 부분
+  helmetsBack: {
+    cap: { file: 'helmets_back.png', rect: [17, 8, 190, 208], headRect: [17, 8, 190, 138] }, tacHelmet: { file: 'helmets_back.png', rect: [246, 9, 180, 206], headRect: [246, 9, 180, 146] },
+    gasmask: { file: 'helmets_back.png', rect: [467, 13, 185, 197] }, exoHelm: { file: 'helmets_back.png', rect: [700, 11, 168, 202] },
+    milHelm: { file: 'helmets_back.png', rect: [21, 232, 181, 208], headRect: [21, 232, 181, 168] }, hazHood: { file: 'helmets_back.png', rect: [247, 230, 177, 212] },
+    bvisor: { file: 'helmets_back.png', rect: [470, 235, 179, 201] }, eodHelm: { file: 'helmets_back.png', rect: [693, 233, 182, 206] },
+  },
   helmets: {
     // v1.7.4 Gemini 아트 4종 한 장 (인벤토리 아이콘도 이 그림)
     cap: { file: 'helmets.png', rect: [0, 0, 180, 208], headRect: [0, 0, 180, 130] }, // v2.1.48 headRect = 머리에 쓸 때 그림 (턱끈 고리를 잘라 얼굴을 안 가림 · 아이콘은 rect 전체)

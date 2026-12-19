@@ -830,7 +830,7 @@ const Sprites = {
   },
   loadAll() { // 무기·헬멧 그림까지 포함
     const cache = {}; // 한 파일에 여러 무기·헬멧(rect)이 들어 있으면 한 번만 읽음
-    for (const s of [...Object.values(ART.weapons), ...Object.values(ART.helmets), ...Object.values(ART.heads || {}), ...Object.values(ART.props || {}), ...Object.values(ART.tex || {}), ...Object.values(ART.icons || {}), ...Object.values(ART.signs || {}), ...Object.values(ART.vfx || {})]) { // v1.18 소품 · v1.19 건물 질감 · v1.35.1 아이콘 포함
+    for (const s of [...Object.values(ART.weapons), ...Object.values(ART.helmets), ...Object.values(ART.helmetsBack || {}), ...Object.values(ART.heads || {}), ...Object.values(ART.props || {}), ...Object.values(ART.tex || {}), ...Object.values(ART.icons || {}), ...Object.values(ART.signs || {}), ...Object.values(ART.vfx || {})]) { // v1.18 소품 · v1.19 건물 질감 · v1.35.1 아이콘 포함
       let im = cache[s.file];
       if (!im) {
         im = cache[s.file] = new Image(); im.users = []; Sprites.total++;
@@ -1254,7 +1254,10 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
     const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
     ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (Sprites.grade || '')).trim() || 'none'; // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
-    if (back && !over) { // v2.1.58 뒷모습도 헬멧 그림 한 장을 통째로 (v2.1.48 의 「윗부분만 + 아래는 색 면」은 뒤통수가 두 조각으로 보여 되돌림)
+    const ba = back && !over && hel && ART.helmetsBack && ART.helmetsBack[hel.key];
+    if (ba && ba.ready) { // v2.1.59 뒷모습 전용 그림 (같은 폭으로 · 위치는 앞모습과 같음)
+      const [bx, by, bw, bh] = ba.headRect || ba.rect; ctx.drawImage(ba.img, bx, by, bw, bh, -hw / 2, 0, hw, bh * hw / bw);
+    } else if (back && !over) { // v2.1.58 뒷모습 그림이 없으면 앞모습 그림 한 장을 통째로
       ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
     } else {
       // v2.1.56 헬멧 아래 테두리 밑으로 얼굴에 살짝 그림자 (헬멧이 얼굴 위에 뜬 것처럼 보이던 것) — 헬멧보다 먼저 그려 위쪽은 헬멧이 덮음
