@@ -92,6 +92,7 @@ const UI = {
     ItemTip.hide();
     if (!$('panel-' + name).classList.contains('hidden') && name !== 'dialog') SFX.play('close'); // v1.35
     $('panel-' + name).classList.add('hidden');
+    if (name === 'stats') UI.statDraft = null; // v2.1.34 적용 안 한 능력치 변경은 창을 닫으면 취소
     if (name === 'shop') { UI.shopOpen = false; document.body.classList.remove('shop-open'); UI.refreshInventory(); }
   },
   toggle(name) { UI.isOpen(name) ? UI.close(name) : UI.open(name); },
@@ -250,7 +251,7 @@ const UI = {
   trackerHtml(p) {
     const c = Story.chapter(p);
     if (!c) return `<b>모든 장 완료</b><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
-    if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상`;
+    if (!p.quest.active) return `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작 <span class="muted">(권장 Lv${c.minLevel})</span>`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
     if (mapId && World.map !== mapId) h += `<br><span style="color:#8cf">${ICON('map')} ${World.map === 'camp' ? '작전 장교 윤씨에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
@@ -285,7 +286,7 @@ const UI = {
     const el = document.createElement('div'); el.id = 'ch-cover'; const [no, name] = String(title).split(' · ');
     el.innerHTML = `<img alt=""><div class="chc-txt"><div class="chc-no">${no}</div><div class="chc-name">${name || ''}</div><div class="chc-sub">${sub || ''}</div></div><div class="chc-skip">눌러서 닫기</div>`;
     const im = el.querySelector('img'), close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 800); };
-    im.onload = () => { document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); setTimeout(close, 6500); };
+    im.onload = () => { document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); setTimeout(close, 5000); };
     im.onerror = () => el.remove(); im.src = artURL('ch_' + (idx + 1) + '.webp'); el.onclick = close;
   },
   bossIntro(name, sub, color) {
@@ -460,28 +461,38 @@ const UI = {
   // ---------------- 능력치 ----------------
   refreshStats() {
     if (!G.player) return;
-    const p = G.player, st = p.stats, up = k => Math.max(0, st[k] - 5);
+    const p = G.player, real = p.stats;
+    // v2.1.34 능력치는 + 로 미리 올려 보고(바뀌는 수치가 미리 보임) [적용]을 눌러야 확정 · [취소]나 창 닫기는 되돌림
+    let dr = UI.statDraft; if (!dr || dr.str + dr.dex + dr.vit + dr.agi > p.statPoints) dr = UI.statDraft = { str: 0, dex: 0, vit: 0, agi: 0 };
+    const dsum = dr.str + dr.dex + dr.vit + dr.agi, remain = p.statPoints - dsum;
+    const snap = () => ({ hp: PlayerStats.maxHp(p), def: PlayerStats.def(p), red: PlayerStats.dmgReduce(p) * 100, crit: PlayerStats.crit(p) * 100, cm: PlayerStats.critMul(p, curWeapon()), spd: PlayerStats.speed(p), reg: PlayerStats.regen(p), d1: p.equip.w1 ? weaponDps(p, p.equip.w1) : 0, d2: p.equip.w2 ? weaponDps(p, p.equip.w2) : 0 });
+    const cur = snap(); let nw = cur;
+    if (dsum) { p.stats = { ...real, str: real.str + dr.str, dex: real.dex + dr.dex, vit: real.vit + dr.vit, agi: real.agi + dr.agi }; try { nw = snap(); } finally { p.stats = real; } }
+    const pv = dsum ? { ...real, str: real.str + dr.str, dex: real.dex + dr.dex, vit: real.vit + dr.vit, agi: real.agi + dr.agi } : real;
+    const st = pv, up = k => Math.max(0, st[k] - 5);
     const pc = v => Math.round(v * 100) + '%';
+    const arrow = (a, b, f = v => v) => (dsum && Math.abs(a - b) > 1e-9) ? `${f(a)} <span style="color:#ffd76a">→ ${f(b)}</span>` : f(a);
     const rows = {
       str: ['근력', '근접형', `근접 피해 +${pc(up('str') * 0.06)} · 방어력 +${up('str')}`, '포인트당 근접 피해 +6%, 방어력 +1'],
       dex: ['사격', '총잡이', `총기 피해 +${pc(up('dex') * 0.04)} · 재장전 +${pc(up('dex') * 0.015)}`, '포인트당 총기 피해 +4%, 재장전 +1.5%'],
       vit: ['체력', '생존형', `최대 체력 +${up('vit') * 15} · 재생 +${(up('vit') * 0.25).toFixed(1)}/초`, '포인트당 최대 체력 +15, 재생 +0.25/초'],
-      agi: ['민첩', '기동형', `이동·공속 +${pc(PlayerStats.agiMul(p))} · 치명타 +${(up('agi') * 0.8).toFixed(1)}%`, '포인트당 이동·공격속도 +0.8%, 치명타 +0.8% (속도 최대 30%)'],
+      agi: ['민첩', '기동형', `이동·공속 +${pc(Math.min(0.3, (st.agi - 5) * 0.008))} · 치명타 +${(up('agi') * 0.8).toFixed(1)}%`, '포인트당 이동·공격속도 +0.8%, 치명타 +0.8% (속도 최대 30%)'],
     };
     // v1.48 두 칸 배치 (스크롤 없이): 왼쪽 = 포인트 · 능력치 4 · 요약 수치 / 오른쪽 = 특성 한 줄씩 · 스킬 · 세트
-    let L = `<div class="stat-row"><span>남은 포인트</span><b style="color:#ffd76a">${p.statPoints}</b></div>`;
+    let L = `<div class="stat-row"><span>남은 포인트</span><b style="color:#ffd76a">${remain}</b></div>`;
     for (const k of Object.keys(rows)) {
       const [n, role, eff, tip] = rows[k];
       const sk = SKILLS.find(s2 => s2.stat === k);
-      L += `<div class="stat-row" title="${tip}"><span>${n} <span class="tag">${role}</span></span><span><b>${st[k]}</b> <button data-stat="${k}" ${p.statPoints ? '' : 'disabled'}>+</button></span></div>
+      L += `<div class="stat-row" title="${tip}"><span>${n} <span class="tag">${role}</span></span><span><b>${real[k]}</b>${dr[k] ? ` <b style="color:#ffd76a">+${dr[k]}</b>` : ''} <button data-statdec="${k}" ${dr[k] ? '' : 'disabled'}>−</button> <button data-stat="${k}" ${remain > 0 ? '' : 'disabled'}>+</button></span></div>
         <div class="stat-eff">${eff}${sk ? ` · <span class="sk-link">${ICON(sk.icon)} ${sk.name}</span>` : ''}</div>`;
     }
-    const wline = sl => { const w = p.equip[sl]; return w ? `<div class="stat-row"><span>${sl === 'w1' ? '주무기' : '보조무기'} DPS <span class="muted">${itemName(w)}</span></span><b>${Math.round(weaponDps(p, w))}</b></div>` : ''; };
-    let M = `<div class="st2-sum">${wline('w1')}${wline('w2')}
-      <div class="stat-row"><span>최대 체력</span><span>${PlayerStats.maxHp(p)}</span></div>
-      <div class="stat-row"><span>방어력</span><span>${PlayerStats.def(p)} (피해 -${(PlayerStats.dmgReduce(p) * 100).toFixed(0)}%)</span></div>
-      <div class="stat-row"><span>치명타</span><span>${(PlayerStats.crit(p) * 100).toFixed(1)}% · x${PlayerStats.critMul(p, curWeapon()).toFixed(2)}</span></div>
-      <div class="stat-row"><span>이동 속도 · 재생</span><span>${PlayerStats.speed(p).toFixed(0)} · ${PlayerStats.regen(p).toFixed(1)}/초</span></div>
+    L += dsum ? `<div class="stat-apply"><button id="btn-stat-apply" class="smod">적용 (${dsum})</button> <button id="btn-stat-cancel" class="smod">취소</button></div><div class="muted" style="font-size:11px">오른쪽 수치가 바뀐 모습이에요. 마음에 들면 「적용」</div>` : p.statPoints ? '<div class="muted" style="font-size:11px">+ 로 올려 보고, 바뀌는 수치를 확인한 뒤 「적용」을 눌러 확정해요</div>' : '';
+    const wline = (sl, key) => { const w = p.equip[sl]; return w ? `<div class="stat-row"><span>${sl === 'w1' ? '주무기' : '보조무기'} DPS <span class="muted">${itemName(w)}</span></span><b>${arrow(Math.round(cur[key]), Math.round(nw[key]))}</b></div>` : ''; };
+    let M = `<div class="st2-sum">${wline('w1', 'd1')}${wline('w2', 'd2')}
+      <div class="stat-row"><span>최대 체력</span><span>${arrow(cur.hp, nw.hp)}</span></div>
+      <div class="stat-row"><span>방어력</span><span>${arrow(cur.def, nw.def)} (피해 -${cur.red.toFixed(0)}%${dsum && Math.round(cur.red) !== Math.round(nw.red) ? ` → -${nw.red.toFixed(0)}%` : ''})</span></div>
+      <div class="stat-row"><span>치명타</span><span>${arrow(cur.crit, nw.crit, v => v.toFixed(1) + '%')} · x${cur.cm.toFixed(2)}</span></div>
+      <div class="stat-row"><span>이동 속도 · 재생</span><span>${arrow(cur.spd, nw.spd, v => v.toFixed(0))} · ${arrow(cur.reg, nw.reg, v => v.toFixed(1))}/초</span></div>
       ${gearBonus(p, 'exp') ? `<div class="stat-row"><span>경험치 획득</span><span>+${pc(gearBonus(p, 'exp'))}</span></div>` : ''}
       <div class="stat-row" title="몬스터 장비 드랍이 ${PITY_DROPS}번 연속 영웅 미만이면 다음은 영웅 이상 확정"><span>영웅 장비 확정까지</span><span class="r3">${Math.max(0, PITY_DROPS - (p.pity || 0))}개</span></div>
       <div class="stat-row"><span>처치</span><span>${fmt(p.totalKills)} (보스 ${p.bossKills})</span></div>
@@ -516,15 +527,18 @@ const UI = {
         SFX.play('ui'); UI.refreshStats(); UI.buildHotbar(); saveGame();
       };
     });
-    $('stats-body').querySelectorAll('button[data-stat]').forEach(b => {
-      b.onclick = () => {
-        if (p.statPoints <= 0) return;
-        const before = PlayerStats.maxHp(p);
-        p.stats[b.dataset.stat]++; p.statPoints--;
-        p.hp += PlayerStats.maxHp(p) - before;
-        UI.refreshStats(); UI.refreshInventory(); UI.buildHotbar();
-      };
-    });
+    $('stats-body').querySelectorAll('button[data-stat]').forEach(b => { b.onclick = () => { if (remain <= 0) return; dr[b.dataset.stat]++; SFX.play('click'); UI.refreshStats(); }; });
+    $('stats-body').querySelectorAll('button[data-statdec]').forEach(b => { b.onclick = () => { if (dr[b.dataset.statdec] > 0) dr[b.dataset.statdec]--; SFX.play('click'); UI.refreshStats(); }; });
+    { const ca = $('btn-stat-cancel'); if (ca) ca.onclick = () => { UI.statDraft = null; SFX.play('close'); UI.refreshStats(); }; }
+    { const ap = $('btn-stat-apply'); if (ap) ap.onclick = () => {
+      if (!dsum) return;
+      const before = PlayerStats.maxHp(p);
+      for (const k of ['str', 'dex', 'vit', 'agi']) p.stats[k] += dr[k];
+      p.statPoints -= dsum; UI.statDraft = null;
+      p.hp += PlayerStats.maxHp(p) - before;
+      SFX.play('quest'); log(`능력치를 적용했다 (${dsum}포인트)`, '#ffd76a');
+      UI.refreshStats(); UI.refreshInventory(); UI.buildHotbar(); saveGame();
+    }; }
   },
 
   // ---------------- 설정 ----------------
@@ -637,11 +651,11 @@ const UI = {
     let h = Journal.tabsHtml();
     CHAPTERS.forEach((c, i) => {
       if (i === 0 || partOfChapter(i) !== partOfChapter(i - 1)) h += `<div class="part-head">${partLabel(partOfChapter(i))}</div>`; // v2.0.49
-      const state = i < p.quest.ch ? '✓' : i === p.quest.ch ? (p.quest.active ? '▶' : p.level >= c.minLevel ? '!' : ICON('lock')) : ICON('lock');
-      h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
+      const state = i < p.quest.ch ? '✓' : i === p.quest.ch ? (p.quest.active ? '▶' : '!') : ICON('lock');
+      h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">권장 Lv${c.minLevel}</span></div>`;
       if (i !== p.quest.ch) return;
       if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
-      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 생존자 대장 한씨에게 말을 걸어 시작하세요.' : `Lv${c.minLevel}이 되면 시작할 수 있습니다.`}</div>`; return; }
+      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">캠프의 생존자 대장 한씨에게 말을 걸어 시작하세요. ${p.level < c.minLevel ? `(권장 Lv${c.minLevel} — 지금은 조금 위험할 수 있어요)` : ''}</div>`; return; }
       c.steps.forEach((st, j) => {
         const mark = j < p.quest.step ? '✓' : j === p.quest.step ? '▶' : '·';
         h += `<div class="step-row${j === p.quest.step ? ' cur' : ''}">${mark} ${Story.objective(st)}${j === p.quest.step && (st.type === 'kill' || st.type === 'collect') ? ` <b>${p.quest.progress} / ${st.count}</b>` : ''}</div>`;
@@ -960,8 +974,6 @@ const UI = {
     } else if (p.quest.active) {
       const st = c.steps[p.quest.step];
       UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${st.text}"<br><span class="muted">끝나면 무전으로 연락하지. 캠프로 돌아올 필요 없네.</span>`, [fac, comp, ppl, bye]);
-    } else if (p.level < c.minLevel) {
-      UI.dialog(npc.name, `"아직은 위험해. 좀 더 강해져서 오게."<br><span class="muted">${c.title}: Lv${c.minLevel} 이상</span>`, [fac, comp, ppl, bye]);
     } else {
       UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${c.intro}"<br><br><span class="muted">${c.steps.map((st, i) => `${i + 1}. ${Story.objective(st)}`).join('<br>')}</span>`, [
         ['수락', () => { UI.close('dialog'); Story.start(p); }],

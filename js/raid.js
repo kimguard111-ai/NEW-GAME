@@ -18,7 +18,11 @@ const MAP_SMS = {
   lab: '[방역 당국] 지하 연구시설 격리 해제 경보. 생물학적 위험. 즉시 대피하십시오.',
 };
 const Raid = {
-  unlocked(id) { const d = MAPS[id]; return !!d && (V2_MAP || id !== 'hangang') && (d.chapter === undefined || G.player.quest.ch >= d.chapter) && (!d.minLv || G.player.level >= d.minLv) && (!d.needLab || (G.player.labKills || 0) >= 1) && (!d.needSeoul || G.player.quest.ch >= 7) && (!d.needCh || G.player.quest.ch >= d.needCh || (typeof TEST_BUILD !== 'undefined' && TEST_BUILD && G.player.god)); }, // v1.77 연구소는 Lv30부터 · v1.78 타워는 키메라 처치 뒤
+  // v2.1.34 처음 세 지역은 앞 지역에서 출격을 2번(탈출 · 사망 모두) 마쳐야 열림 — 첫 출격만에 다음 맵까지 가던 것 (이미 지나간 사람 · Lv15+ 는 그대로)
+  runsOf(id) { const r = G.player.rec; return (r && r.runs && r.runs[id]) || 0; },
+  runsNeed(id) { const p = G.player, i = CHAPTER_MAP.indexOf(id); if (i < 1 || i > 3 || p.quest.ch > i || p.level >= 15 || this.runsOf(id) > 0 || (typeof TEST_BUILD !== 'undefined' && TEST_BUILD && p.god)) return null; const prev = CHAPTER_MAP[i - 1], n = this.runsOf(prev); return n >= 2 ? null : { prev, n }; },
+  runsNote(id) { const q = this.runsNeed(id); return q ? `「${MAPS[q.prev].name}」 출격 2번 필요 (${q.n}/2)` : ''; },
+  unlocked(id) { const d = MAPS[id]; return !!d && !this.runsNeed(id) && (V2_MAP || id !== 'hangang') && (d.chapter === undefined || G.player.quest.ch >= d.chapter) && (!d.minLv || G.player.level >= d.minLv) && (!d.needLab || (G.player.labKills || 0) >= 1) && (!d.needSeoul || G.player.quest.ch >= 7) && (!d.needCh || G.player.quest.ch >= d.needCh || (typeof TEST_BUILD !== 'undefined' && TEST_BUILD && G.player.god)); }, // v1.77 연구소는 Lv30부터 · v1.78 타워는 키메라 처치 뒤
   inRaid() { return World.map !== 'camp'; },
 
   // 출격 지도 (작전 장교 대화)
@@ -38,7 +42,7 @@ const Raid = {
       return `<div class="map-card${ok ? ' go' : ' locked'}${id === rec && ok ? ' rec' : ''}${d.lab || feat ? ' wide' : ''}"${ok ? ` data-map="${id}"` : ''}>`
         + (lm ? `<img class="mc-art${d.card ? ' scene' : ''}" src="${artURL(lm.file)}" alt="">` : `<div class="mc-art ico-art">${ICON(d.tower ? 'warn' : d.lab ? 'chip' : 'map')}</div>`)
         + `<div class="mc-body"><div class="mc-name">${ok ? '' : ICON('lock') + ' '}${d.name}${d.lab ? ' <span class="mc-chal">도전</span>' : ''}${id === rec && ok ? ' <span class="mc-rec">추천</span>' : ''}</div>`
-        + `<div class="mc-lv">${d.lab ? (D => `도전 · ${D.label(1)}~${D.label(D.floors)} · 적 Lv${D.lv(1)}~${D.lv(D.floors)}${p[D.best] ? ` · 최고 ${D.label(p[D.best])}` : ''}${gr && gr.floor ? ` · 가방 ${D.label(gr.floor)}` : ''}`)(DUNGEONS[id]) : `Lv${z.lvl[0]}~${z.lvl[1]}`}</div><div class="mc-desc"${ok && d.short ? ` title="${z.desc}"` : ''}>${ok ? (d.short || z.desc) : d.lock || `「${CHAPTERS[d.chapter].title}」에서 해금`}</div>`
+        + `<div class="mc-lv">${d.lab ? (D => `도전 · ${D.label(1)}~${D.label(D.floors)} · 적 Lv${D.lv(1)}~${D.lv(D.floors)}${p[D.best] ? ` · 최고 ${D.label(p[D.best])}` : ''}${gr && gr.floor ? ` · 가방 ${D.label(gr.floor)}` : ''}`)(DUNGEONS[id]) : `Lv${z.lvl[0]}~${z.lvl[1]}`}</div><div class="mc-desc"${ok && d.short ? ` title="${z.desc}"` : ''}>${ok ? (d.short || z.desc) : this.runsNote(id) || d.lock || `「${CHAPTERS[d.chapter].title}」에서 해금`}</div>`
         + (gr ? `<div class="mc-grave">${ICON('skull')} 시체 가방 (장비 ${gr.items.length})</div>` : '') + ev
         + (ok && diffOpen(p, id) > 0 ? `<div class="mc-diff">${DIFFS.map((D, i) => `<span class="dbtn" data-diff="${i}" style="border-color:${D.color};color:${D.color}">${D.name}${i ? ` <small>경험치 ×${D.exp} · 신화 ×${D.myth}</small>` : ''}</span>`).join('')}</div>` : ok && DIFF_MAPS.includes(id) ? `<div class="muted" style="font-size:11px">${ICON('lock')} 하드: ${id === 'lab' ? 'B5 키메라' : '옥상 뿌리'}를 쓰러뜨리면</div>` : '') // v1.98.13 던전 하드 (전: 잠실 하드 · 헬)
         + (ok ? '<div class="mc-go">▶ 출격</div>' : '') + '</div></div>';
@@ -135,7 +139,7 @@ const Raid = {
     if (World.def.lab) { this.labLiftEvent(); const D = DUNGEONS[id]; p[D.best] = Math.max(p[D.best] || 0, 1); } // v1.77 승강기
     Pop.generate(start); Bosses.echo(); // v1.16 맵 인구 (무한 스폰 없음) · v1.98.11 던전 첫 층 메아리 보스
     Hangang.reset(); // v2.0
-    G.fade = { bg: 'bg_load1.webp', tip: loadTip(), t: 0, life: 2.0, text: MAPS[id].name + (p.raid.diff ? ' · ' + DIFFS[p.raid.diff].name : '') + (p.raid.floor ? ' ' + DUNGEONS[id].label(p.raid.floor) : ''), sub: `Lv${ZONES[MAPS[id].zone].lvl[0]}~${ZONES[MAPS[id].zone].lvl[1]} · 적 약 ${Pop.total || '?'} · 탈출 지점 ${G.exits.length}곳` }; // v1.17
+    G.fade = { bg: 'bg_load1.webp', tip: loadTip(), t: 0, hold: 3.0, life: 3.9, text: MAPS[id].name + (p.raid.diff ? ' · ' + DIFFS[p.raid.diff].name : '') + (p.raid.floor ? ' ' + DUNGEONS[id].label(p.raid.floor) : ''), sub: `Lv${ZONES[MAPS[id].zone].lvl[0]}~${ZONES[MAPS[id].zone].lvl[1]} · 적 약 ${Pop.total || '?'} · 탈출 지점 ${G.exits.length}곳` }; // v1.17
     if (World.def.lab) log(World.def.tower ? `스카이타워 20층. 바벨의 뿌리가 벽을 타고 올라간다. 가운데 방의 위층 계단(미니맵 ▲)으로 오를수록 강해진다 · 옥상에 무언가 있다 · 어느 층이든 비상구(초록 원) 한 곳으로 나갈 수 있다.` : `비상 전원만 남은 연구소 B1. 가운데 방의 승강기(미니맵 하늘색)로 내려갈수록 강해진다 · B${LAB_FLOORS} 격리실에 무언가 있다 · 어느 층이든 비상구(초록 원) 한 곳으로 나갈 수 있다.`, '#ff8a8a'); // v1.77 · v1.78
     saveGame();
   },
@@ -204,6 +208,7 @@ const Raid = {
   // 주운 것 확정 후 캠프로
   extract() {
     const p = G.player, r = p.raid;
+    if (r) { p.rec = p.rec || {}; p.rec.runs = p.rec.runs || {}; p.rec.runs[r.map] = (p.rec.runs[r.map] || 0) + 1; } // v2.1.34 지역별 출격 횟수
     Companion.onExtract(r); // v1.44 동료 개인 부탁
     Settlement.onExtract(r); // v1.43 구한 사람 합류 · 캠프 사람들이 물건을 모아 둠
     const items = this.allItems().filter(it => it.raid);
@@ -229,6 +234,7 @@ const Raid = {
   onDeath() {
     const p = G.player, r = p.raid;
     if (!r) return '';
+    p.rec = p.rec || {}; p.rec.runs = p.rec.runs || {}; p.rec.runs[r.map] = (p.rec.runs[r.map] || 0) + 1; // v2.1.34
     const lostItems = [], kept = [];
     for (const k of Object.keys(p.equip)) { const it = p.equip[k]; if (it && it.raid && it.rarity === 5) { delete it.raid; kept.push(it); } } // v1.69 장착한 신화 무기는 죽어도 지킴 (손에 든 채로 확보)
     for (const k of Object.keys(p.equip)) if (p.equip[k] && p.equip[k].raid) { lostItems.push(p.equip[k]); p.equip[k] = null; }
@@ -250,7 +256,7 @@ const Raid = {
     World.generate('camp');
     this.resetWorld();
     Object.assign(p, World.campCenter()); clearInput(); p.rollT = 0; p.kbx = p.kby = 0; // v1.98.33
-    G.fade = { bg: Math.random() < 0.6 ? 'bg_load2.webp' : 'bg_load3.webp', tip: loadTip(), t: 0, life: 1.8, text: '시청역 생존자 캠프', sub: '' }; // v1.17 · v2.1.30 배경 그림
+    G.fade = { bg: Math.random() < 0.6 ? 'bg_load2.webp' : 'bg_load3.webp', tip: loadTip(), t: 0, hold: 2.6, life: 3.5, text: '시청역 생존자 캠프', sub: '' }; // v1.17 · v2.1.30 배경 그림
     Needs.reset(p); // v2.1.23
     p.dead = false; p.hp = Math.max(1, Math.min(p.hp, PlayerStats.maxHp(p))); p.stam = 100; // v1.57 돌아와도 체력 그대로 → 의무병 이씨(무료 · 바로) 또는 캠프에서 천천히 회복
     if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무병 이씨에게 가면 바로 치료해 준다. (캠프에 있으면 천천히 회복)', '#8f8');

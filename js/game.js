@@ -1022,7 +1022,6 @@ function killEnemy(e) {
   }
   if (Math.random() < 0.75) dropAt('credits', { amount: Math.round(e.level * rand(2, 5) * (e.type === 'brute' ? 3 : 1)) });
   if (Math.random() < 0.34) dropAt('ammo', { amount: randInt(15, 35) }); // v1.33 0.28 → 0.34 (탄약이 4종으로 나뉘어 권총도 탄이 필요)
-  if (Math.random() < (e.affix ? 0.12 : 0.03)) dropAt('item', { item: makeConsumable(Needs.roll(), 1) }); // v2.1.23 먹을거리
   if (Math.random() < 0.008) dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.96.1 5% → 2.5% (구급상자가 너무 많이 쌓임) · v1.98.26 → 0.8%
   if (Math.random() < (e.affix ? 0.025 : e.type === 'brute' ? 0.008 : 0.002)) dropAt('item', { item: randomAttach(e.level) }); // v1.50 부품 · v1.51 낮춤 (엘리트 6→2.5% · 거구 2→0.8% · 보통 0.6→0.2%)
   // 장비 드랍: 일반은 흔하게, 희귀 이상은 가끔. 깊은 지역일수록 좋은 등급 확률 증가
@@ -1104,8 +1103,10 @@ function updateEnemies(dt) {
     if (e.kbx || e.kby) { const mx = e.kbx * dt, my = e.kby * dt; if (e.def.flying) { if (!World.solidAt(e.x + mx, e.y + my)) { e.x += mx; e.y += my; } } else World.move(e, mx, my); const f = Math.exp(-KB_RATE * dt); e.kbx *= f; e.kby *= f; if (Math.abs(e.kbx) + Math.abs(e.kby) < 3) e.kbx = e.kby = 0; }
     if (e.stunT > 0) { e.stunT -= dt; e.state = 'chase'; e.fireT = Math.max(e.fireT, 0.2); Monsters.interrupt(e); continue; } // 경직: 이동·공격 불가, 준비 중인 공격 끊김
     const same = Interiors.sameSpace(e); // 건물 안팎이 다르면 쫓지 않음 (벽 너머 길찾기 없음)
-    if (!p.dead && !pSafe && same && d < e.def.aggro && e.seen !== false) e.state = 'chase'; // v1.98.27 던전은 보여야 쫓음 (총소리 · 무리 알림 · 맞으면 그대로)
-    else if (e.state === 'chase' && (p.dead || pSafe || d > e.def.aggro * (e.heard ? 2.6 : 1.7) || (!same && Nav.dist && Nav.dist[Math.floor(e.y / TILE) * World.W + Math.floor(e.x / TILE)] < 0))) e.state = 'idle'; // 길이 없을 때만 포기
+    const aggroR = e.def.aggro * (e.def.boss || e.fieldBoss || e.labBoss || e.echo || e.bossName || e.assault ? 1 : AGGRO_MUL); // v2.1.34 일반 몬스터 인식 범위 ×0.6 (보스 · 어설트는 그대로)
+    let sees = true; if (d < aggroR && d > AGGRO_NEAR && !e.heard && e.state !== 'chase') { if ((e.losT = (e.losT || 0) - dt) <= 0) { e.losT = 0.15; e.losV = World.lineOfSight(e, p); } sees = e.losV; } // 가까운 곳(약 4칸) 밖에서는 벽 너머로는 못 알아챔 (탐험하며 발견하는 재미)
+    if (!p.dead && !pSafe && same && d < aggroR && sees && e.seen !== false) e.state = 'chase'; // v1.98.27 던전은 보여야 쫓음 (총소리 · 무리 알림 · 맞으면 그대로)
+    else if (e.state === 'chase' && (p.dead || pSafe || d > aggroR * (e.heard ? 2.6 : 1.7) || (!same && Nav.dist && Nav.dist[Math.floor(e.y / TILE) * World.W + Math.floor(e.x / TILE)] < 0))) e.state = 'idle'; // 길이 없을 때만 포기
     if (e.assault && !p.dead) e.state = 'chase'; // 어설트 적은 항상 추격
     if (e.state === 'chase' && e.prevSt !== 'chase' && !e.minion && G.time - (e.spotT || -99) > 8) { e.spotT = G.time; Juice.spot(e, d); Monsters.packAlert(e); } // v1.29 처음 알아챔: 「!」 + 울음
     e.prevSt = e.state; e.alertT = (e.alertT || 0) - dt;
@@ -1372,7 +1373,7 @@ function rollMyth(src, level, dropAt) {
   if (!MYTH_LIVE || !D) return false;
   const dm = src === 'hard' ? 1 : DF ? DF.myth : 1; // v1.66 난이도 배율 (v1.98.13 던전 하드 ×2)
   p.mythPity = p.mythPity || {};
-  if (Math.random() < (D.chance + (p.mythPity[src] || 0) * D.pity) * dm) { p.mythPity[src] = 0;
+  if (Math.random() < (D.chance + (p.mythPity[src] || 0) * D.pity) * dm * MYTH_RARE) { p.mythPity[src] = 0;
     const all = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth), had = (p.codex && p.codex.myth) || {}, fresh = all.filter(k => !had[k]); // v1.63 아직 확보 못 한 신화부터
     dropAt('item', { item: makeMyth(pick(fresh.length ? fresh : all), level) }); return true; }
   p.mythPity[src] = (p.mythPity[src] || 0) + 1; return false;
@@ -1486,6 +1487,7 @@ function updateDrops(dt) {
 }
 
 // ---------------- 업데이트 ----------------
+const AGGRO_MUL = 0.6, AGGRO_NEAR = 130; // v2.1.34
 function update(dt) {
   G.time += dt;
   const p = G.player;
@@ -1657,6 +1659,7 @@ function frame(now) {
     try {
       if (G.paused) { /* 일시정지: 그리기만 */ }
       else if (Settings.bagPause && UI.anyOpen() && G.player && !G.player.dead) { input.down = false; } // v1.96 창을 연 동안 멈춤 (테스터: 가방 열면 일시정지) · 그리기만
+      else if (G.fade && G.fade.hold && G.fade.t < G.fade.hold) { input.down = false; } // v2.1.34 그림 전환 중에는 월드 정지
       else if (G.hitstop > 0) G.hitstop -= dt; // 타격 정지 중에는 월드 정지
       else { if (G.slowT > 0) G.slowT -= dt; update(G.slowT > 0 ? dt * 0.35 : dt); } // v1.65 완벽 회피 슬로모
       render();

@@ -20,14 +20,18 @@ const LOOK_TRACE = [
   { key: 'pink', id: 'trace_pink', ad: 10, sku: 'trace_pink', price: '₩1,500',   name: '분홍',       color: '#ff8ad0', desc: '어설트 위협 5 클리어',     ok: ach('tier5') },
   { key: 'white', id: 'trace_white',  name: '순백',       color: '#ffffff', desc: '연속 처치 50',            ok: ach('combo50') },
 ];
+// v2.1.34 외형은 전부 잠금: 스팀 상점 과금 상품으로 쓸 예정이라 레벨 · 업적 · 광고로는 열리지 않음 (구매하면 Unlocks.grant 가 p.own 에 기록 → 그때부터 열림)
+const LOOKS_LOCKED = true;
+const looksHas = (p, d) => LOOKS_LOCKED ? (d.key === '' || Unlocks.own(p, d.id)) : Unlocks.has(p, d); // 기본 황금 궤적(key '')만 항상 가능
 const Looks = {
-  head(p) { const k = p.look && p.look.head; const h = k && LOOK_HEADS.find(x => x.key === k); return h && Unlocks.has(p, h) ? h : null; },
-  trace(p) { const k = p.look && p.look.trace; const t = k && LOOK_TRACE.find(x => x.key === k); return t && Unlocks.has(p, t) ? t : null; },
+  head(p) { const k = p.look && p.look.head; const h = k && LOOK_HEADS.find(x => x.key === k); return h && looksHas(p, h) ? h : null; },
+  trace(p) { const k = p.look && p.look.trace; const t = k && LOOK_TRACE.find(x => x.key === k); return t && looksHas(p, t) ? t : null; },
   bulletColor(p, dflt) { const t = this.trace(p); return t ? t.color : dflt; },
   set(p, kind, key) { if (!p.look) p.look = { head: '', trace: '' }; p.look[kind] = key; },
   // 잠긴 항목 밑줄: 조건 · (광고/구매가 켜져 있으면) 얻는 방법
   lab(p, d, on) {
     if (on) return d.name;
+    if (LOOKS_LOCKED) return ICON('lock') + ' 스팀 상점 · 준비 중';
     let t = ICON('lock') + ' ' + d.desc;
     if (Unlocks.canAd(d)) t += `<br>${ICON('tv')} ${Unlocks.adCount(p, d.id)}/${d.ad}`;
     if (Unlocks.canBuy(d)) t += `${Unlocks.canAd(d) ? ' · ' : '<br>'}${d.price || '구매'}`;
@@ -35,17 +39,17 @@ const Looks = {
   },
   open() {
     const p = G.player; if (!p) return;
-    const item = (d, kind, extra, inner) => { const on = Unlocks.has(p, d), sel = ((p.look && p.look[kind]) || '') === d.key, get = !on && Unlocks.canGet(d);
+    const item = (d, kind, extra, inner) => { const on = looksHas(p, d), sel = on && ((p.look && p.look[kind]) || '') === d.key, get = !on && Unlocks.canGet(d);
       return `<button class="look-it${extra}${sel ? ' sel' : ''}${on ? '' : ' lock'}${get ? ' get' : ''}" data-kind="${kind}" data-key="${d.key}" data-id="${d.id}" ${on || get ? '' : 'disabled'} title="${d.name} — ${d.desc}">${inner(d)}<span>${this.lab(p, d, on)}</span></button>`; };
     const heads = LOOK_HEADS.map(h => item(h, 'head', '', d => `<canvas width="64" height="64" data-head="${d.key}"></canvas>`)).join('');
     const tr = LOOK_TRACE.map(t => item(t, 'trace', ' look-tr', d => `<i style="background:${d.color}"></i>`)).join('');
     const none = `<button class="look-it${p.look && p.look.head ? '' : ' sel'}" data-kind="head" data-key=""><span style="margin-top:22px">쓰지 않음</span></button>`;
-    UI.dialog('외형', `<div class="muted" style="margin-bottom:6px">성능은 바뀌지 않는 꾸미기입니다. 조건을 채우면 열립니다.${MONEY.ads || MONEY.iap ? ' 잠긴 것을 누르면 다른 방법으로도 얻을 수 있어요.' : ''}</div><div class="st2-head">머리 장식</div><div class="look-grid">${none}${heads}</div><div class="st2-head" style="margin-top:8px">총알 궤적 색</div><div class="look-grid tr">${tr}</div>`, [['닫기', () => UI.close('dialog')]]);
+    UI.dialog('외형', `<div class="muted" style="margin-bottom:6px">성능은 바뀌지 않는 꾸미기입니다. ${LOOKS_LOCKED ? '지금은 모두 잠겨 있고, 앞으로 스팀 상점에서 만나게 됩니다.' : '조건을 채우면 열립니다.'}${!LOOKS_LOCKED && (MONEY.ads || MONEY.iap) ? ' 잠긴 것을 누르면 다른 방법으로도 얻을 수 있어요.' : ''}</div><div class="st2-head">머리 장식</div><div class="look-grid">${none}${heads}</div><div class="st2-head" style="margin-top:8px">총알 궤적 색</div><div class="look-grid tr">${tr}</div>`, [['닫기', () => UI.close('dialog')]]);
     const root = document.getElementById('dialog-text');
     root.querySelectorAll('canvas[data-head]').forEach(c => { const a = ART.heads && ART.heads[c.dataset.head]; if (!a || !a.ready) return; const [rx, ry, rw, rh] = a.rect, s = Math.min(60 / rw, 60 / rh), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(a.img, rx, ry, rw, rh, (64 - rw * s) / 2, (64 - rh * s) / 2, rw * s, rh * s); });
     root.querySelectorAll('.look-it').forEach(b => { b.onclick = () => { if (b.disabled) return;
       const list = b.dataset.kind === 'head' ? LOOK_HEADS : LOOK_TRACE, d = list.find(x => x.id === b.dataset.id);
-      if (d && !Unlocks.has(G.player, d)) { Unlocks.offer(G.player, d, () => Looks.open()); return; } // 잠긴 것 → 광고 · 구매
+      if (d && !looksHas(G.player, d)) { if (!LOOKS_LOCKED) Unlocks.offer(G.player, d, () => Looks.open()); return; } // 잠긴 것 → 광고 · 구매
       Looks.set(G.player, b.dataset.kind, b.dataset.key); SFX.play('click'); saveGame(); Looks.open(); }; });
   },
 };

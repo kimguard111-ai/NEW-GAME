@@ -781,6 +781,20 @@ function fadeBg(file) { let im = fadeImgs[file]; if (!im) { im = fadeImgs[file] 
 const LOAD_TIPS = ['허기와 목마름은 출격 중에만 줄어든다. V 로 급한 쪽부터 먹고 마신다.', '건물 안 보급 상자는 안쪽일수록 좋은 것이 들어 있다.', '큰 건물(마트 · 병원 · 은행 …)은 [E] 로 들어가는 별도 내부다.', '메아리 보스를 잡아야 도전 던전의 다음 층이 열린다.', '회피(Space)는 무적이 아니라 짧은 순간 피하는 것. 타이밍이 중요하다.', '편의점에는 도시락 · 과자 · 캔커피처럼 먹으면 버프가 붙는 음식이 많다.', '체력이 낮을 땐 구급상자를. 8초에 한 번만 쓸 수 있다.', '탈출 지점까지 가야 주운 것이 확정된다. 욕심은 금물.', '위험 건물은 매우 위험하지만 큰 보상 상자가 있다.', '어설트는 웨이브를 막다가 거점 보스를 잡는 전투다. 시간 안에 끝낼수록 등급이 오른다.'];
 function loadTip() { return LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)]; }
 ['bg_load1.webp', 'bg_load2.webp', 'bg_load3.webp'].forEach(f => setTimeout(() => fadeBg(f), 3000)); // 첫 화면이 뜬 뒤 조용히 미리 읽음
+// v2.1.34 그림이 있는 출격 · 귀환 전환: hold 초 동안 또렷하게 보여 주고(월드는 멈춤) 0.9초 걷힘 · 0.7초 뒤부터 누르면 건너뜀
+function drawHoldFade(f) {
+  f.t += 1 / 60; const hold = f.hold, out = 0.9;
+  if (f.t >= hold + out) { G.fade = null; return; }
+  const a = f.t < hold ? 1 : 1 - (f.t - hold) / out, fb = f.bg && fadeBg(f.bg);
+  ctx.fillStyle = `rgba(4,5,8,${a})`; ctx.fillRect(0, 0, VW, VH);
+  if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); }
+  ctx.globalAlpha = a; ctx.textAlign = 'center';
+  if (f.text) { ctx.font = '26px BlackHan, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
+  if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + f.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; }
+  if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+}
+(() => { const skip = () => { const f = G.fade; if (f && f.hold && f.t > 0.7 && f.t < f.hold) f.t = f.hold; }; window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); })();
 function artURL(file, png) { const f = !png && /\.png$/.test(file) ? file.slice(0, -4) + '.webp' : file; return ART.dir + f + '?v=' + (typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.replace(/^v/, '') : '0'); }
 function loadArt(im, file, onFail) { im.onerror = () => { if (!im._png && /\.png$/.test(file)) { im._png = true; im.src = artURL(file, true); } else onFail(); }; im.src = artURL(file); }
 // v1.83 전투 이펙트 그림: 지면 변환 중에도 화면 좌표로 (기울지 않게) · w = 화면 폭 · ay = 기준점 높이 비율 (0.5 가운데 · 1 발밑) · 그림이 없으면 false
@@ -1651,7 +1665,7 @@ function drawNpc(n) {
   let mark = null;
   if (n.id === 'captain') {
     const p = G.player, c = Story.chapter(p);
-    if (c && !p.quest.active && p.level >= c.minLevel) mark = ['!', '#ffd700']; // 새 장 시작 가능
+    if (c && !p.quest.active) mark = ['!', '#ffd700']; // 새 장 시작 가능
   } else if (n.id === 'merchant') mark = ['₵', '#bbb'];
   else if (n.id === 'medic') mark = ['✚', '#f55'];
   else if (n.id === 'mechanic') mark = ['@settings', '#ddd'];
@@ -2102,7 +2116,8 @@ function render() {
   Juice.drawApproach(psx, psy); // v1.29 다가오는 적
   Juice.drawHUD(); canvas.classList.toggle('aim', G.running && !p.dead); // v1.28 조준선
 
-  if (G.fade) { // v1.17 출격·귀환 화면 전환 (검게 → 밝게)
+  if (G.fade && G.fade.hold) drawHoldFade(G.fade);
+  else if (G.fade) { // v1.17 출격·귀환 화면 전환 (검게 → 밝게)
     G.fade.t += 1 / 60; const k = G.fade.t / G.fade.life;
     if (k >= 1) G.fade = null; else { ctx.fillStyle = `rgba(4,5,8,${1 - k})`; ctx.fillRect(0, 0, VW, VH);
       const fb = G.fade.bg && fadeBg(G.fade.bg); // v2.1.30 로딩 · 이동 화면 배경 그림 (프롬프트 98): 처음 0.6초는 또렷하게 → 서서히 걷힘

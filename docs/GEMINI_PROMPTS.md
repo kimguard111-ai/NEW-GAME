@@ -172,8 +172,8 @@
 | 101 | 101. UI 슬롯 · 희귀도 틀 · `ui_slots.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 102 | 102. 시작 화면 키 아트 v2 가로 · `title2.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 103 | 103. 시작 화면 키 아트 v2 세로 · `title2_tall.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 104 | 104. NPC 표정 세트 A · `npc_expr_a.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 105 | 105. NPC 표정 세트 B · `npc_expr_b.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 104 | 104. NPC 표정 세트 A · `npc_expr_a.png` — ❌ 취소 (필요 없음) | ❌ 취소 | — |
+| 105 | 105. NPC 표정 세트 B · `npc_expr_b.png` — ❌ 취소 (필요 없음) | ❌ 취소 | — |
 | 106 | 106. 스팀 상점 스크린샷용 장면 5컷 · `shot_1~5.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 107 | 107. 예고편용 컷 10장 · `trailer_1~10.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | 108 | 108. 플레이어 새 디자인 후보 3종 · `player_design.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |

@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.33' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.34' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -104,6 +104,7 @@ const WEAPONS = {
 // v1.53 신화 무기 드랍: 확률 + 못 얻을 때마다 pity · MYTH_LIVE = false 면 아직 안 나옴 (고유 그림이 오면 켬)
 const MYTH_LIVE = true; // v1.55 고유 그림이 와서 켬
 const MYTH_TEST = false; // v1.61.2 시험 모드: 새 게임·불러오기 모두 바로 Lv26 + 신화 3종 · 이 동안 신화 레벨 제한 25 — 출시 전 false
+const MYTH_RARE = 0.3; // v2.1.34 신화 드랍 확률 · 연속 실패 보정 모두 ×0.3 (보스를 평균 8~14번 → 약 27~47번 잡아야 1개). 어설트 훈장 교환(100개)은 그대로
 const MYTH_DROP = { babel: { chance: 0.035, pity: 0.012 }, titan: { chance: 0.018, pity: 0.006 }, chimera: { chance: 0.025, pity: 0.009 }, tower: { chance: 0.045, pity: 0.017 }, /* v1.78 스카이타워 옥상 */ assault: { chance: 0.035, pity: 0.012, tier: 5, rank: 'A' } }; // v1.98.13 신화 확률 약 0.6배 (너무 쉽게 나온다는 의견) // v1.63 어설트는 위협 5+ A 등급 이상 (S만이면 최상급 장비로도 거의 못 함)
 // v1.98.13 난이도: 잠실 하드 · 헬 → 도전 던전(여의도 지하 연구소 · 스카이타워) 「하드」 하나로 — 엔드게임은 던전에 모음
 // 그 던전 보스(키메라 · 뿌리)를 한 번 쓰러뜨리면 그 던전 하드가 열림 · 적 레벨·체력·피해 ↑ · 경험치 · 장비 등급 · 신화 ×2 · 층 보상 · 메아리 고유 장비 ×1.5 · 엘리트 · 필드 보스도 아주 낮은 확률로 신화

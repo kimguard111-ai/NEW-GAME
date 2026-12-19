@@ -68,28 +68,6 @@ Match the art style of the attached images (use them only as style and scale ref
 (받으면 `art_raw/new/title2_tall.png` 로 올려 주세요.)
 
 
-## 104. NPC 표정 세트 A · 한씨 · 윤씨 · 이씨 · 3×3 · 📐 **16:9** · `npc_expr_a.png`
-
-대화창 초상에 **표정**을 늘립니다 (지금은 한 가지). 한 줄이 한 사람, 열은 순서대로 **평상 · 걱정(놀람) · 웃음(안도)**. 얼굴 · 옷 · 머리는 **기존 인물 그림(첨부)과 같게**.
-📎 같이 첨부할 그림: [`npc_existing.png`](refs/npc_existing.png) (지금 인물 모습) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate bust portraits (head and shoulders, facing slightly toward the viewer), each centered in its own equal cell with wide empty space between them, same framing and same size in every cell, thick dark outline, readable at 128 pixels. It shows three recurring camp characters, one per row, in this order top to bottom: the survivor camp leader Han (older man, weathered face, worn dark coat), the operations officer Yun (stern woman officer in a dark military jacket and cap), the camp medic Lee (young woman in a stained white coat with a red cross armband). Keep each character's face, hair, clothes and colors IDENTICAL to the attached reference image. In each row the three columns are, left to right: a neutral calm expression; a worried or alarmed expression; a relieved smiling expression. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos or brand marks. Do not use pink or magenta on the objects.
-```
-(받으면 `art_raw/new/npc_expr_a.png` 로 올려 주세요.)
-💾 처리 (제가): 이야기 대사의 분위기에 맞춰 표정이 바뀌게 연결.
-
-
-## 105. NPC 표정 세트 B · 정씨 · 최씨 · 박씨 · 3×3 · 📐 **16:9** · `npc_expr_b.png`
-
-대화창 초상에 **표정**을 늘립니다 (지금은 한 가지). 한 줄이 한 사람, 열은 순서대로 **평상 · 걱정(놀람) · 웃음(안도)**. 얼굴 · 옷 · 머리는 **기존 인물 그림(첨부)과 같게**.
-📎 같이 첨부할 그림: [`npc_existing.png`](refs/npc_existing.png) (지금 인물 모습) · 글자 없음
-```
-Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate bust portraits (head and shoulders, facing slightly toward the viewer), each centered in its own equal cell with wide empty space between them, same framing and same size in every cell, thick dark outline, readable at 128 pixels. It shows three recurring camp characters, one per row, in this order top to bottom: the warehouse keeper Jeong (heavy-set man with a ledger and a flat cap), the mechanic Choi (wiry man with grease-stained overalls and a welding goggle on his forehead), the radio operator Park (thin person with large headphones around the neck). Keep each character's face, hair, clothes and colors IDENTICAL to the attached reference image. In each row the three columns are, left to right: a neutral calm expression; a worried or alarmed expression; a relieved smiling expression. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos or brand marks. Do not use pink or magenta on the objects.
-```
-(받으면 `art_raw/new/npc_expr_b.png` 로 올려 주세요.)
-💾 처리 (제가): 이야기 대사의 분위기에 맞춰 표정이 바뀌게 연결.
-
-
 ## 106. 스팀 상점 스크린샷용 장면 5컷 · 📐 **16:9** · `shot_1.png` ~ `shot_5.png` (한 장씩 따로)
 
 스팀 상점 페이지 맨 앞에 걸 **게임 장면 느낌의 일러스트**입니다 (실제 게임 화면 캡처도 같이 쓰되, 첫인상용). 글자 · 인터페이스 없이.

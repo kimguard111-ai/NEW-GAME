@@ -200,7 +200,7 @@ const Story = {
   update() {
     const p = G.player, c0 = this.chapter(p);
     // v1.0: 다음 장은 레벨이 되면 무전으로 바로 시작 (캠프 왕복 없음)
-    if (c0 && !p.quest.active && p.level >= c0.minLevel && !p.dead && World.map === CHAPTER_MAP[p.quest.ch] && G.time - (this.autoT || -99) > 5) { this.autoT = G.time; this.start(p); }
+    if (c0 && !p.quest.active && !p.dead && World.map === CHAPTER_MAP[p.quest.ch] && G.time - (this.autoT || -99) > 5) { this.autoT = G.time; this.start(p); }
     const st = this.step(p);
     if (!st || p.dead) return;
     if (st.type === 'reach') {
@@ -255,7 +255,7 @@ const Story = {
     p.quest.step++; p.quest.progress = 0;
     if (p.quest.step >= c.steps.length) {
       radio(c.outro);
-      UI.toast(`${c.title} 완료!`, CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한씨` : '모든 장을 완료했습니다');
+      UI.toast(`${c.title} 완료!`, CHAPTERS[p.quest.ch + 1] ? `다음 장: 권장 Lv${CHAPTERS[p.quest.ch + 1].minLevel} · 캠프의 한씨` : '모든 장을 완료했습니다');
       p.quest.ch++; p.quest.step = 0; p.quest.active = false;
       p.sp = (p.sp || 0) + 1; log('장 완료 보상: 스킬 포인트 +1', '#7fd'); // v1.25
       if (c.finale && !p.seoulEnd) { p.seoulEnd = true; setTimeout(() => Pause.ending('seoul'), 2500); } // v2.x 7장 끝 = 서울 편 마지막 엔딩
