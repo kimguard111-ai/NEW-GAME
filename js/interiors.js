@@ -137,7 +137,7 @@ const Interiors = {
     if (big) { if (Math.random() < 0.22) drop('item', { item: randomGear(lvl + 1, 1.2, 2, zone.gear) }); /* v2.1.14 확정 2개 → 22% 1개 (큰 상자 8~9개 = 장비 16개가 가방을 채움) */ if (Math.random() < 0.35) drop('item', { item: randomAttach(lvl) }); drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); }
     if (Math.random() < 0.6) drop('ammo', { amount: randInt(20, 45) });
     if (Math.random() < 0.1) drop('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 30% → 10%
-    { const fs = Needs.SHOP[b.name], n = fs ? randInt(1, 3) : Math.random() < 0.55 ? 1 : 0; /* v2.1.34 먹을거리는 건물 상자에서만 (몬스터 · 길가 상자에선 안 나옴) */ for (let i = 0; i < n; i++) drop('item', { item: makeConsumable(Needs.roll(fs), 1) }); } // v2.1.23 먹을거리 (편의점 · 마트 · 분식집은 1~3개)
+    { const fs = Needs.SHOP[b.name], fr = Math.random(), n = fs ? (fr < 0.35 ? 0 : fr < 0.8 ? 1 : 2) : fr < 0.18 ? 1 : 0; /* v2.1.34 먹을거리는 건물 상자에서만 · v2.1.49 너무 흔해 줍는 맛이 없음 → 가게 1~3개(평균 2) → 0~2개(평균 0.85) · 그 밖 건물 55% → 18% */ for (let i = 0; i < n; i++) drop('item', { item: makeConsumable(Needs.roll(fs), 1) }); } // v2.1.23 먹을거리 (편의점 · 마트 · 분식집은 1~3개)
     if (Math.random() < 0.07 * ECON.gear * tm) drop('item', { item: randomGear(lvl, 0.9, 0, zone.gear) }); // v1.7.1 0.12 → 0.07
     if (Math.random() < 0.06 * tm) drop('item', { item: randomAttach(lvl) }); // v1.50 부품: 건물 안 보급 상자 · v1.51 15% → 6%
     Workshop.gain(randInt(2, 4), Math.random() < 0.15 ? 1 : 0);
