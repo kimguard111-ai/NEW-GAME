@@ -891,6 +891,11 @@ const Sprites = {
     if (flash && 'filter' in ctx) ctx.filter = flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)'; // v1.40 맞은 순간은 하얗게
     else if (s.filter && 'filter' in ctx) ctx.filter = s.filter; // v2.0 같은 그림을 색만 바꿔 다른 적으로
     Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size);
+    if (s.filter && !flash && !ol && fr.head && 'filter' in ctx) { // v2.1.40 몸 색만 바꾸는 filter 가 얼굴까지 물들이지 않게 — 머리 둘레는 원래 색으로 다시 그림
+      const hw = (fr.head.w || 20) * sc, hxl = fr.head.x * sc, hyl = (fr.head.y - ART.feetPad) * sc;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip(); ctx.filter = 'none';
+      Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size); ctx.restore();
+    }
     ctx.restore();
     // 머리 위치 (가공 도구가 기록한 프레임별 값, 발 기준 칸 좌표)
     return { anim, sc, flip: fr.flip, head: fr.head };
@@ -1234,7 +1239,7 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over) {
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
-    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1);
+    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (art.filter && 'filter' in ctx) ctx.filter = art.filter; // v2.1.40 색만 다른 헬멧
     ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
     ctx.restore();
   } else {
