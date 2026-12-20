@@ -633,6 +633,7 @@ const UI = {
       if (ta.classList.contains('hidden') || !ta.value.trim()) { ta.value = ''; ta.classList.remove('hidden'); ta.placeholder = '여기에 세이브 코드를 붙여넣고 다시 [불러오기]'; ta.focus(); return; }
       try {
         const raw = decodeURIComponent(escape(atob(ta.value.trim()))), s = JSON.parse(raw);
+        if (s && s.p && s.season !== SEASON) { log('지난 시즌 세이브라 불러올 수 없다. 새 시즌은 모두 처음부터 시작한다.', '#f66'); return; } // v2.1.73
         if (!validSave(s)) throw new Error('bad'); // v1.84.1 외부 점검: 타이틀 불러오기와 같은 검사 + 고쳐 씀
         sanitizeSave(s);
         if (!Ask.ok(`${s.p.name} Lv${s.p.level} 세이브를 지금 슬롯(${SAVE_SLOT})에 불러올까? 이 슬롯의 진행은 덮어씌워진다.`, () => $('btn-import').onclick())) return;

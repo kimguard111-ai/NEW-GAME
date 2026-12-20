@@ -158,7 +158,7 @@ function saveGame(silent = true) { if (GameData.wiped) return; /* v2.0.27 삭제
   if (!G.player) return;
   try {
     const p = { ...G.player, reloadT: 0, atkT: 0 }, key = saveKey();
-    const str = JSON.stringify({ ver: 2, season: SEASON2 ? 2 : undefined, p, nextItemId, bossT: G.bossT, savedAt: Date.now() });
+    const str = JSON.stringify({ ver: 2, season: SEASON2 ? SEASON : undefined, p, nextItemId, bossT: G.bossT, savedAt: Date.now() });
     // v1.49 백업: 2분마다 직전 저장을 「-bak」에 남김 (저장이 깨져도 그 전으로 돌아갈 수 있게)
     const old = localStorage.getItem(key);
     if (old && Date.now() - (G.bakT || 0) > 120000 && validSave(old)) { try { localStorage.setItem(key + '-bak', old); G.bakT = Date.now(); } catch (e) { /* v1.84.1 백업이 실패해도 본 저장은 시도 */ } }
@@ -182,7 +182,7 @@ function sanitizeSave(v) {
   if (P.mats) for (const k of ['scrap', 'chip']) if (!Number.isFinite(P.mats[k])) P.mats[k] = 0; // v1.84.3 신화 분해로 NaN 이 된 재료 복구
   return v;
 }
-function validSave(str) { try { const s = typeof str === 'string' ? JSON.parse(str) : str; return !!(s && (!SEASON2 || s.season === 2) /* v1.98.22 새 시즌엔 옛 세이브(코드 · 옛 주소에서 옮긴 것 포함) 안 받음 */ && s.p && typeof s.p === 'object' && s.p.name !== undefined && Array.isArray(s.p.inventory) && s.p.equip && typeof s.p.equip === 'object' && !Array.isArray(s.p.equip) && s.p.stats && typeof s.p.stats === 'object'); } catch (e) { return false; } }
+function validSave(str) { try { const s = typeof str === 'string' ? JSON.parse(str) : str; return !!(s && (!SEASON2 || s.season === SEASON) /* v1.98.22 새 시즌엔 옛 세이브(코드 · 옛 주소에서 옮긴 것 포함) 안 받음 */ && s.p && typeof s.p === 'object' && s.p.name !== undefined && Array.isArray(s.p.inventory) && s.p.equip && typeof s.p.equip === 'object' && !Array.isArray(s.p.equip) && s.p.stats && typeof s.p.stats === 'object'); } catch (e) { return false; } }
 // v1.51 실제 총 이름 → 가상 이름 (예전 세이브의 장비 이름도 바꿈)
 const LEGACY_NAMES = [['M1911 권총', 'P-45 권총'], ['MP5 기관단총', 'SP-9 기관단총'], ['M870 산탄총', 'R-12 산탄총'], ['K2 돌격소총', 'KR-49 돌격소총'], ['K14 저격소총', 'SR-49 저격소총'], ['K3 기관총', 'LM-49 기관총']];
 function renameLegacy(str) { for (const [a, b] of LEGACY_NAMES) str = str.split(a).join(b); return str; }
@@ -1754,12 +1754,13 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
 // ---------------- 타이틀 ----------------
 (function initTitle() {
   UI.init();
-  if (SEASON2) { let done = '2'; try { done = localStorage.getItem('seoul2049-season'); } catch (e) { /* 막힘 */ } // v1.98.22 v2.0 새 시즌: 옛 세이브는 숨은 백업으로 옮기고 처음부터
-    if (done !== '2') { let had = false;
-      try { for (const n of [1, 2, 3]) for (const sfx of ['', '-bak']) { const k = slotKey(n) + sfx, raw = localStorage.getItem(k); if (!raw) continue; had = true; if (!localStorage.getItem('seoul2049-s1-' + n + sfx)) localStorage.setItem('seoul2049-s1-' + n + sfx, raw); localStorage.removeItem(k); }
-        localStorage.setItem('seoul2049-season', '2'); localStorage.setItem('seoul2049-news', NEWS_V2.ver); } catch (e) { /* 막힘 */ }
-      if (had) { const b = document.getElementById('season-body'), sc = document.getElementById('season-screen'); // v1.98.39 타이틀 위에 안내 (대화창은 타이틀에선 안 보였음)
-        b.innerHTML = `<p style="line-height:1.7">서울 편 마지막 장이 열리면서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작한다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 처음으로 돌아간다 (설정은 그대로). 밸런스를 크게 바꿔서 다 같이 새로 출발하기로 했다. 미안하다 </span></p><div class="cr-head">v2.0 에서 달라진 것</div><ul class="news">${NEWS_V2.items.filter(t => !t.includes('새 시즌')).map(t => `<li>${t}</li>`).join('')}</ul>`;
+  if (SEASON2) { let done = String(SEASON); try { done = localStorage.getItem('seoul2049-season'); } catch (e) { /* 막힘 */ } // v1.98.22 v2.0 새 시즌 · v2.1.73 시즌 3: 옛 세이브는 숨은 백업(seoul2049-s<옛 시즌>-…)으로 옮기고 처음부터
+    if (done !== String(SEASON)) { let had = false; const old = done || '1';
+      try { for (const n of [1, 2, 3]) for (const sfx of ['', '-bak']) { const k = slotKey(n) + sfx, raw = localStorage.getItem(k); if (!raw) continue; had = true; const bk = 'seoul2049-s' + old + '-' + n + sfx; if (!localStorage.getItem(bk)) localStorage.setItem(bk, raw); localStorage.removeItem(k); }
+        localStorage.setItem('seoul2049-season', String(SEASON)); localStorage.setItem('seoul2049-news', NEWS_V2.ver); } catch (e) { /* 막힘 */ }
+      if (had) { const b = document.getElementById('season-body'), sc = document.getElementById('season-screen'), h = document.getElementById('season-head'); // v1.98.39 타이틀 위에 안내 (대화창은 타이틀에선 안 보였음)
+        if (h) h.textContent = '새 시즌 · 처음부터';
+        b.innerHTML = `<p style="line-height:1.7">게임이 많이 바뀌어서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작한다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 처음으로 돌아간다. 설정은 그대로다. 그동안 테스트해 줘서 고맙다.</span></p><div class="cr-head">이번 시즌에 달라진 것</div><ul class="news">${SEASON3_NEWS.map(t => `<li>${t}</li>`).join('')}</ul>`;
         sc.classList.remove('hidden'); document.getElementById('btn-season-close').onclick = () => sc.classList.add('hidden'); } }
   }
   if (document.fonts) for (const f of ['12px GameHead', '12px GameSans', 'bold 12px GameSans', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
@@ -1854,6 +1855,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
     const code = prompt(`세이브 코드를 붙여 넣는다 (슬롯 ${SAVE_SLOT}에 들어감)`); if (!code || !code.trim()) return;
     try {
       const raw = decodeURIComponent(escape(atob(code.trim()))), s = JSON.parse(raw);
+      if (s && s.p && s.season !== SEASON) { alert('지난 시즌 세이브라 불러올 수 없다. 새 시즌은 모두 처음부터 시작한다.'); return; } // v2.1.73
       if (!validSave(s)) throw new Error('bad');
       sanitizeSave(s);
       if (save && !confirm(`슬롯 ${SAVE_SLOT}의 「${save.p.name} Lv${save.p.level}」 위에 「${s.p.name} Lv${s.p.level}」을(를) 덮어쓸까요?`)) return;
