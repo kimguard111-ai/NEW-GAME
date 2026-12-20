@@ -50,7 +50,7 @@ const Tut = {
     const el = $('ctl-guide');
     if (!el) return;
     if (el.classList.contains('hidden')) {
-      if (p.tutGuide || !p.raid || G.fade || UI.anyOpen()) return;
+      if (p.tutGuide || !p.raid || G.fade || G.story || UI.anyOpen()) return;
       p.tutGuide = true; this.gT = 0; this.g0 = { x: p.x, y: p.y, shot: p.lastShot || 0 };
       el.innerHTML = IS_TOUCH
         ? '<div class="cg-l"><div class="cg-ring">' + ICON('hand') + '</div><b>왼쪽을 끌면</b><span>이동</span></div><div class="cg-r"><div class="cg-ring">' + ICON('hand') + '</div><b>오른쪽을 끌면</b><span>그쪽으로 조준하며 사격<br>손을 떼면 멈춤</span></div><div class="cg-x">해 보면 사라진다</div>'
@@ -72,7 +72,7 @@ const Tut = {
 
 const FirstRun = {
   cur: null, t: 0,
-  busy() { const p = G.player; return !!this.cur || !!G.fade || (Settings.tips && HINTS.some(h => !(p.hints || []).includes(h.id) && h.when(p))); },
+  busy() { const p = G.player; return !!this.cur || !!G.fade || !!G.story || (Settings.tips && HINTS.some(h => !(p.hints || []).includes(h.id) && h.when(p))); },
   rookie() { const p = G.player; return !(p.rec && p.rec.extracts) && !p.deaths; },
   nearestExit() { const p = G.player; let b = null, bd = 1e9; for (const e of G.exits || []) { if (e.locked) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; b = e; } } return b; },
   keyCap(k) {
@@ -143,7 +143,7 @@ const FirstRun = {
     UI.dialog('작전 장교 윤씨', `"딱 세 가지만 기억해."<div class="rules3">`
       + `<div class="r3">${ICON('box')}<b>1. 줍는다</b><span>밖에서 주운 건 가방에 <i class="tag-raid">미확정</i> 표시. 아직 네 것이 아니야. <b style="color:#c77dff">영웅 이상 ${ICON('lock')}</b>은 탈출해야 낄 수 있다.</span></div>`
       + `<div class="r3-arrow">→</div><div class="r3"><span class="r3-ring">◎</span><b>2. 탈출한다</b><span>맵 끝 <b style="color:#6ef082">초록 ◎</b>에 5초 서 있으면 확정. 미니맵에도 보인다.</span></div>`
-      + `<div class="r3-arrow">→</div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 그 자리 <b style="color:#ff8a8a">시체 가방</b>에 — 같은 맵에서 [E]로 되찾는다. 이번에 번 크레딧은 <b style="color:#ff8a8a">사라진다</b>.</span></div>`
+      + `<div class="r3-arrow">→</div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 그 자리 <b style="color:#ff8a8a">시체 가방</b>에 남는다. 같은 맵에 다시 가서 [E]로 되찾는다. 이번에 번 크레딧은 <b style="color:#ff8a8a">사라진다</b>.</span></div>`
       + `</div><span class="muted">캠프에서 들고 나간 장비, 창고에 맡긴 물건은 죽어도 안 잃는다.</span>`,
       [['알겠다, 나간다', () => { UI.close('dialog'); go(); }]]);
     SFX.play('ui');

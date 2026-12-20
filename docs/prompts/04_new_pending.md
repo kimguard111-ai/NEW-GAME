@@ -53,3 +53,40 @@ Match the art style of the attached images. Create ONE sprite sheet image of a m
 Match the art style of the attached images. Create ONE sprite sheet image of a mutant pouncer: a fast low predator that used to be a human, skinny with elongated hind legs and long arms, grey-purple skin stretched over bones, a jaw that opens too wide, running on all fours, crouching before leaps. In the attack rows it crouches then leaps forward with claws extended; the death rows show it twitching and collapsing. Rows: row 1: 4 frames of idle; row 2: 6 frames of walking; row 3: 4 frames of attacking; row 4: 2 frames of getting hit; row 5: 5 frames of a death animation, collapsing and lying on the ground. The same character in every frame, same size, all facing right, wide empty gaps between frames, feet of each row on the same line. Isometric 3/4 top-down view (camera about 35 degrees above). Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No shadow, no ground, no text, no numbers, no grid lines, no border. Do not use pink or magenta on the character.
 ```
 (받으면 `art_raw/new/enemy_<이름>.png`)
+
+## 122. 프롤로그 일러스트 5장 · 한 장에 하나 · 📐 **16:9** · `prol_1.png` ~ `prol_5.png`
+
+새 게임을 시작하면 나오는 프롤로그 5장면의 배경 그림입니다. 아래쪽 1/3에 이야기 글이 올라가니 아래를 어둡게. 한 장씩 따로 만들어 주세요 (5번).
+📎 같이 첨부할 그림 (매번 같은 2장): [`key_art.jpg`](refs/key_art.jpg) · [`shot_street_dark.jpg`](refs/shot_street_dark.jpg) · 글자 없음
+
+### 122-1 · 대붕괴의 밤 · `prol_1.png`
+(게임 글: 2029년 여름, 서울 지하 연구소에서 무언가가 새어 나왔다.)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style, full scene with a dramatic composition and strong silhouettes, readable when shown small: Seoul at night in the year of the outbreak, seen from a high rooftop: the city skyline with apartment towers and Namsan tower, a sickly green glow and thick smoke rising from a collapsed underground research facility in the city center, sirens and red emergency lights on the streets, a few helicopters with searchlights, no people close up. Keep the bottom third of the image darker and calm so two lines of story text can be placed there. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 122-2 · 다리가 끊긴 날 · `prol_2.png`
+(게임 글: 도시는 사흘 만에 무너졌다. 군은 한강 다리를 끊고 떠났다.)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style, full scene with a dramatic composition and strong silhouettes, readable when shown small: a broken Han River bridge at dusk, its middle section blown apart and fallen into the dark water, abandoned cars and buses jammed on the bridge, a military helicopter flying away into the distance, a crowd of shambling infected silhouettes at the broken edge. Keep the bottom third of the image darker and calm so two lines of story text can be placed there. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 122-3 · 시청역 캠프 · `prol_3.png`
+(게임 글: 20년 뒤, 살아남은 사람들은 지하철역에 모여 산다.)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style, full scene with a dramatic composition and strong silhouettes, readable when shown small: the underground City Hall subway station turned into a survivor camp twenty years later: tents and tarps on the platform, string lights and oil lamps, a cooking fire with a steaming pot, laundry lines, a few survivors sitting and talking, a guard with a rifle standing near the dark tunnel mouth, warm light against cold concrete. Keep the bottom third of the image darker and calm so two lines of story text can be placed there. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 122-4 · 지상으로 · `prol_4.png`
+(게임 글: 나는 지상에 나가는 사람이다.)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style, full scene with a dramatic composition and strong silhouettes, readable when shown small: a lone scavenger with a large backpack and a rifle climbing up the stairs of a subway exit into the ruined street at grey dawn, seen from behind and below, overgrown cracked asphalt, rusted cars, collapsed shop signs, a cold wind blowing dust, a sense of danger and loneliness. Keep the bottom third of the image darker and calm so two lines of story text can be placed there. No text, no letters, no numbers, no logos, no UI.
+```
+
+### 122-5 · 한씨의 부탁 · `prol_5.png`
+(게임 글: 대장 한씨가 나를 불렀다.)
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per object. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE wide cinematic 16:9 illustration in the same pixel art style, full scene with a dramatic composition and strong silhouettes, readable when shown small: a camp leader in his fifties with a weathered face, a short grey beard and an old military jacket, leaning over a table with a hand-drawn paper map of Seoul under a single hanging lamp inside the subway station office, a field radio and a cup of coffee on the table, the scavenger standing on the other side of the table seen from behind, warm lamp light and deep shadows. Keep the bottom third of the image darker and calm so two lines of story text can be placed there. No text, no letters, no numbers, no logos, no UI.
+```
+
+(받으면 `art_raw/new/prol_1.png` ~ `prol_5.png` 로 올려 주세요. 일부만 먼저 올려도 됩니다 — 없는 장면은 기존 그림으로 대신 보여 줌)

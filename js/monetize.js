@@ -16,7 +16,7 @@ const Monetize = {
   rewardedAd() {
     if (!MONEY.ads || this.busy) return Promise.resolve(false);
     this.busy = true; const done = v => { this.busy = false; return v; };
-    if (MONEY.provider === 'dev') return this.devOverlay('광고 (테스트) — 3초 뒤 보상', 3000).then(done);
+    if (MONEY.provider === 'dev') return this.devOverlay('광고 (테스트) · 3초 뒤 보상', 3000).then(done);
     // TODO 실제 공급자: 구글 H5 게임 광고(adBreak type:'reward') 또는 앱 광고 SDK — 끝까지 봤을 때만 resolve(true)
     return Promise.resolve(done(false));
   },
@@ -48,10 +48,10 @@ const Unlocks = {
   canGet(d) { return this.canAd(d) || this.canBuy(d); },
   // 잠긴 항목을 눌렀을 때: 광고 → (아니오면) 구매 순서로 물어봄. done(바뀌었나) 로 화면 갱신
   offer(p, d, done) {
-    const buy = () => { if (!this.canBuy(d)) return; Ask.show(`${d.name} — 구매할까요?${d.price ? ' (' + d.price + ')' : ''}`, () => Monetize.purchase(d.sku).then(ok => { if (ok) { this.grant(p, d.id, 'buy'); saveGame(); SFX.play('coin'); } done(ok); })); };
+    const buy = () => { if (!this.canBuy(d)) return; Ask.show(`${d.name}, 살까?${d.price ? ' (' + d.price + ')' : ''}`, () => Monetize.purchase(d.sku).then(ok => { if (ok) { this.grant(p, d.id, 'buy'); saveGame(); SFX.play('coin'); } done(ok); })); };
     if (this.canAd(d)) {
       const n = this.adCount(p, d.id);
-      Ask.show(`${d.name} — 광고를 끝까지 보면 얻을 수 있어요 (${n}/${d.ad}). 지금 볼까요?`, () => Monetize.rewardedAd().then(ok => {
+      Ask.show(`${d.name}: 광고를 끝까지 보면 얻는다 (${n}/${d.ad}). 지금 볼까?`, () => Monetize.rewardedAd().then(ok => {
         if (ok) { p.adProg = p.adProg || {}; p.adProg[d.id] = n + 1; if (p.adProg[d.id] >= d.ad) { this.grant(p, d.id, 'ad'); SFX.play('coin'); } saveGame(); }
         done(ok); }), () => buy());
     } else buy();

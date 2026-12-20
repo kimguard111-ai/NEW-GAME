@@ -1013,3 +1013,14 @@ body:not(.touch) .hb-group { padding: 17px 5px 5px; }
   body:not(.touch) #hotbar, body:not(.touch) #menu-buttons { zoom: var(--hs, 1); }
   body:not(.touch) #interact-hint { bottom: calc(112px * var(--hs, 1) / var(--ts, 1)); }
 }
+
+/* v2.1.66 이야기 카드 (프롤로그 · 장 시작 · 장 끝) */
+.chc-story { font-size: clamp(14px, 1.7vw, 20px); line-height: 1.75; margin-top: 16px; color: #e8dcc0; max-width: 34ch; }
+.chc-story.big { font-size: clamp(16px, 2.1vw, 26px); max-width: 30em; margin-top: 10px; }
+.chc-quote { font-size: clamp(13px, 1.45vw, 17px); line-height: 1.7; margin-top: 16px; color: #d8c89a; max-width: 40ch; padding-left: 12px; border-left: 2px solid rgba(224,178,58,.6); }
+#ch-cover.prol .chc-txt { top: auto; bottom: 12vh; max-width: 70vw; }
+#ch-cover.prol::after { background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.35) 40%, rgba(0,0,0,0) 65%); }
+.chc-all { position: absolute; right: 22px; top: 18px; z-index: 2; font-size: 13px; padding: 6px 12px; opacity: .8; }
+.chc-skip { animation: chcBlink 1.6s ease-in-out infinite; }
+@keyframes chcBlink { 50% { opacity: .35; } }
+body.touch .chc-txt { max-width: 80vw; } body.touch .chc-story, body.touch .chc-quote { max-width: none; }

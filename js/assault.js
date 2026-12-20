@@ -77,7 +77,7 @@ const Assault = {
     const top = Math.min(TIER_MAX, (rec.tier || 1) + 1), btns = [];
     for (let t = 1; t <= top; t++) btns.push([`위협 ${t} (적 Lv${aLvl(a, t)})${t > 5 ? ' ' + tierMutators(t).map(m => MUTATORS[m].name).join('·') : ''}`, () => { UI.close('dialog'); this.start(l, t); }]);
     btns.push(['취소', () => UI.close('dialog')]);
-    UI.dialog(a.name, `위협 등급이 높을수록 적 레벨 +2 · 체력 +20% · 제한 시간 +15초씩, 보상(장비 등급·전자 부품·경험치)도 커집니다.<br><span class="muted">위협 N을 클리어하면 N+1이 열립니다. (최대 ${TIER_MAX})</span>`
+    UI.dialog(a.name, `위협 등급이 하나 오를 때마다 적 레벨 +2 · 체력 +20% · 제한 시간 +15초. 대신 장비 등급, 전자 부품, 경험치 보상도 커진다.<br><span class="muted">위협 N을 깨면 N+1이 열린다 (최대 ${TIER_MAX})</span>`
       + `<br><b style="color:#ff8a5a">위협 6~10: 이번 주 변형 규칙</b> <span class="muted">(매주 월요일 바뀜, 단계마다 하나씩 추가)</span><br>${weekMutators().map((m, i) => `<span class="muted">${i + 6}:</span> ${MUTATORS[m].name} — ${MUTATORS[m].desc}`).join('<br>')}`, btns);
   },
 
@@ -309,7 +309,7 @@ const Ops = {
     const p = G.player, n = this.medals(rk, tier, id); p.medals = (p.medals || 0) + n;
     let note = ` · 작전 훈장 +${n}`;
     if (id === this.weekly() && rk === 'S' && (p.opWeek || 0) !== weekNo()) { p.opWeek = weekNo(); drop(randomGear(lvl + 1, 2.5, 4)); note += ' · 주간 작전 S 보상 (전설 장비)'; }
-    if (G.op && G.op.id === id) { G.opT = 15; log('작전 완료. 15초 뒤 헬기가 내린다 — 주변 전리품을 챙겨라.', '#9fd'); }
+    if (G.op && G.op.id === id) { G.opT = 15; log('작전 완료. 15초 뒤 헬기가 내린다. 주변 전리품부터 챙겨라.', '#9fd'); }
     return note;
   },
   update(dt) {
@@ -319,7 +319,7 @@ const Ops = {
     if (G.opT <= 0) { G.opT = 0; G.op = null; if (p.raid && !p.dead) { for (const d of G.drops) if (d.kind === 'item' && !d.gone && dist(d, p) < ASSAULT_R * 1.5) pickupItem(d); Raid.extract(); } } // 못 주운 작전 보상은 헬기에 실어 감 (가방 자리만큼)
   },
   shop() {
-    const p = G.player, btns = OPS_SHOP.map(o => [`${o.name} — 훈장 ${o.cost}`, () => {
+    const p = G.player, btns = OPS_SHOP.map(o => [`${o.name} · 훈장 ${o.cost}`, () => {
       if ((p.medals || 0) < o.cost) return log('작전 훈장이 모자란다.', '#f88');
       const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 꽉 찼다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
       p.medals -= o.cost; Journal.onItem(it); SFX.play('coin'); log(`훈장 교환: ${itemName(it)}`, it.rarity >= 3 ? RARITIES[it.rarity].color : '#8cf'); saveGame(); this.shop(); }]);

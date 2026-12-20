@@ -40,7 +40,7 @@ const Feedback = {
   // 복사 (안 되면 글 상자에 띄워 길게 눌러 복사)
   copy(ta) {
     const t = this.text(); ta.value = t; ta.classList.remove('hidden'); ta.rows = 7; ta.select();
-    const ok = () => log('피드백을 복사했다. 커뮤니티 댓글에 붙여 넣고 「하고 싶은 말」만 채워 주세요.', '#8f8'), manual = () => log('아래 글을 길게 눌러 전체 선택 → 복사해 주세요.', '#8cf');
+    const ok = () => log('피드백을 복사했다. 커뮤니티 댓글에 붙여 넣고 「하고 싶은 말」만 채우면 된다.', '#8f8'), manual = () => log('아래 글을 길게 눌러 전체 선택한 뒤 복사하자.', '#8cf');
     try { navigator.clipboard.writeText(t).then(ok, manual); } catch (e) { manual(); }
   },
 };

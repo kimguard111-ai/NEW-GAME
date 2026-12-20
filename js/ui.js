@@ -18,7 +18,7 @@ const Pause = {
     const h2 = $('ending-h2'), lore = $('ending-lore');
     const note = $('ending-note');
     if (!this.endTxt) this.endTxt = [h2.textContent, lore.innerHTML, note.innerHTML];
-    if (kind === 'seoul') { h2.textContent = 'PART 1 · 서울 끝 — 강 너머'; lore.innerHTML = '수문장이 쓰러지고 배수 펌프장이 20년 만에 다시 돌았다. 한강의 물길이 열리자 펌프장 통신기에 흐릿한 목소리가 걸렸다.<br>「…인천항… 배가 남아 있다… 바다로…」<br>시청역 캠프는 처음으로 서울 밖을 이야기하기 시작했다. <b>— PART 2 · 인천으로 이어집니다</b>'; note.innerHTML = '서울에서 할 일은 남아 있다. 여의도 지하 연구소 · 스카이타워 하드 · 어설트 · 작전 — 그리고 바다 건너 다음 도시를 기다리며.'; }
+    if (kind === 'seoul') { h2.textContent = 'PART 1 · 서울 끝, 강 너머'; lore.innerHTML = '수문장이 쓰러지고 배수 펌프장이 20년 만에 다시 돌았다. 한강의 물길이 열리자 펌프장 통신기에 흐릿한 목소리가 걸렸다.<br>「…인천항… 배가 남아 있다… 바다로…」<br>시청역 캠프는 처음으로 서울 밖을 이야기하기 시작했다. <b>PART 2 · 인천으로 이어진다</b>'; note.innerHTML = '서울에서 할 일은 남아 있다. 여의도 지하 연구소 · 스카이타워 하드 · 어설트 · 작전. 그리고 바다 건너 다음 도시가 기다린다.'; }
     else { h2.textContent = this.endTxt[0]; lore.innerHTML = this.endTxt[1]; note.innerHTML = this.endTxt[2]; }
     const p = G.player, best = Object.values(p.assaults).reduce((a, r) => Math.max(a, r.tier || 1), 0);
     G.paused = true; input.down = false;
@@ -250,7 +250,7 @@ const UI = {
 
   trackerHtml(p) {
     const c = Story.chapter(p);
-    if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천) — 출격 지도에서 확인</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
+    if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천). 출격 지도에서 고른다</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
     if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
@@ -621,11 +621,11 @@ const UI = {
     $('mus-range').oninput = e => { Settings.musicVol = +e.target.value; Settings.save(); $('mus-val').textContent = Math.round(Settings.musicVol * 100) + '%'; };
     $('vol-range').oninput = e => { Settings.volume = +e.target.value; Settings.save(); SFX.setVolume(); $('vol-val').textContent = Math.round(Settings.volume * 100) + '%'; SFX.play('coin'); };
     $('btn-feedback').onclick = () => Feedback.copy($('save-code')); // v1.89
-    $('btn-wipe').onclick = () => Ask.show('이 기기에 저장된 모든 캐릭터(슬롯 1~3) · 이전 시즌 보관본 · 설정을 삭제합니다.\n되돌릴 수 없습니다. 정말 지울까요?', () => Ask.show('한 번 더 확인합니다. 모든 데이터를 지우고 처음부터 시작합니다.', () => GameData.wipe())); // v2.0.27 개인정보 삭제 요청 대응 (데이터가 이 기기에만 있으므로 직접 삭제)
+    $('btn-wipe').onclick = () => Ask.show('이 기기에 저장된 캐릭터(슬롯 1~3), 이전 시즌 보관본, 설정을 전부 지운다.\n되돌릴 수 없다. 정말 지울까?', () => Ask.show('한 번 더 묻는다. 모든 데이터를 지우고 처음부터 시작할까?', () => GameData.wipe())); // v2.0.27 개인정보 삭제 요청 대응 (데이터가 이 기기에만 있으므로 직접 삭제)
     $('btn-export').onclick = () => {
       saveGame(); const ta = $('save-code'), raw = localStorage.getItem(saveKey()) || '';
       ta.value = btoa(unescape(encodeURIComponent(raw))); ta.classList.remove('hidden'); ta.select();
-      const ok = () => log('세이브 코드를 복사했습니다. 다른 기기의 설정 → 불러오기에 붙여넣으세요.', '#8f8'), manual = () => log('아래 코드를 직접 복사하세요 (길게 눌러 전체 선택).', '#8cf');
+      const ok = () => log('세이브 코드를 복사했다. 다른 기기에서 설정의 「불러오기」에 붙여 넣으면 된다.', '#8f8'), manual = () => log('아래 코드를 길게 눌러 전체 선택한 뒤 복사하자.', '#8cf');
       try { navigator.clipboard.writeText(ta.value).then(ok, manual); } catch (e) { manual(); }
     };
     $('btn-import').onclick = () => {
@@ -635,9 +635,9 @@ const UI = {
         const raw = decodeURIComponent(escape(atob(ta.value.trim()))), s = JSON.parse(raw);
         if (!validSave(s)) throw new Error('bad'); // v1.84.1 외부 점검: 타이틀 불러오기와 같은 검사 + 고쳐 씀
         sanitizeSave(s);
-        if (!Ask.ok(`${s.p.name} Lv${s.p.level} 세이브를 지금 슬롯(${SAVE_SLOT})에 불러올까요? 이 슬롯의 진행은 덮어씌워집니다.`, () => $('btn-import').onclick())) return;
+        if (!Ask.ok(`${s.p.name} Lv${s.p.level} 세이브를 지금 슬롯(${SAVE_SLOT})에 불러올까? 이 슬롯의 진행은 덮어씌워진다.`, () => $('btn-import').onclick())) return;
         G.running = false; localStorage.setItem(saveKey(), JSON.stringify(s)); location.reload();
-      } catch (e) { log('세이브 코드가 올바르지 않습니다.', '#f66'); }
+      } catch (e) { log('세이브 코드가 맞지 않다.', '#f66'); }
     };
     $('zoom-range').oninput = e => { setZoom(+e.target.value); $('zoom-val').textContent = ZOOM.toFixed(1) + '배'; };
     if ($('zoom-reset')) $('zoom-reset').onclick = () => { setZoom(2.6); $('zoom-range').value = ZOOM; $('zoom-val').textContent = ZOOM.toFixed(1) + '배'; }; // v2.0.114
@@ -753,7 +753,7 @@ const UI = {
     const it = UI.enhSel;
     if (!it) { box.innerHTML = '<span class="muted">강화할 장비를 골라라.</span>'; return; }
     let h = `<b class="r${it.rarity}">${itemIcon(it)} ${itemName(it)}</b><br>`;
-    if (it.plus >= ENHANCE.max) { box.innerHTML = h + '<span class="plus">최대 강화 단계입니다.</span>'; return; }
+    if (it.plus >= ENHANCE.max) { box.innerHTML = h + '<span class="plus">최대 강화 단계다.</span>'; return; }
     const next = Object.assign({}, it, { plus: it.plus + 1 });
     if (it.kind === 'weapon') {
       h += `피해 ${Math.round(it.dmg * dmgComp(it.key) * plusMul(it) * 10) / 10} → <b class="up">${Math.round(it.dmg * dmgComp(it.key) * plusMul(next) * 10) / 10}</b>`;
@@ -894,7 +894,7 @@ const UI = {
   resetSkills() {
     const p = G.player, cost = skillResetCost(p);
     if (p.credits < cost) { log('크레딧이 모자란다.', '#f88'); SFX.play('empty'); return; }
-    if (!Ask.ok(`스킬을 모두 초기화하고 스킬 포인트를 돌려받을까요? (₵${fmt(cost)})`, () => this.resetSkills())) return;
+    if (!Ask.ok(`스킬을 모두 초기화하고 스킬 포인트를 돌려받을까? (₵${fmt(cost)})`, () => this.resetSkills())) return;
     const back = spSpent(p);
     p.credits -= cost; p.sp = (p.sp || 0) + back; p.skills = {}; p.srank = {}; p.smodOwned = {}; p.skillMods = {}; p.stree = {};
     p.skillbar = [null, null, null, null]; // v1.50 스킬 퀵바

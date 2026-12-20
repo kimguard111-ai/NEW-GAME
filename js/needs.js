@@ -21,9 +21,9 @@ const Needs = {
     p.thirst = Math.max(0, p.thirst - HUNGER.tDrain * mul * dt);
     // 경고: 25% 아래 · 0 (한 번씩)
     const w = (p.hunger <= 0 ? 8 : 0) | (p.thirst <= 0 ? 4 : 0) | (p.hunger <= HUNGER.warn ? 2 : 0) | (p.thirst <= HUNGER.warn ? 1 : 0), nw = w & ~(p.needW || 0);
-    if (nw & 8) { log(`${ICON('can')} 굶주림 — 체력 재생이 멈추고 주는 피해 -10%. 무언가 먹자 (${IS_TOUCH ? '왼쪽 위 막대 누르기' : keyLabel(keyOf('eat'))}).`, '#ffb36b'); floatText(p.x, p.y - 40, '굶주림', '#ffb36b', 14); }
+    if (nw & 8) { log(`${ICON('can')} 굶주림. 체력 재생이 멈추고 주는 피해 -10%. 뭐라도 먹자 (${IS_TOUCH ? '왼쪽 위 막대 누르기' : keyLabel(keyOf('eat'))}).`, '#ffb36b'); floatText(p.x, p.y - 40, '굶주림', '#ffb36b', 14); }
     else if (nw & 2) log(`${ICON('can')} 배가 고프다. 먹을 것을 찾자 (편의점 · 마트 · 분식집).`, '#e8c88a');
-    if (nw & 4) { log(`${ICON('water')} 탈수 — 이동 -10% · 회피 재사용 +30%. 물을 마시자 (${IS_TOUCH ? '왼쪽 위 막대 누르기' : keyLabel(keyOf('eat'))}).`, '#7fc8ff'); floatText(p.x, p.y - 52, '탈수', '#7fc8ff', 14); }
+    if (nw & 4) { log(`${ICON('water')} 탈수. 이동 -10% · 회피 재사용 +30%. 물부터 마시자 (${IS_TOUCH ? '왼쪽 위 막대 누르기' : keyLabel(keyOf('eat'))}).`, '#7fc8ff'); floatText(p.x, p.y - 52, '탈수', '#7fc8ff', 14); }
     else if (nw & 1) log(`${ICON('water')} 목이 마르다. 마실 것을 찾자.`, '#9fd4ff');
     p.needW = w;
   },
@@ -62,7 +62,7 @@ const Needs = {
   // HUD 막대 (출격 중에만)
   hud(p) {
     if (!Raid.inRaid() || p.hunger === undefined) return '';
-    const bar = (kind, v, ico, col, low) => `<span class="need${v <= HUNGER.warn ? ' low' : ''}${v <= 0 ? ' zero' : ''}" data-need="${kind}" title="${kind === 'h' ? '허기' : '목마름'} ${Math.ceil(v)}% — 눌러서 ${kind === 'h' ? '먹기' : '마시기'}">${ICON(ico)}<i><b style="width:${Math.ceil(v)}%;background:${v <= HUNGER.warn ? low : col}"></b></i></span>`;
+    const bar = (kind, v, ico, col, low) => `<span class="need${v <= HUNGER.warn ? ' low' : ''}${v <= 0 ? ' zero' : ''}" data-need="${kind}" title="${kind === 'h' ? '허기' : '목마름'} ${Math.ceil(v)}% · 눌러서 ${kind === 'h' ? '먹기' : '마시기'}">${ICON(ico)}<i><b style="width:${Math.ceil(v)}%;background:${v <= HUNGER.warn ? low : col}"></b></i></span>`;
     return bar('h', p.hunger, 'can', '#e0a55a', '#ff6a3a') + bar('t', p.thirst, 'water', '#5ab4e8', '#ff6a3a') + (p.meal && p.meal.end > G.time ? `<span class="need-buzz" title="식사 효과: ${MEAL_BUFFS[p.meal.id].name}">${ICON(CONSUMABLES[p.meal.id].icon)}${Math.ceil(p.meal.end - G.time)}</span>` : '');
   },
 };

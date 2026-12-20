@@ -164,7 +164,7 @@ function saveGame(silent = true) { if (GameData.wiped) return; /* v2.0.27 삭제
     if (old && Date.now() - (G.bakT || 0) > 120000 && validSave(old)) { try { localStorage.setItem(key + '-bak', old); G.bakT = Date.now(); } catch (e) { /* v1.84.1 백업이 실패해도 본 저장은 시도 */ } }
     localStorage.setItem(key, str);
     if (!silent) log('저장했다.', '#8f8');
-  } catch (e) { if (!G.saveWarned) { G.saveWarned = true; log('저장하지 못했다. 브라우저 저장 공간이 꽉 찼거나 막혀 있다. 설정 → 세이브 코드 만들기로 따로 보관해 두자.', '#f88'); } }
+  } catch (e) { if (!G.saveWarned) { G.saveWarned = true; log('저장하지 못했다. 브라우저 저장 공간이 꽉 찼거나 막혀 있다. 설정의 「세이브 코드 만들기」로 따로 보관해 두자.', '#f88'); } }
 }
 // v1.84.1 외부 점검: 불러온 세이브를 고쳐 씀 — 없는 무기·장비 키는 버리고 · 깨진 가방·동료 칸 정리 · 모든 글자에서 < > 제거 (세이브 코드로 HTML 이 끼어들지 않게)
 const ITEM_DEFS = { weapon: () => WEAPONS, armor: () => ARMORS, helmet: () => HELMETS, cons: () => CONSUMABLES, att: () => (typeof ATTACHMENTS !== 'undefined' ? ATTACHMENTS : null) };
@@ -345,8 +345,8 @@ function startGame(save, name) {
     if (save && seen !== NEWS.ver) setTimeout(() => { if (!G.running) return; UI.dialog(NEWS.title, `<ul class="news">${NEWS.items.map(t => `<li>${t}</li>`).join('')}</ul><div class="muted" style="font-size:11px">${GAME_VERSION} · 자세한 내용은 커뮤니티 공지</div>`, [['확인', () => UI.close('dialog')]]); $('panel-dialog').classList.add('newsdlg'); }, 1200);
     try { localStorage.setItem('seoul2049-news', NEWS.ver); } catch (e) { /* 막힘 */ } }
   if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점씩, 다시 골라 보자. (K · 패시브 트리)`), 4500); }
-  if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (암시장 상인 박씨 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 상인에게서 배워야 쓸 수 있도록 바뀌었습니다. 이전 스킬·갈래 값 ₵${fmt(r)} 반환.`, '#7fd'); }, 1200); }
-  if (G.autoStory) { G.autoStory = false; Story.start(G.player); }
+  if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (암시장 상인 박씨 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 이제 상인에게 배워야 쓴다. 예전에 낸 스킬 · 갈래 값 ₵${fmt(r)}은 돌려받았다.`, '#7fd'); }, 1200); }
+  if (G.autoStory) { G.autoStory = false; StoryCard.prologue(() => Story.start(G.player)); } // v2.1.66 프롤로그 뒤 1장
   saveGame();
 }
 
@@ -658,7 +658,7 @@ function useItem(it) {
     p.hp = Math.min(mh, p.hp + amt);
     floatText(p.x, p.y - 30, '+' + amt, '#6f6', 16);
   } else if (it.key === 'ammo') {
-    const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)}) — 탄약 상자는 그대로`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
+    const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)}). 탄약 상자는 그대로 둔다`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
     log(n ? `${ICON('ammo_' + t)} ${AMMO[t].name} +${n}` : `${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)})`, '#cc8');
   } else if (CONSUMABLES[it.key].food) { // v2.1.23 먹을거리
     if (!Needs.eat(it.key)) return;
@@ -1681,6 +1681,7 @@ function frame(now) {
       if (G.paused) { /* 일시정지: 그리기만 */ }
       else if (Settings.bagPause && UI.anyOpen() && G.player && !G.player.dead) { input.down = false; } // v1.96 창을 연 동안 멈춤 (테스터: 가방 열면 일시정지) · 그리기만
       else if (G.fade && G.fade.hold && G.fade.t < G.fade.hold) { input.down = false; } // v2.1.34 그림 전환 중에는 월드 정지
+      else if (G.story) { input.down = false; } // v2.1.66 이야기 카드가 떠 있는 동안 월드 정지
       else if (G.hitstop > 0) G.hitstop -= dt; // 타격 정지 중에는 월드 정지
       else { if (G.slowT > 0) G.slowT -= dt; update(G.slowT > 0 ? dt * 0.35 : dt); } // v1.65 완벽 회피 슬로모
       render();
@@ -1709,7 +1710,7 @@ const FpsWatch = {
         try { localStorage.setItem('seoul2049-reslv', lv + 1); } catch (e) { /* 무시 */ }
         if (this.capped < 0 || lv + 1 > this.capped) this.capped = lv + 1; // 여기서 버벅였으니 이 위로는 다시 안 올림
         applyRes(); Feedback.note(`해상도 ${['높음', '보통', '낮음'][lv + 1]} (${Math.round(fps)}fps)`);
-        if (!this.toldRes) { this.toldRes = true; UI.toast('화면을 조금 낮췄다', `초당 ${Math.round(fps)}프레임이라 해상도를 한 단계 내렸다 (설정 → 화면 해상도)`); }
+        if (!this.toldRes) { this.toldRes = true; UI.toast('화면을 조금 낮췄다', `화면이 초당 ${Math.round(fps)}프레임이라 해상도를 한 단계 내렸다 (설정의 화면 해상도)`); }
         return;
       }
       if (Settings.light) {
@@ -1738,7 +1739,7 @@ const ErrNote = {
     try { saveGame(); } catch (er) { /* 무시 */ }
     let el = document.getElementById('err-note');
     if (!el) { el = document.createElement('div'); el.id = 'err-note'; document.body.appendChild(el); }
-    el.innerHTML = `<b>문제가 생겼다.</b> 진행은 저장했고 게임은 계속된다. 계속 이상하면 새로고침. 설정 → 「피드백 복사」로 알려 주면 바로 고친다.  <br><span class="muted">${msg.replace(/</g, '&lt;')} ${where.trim().replace(/</g, '&lt;').slice(0, 90)}</span> <button id="err-copy">내용 복사</button> <button id="err-close">닫기</button>`;
+    el.innerHTML = `<b>문제가 생겼다.</b> 진행은 저장했고 게임은 계속된다. 계속 이상하면 새로고침하고, 설정의 「피드백 복사」로 알려 주면 바로 고친다.  <br><span class="muted">${msg.replace(/</g, '&lt;')} ${where.trim().replace(/</g, '&lt;').slice(0, 90)}</span> <button id="err-copy">내용 복사</button> <button id="err-close">닫기</button>`;
     el.classList.remove('hidden');
     document.getElementById('err-close').onclick = () => el.classList.add('hidden');
     document.getElementById('err-copy').onclick = () => { try { navigator.clipboard.writeText(`${GAME_VERSION} ${msg} ${where}`); } catch (er) { /* 무시 */ } };
@@ -1756,7 +1757,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
       try { for (const n of [1, 2, 3]) for (const sfx of ['', '-bak']) { const k = slotKey(n) + sfx, raw = localStorage.getItem(k); if (!raw) continue; had = true; if (!localStorage.getItem('seoul2049-s1-' + n + sfx)) localStorage.setItem('seoul2049-s1-' + n + sfx, raw); localStorage.removeItem(k); }
         localStorage.setItem('seoul2049-season', '2'); localStorage.setItem('seoul2049-news', NEWS_V2.ver); } catch (e) { /* 막힘 */ }
       if (had) { const b = document.getElementById('season-body'), sc = document.getElementById('season-screen'); // v1.98.39 타이틀 위에 안내 (대화창은 타이틀에선 안 보였음)
-        b.innerHTML = `<p style="line-height:1.7">서울 편 마지막 장이 열리면서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작합니다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 초기화돼요 (설정은 그대로). 그동안 밸런스를 크게 바꿔서 다 같이 새로 출발하는 게 맞다고 봤어요. 양해 부탁드려요 </span></p><div class="cr-head">v2.0 에서 달라진 것</div><ul class="news">${NEWS_V2.items.filter(t => !t.includes('새 시즌')).map(t => `<li>${t}</li>`).join('')}</ul>`;
+        b.innerHTML = `<p style="line-height:1.7">서울 편 마지막 장이 열리면서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작한다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 처음으로 돌아간다 (설정은 그대로). 밸런스를 크게 바꿔서 다 같이 새로 출발하기로 했다. 미안하다 </span></p><div class="cr-head">v2.0 에서 달라진 것</div><ul class="news">${NEWS_V2.items.filter(t => !t.includes('새 시즌')).map(t => `<li>${t}</li>`).join('')}</ul>`;
         sc.classList.remove('hidden'); document.getElementById('btn-season-close').onclick = () => sc.classList.add('hidden'); } }
   }
   if (document.fonts) for (const f of ['12px GameHead', '12px GameSans', 'bold 12px GameSans', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
@@ -1766,7 +1767,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   // v1.83.1 저장은 「주소마다」 따로 — 배포마다 바뀌는 임시 주소(…-a1b2c3d4e-….vercel.app)로 들어오면 매 패치 저장이 비어 보임 → 알림
   if (/\.vercel\.app$/.test(location.hostname) && !/-git-/.test(location.hostname) && /-(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{9}-/.test(location.hostname)) {
     const w = document.getElementById('addr-warn'); w.classList.remove('hidden');
-    w.innerHTML = ICON('warn') + ' 지금 주소는 패치마다 바뀌는 임시 주소예요. 저장은 주소마다 따로 남아서, 다음 패치 땐 비어 보입니다. 늘 같은 주소(즐겨찾기 · 홈 화면)로 들어오고, 옮길 땐 설정 → 세이브 코드를 쓰세요.';
+    w.innerHTML = ICON('warn') + ' 지금 주소는 패치마다 바뀌는 임시 주소다. 저장은 주소마다 따로 남아서 다음 패치 땐 비어 보인다. 늘 같은 주소(즐겨찾기 · 홈 화면)로 들어오고, 옮길 땐 설정의 세이브 코드를 쓰자.';
   }
   { // v1.49 첫 로딩: 그림을 다 받을 때까지 진행 막대 (느린 회선에서 빈 화면처럼 보이던 것)
     const bar = document.createElement('div'); bar.id = 'load-bar'; bar.innerHTML = '<div class="lb-fill"></div><span>그림 불러오는 중…</span>';
@@ -1796,7 +1797,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   const MOVE = { from: ['seoul2049.vercel.app'], to: 'https://cityofruins-guard4.vercel.app/' }; // v2.0 버셀이 cityofruins.vercel.app 를 배정하지 않아 (이미 쓰이는 이름) 실제 배정된 주소(Assigned Domains)로 — 예전 값은 남의 사이트일 수 있어 세이브를 실어 보내면 안 됨
   if (false && MOVE.from.includes(location.hostname)) { // v2.0.2 새 주소(cityofruins-guard4)가 버셀 로그인 벽 뒤에 있어 테스터가 접근 요청 메일을 보냄 — 공개 확인 전까지 안내줄을 숨김 (옛 주소 seoul2049 는 그대로 잘 열림)
     const w = document.getElementById('addr-warn'); w.classList.remove('hidden'); w.classList.add('move');
-    w.innerHTML = SEASON2 ? '게임 이름이 <b>「폐허의 도시」</b>로 바뀌면서 새 주소를 쓰고 있어요. <button id="btn-move">새 주소로 가기</button>' : '게임 이름이 <b>「폐허의 도시」</b>로 바뀌면서 주소를 옮겼어요. <button id="btn-move">세이브 들고 새 주소로 가기</button>';
+    w.innerHTML = SEASON2 ? '게임 이름이 <b>「폐허의 도시」</b>로 바뀌면서 새 주소를 쓴다. <button id="btn-move">새 주소로 가기</button>' : '게임 이름이 <b>「폐허의 도시」</b>로 바뀌면서 주소를 옮겼다. <button id="btn-move">세이브 들고 새 주소로 가기</button>';
     document.getElementById('btn-move').onclick = () => {
       if (SEASON2) { location.href = MOVE.to; return; } // v2.0 새 시즌: 옮길 세이브 없음 (옛 세이브는 초기화 · 백업) — 세이브를 주소에 싣지 않음
       const pack = { v: 1, slots: {}, settings: null, zoom: null };
@@ -1813,7 +1814,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
       const write = ([n, sv]) => { try { localStorage.setItem(slotKey(n), JSON.stringify(sv)); } catch (e) { /* 저장 불가 */ } };
       put.forEach(write);
       try { if (pack.settings && !localStorage.getItem('seoul2049-settings')) localStorage.setItem('seoul2049-settings', pack.settings); if (pack.zoom && !localStorage.getItem('seoul2049-zoom')) localStorage.setItem('seoul2049-zoom', pack.zoom); } catch (e) { /* 저장 불가 */ }
-      const done = () => { slots(); const w = document.getElementById('addr-warn'); w.classList.remove('hidden'); w.textContent = `옛 주소의 세이브를 가져왔어요 (${put.length}칸). [이어서]를 누르세요. 이제 이 주소를 즐겨찾기 · 홈 화면에 추가해 주세요.`; };
+      const done = () => { slots(); const w = document.getElementById('addr-warn'); w.classList.remove('hidden'); w.textContent = `옛 주소의 세이브를 가져왔다 (${put.length}칸). [이어서]를 누르면 된다. 이제 이 주소를 즐겨찾기나 홈 화면에 추가해 두자.`; };
       const next = () => { const c = ask.shift(); if (!c) return done(); Ask.show(`슬롯 ${c[0]}에 이미 저장이 있어요 (이 주소). 옛 주소의 「${c[1].p.name} Lv${c[1].p.level}」로 바꿀까요?`, () => { write(c); put.push(c); next(); }, next); };
       next();
     }
@@ -1848,14 +1849,14 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
     };
   }
   document.getElementById('btn-title-import').onclick = () => { // v1.83.1 다른 기기·주소의 세이브를 타이틀에서 바로 (설정 → 세이브 코드 만들기로 받은 것)
-    const code = prompt(`세이브 코드를 붙여넣으세요 (슬롯 ${SAVE_SLOT}에 들어갑니다)`); if (!code || !code.trim()) return;
+    const code = prompt(`세이브 코드를 붙여 넣는다 (슬롯 ${SAVE_SLOT}에 들어감)`); if (!code || !code.trim()) return;
     try {
       const raw = decodeURIComponent(escape(atob(code.trim()))), s = JSON.parse(raw);
       if (!validSave(s)) throw new Error('bad');
       sanitizeSave(s);
       if (save && !confirm(`슬롯 ${SAVE_SLOT}의 「${save.p.name} Lv${save.p.level}」 위에 「${s.p.name} Lv${s.p.level}」을(를) 덮어쓸까요?`)) return;
-      localStorage.setItem(slotKey(SAVE_SLOT), JSON.stringify(s)); slots(); alert(`「${s.p.name} Lv${s.p.level}」을(를) 불러왔습니다. [이어서]를 누르세요.`);
-    } catch (e) { alert('세이브 코드가 올바르지 않습니다.'); }
+      localStorage.setItem(slotKey(SAVE_SLOT), JSON.stringify(s)); slots(); alert(`「${s.p.name} Lv${s.p.level}」을(를) 불러왔다. [이어서]를 누르면 된다.`);
+    } catch (e) { alert('세이브 코드가 맞지 않다.'); }
   };
   document.getElementById('btn-respawn').onclick = respawn;
   window.addEventListener('beforeunload', () => saveGame());

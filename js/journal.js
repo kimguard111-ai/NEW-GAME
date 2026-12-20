@@ -69,7 +69,7 @@ const Journal = {
     if (!V2_OPEN) { p.jb = null; return; }
     const a = ACHIEVEMENTS.filter(x => p.ach[x.id]).length, c = this.cxCells(p), st = Math.floor(c / this.JB.cxStep), J = this.JB;
     const prev = p.jb; p.jb = { a, c, st, dmg: a * J.achDmg, hp: a * J.achHp, crit: st * J.cxCrit, dr: st * J.cxDr };
-    if (prev && st > prev.st && G.running) { UI.toast(`도감 ${c}칸 — 영구 보너스`, `치명타 +${(J.cxCrit * 100).toFixed(1)}%p · 받는 피해 -${(J.cxDr * 100).toFixed(1)}% (합계 치명타 +${(p.jb.crit * 100).toFixed(1)}%p · 받는 피해 -${(p.jb.dr * 100).toFixed(1)}%)`); SFX.play('quest'); }
+    if (prev && st > prev.st && G.running) { UI.toast(`도감 ${c}칸 · 영구 보너스`, `치명타 +${(J.cxCrit * 100).toFixed(1)}%p · 받는 피해 -${(J.cxDr * 100).toFixed(1)}% (합계 치명타 +${(p.jb.crit * 100).toFixed(1)}%p · 받는 피해 -${(p.jb.dr * 100).toFixed(1)}%)`); SFX.play('quest'); }
   },
   bonusLine(p) { const b = p.jb; if (!b) return ''; const J = this.JB, nx = J.cxStep - b.c % J.cxStep;
     return `<div class="jb-line">영구 보너스 · 업적 ${b.a}개: <b>피해 · 최대 체력 +${(b.dmg * 100).toFixed(1)}%</b> · 도감 ${b.c}칸: <b>치명타 +${(b.crit * 100).toFixed(1)}%p · 받는 피해 -${(b.dr * 100).toFixed(1)}%</b> <span class="muted">(업적 하나마다 +${(J.achDmg * 100).toFixed(1)}% · 도감 ${J.cxStep}칸마다 · 다음까지 ${nx}칸)</span></div>`; },
@@ -190,7 +190,7 @@ const Journal = {
         }
         return h;
       }
-      h += `<div class="muted cxnote" id="cx-tip">같은 장비라도 더 높은 등급을 손에 넣어야 칸이 밝혀집니다. ${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 힌트.</div>`;
+      h += `<div class="muted cxnote" id="cx-tip">같은 장비라도 더 높은 등급을 손에 넣어야 칸이 밝혀진다. ${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 힌트.</div>`;
       for (let t = 0; t < 5; t++) {
         const R = RARITIES[t]; h += head(R.name, cnt(t), gk.length, R.color) + '<div class="cxg">';
         for (const k of gk) { const D = GEAR_DEFS(k), on = (p.codex.items[k] ?? -1) >= t; h += tile(on, ICON(D.icon || k), D.name, R.color, on ? `${R.name} ${D.name}` : `??? · Lv${D.lvl || 1}+ 장비`); }

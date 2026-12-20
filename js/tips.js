@@ -107,7 +107,7 @@ const SmgGuide = {
   show() {
     const p = G.player; if (UI.anyOpen()) return; p.tips.push('smgGift');
     const lv = WEAPONS.smg.lvl || 3, row = (ic, t, d) => `<div class="gw-row">${ICON(ic)} <b>${t}</b><span>${d}</span></div>`;
-    UI.dialog('생존자 대장 한씨', `"성당에서 정찰조가 남긴 게 있더군. 첫 탈출 선물이다. <b>SP-9 기관단총</b> — 받아 둬."<div class="growth">`
+    UI.dialog('생존자 대장 한씨', `"성당에서 정찰조가 남긴 게 있더군. 첫 탈출 선물이다. <b>SP-9 기관단총</b>이야. 받아 둬."<div class="growth">`
       + row('bag', `가방 ${tipKey('(I)', '')}에서 장착`, `가방에 들어 있다. <b>Lv${lv}</b>부터 쓸 수 있고, 주무기 칸에 끼우면 권총 대신 든다. 전환은 ${tipKey('Q', 'Q 버튼')}.`)
       + row('ammo', '탄은 기관총탄', '권총탄과 달라. 기관총탄은 <b>기관단총 · 소총 · 기관총</b>이 같이 쓴다. 윤씨에게서 120발에 45₵.')
       + row('smg', '쏘는 법', '연사가 빠르지만 탄이 퍼진다. 조준(오른쪽 클릭) 없이 쏘면 더 퍼지니, 먼 놈은 꼭 조준해서 모아 쏴.')

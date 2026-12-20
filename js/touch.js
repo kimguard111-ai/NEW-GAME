@@ -38,7 +38,7 @@ const Touch = {
     const side = document.createElement('div'); side.id = 'touch-side';
     btn('E', () => interact(), 'e', side); btn('Q', () => swapWeapon(), '', side); btn('R', () => startReload(), '', side);
     side.appendChild(bar.querySelector('.gl')); // v1.96.3 유탄 버튼은 E · Q · R 줄로 (회피 버튼 옆에 끼어 회피를 밀어내 스킬 버튼과 겹치던 것)
-    btn('자동', () => { Settings.autoFire = !Settings.autoFire; Settings.save(); this.autoBtn(); log(Settings.autoFire ? '자동 공격 켬: 쫓아오는 적 · 가까운 적을 알아서 쏜다 (오른쪽 조이스틱을 쓰면 그쪽이 먼저)' : '자동 공격 끔', '#9fd0ff'); }, 'auto', side); // v1.96
+    btn('자동', () => { Settings.autoFire = !Settings.autoFire; Settings.save(); this.autoBtn(); log(Settings.autoFire ? '자동 공격 켬: 쫓아오거나 가까운 적을 알아서 쏜다. 오른쪽 조이스틱을 쓰면 그쪽이 먼저다.' : '자동 공격 끔', '#9fd0ff'); }, 'auto', side); // v1.96
     this.autoBtn();
     document.getElementById('hud').appendChild(side);
     const wp = document.getElementById('hud-weapon'); wp.addEventListener('touchstart', e => { e.preventDefault(); if (G.running && !G.player.dead) swapWeapon(); }, opts); // 무기 창을 눌러도 교체

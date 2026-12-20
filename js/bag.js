@@ -160,7 +160,7 @@ const BagSwap = {
     const p = G.player; if (!p.inventory.includes(it)) return false;
     removeItem(it); delete it.gx; delete it.gy;
     G.drops.push({ x: p.x + rand(-8, 8), y: p.y + rand(-8, 8), kind: 'item', t: 0, item: it, landed: true, seen: true, noPick: true, own: !it.raid });
-    SFX.play('ui'); log(`${itemName(it)}을(를) 발밑에 내려놓았다. (다시 주울 수 있음 · 2분 뒤 사라짐)`, '#aaa');
+    SFX.play('ui'); log(`${itemName(it)}을(를) 발밑에 내려놓았다. 2분 안에 다시 주울 수 있다.`, '#aaa');
     return true;
   },
   swap(c) {

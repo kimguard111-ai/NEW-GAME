@@ -140,7 +140,7 @@ const Raid = {
     Pop.generate(start); Bosses.echo(); // v1.16 맵 인구 (무한 스폰 없음) · v1.98.11 던전 첫 층 메아리 보스
     Hangang.reset(); // v2.0
     G.fade = { bg: 'bg_load1.webp', tip: loadTip(), t: 0, hold: 5.0, life: 5.9, text: MAPS[id].name + (p.raid.diff ? ' · ' + DIFFS[p.raid.diff].name : '') + (p.raid.floor ? ' ' + DUNGEONS[id].label(p.raid.floor) : ''), sub: `Lv${ZONES[MAPS[id].zone].lvl[0]}~${ZONES[MAPS[id].zone].lvl[1]} · 적 약 ${Pop.total || '?'} · 탈출 지점 ${G.exits.length}곳` }; // v1.17
-    if (World.def.lab) log(World.def.tower ? `스카이타워 20층. 바벨의 뿌리가 벽을 타고 올라간다. 가운데 방의 위층 계단(미니맵 ▲)으로 오를수록 강해진다 · 옥상에 무언가 있다 · 어느 층이든 비상구(초록 원) 한 곳으로 나갈 수 있다.` : `비상 전원만 남은 연구소 B1. 가운데 방의 승강기(미니맵 하늘색)로 내려갈수록 강해진다 · B${LAB_FLOORS} 격리실에 무언가 있다 · 어느 층이든 비상구(초록 원) 한 곳으로 나갈 수 있다.`, '#ff8a8a'); // v1.77 · v1.78
+    if (World.def.lab) log(World.def.tower ? `스카이타워 20층. 바벨의 뿌리가 벽을 타고 올라간다. 가운데 방의 위층 계단(미니맵 ▲)으로 오를수록 적이 강해진다. 옥상에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.` : `비상 전원만 남은 연구소 B1. 가운데 방의 승강기(미니맵 하늘색)로 내려갈수록 적이 강해진다. B${LAB_FLOORS} 격리실에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.`, '#ff8a8a'); // v1.77 · v1.78
     saveGame();
   },
 
@@ -151,7 +151,7 @@ const Raid = {
     const L = World.labLift, p = G.player; if (!L || !p.raid) return;
     const f = p.raid.floor, D = DUNGEONS[World.map];
     const P = World.labLiftSpot; // v1.80 뒷벽 자리 (없으면 방 가운데)
-    RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ get hint() { return G.echoBoss && G.echoBoss.hp > 0 ? `${D.lift} 잠김 — 이 층 보스를 먼저 처치 (미니맵 붉은 점)` : `[E] ${D.lift} — ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`; }, dur: 3, open: true, onStart: () => { if (G.echoBoss && G.echoBoss.hp > 0) { log(`${ICON('warn')} ${D.lift}이(가) 잠겨 있다. 이 층의 보스 「${G.echoBoss.bossName}」를 먼저 처치해야 한다 (미니맵 붉은 점).`, '#ff8a5a'); SFX.play('empty'); return false; } return true; }, // v2.1.28 보스를 잡아야 다음 층
+    RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ get hint() { return G.echoBoss && G.echoBoss.hp > 0 ? `${D.lift} 잠김. 이 층 보스부터 잡아야 한다 (미니맵 붉은 점)` : `[E] ${D.lift}: ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`; }, dur: 3, open: true, onStart: () => { if (G.echoBoss && G.echoBoss.hp > 0) { log(`${ICON('warn')} ${D.lift}이(가) 잠겨 있다. 이 층의 보스 「${G.echoBoss.bossName}」를 먼저 처치해야 한다 (미니맵 붉은 점).`, '#ff8a5a'); SFX.play('empty'); return false; } return true; }, // v2.1.28 보스를 잡아야 다음 층
       onFinish: e => { e.done = true; this.descend(); },
       track: () => G.echoBoss && G.echoBoss.hp > 0 ? `${D.label(f)} · 보스 「${G.echoBoss.bossName}」 처치 → ${D.lift}(미니맵 ${D.arrow}) 열림 · 또는 비상구(초록 원)로 탈출` : `${D.label(f)} · ${D.lift}(미니맵 ${D.arrow})로 ${D.label(f + 1)} · 또는 비상구(초록 원)로 탈출`,
       mini: (g, e, b) => { g.fillStyle = b ? D.col : '#555'; g.fillRect(e.x / TILE - 3, e.y / TILE - 3, 6, 6); },
@@ -176,7 +176,7 @@ const Raid = {
     G.fade = { t: 0, life: 1.6, text: `${MAPS[id].name} ${D.label(r.floor)}`, sub: `적 Lv${ZONES[MAPS[id].zone].lvl[0]}${last() ? ` · 마지막 층 · ${D.bossRoom}에 ${bossName}` : ''} · 층 보상 ₵${fmt(bonus)} (탈출해야 내 것)` };
     if (rec) setTimeout(() => UI.toast(`신기록 · ${MAPS[id].name} ${D.label(r.floor)}`, last() ? '마지막 층' : '최고 기록 갱신'), 1700);
     const nf = D.extra && r.floor === D.extra.f && ENEMIES[D.extra.spawn[0]]; // v1.84 전용 적이 처음 섞이는 층에서 한 줄 안내
-    if (nf) log(`${ICON('warn')} 이 층부터 「${nf.name}」 출현 — ${nf.gasDeath ? '쓰러지면 등의 가스통이 터져 보라 독가스가 남는다. 근접 처치 뒤엔 바로 물러서자.' : '정면 장갑이 두껍다. 옆이나 뒤를 노리거나 폭발물로.'}`, '#ffc890');
+    if (nf) log(`${ICON('warn')} 이 층부터 「${nf.name}」이(가) 나온다. ${nf.gasDeath ? '쓰러지면 등의 가스통이 터져 보라 독가스가 남는다. 근접 처치 뒤엔 바로 물러서자.' : '정면 장갑이 두껍다. 옆이나 뒤를 노리거나 폭발물로.'}`, '#ffc890');
     SFX.play('quest'); log(`${ICON('warn')} ${D.label(r.floor)}. ${last() ? `마지막 층 — ${D.bossRoom}(미니맵 붉은 방)에 ${bossName}가 있다.` : `적이 강해졌다.`} 비상구는 층마다 한 곳 (미니맵 초록 원).`, '#ff8a8a');
     saveGame();
   },
@@ -215,7 +215,7 @@ const Raid = {
     const unsealed = items.filter(isSealed); // v2.0.35 봉인 해제(개봉) 목록
     for (const it of items) delete it.raid;
     this.lastUnsealed = unsealed;
-    if (unsealed.length) { UI.toast('봉인 해제', unsealed.map(itemName).join(' · ')); SFX.play('item', 4); log(`${ICON('unlock')} 봉인 해제: ${unsealed.map(itemName).join(', ')} — 이제 착용할 수 있다.`, '#c77dff'); }
+    if (unsealed.length) { UI.toast('봉인 해제', unsealed.map(itemName).join(' · ')); SFX.play('item', 4); log(`${ICON('unlock')} 봉인 해제: ${unsealed.map(itemName).join(', ')}. 이제 낄 수 있다.`, '#c77dff'); }
     const firstExtract = !(p.rec && p.rec.extracts) && !p.smgGift; // v2.0.23 첫 탈출 → 정찰조 기관단총 지급
     Journal.onExtract(r, r.credits); // v1.15 기록
     p.raid = null;
@@ -291,7 +291,7 @@ const Raid = {
     const p = G.player;
     if (!p.raid) return '';
     const loot = this.allItems().filter(it => it.raid), n = loot.length, val = loot.reduce((v, it) => v + itemSellPrice(it), 0), ex = G.extractT > 0 ? ` · <b style="color:#7fe08a">탈출 ${Math.ceil((G.extractNeed || EXTRACT_TIME) - G.extractT)}초</b>` : '';
-    return `<br><span class="muted">${ICON('box')} 미확정 장비 ${n}개 (₵${fmt(val)}) · 크레딧 ₵${fmt(p.raid.credits)} — 탈출 지점 ◎${ex}</span>`
+    return `<br><span class="muted">${ICON('box')} 미확정 장비 ${n}개 (₵${fmt(val)}) · 크레딧 ₵${fmt(p.raid.credits)} · 탈출 지점 ◎${ex}</span>`
       + (Pop.total ? `<br><span class="muted">${ICON('skull')} 남은 적 약 ${Pop.remaining()} / ${Pop.total}</span>` : ''); // v1.16
   },
 };

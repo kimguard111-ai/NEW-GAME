@@ -74,7 +74,7 @@ const Settlement = {
   },
   open() { // 한씨 대화: 캠프 사람들
     const rs = this.residents(), p = G.player, next = CAMP_GROWTH.find(g => g.n > rs.length);
-    let h = `"사람이 늘었어. 다 자네가 데려온 사람들이지."<br><span class="muted">살아서 탈출하고 돌아오면 가끔 무전을 듣고 피난민이 찾아와 캠프에 남는다. 출격하고 돌아올 때마다 저마다 뭔가를 모아 둔다 (모닥불 옆 상자).</span><br>`;
+    let h = `"사람이 늘었어. 다 자네가 데려온 사람들이지."<br><span class="muted">살아서 돌아오면 가끔 무전을 들은 피난민이 찾아와 캠프에 눌러앉는다. 출격하고 올 때마다 다들 뭔가 모아서 모닥불 옆 상자에 넣어 둔다.</span><br>`;
     h += rs.length ? rs.map(r => `<div class="sum-row"><span>${r.name}</span><b>${RES_JOBS[r.job].name} · ${RES_JOBS[r.job].what}</b></div>`).join('') : '<div class="muted">아직 아무도 없다.</div>';
     h += `<div class="muted" style="margin-top:6px">${rs.length} / ${RES_CAP}명${next ? ` · ${next.n}명이 되면 캠프가 커진다` : ''}</div>`;
     UI.dialog('생존자 대장 한씨', h, [['닫기', () => UI.close('dialog')]]);
