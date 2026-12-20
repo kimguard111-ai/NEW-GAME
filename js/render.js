@@ -1253,7 +1253,7 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
-    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (Sprites.grade || '')).trim() || 'none'; // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
+    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (art.tone || '') + ' ' + (Sprites.grade || '')).trim() || 'none'; // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
     const ba = back && !over && hel && ART.helmetsBack && ART.helmetsBack[hel.key];
     if (ba && ba.ready) { // v2.1.59 뒷모습 전용 그림 (같은 폭으로 · 위치는 앞모습과 같음)
       const [bx, by, bw, bh] = ba.headRect || ba.rect; ctx.drawImage(ba.img, bx, by, bw, bh, -hw / 2, 0, hw, bh * hw / bw);
