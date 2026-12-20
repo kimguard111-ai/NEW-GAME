@@ -139,7 +139,7 @@ const Raid = {
     if (World.def.lab) { this.labLiftEvent(); const D = DUNGEONS[id]; p[D.best] = Math.max(p[D.best] || 0, 1); } // v1.77 승강기
     Pop.generate(start); Bosses.echo(); // v1.16 맵 인구 (무한 스폰 없음) · v1.98.11 던전 첫 층 메아리 보스
     Hangang.reset(); // v2.0
-    G.fade = { bg: 'bg_load1.webp', tip: loadTip(), t: 0, hold: 5.0, life: 5.9, text: MAPS[id].name + (p.raid.diff ? ' · ' + DIFFS[p.raid.diff].name : '') + (p.raid.floor ? ' ' + DUNGEONS[id].label(p.raid.floor) : ''), sub: `Lv${ZONES[MAPS[id].zone].lvl[0]}~${ZONES[MAPS[id].zone].lvl[1]} · 적 약 ${Pop.total || '?'} · 탈출 지점 ${G.exits.length}곳` }; // v1.17
+    G.fade = { bg: 'bg_load1.webp', tip: loadTip(), t: 0, hold: 5.0, life: 5.9, wait: true, text: MAPS[id].name + (p.raid.diff ? ' · ' + DIFFS[p.raid.diff].name : '') + (p.raid.floor ? ' ' + DUNGEONS[id].label(p.raid.floor) : ''), sub: `Lv${ZONES[MAPS[id].zone].lvl[0]}~${ZONES[MAPS[id].zone].lvl[1]} · 적 약 ${Pop.total || '?'} · 탈출 지점 ${G.exits.length}곳` }; // v1.17
     if (World.def.lab) log(World.def.tower ? `스카이타워 20층. 바벨의 뿌리가 벽을 타고 올라간다. 가운데 방의 위층 계단(미니맵 ▲)으로 오를수록 적이 강해진다. 옥상에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.` : `비상 전원만 남은 연구소 B1. 가운데 방의 승강기(미니맵 하늘색)로 내려갈수록 적이 강해진다. B${LAB_FLOORS} 격리실에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.`, '#ff8a8a'); // v1.77 · v1.78
     saveGame();
   },

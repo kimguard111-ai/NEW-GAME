@@ -782,19 +782,23 @@ const LOAD_TIPS = ['허기와 목마름은 출격 중에만 줄어든다. V 로 
 function loadTip() { return LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)]; }
 ['bg_load1.webp', 'bg_load2.webp', 'bg_load3.webp'].forEach(f => setTimeout(() => fadeBg(f), 3000)); // 첫 화면이 뜬 뒤 조용히 미리 읽음
 // v2.1.34 그림이 있는 출격 · 귀환 전환: hold 초 동안 또렷하게 보여 주고(월드는 멈춤) 0.9초 걷힘 · 0.7초 뒤부터 누르면 건너뜀
+// v2.1.68 f.wait (출격): hold 초가 지나도 저절로 넘어가지 않고 클릭을 기다림 · 그림이 떠 있는 동안 HUD 숨김 (body.fade-hold)
 function drawHoldFade(f) {
-  f.t += 1 / 60; const hold = f.hold, out = 0.9;
-  if (f.t >= hold + out) { G.fade = null; return; }
+  const nowT = performance.now(); f.t += f.last ? Math.min(0.1, (nowT - f.last) / 1000) : 1 / 60; f.last = nowT; const hold = f.hold, out = 0.9; // 실제 시간 기준 (느린 컴퓨터에서 5초가 15초로 늘던 것)
+  if (f.wait && !f.go && f.t > hold) f.t = hold;
+  if (f.t >= hold + out) { G.fade = null; document.body.classList.remove('fade-hold'); return; }
+  if (!document.body.classList.contains('fade-hold')) document.body.classList.add('fade-hold');
   const a = f.t < hold ? 1 : 1 - (f.t - hold) / out, fb = f.bg && fadeBg(f.bg);
   ctx.fillStyle = `rgba(4,5,8,${a})`; ctx.fillRect(0, 0, VW, VH);
   if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); }
   ctx.globalAlpha = a; ctx.textAlign = 'center';
   if (f.text) { ctx.font = '26px GameHead, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
   if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + f.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; }
-  if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
+  if (f.wait) { if (f.t >= hold && !f.go) { ctx.textAlign = 'center'; ctx.font = '10px GameSans, sans-serif'; ctx.fillStyle = `rgba(255,255,255,${0.55 + Math.sin(G.time * 4) * 0.3})`; ctx.fillText(IS_TOUCH ? '화면을 눌러 출발' : '클릭해서 출발', VW / 2, VH - 30); } }
+  else if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
 }
-(() => { const skip = () => { const f = G.fade; if (f && f.hold && f.t > 0.7 && f.t < f.hold) f.t = f.hold; }; window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); })();
+(() => { const skip = () => { const f = G.fade; if (!f || !f.hold) return; if (f.wait) { if (f.t >= f.hold) f.go = true; return; } if (f.t > 0.7 && f.t < f.hold) f.t = f.hold; }; /* v2.1.68 출격 그림은 5초가 지난 뒤 눌러야 넘어감 */ window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); })();
 function artURL(file, png) { const f = !png && /\.png$/.test(file) ? file.slice(0, -4) + '.webp' : file; return ART.dir + f + '?v=' + (typeof GAME_VERSION !== 'undefined' ? GAME_VERSION.replace(/^v/, '') : '0'); }
 function loadArt(im, file, onFail) { im.onerror = () => { if (!im._png && /\.png$/.test(file)) { im._png = true; im.src = artURL(file, true); } else onFail(); }; im.src = artURL(file); }
 // v1.83 전투 이펙트 그림: 지면 변환 중에도 화면 좌표로 (기울지 않게) · w = 화면 폭 · ay = 기준점 높이 비율 (0.5 가운데 · 1 발밑) · 그림이 없으면 false
@@ -2166,6 +2170,7 @@ function render() {
   Juice.drawApproach(psx, psy); // v1.29 다가오는 적
   Juice.drawHUD(); canvas.classList.toggle('aim', G.running && !p.dead); // v1.28 조준선
 
+  if (!(G.fade && G.fade.hold) && document.body.classList.contains('fade-hold')) document.body.classList.remove('fade-hold'); // v2.1.68 그림이 다른 길로 사라져도 HUD 복구
   if (G.fade && G.fade.hold) drawHoldFade(G.fade);
   else if (G.fade) { // v1.17 출격·귀환 화면 전환 (검게 → 밝게)
     G.fade.t += 1 / 60; const k = G.fade.t / G.fade.life;

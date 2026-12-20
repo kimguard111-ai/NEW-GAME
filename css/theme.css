@@ -1024,3 +1024,6 @@ body:not(.touch) .hb-group { padding: 17px 5px 5px; }
 .chc-skip { animation: chcBlink 1.6s ease-in-out infinite; }
 @keyframes chcBlink { 50% { opacity: .35; } }
 body.touch .chc-txt { max-width: 80vw; } body.touch .chc-story, body.touch .chc-quote { max-width: none; }
+
+/* v2.1.68 출격 · 귀환 그림이 떠 있는 동안 HUD · 안내 숨김 */
+body.fade-hold #hud > *:not(#ch-cover), body.fade-hold #menu-buttons, body.fade-hold #hotbar, body.fade-hold #keyhint, body.fade-hold #toast, body.fade-hold #tip, body.fade-hold #log, body.fade-hold #sms, body.fade-hold #loot-feed, body.fade-hold #ctl-guide, body.fade-hold #quest-tracker, body.fade-hold #touch-buttons, body.fade-hold #touch-side, body.fade-hold #minimap { visibility: hidden !important; }
