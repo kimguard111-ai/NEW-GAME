@@ -895,7 +895,11 @@ const Sprites = {
     if (ol && !flash) { const o = this.outline(s); if (o) { ctx.globalAlpha = ol; const ok = s.olK || 1; Mip.draw(o, f * cw * ok, row * s.cell * ok, cw * ok, s.cell * ok, -cw * sc / 2, -size, cw * sc, size); ctx.globalAlpha = 1; } } // v1.46 적 윤곽
     if (flash && 'filter' in ctx) ctx.filter = flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)'; // v1.40 맞은 순간은 하얗게
     else if ((s.filter || this.grade) && 'filter' in ctx) ctx.filter = ((s.filter || '') + ' ' + (this.grade || '')).trim(); // v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어)
-    Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size);
+    if (s.legX && !ol) { // v2.1.70 다리 굵기 맞춤: 엉덩이(칸 위에서 80px) 아래만 가로로 점점 넓히거나 좁힘 — 머리 · 상체 · 총은 그대로
+      const hip = 80, N = 8, sh = (s.cell - hip) / N;
+      Mip.draw(s.img, f * cw, row * s.cell, cw, hip, -cw * sc / 2, -size, cw * sc, hip * sc);
+      for (let i = 0; i < N; i++) { const k = 1 + (s.legX - 1) * Math.min(1, (i + 0.5) / N * 1.7), dw = cw * sc * k; Mip.draw(s.img, f * cw, row * s.cell + hip + i * sh, cw, sh + 0.6, -dw / 2, -size + (hip + i * sh) * sc, dw, (sh + 0.6) * sc); }
+    } else Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size);
     if (s.filter && !flash && !ol && fr.head && 'filter' in ctx) { // v2.1.40 몸 색만 바꾸는 filter 가 얼굴까지 물들이지 않게 — 머리 둘레는 원래 색으로 다시 그림
       const hw = (fr.head.w || 20) * sc, hxl = fr.head.x * sc, hyl = (fr.head.y - ART.feetPad) * sc;
       ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip(); ctx.filter = this.grade || 'none';

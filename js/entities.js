@@ -268,7 +268,7 @@ function hasLegend(p, id) { const w = p.equip[p.active]; return !!(w && w.legend
 //  근력: 근접 피해 +6%, 방어력 +1   → 근접형, 맞으면서 싸움
 //  사격: 총기 피해 +4%, 재장전 +1.5% → 총잡이
 //  체력: 최대 체력 +15, 재생 +0.25/초 → 생존형
-//  민첩: 이동·공격속도 +0.8%, 치명타 +0.8% → 기동형
+//  민첩: 공격속도 +0.6%, 치명타 +0.8% → 기동형 (v2.1.70 이동속도는 뺌)
 // v1.11 특성 · 스킬 갈래 확인
 const perk = id => !!(G.player && G.player.perks && G.player.perks.includes(id));
 const passivePoints = p => Math.floor((p.level || 1) / 5); // v2.1.43 패시브 단련 포인트: 레벨 5마다 1점 (Lv40 = 8점 · 15개 중 고르기)
@@ -287,7 +287,7 @@ const PlayerStats = {
   agiMul: p => Math.min(0.3, (p.stats.agi - 5) * 0.008),
   speed: p => {
     const w = p.equip[p.active];
-    return 99 /* v2.0.24 88 → 99 (+12.5%) */ /* v1.30 175 → 150 · v1.32 → 125 · v1.33 → 88 (-30% · 초속 약 4.4m) */ * (1 + PlayerStats.agiMul(p) + gearBonus(p, 'move')) * (w ? WEAPONS[w.key].move || 1 : 1) * (p.buffs.adren > 0 ? 1.35 : 1) * (perk('runner') ? 1.08 : 1) * (pas('t4') ? 1.04 : 1) * (setOn('vigil', 2) ? 1.06 : 1) * (p.buffs.stim > 0 ? 1.2 : 1) * (parched(p) ? 0.9 : 1) * (meal(p, 'energy') ? 1.1 : 1) /* v2.1.23 목마름 0 · 에너지 음료 */ * (wornUnique('shade') && G.time - ((p.lastRoll || -9) + 0.28) < 1.5 ? 1.4 : 1);
+    return 99 /* v2.0.24 88 → 99 (+12.5%) */ /* v1.30 175 → 150 · v1.32 → 125 · v1.33 → 88 (-30% · 초속 약 4.4m) */ * (1 + gearBonus(p, 'move')) /* v2.1.70 민첩의 이동속도 뺌 (너무 빨라지던 것) — 공격속도 · 치명타만 */ * (w ? WEAPONS[w.key].move || 1 : 1) * (p.buffs.adren > 0 ? 1.35 : 1) * (perk('runner') ? 1.08 : 1) * (pas('t4') ? 1.04 : 1) * (setOn('vigil', 2) ? 1.06 : 1) * (p.buffs.stim > 0 ? 1.2 : 1) * (parched(p) ? 0.9 : 1) * (meal(p, 'energy') ? 1.1 : 1) /* v2.1.23 목마름 0 · 에너지 음료 */ * (wornUnique('shade') && G.time - ((p.lastRoll || -9) + 0.28) < 1.5 ? 1.4 : 1);
   },
   // 공격 간격 배율 (작을수록 빠름)
   rateMul: (p, w) => (G.time < (p.ocT || 0) ? 1 / 1.2 : 1) /* v2.x 과부하 */ * (p.buffs.rapid > 0 ? 0.72 : 1) /* v1.50.7 집중 사격 ×2 → ×1.4 (+ 총 피해 20%) */ / (1 + PlayerStats.agiMul(p) * 0.75 + gearBonus(p, 'rate', w)) / (perk('killStreak') && (G.combo || 0) >= 5 && G.time - (G.comboT || -9) < 3 ? 1.15 : 1) / ((p.vigilT || 0) > G.time ? 1.15 : 1) / (p.buffs.stim > 0 ? 1.15 : 1) / (meal(p, 'coffee') ? 1.08 : 1) /* v2.1.24 캔커피 */,
