@@ -189,6 +189,7 @@
 | 118 | 118. 헬멧 뒷모습 8종 (4×2) · `helmets_back8.png` | ✅ v2.1.59 → 120으로 교체 | [`02_world.md`](prompts/02_world.md) |
 | 119 | 119. 헬멧 옆모습(오른쪽 3/4) 8종 (4×2) · `helmets_side8.png` | ✅ v2.1.62 | [`02_world.md`](prompts/02_world.md) |
 | 120 | 120. 헬멧 뒷모습 대각(뒤 3/4) 8종 (4×2) · `helmets_back34.png` | ✅ v2.1.60 | [`02_world.md`](prompts/02_world.md) |
+| 121 | 121. 전술 헬멧 새로 · 앞 · 옆 · 뒤 (1×3) · `helmet_tac3.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
