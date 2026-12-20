@@ -869,9 +869,15 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
   if (w && w.unique === 'viper') e.slowT = G.time + 2;
   dmg = Math.max(1, Math.round(dmg));
   // v1.6 방패병: 정면(방패가 향한 쪽)에서 맞으면 피해 감소 (v1.7 80% → 65%). 폭발·경직 중·뒤/옆은 그대로
-  if ((e.def.shield || e.def.front) && !hit.blast && angle !== undefined && e.stunT <= 0 && Math.abs(angDiff(angle, (e.face || 0) + Math.PI)) < 1.05) { // v1.83 경비 로봇 정면 장갑도 같은 규칙
-    dmg = Math.max(1, Math.round(dmg * (e.def.front || 0.35)));
-    if (Math.random() < 0.3) floatText(e.x, e.y - e.r - 6, '막힘', '#9fb2c8', 12);
+  if ((e.def.shield || e.def.front) && !e.shieldBroken && !hit.blast && angle !== undefined && e.stunT <= 0 && Math.abs(angDiff(angle, (e.face || 0) + Math.PI)) < 1.05) { // v1.83 경비 로봇 정면 장갑도 같은 규칙
+    const raw = dmg; dmg = Math.max(1, Math.round(dmg * (e.def.front || 0.35)));
+    if (e.def.shield) { // v2.1.75 방패 내구도 (테스터: 방패가 거의 다 막아 총알 낭비가 심함) — 막은 피해만큼 닳고, 최대 체력의 60%를 막으면 부서짐 → 1초 휘청 · 그 뒤로는 그냥 맞음
+      if (e.shieldHp === undefined) e.shieldHp = e.shieldMax = e.maxHp * 0.6;
+      const h0 = e.shieldHp; e.shieldHp -= raw - dmg;
+      if (e.shieldHp <= 0) { e.shieldBroken = true; e.stunT = Math.max(e.stunT, 1); floatText(e.x, e.y - e.r - 10, '방패 파괴!', '#ffd76a', 16); SFX.play('metal', 1.2); burst(e.x, e.y - 10, '#c8ccd2', 14, 200, 0.5, 4); G.effects.push({ type: 'ring', x: e.x, y: e.y, t: 0, life: 0.3, color: '#dfe6ee', r: 34 }); }
+      else if (h0 > e.shieldMax * 0.5 && e.shieldHp <= e.shieldMax * 0.5) floatText(e.x, e.y - e.r - 6, '방패 금 감', '#c8d2dc', 13);
+      else if (Math.random() < 0.3) floatText(e.x, e.y - e.r - 6, '막힘', '#9fb2c8', 12);
+    } else if (Math.random() < 0.3) floatText(e.x, e.y - e.r - 6, '막힘', '#9fb2c8', 12);
     SFX.play('metal', 0.6); burst(e.x + Math.cos(angle + Math.PI) * 12, e.y + Math.sin(angle + Math.PI) * 12, '#ffe0a0', 3, 120, 0.15, 2);
     e.hp -= dmg; e.hitT = 0.05; e.state = 'chase'; e.hurtAt = G.time;
     if (!hit.noProc) { Juice.hit(e.hp <= 0); if (e.hp <= 0) SFX.play('hitmark'); } // v1.28 명중 표시
@@ -1144,9 +1150,10 @@ function updateEnemies(dt) {
       continue;
     }
 
+    if (e.state === 'chase' && Monsters.brawl(e, d, dt)) continue; // v2.1.75 쫓는 중이라도 바로 옆의 다른 세력과 먼저 싸움
     if (e.state === 'chase') {
       const a = angleTo(e, p);
-      if (e.def.shield && !e.bossName) { const df = angDiff(a, e.face || 0), tr = 2.2 * dt; e.face = (e.face || 0) + clamp(df, -tr, tr); } // v1.6 방패병은 천천히 돌아섬 → 회피로 뒤를 잡을 수 있음
+      if (e.def.shield && !e.shieldBroken && !e.bossName) { const df = angDiff(a, e.face || 0), tr = 2.2 * dt; e.face = (e.face || 0) + clamp(df, -tr, tr); } // v1.6 방패병은 천천히 돌아섬 → 회피로 뒤를 잡을 수 있음
       else e.face = a;
       let moveA = a, spd = e.speed * Monsters.buff(e) * ((e.slowT || 0) > G.time ? 0.65 : 1) * ((e.tagT || 0) > G.time ? 0.8 : 1); // v1.12 독사 둔화
       const hold = !e.def.boss && Monsters.attack(e, dt, d, a); // v0.16 예고 공격 (예고·도약 중엔 정지)

@@ -335,10 +335,10 @@ const Monsters = {
 
   // ---------------- 세력 다툼 ----------------
   // 플레이어를 쫓지 않을 때 근처의 다른 세력과 싸움. 처리했으면 true
-  infight(e, dt) {
+  infight(e, dt, keep) {
     if (e.def.boss || e.elite || e.minion || e.assault || e.bossName) return false;
     e.foeT = (e.foeT || 0) - dt;
-    if (e.foeT <= 0) {
+    if (e.foeT <= 0 && !keep) {
       e.foeT = 0.6; e.foe = null;
       let bd = e.def.ranged ? e.def.range : 240;
       for (const o of G.enemies) {
@@ -362,11 +362,28 @@ const Monsters = {
     else if (e.atkT <= 0) { e.atkT = e.def.atkCd * (e.atkMul || 1); e.lastAtk = G.time; this.hurt(f, e.dmg * b, e); }
     return true;
   },
+  // v2.1.75 쫓는 중 세력 다툼 (테스터: 약탈자는 사람인데 감염자가 안 공격함) — 예전엔 플레이어를 못 봤을 때만 싸워서 전투 중엔 볼 수 없었음
+  // 플레이어보다 훨씬 가까운 다른 세력(근접 110 · 원거리 260 안, 플레이어 거리의 55% 안)이나 방금 나를 때린 다른 세력이 있으면 2초 동안 그쪽과 싸움 → 감염자를 약탈자 쪽으로 끌고 가는 전술
+  brawl(e, d, dt) {
+    if (e.def.boss || e.elite || e.minion || e.assault || e.bossName || e.fieldBoss || e.labBoss || e.echo || e.nest) return false;
+    e.brawlT = (e.brawlT || 0) - dt; e.rivT = (e.rivT || 0) - dt;
+    let f = e.brawlT > 0 && e.foe && e.foe.hp > 0 ? e.foe : null;
+    if (!f && e.rivT <= 0) {
+      e.rivT = 0.4;
+      const R = e.def.ranged ? Math.min(e.def.range, 260) : 110;
+      if (e.foe && e.foe.hp > 0 && G.time - (e.foeHitAt || -9) < 2.5 && dist(e, e.foe) < Math.max(R, 200)) f = e.foe;
+      else { let bd = Math.min(R, d * 0.55); for (const o of G.enemies) { if (o === e || o.hp <= 0 || o.nest || o.def.boss || o.elite || o.bossName || FACTION[o.type] === FACTION[e.type]) continue; const dd = dist(e, o); if (dd < bd && World.lineOfSight(e, o)) { bd = dd; f = o; } } }
+      if (f) { e.foe = f; e.brawlT = 2; e.foeT = 0.6; }
+    }
+    if (!f) return false;
+    if (e.def.shield) e.face = angleTo(e, f);
+    return this.infight(e, dt, true);
+  },
   // 몬스터끼리의 피해 (플레이어 경험치·드랍 없음)
   hurt(t, dmg, src) {
     if (t.hp <= 0) return;
     t.hp -= dmg; t.hitT = 0.08;
-    if (!t.foe) { t.foe = src; t.foeT = 0.6; }
+    if (!t.foe || t.foe.hp <= 0 || G.time - (t.foeHitAt || -9) > 2.5) { t.foe = src; t.foeT = 0.6; } t.foeHitAt = G.time;
     burst(t.x, t.y, FACTION[t.type] === 'machine' ? '#ffc' : '#7a1010', 3, 90, 0.3);
     if (t.hp <= 0) {
       t.hp = 0;
