@@ -830,7 +830,7 @@ const Sprites = {
   },
   loadAll() { // 무기·헬멧 그림까지 포함
     const cache = {}; // 한 파일에 여러 무기·헬멧(rect)이 들어 있으면 한 번만 읽음
-    for (const s of [...Object.values(ART.weapons), ...Object.values(ART.helmets), ...Object.values(ART.helmetsBack || {}), ...Object.values(ART.heads || {}), ...Object.values(ART.props || {}), ...Object.values(ART.tex || {}), ...Object.values(ART.icons || {}), ...Object.values(ART.signs || {}), ...Object.values(ART.vfx || {})]) { // v1.18 소품 · v1.19 건물 질감 · v1.35.1 아이콘 포함
+    for (const s of [...Object.values(ART.weapons), ...Object.values(ART.helmets), ...Object.values(ART.helmetsBack || {}), ...Object.values(ART.helmetsSide || {}), ...Object.values(ART.heads || {}), ...Object.values(ART.props || {}), ...Object.values(ART.tex || {}), ...Object.values(ART.icons || {}), ...Object.values(ART.signs || {}), ...Object.values(ART.vfx || {})]) { // v1.18 소품 · v1.19 건물 질감 · v1.35.1 아이콘 포함
       let im = cache[s.file];
       if (!im) {
         im = cache[s.file] = new Image(); im.users = []; Sprites.total++;
@@ -1262,7 +1262,9 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
     } else {
       // v2.1.56 헬멧 아래 테두리 밑으로 얼굴에 살짝 그림자 (헬멧이 얼굴 위에 뜬 것처럼 보이던 것) — 헬멧보다 먼저 그려 위쪽은 헬멧이 덮음
       if (!over) { const sf = ctx.filter; ctx.filter = 'none'; const sy2 = h * 0.8, g2 = ctx.createRadialGradient(0, sy2, 0, 0, sy2, hw * 0.42); g2.addColorStop(0, 'rgba(0,0,0,0.38)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(0, sy2); ctx.scale(1, 0.38); ctx.translate(0, -sy2); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, sy2, hw * 0.42, 0, TAU); ctx.fill(); ctx.restore(); ctx.filter = sf; }
-      ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
+      const sa = !over && hel && ART.helmetsSide && ART.helmetsSide[hel.key]; // v2.1.62 몸과 같은 3/4 각도 그림이 있으면 그것
+      if (sa && sa.ready) { const [qx, qy, qw, qh] = sa.headRect || sa.rect; ctx.drawImage(sa.img, qx, qy, qw, qh, -hw / 2, 0, hw, qh * hw / qw); }
+      else ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
     }
     ctx.restore();
   } else {

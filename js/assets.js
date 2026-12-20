@@ -49,6 +49,12 @@ const ART = {
   weaponThickArt: 1.0, // v1.7.6 무기 그림의 세로 배율 (그림은 원래 비율 그대로 — 1.7배였을 때 권총이 덩어리처럼 보였음)
 
   // 헬멧 그림 (1장, 오른쪽을 보는 3/4 시점). 몸 그림의 프레임별 머리 위치(heads)에 씌움
+  helmetsSide: { // v2.1.62 프롬프트 119: 몸 그림과 같은 오른쪽 3/4 각도 헬멧 (왼쪽을 볼 때 좌우 뒤집음) · 앞 · 옆 · 아래를 볼 때 이 그림 (아이콘은 예전 정면 그림)
+    cap: { file: 'helmets_side.png', rect: [25, 50, 260, 209] }, tacHelmet: { file: 'helmets_side.png', rect: [316, 47, 297, 216] },
+    gasmask: { file: 'helmets_side.png', rect: [650, 6, 249, 298] }, exoHelm: { file: 'helmets_side.png', rect: [963, 4, 243, 302] },
+    milHelm: { file: 'helmets_side.png', rect: [3, 340, 304, 249] }, hazHood: { file: 'helmets_side.png', rect: [331, 313, 268, 303] },
+    bvisor: { file: 'helmets_side.png', rect: [649, 313, 252, 303] }, eodHelm: { file: 'helmets_side.png', rect: [960, 313, 249, 303] },
+  },
   helmetsBack: { // v2.1.60 프롬프트 120: 캐릭터 뒷모습처럼 오른쪽 위를 보는 대각(뒤 3/4) · 왼쪽 위를 볼 때는 좌우로 뒤집음
     cap: { file: 'helmets_back.png', rect: [20, 49, 290, 232] }, tacHelmet: { file: 'helmets_back.png', rect: [355, 23, 280, 283], headRect: [355, 23, 280, 232] },
     gasmask: { file: 'helmets_back.png', rect: [679, 20, 291, 289] }, exoHelm: { file: 'helmets_back.png', rect: [1025, 19, 259, 291] },
