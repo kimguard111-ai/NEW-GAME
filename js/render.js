@@ -1116,11 +1116,22 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
   }
   if (ui) return;
   // v1.64 캠프에서도 내 이름표 없음 (첫 화면 글자 줄이기)
-  if (p.reloadT > 0) {
-    const b2 = WEAPONS[w.key];
-    ctx.fillStyle = '#000'; ctx.fillRect(sx - 25, sy + 8, 50, 6); // v1.65 막대를 키우고 액티브 재장전 금색 칸
-    if (!p.arTried) { ctx.fillStyle = 'rgba(255,200,50,0.9)'; ctx.fillRect(sx - 25 + 50 * AR_WIN[0], sy + 7, 50 * (AR_WIN[1] - AR_WIN[0]), 8); }
-    ctx.fillStyle = '#e8e4d8'; ctx.fillRect(sx - 25, sy + 9, 50 * (1 - p.reloadT / (p.reloadMax || b2.reload)), 4);
+  if (p.reloadT > 0) { // v2.1.72 재장전 막대 새로: 칸 나뉜 탄창 막대 + 금색 칸 테두리 + 진행 바늘 (밋밋한 흰 막대였던 것)
+    const b2 = WEAPONS[w.key], W = 56, H = 6, x = Math.round(sx - W / 2), y = Math.round(sy + 8);
+    const k = clamp(1 - p.reloadT / (p.reloadMax || b2.reload), 0, 1), miss = p.arTried, inWin = !miss && k >= AR_WIN[0] && k <= AR_WIN[1];
+    ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(x - 2, y - 2, W + 4, H + 4);
+    ctx.fillStyle = '#1a1915'; ctx.fillRect(x - 1, y - 1, W + 2, H + 2);
+    const g = ctx.createLinearGradient(0, y, 0, y + H);
+    if (miss) { g.addColorStop(0, '#f0a080'); g.addColorStop(1, '#a8483a'); } else { g.addColorStop(0, '#f4efe2'); g.addColorStop(1, '#9d968a'); }
+    ctx.fillStyle = g; ctx.fillRect(x, y, W * k, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; for (let i = 1; i < 8; i++) ctx.fillRect(x + Math.round(W * i / 8), y, 1, H); // 탄창 칸
+    if (!miss) {
+      const wx = x + W * AR_WIN[0], ww = W * (AR_WIN[1] - AR_WIN[0]);
+      ctx.fillStyle = inWin ? 'rgba(255,215,106,0.55)' : 'rgba(255,200,64,0.22)'; ctx.fillRect(wx, y, ww, H);
+      ctx.strokeStyle = inWin ? '#fff2b8' : '#ffd76a'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(wx) - 0.5, y - 1.5, Math.round(ww) + 1, H + 3);
+      if (inWin) { ctx.save(); ctx.globalAlpha = 0.35 + 0.25 * Math.sin(G.time * 30); ctx.shadowColor = '#ffd76a'; ctx.shadowBlur = 8; ctx.strokeRect(Math.round(wx) - 0.5, y - 1.5, Math.round(ww) + 1, H + 3); ctx.restore(); }
+    }
+    const nx = Math.round(x + W * k); ctx.fillStyle = '#000'; ctx.fillRect(nx - 2, y - 3, 4, H + 6); ctx.fillStyle = inWin ? '#fff2b8' : '#ffffff'; ctx.fillRect(nx - 1, y - 2, 2, H + 4); // 바늘
   }
 }
 
@@ -1265,9 +1276,10 @@ function helmetAvg(art, rx, ry, rw, rh) {
   try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(art.img, rx + rw * 0.2, ry + rh * 0.1, rw * 0.6, rh * 0.8, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return `rgb(${Math.round(d[0] * 0.85)},${Math.round(d[1] * 0.85)},${Math.round(d[2] * 0.85)})`; } catch (e) { return null; }
 }
 const HELM_TONE = 'saturate(0.82) brightness(0.9) contrast(1.04)';
+const HELM_MIN_HEADW = 19; // v2.1.72 머리 폭이 16~17로 잡힌 그림(블래스터 · F20 · OX20 · 샷건 계열)은 실제 머리는 다른 그림과 같은 크기라 모자가 작아 보이던 것 → 19 밑으로는 안 내려감
 function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   const sc = info.sc, hd = info.head || { x: 0, y: -(ART.height.player || 44) / sc, w: 20 };
-  const hx = sx + hd.x * sc * (info.flip ? -1 : 1), hy = sy + hd.y * sc, hw = hd.w * sc * ART.helmetFit.w * (over ? over.k || 1 : 1);
+  const hx = sx + hd.x * sc * (info.flip ? -1 : 1), hy = sy + hd.y * sc, hw = Math.max(hd.w, HELM_MIN_HEADW) * sc * ART.helmetFit.w * (over ? over.k || 1 : 1);
   const art = over || ART.helmets[hel.key], upK = ART.helmetFit.up + (over ? over.up || 0 : 0);
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
