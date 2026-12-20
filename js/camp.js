@@ -103,6 +103,7 @@ const FAC_ART = {
   bench: l => [['cf_bench', 0, 0], ...(l >= 2 ? [['cf_drill', 46, 4]] : []), ...(l >= 3 ? [['cf_crane', -50, -34]] : [])],
   med: l => [['cf_cot', -24, 40], ...(l >= 2 ? [['cf_clinic', 4, -14], ['cf_cot', 30, 52]] : [['cf_cot', 20, 50]])],
   store: l => [['cf_locker', -44, -22], ...(l >= 3 ? [['cf_forklift', -64, 22]] : [])],
+  radio: l => l ? [['ys_radio', -26, 14], ...(l >= 2 ? [['cf_antenna', 34, -22]] : []), ...(l >= 3 ? [['cf_antenna', -58, -30]] : [])] : null, // v2.1.71 1: 무전기 책상 · 2: + 큰 안테나 · 3: + 안테나 하나 더
 };
 function drawFacilityArt(o, l) {
   const list = FAC_ART[o.fac] && FAC_ART[o.fac](l); if (!list || !list.every(([k]) => propArt(k))) return false;
@@ -118,6 +119,7 @@ function drawFacilityArt(o, l) {
   const S = Iso.sx, Y = Iso.sy;
   if (o.fac === 'med' && l >= 3) { const lx = S(o.x, o.y - 8), ly = Y(o.x, o.y - 8, 44); ctx.fillStyle = Math.sin(G.time * 2) > 0 ? '#ff4040' : '#802020'; ctx.fillRect(lx - 3, ly - 3, 6, 6); if (Settings.light) addLight(lx, ly, 90, 0.5, 'rgba(255,80,80,A)'); }
   if (o.fac === 'range' && l >= 3 && Settings.light) addLight(S(o.x + 70, o.y + 26), Y(o.x + 70, o.y + 26, 30), 120, 0.6, 'rgba(255,200,120,A)');
+  if (o.fac === 'radio' && l >= 2 && Math.sin(G.time * 2.5) > 0.4) { const ax = S(o.x + 34, o.y - 22), ay = Y(o.x + 34, o.y - 22, 0) - 62; ctx.fillStyle = '#ff3030'; ctx.fillRect(ax - 1.5, ay, 3, 3); if (Settings.light) addLight(ax, ay, 40, 0.5, 'rgba(255,60,60,A)'); } // 안테나 꼭대기 경고등
   if (o.fac === 'bench' && l >= 3 && Math.sin(G.time * 7) > 0.3) { burstSpark(S(o.x, o.y), Y(o.x, o.y, 30)); if (Settings.light) addLight(S(o.x, o.y), Y(o.x, o.y, 30), 60, 0.6, 'rgba(160,200,255,A)'); }
   return true;
 }
@@ -192,5 +194,5 @@ function drawFacility(o) {
     }
   }
   const F = FACILITIES[o.fac];
-  if (l) nameTag(sx, sy - (o.fac === 'radio' ? 130 : 66), `${F.name} ${'★'.repeat(l)}`, '#c9b07a', '10px sans-serif');
+  if (l) nameTag(sx, sy - (o.fac === 'radio' ? 96 : 66), `${F.name} ${'★'.repeat(l)}`, '#c9b07a', '10px sans-serif');
 }

@@ -597,6 +597,8 @@ Object.assign(ART.props, {
   fp_bs_cart: { file: 'props_faction.png', rect: [2, 161, 117, 130] },
   fp_bs_cases: { file: 'props_faction.png', rect: [121, 161, 138, 128] },
 });
+// v2.1.71 무전실 시설 그림 (코드로 그린 접시 · 철탑 · 레이더 대신): 큰 안테나는 같은 그림을 크게
+ART.props.cf_antenna = { file: 'props_deco.png', rect: [142, 180, 111, 158] }; ART.propFit.cf_antenna = { w: 46, y: 2 };
 Object.assign(ART.propFit, { fp_rd_barricade: { w: 37.4, y: 8 }, fp_rd_lookout: { w: 62.6, y: 8 }, fp_rd_stall: { w: 55.2, y: 8 }, fp_mil_checkpoint: { w: 37.4, y: 8 }, fp_mil_sentry: { w: 26.8, y: 8 }, fp_mil_crates: { w: 36.8, y: 8 }, fp_bs_container: { w: 67.1, y: 8 }, fp_bs_cart: { w: 28.8, y: 8 }, fp_bs_cases: { w: 28.0, y: 8 } });
 // v2.1.40 방어구 단계 구분: 외골격 · 블랙선 · 처리반이 비슷한 회색이라 헷갈림 → 색만 코드로 바꿈 (그림은 그대로 · 같은 몸에 filter)
 for (const key of Object.keys(ART.sprites)) {
