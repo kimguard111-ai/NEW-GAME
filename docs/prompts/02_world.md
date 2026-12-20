@@ -1508,7 +1508,7 @@ Match the art style of the attached images (use them only as style and scale ref
 ```
 (받으면 `art_raw/new/faction_props.png`)
 
-## ✅ 118. 헬멧 뒷모습 8종 · 4×2 · 📐 **16:9** · `helmets_back8.png`
+## ✅ 118. 헬멧 뒷모습 8종 (→ 120 대각 그림으로 바뀜) · 4×2 · 📐 **16:9** · `helmets_back8.png`
 
 위를 겨눌 때(뒷모습) 헬멧을 앞모습 그림으로 씌우고 있어서, 방독면 · 바이저 헬멧은 뒤통수에 고글 · 마스크가 보입니다. 같은 헬멧을 **뒤에서 본 모습**으로 한 장에 8개. 순서 · 색 · 크기는 첫 번째 첨부 그림과 똑같이.
 📎 같이 첨부할 그림: [`helmets_front8.png`](refs/helmets_front8.png) (지금 헬멧 앞모습 8종 · 순서 · 색 기준) · [`player_back_ref.png`](refs/player_back_ref.png) (뒷모습 몸 · 머리 각도 기준) · 글자 없음
@@ -1517,3 +1517,13 @@ Match the art style of the attached images exactly (use them as style, color and
 ```
 (받으면 `art_raw/new/helmets_back8.png` · 게임에선 위를 겨눌 때만 이 그림을 씀)
 (✅ v2.1.59 적용 — `assets/helmets_back.png` · 위를 겨눌 때 이 그림)
+
+## ✅ 120. 헬멧 뒷모습 대각(뒤 3/4) 8종 · 4×2 · 📐 **16:9** · `helmets_back34.png`
+
+118번 뒷모습은 정확히 뒤에서 본 그림인데, 캐릭터 뒷모습은 **오른쪽 위를 보며 대각으로 돌아선 3/4 뒷모습**이라 각도가 안 맞습니다. 같은 헬멧을 캐릭터 뒷모습과 같은 대각 각도로 다시 8개 (118을 대신함).
+📎 같이 첨부할 그림 **3장 (이 순서대로)**: ① [`helmets_front8.png`](refs/helmets_front8.png) (앞모습 8종 · 순서 · 색 기준) · ② [`helmets_back8.png`](refs/helmets_back8.png) (뒤쪽 모양 기준 · 118 결과) · ③ [`player_back_ref.png`](refs/player_back_ref.png) (캐릭터 뒷모습 · 머리 각도 기준) · 글자 없음
+```
+Match the art style of the attached images exactly (use them as style, color and scale references). The first attached image shows 8 helmets from the FRONT and the second attached image shows the same 8 helmets from straight BEHIND, both in a 4 by 2 grid in the same order. The characters in the third attached image are seen from behind and slightly above, turned diagonally so they face the upper RIGHT corner (three-quarter rear view: we see the back of the head and a little of the left side, the face is hidden). Draw the SAME 8 helmets at exactly that three-quarter rear angle, turned toward the upper right, so each helmet fits on the heads in the third image. The back details (straps, pouches, collars, stripes, panel seams) must match the second image and the colors and materials must match the first image. The front of each helmet points away from the viewer toward the upper right, so only a thin edge of a visor, goggle or mask may show on the far right side, never the face opening. Same order, same proportions and same thick dark pixel outline. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn and dusty. Create ONE image with a 4 by 2 grid of 8 separate helmets, each centered in its own equal cell with wide empty space between them. Top row left to right: 1. olive green steel combat helmet; 2. black tactical helmet with side rails, rear velcro patch and adjustment dial; 3. brown leather-and-steel gas mask helmet with rubber straps crossing the back; 4. smooth dark grey exoskeleton helmet with panel seams and a rear vent. Bottom row left to right: 5. olive military helmet with rails and a rear battery pouch; 6. yellow hazmat hood with folds and duct tape at the neck; 7. grey full-face riot helmet with a thin yellow stripe running over the top to the back; 8. blue-grey heavy bomb disposal helmet with a thick padded olive neck collar. Empty helmets only: no head, no face, no skin, no hair, no chin straps hanging down. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/helmets_back34.png` · 위를 겨눌 때 118 대신 이 그림)
+(✅ v2.1.60 적용 — `assets/helmets_back.png` · 118을 대신함)

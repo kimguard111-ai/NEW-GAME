@@ -186,9 +186,9 @@
 | 115 | 115. 세력 표식 9종 · `faction_marks.png` | ✅ v2.1.52 | [`02_world.md`](prompts/02_world.md) |
 | 116 | 116. 세력 구역 소품 9종 · `faction_props.png` | ✅ v2.1.52 | [`02_world.md`](prompts/02_world.md) |
 | 117 | 117. 가방 아이콘 4종 (1×4) · `bags4.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 118 | 118. 헬멧 뒷모습 8종 (4×2) · `helmets_back8.png` | ✅ v2.1.59 | [`02_world.md`](prompts/02_world.md) |
+| 118 | 118. 헬멧 뒷모습 8종 (4×2) · `helmets_back8.png` | ✅ v2.1.59 → 120으로 교체 | [`02_world.md`](prompts/02_world.md) |
 | 119 | 119. 헬멧 옆모습(오른쪽 3/4) 8종 (4×2) · `helmets_side8.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
-| 120 | 120. 헬멧 뒷모습 대각(뒤 3/4) 8종 (4×2) · `helmets_back34.png` | ⏳ 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 120 | 120. 헬멧 뒷모습 대각(뒤 3/4) 8종 (4×2) · `helmets_back34.png` | ✅ v2.1.60 | [`02_world.md`](prompts/02_world.md) |
 
 ## 결과가 이상할 때
 
