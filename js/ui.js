@@ -228,7 +228,7 @@ const UI = {
     if (boss && boss.hp > 0 && dist(boss, p) < 900 && (onScr || dist(boss, p) < 360 || G.assault)) {
       $('boss-bar').classList.remove('hidden');
       { const bt = `Lv${boss.level} ${boss.bossName || (boss.elite ? ELITES[boss.elite].name : boss.def.name)}${boss.def.boss ? ` · ${Bosses.titanPhase(boss)}페이즈${boss.invulnT > 0 ? ' (무적)' : ''}` : ''}  ${fmt(boss.hp)} / ${fmt(boss.maxHp)}`, star = boss === G.elite || (!boss.def.boss && !boss.bossName && boss.elite); // v2.1.19 보스 해골 · 네임드 별 배지
-        const bh = `<img class="boss-badge" src="assets/${star ? 'elite_star' : 'boss_skull'}.png" alt="">${bt.replace(/</g, '&lt;')}`; const bn = $('boss-name'); if (bn._h !== bh) { bn._h = bh; bn.innerHTML = bh; } }
+        const bh = `<img class="boss-badge" src="assets/${star ? 'elite_star' : 'boss_skull'}.webp" alt="">${bt.replace(/</g, '&lt;')}`; const bn = $('boss-name'); if (bn._h !== bh) { bn._h = bh; bn.innerHTML = bh; } }
       $('boss-fill').style.width = (100 * boss.hp / boss.maxHp) + '%';
       $('boss-bar').classList.toggle('low', boss.hp / boss.maxHp < 0.3);
     } else $('boss-bar').classList.add('hidden');
@@ -291,7 +291,7 @@ const UI = {
   },
   bossIntro(name, sub, color) {
     const el = $('boss-intro'); if (!el) return this.toast('보스 출현', name);
-    el.style.setProperty('--bi', color || '#ff6a4a'); $('bi-name').innerHTML = `<img class="bi-skull" src="assets/boss_skull.png" alt="">${String(name).replace(/</g, '&lt;')}`; $('bi-sub').textContent = sub ? cbText(sub) : '';
+    el.style.setProperty('--bi', color || '#ff6a4a'); $('bi-name').innerHTML = `<img class="bi-skull" src="assets/boss_skull.webp" alt="">${String(name).replace(/</g, '&lt;')}`; $('bi-sub').textContent = sub ? cbText(sub) : '';
     el.classList.remove('hidden'); const kids = el.querySelectorAll('*'); for (const k of kids) { k.style.animation = 'none'; } void el.offsetWidth; for (const k of kids) k.style.animation = '';
     clearTimeout(UI.biT); UI.biT = setTimeout(() => el.classList.add('hidden'), 2900);
     G.shake = Math.max(G.shake, 9); SFX.play('roar', 0.9);
