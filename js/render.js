@@ -1263,7 +1263,7 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
       // v2.1.56 헬멧 아래 테두리 밑으로 얼굴에 살짝 그림자 (헬멧이 얼굴 위에 뜬 것처럼 보이던 것) — 헬멧보다 먼저 그려 위쪽은 헬멧이 덮음
       if (!over) { const sf = ctx.filter; ctx.filter = 'none'; const sy2 = h * 0.8, g2 = ctx.createRadialGradient(0, sy2, 0, 0, sy2, hw * 0.42); g2.addColorStop(0, 'rgba(0,0,0,0.38)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(0, sy2); ctx.scale(1, 0.38); ctx.translate(0, -sy2); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, sy2, hw * 0.42, 0, TAU); ctx.fill(); ctx.restore(); ctx.filter = sf; }
       const sa = !over && hel && ART.helmetsSide && ART.helmetsSide[hel.key]; // v2.1.62 몸과 같은 3/4 각도 그림이 있으면 그것
-      if (sa && sa.ready) { const [qx, qy, qw, qh] = sa.headRect || sa.rect; ctx.drawImage(sa.img, qx, qy, qw, qh, -hw / 2, 0, hw, qh * hw / qw); }
+      if (sa && sa.ready) { const [qx, qy, qw, qh] = sa.headRect || sa.rect, k = sa.k || 1, w2 = hw * k; ctx.drawImage(sa.img, qx, qy, qw, qh, -w2 / 2 + hw * (sa.dx || 0), hw * (sa.dy || 0) - (w2 - hw) * 0.35, w2, qh * w2 / qw); } // v2.1.63 그림마다 크기(k) · 위치(dx · dy, 머리 폭 비율) 보정
       else ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
     }
     ctx.restore();

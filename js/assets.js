@@ -604,7 +604,10 @@ if (ART.helmets.hazHood) ART.helmets.hazHood.backCut = 0.34; // v2.1.48 뒷모�
 // v2.1.61 헬멧 밝기를 짝이 되는 방어구 몸 밝기에 맞춤 (그림마다 평균 밝기를 재서: 방탄모 · 처리반 헬멧이 몸보다 1.3~1.6배 밝아 따로 놀던 것) · 블랙선 바이저는 블랙선 전투복과 같은 검정 보정
 const HELM_TONES = { cap: 'brightness(0.76)', gasmask: 'brightness(0.92)', exoHelm: 'brightness(1.06)', hazHood: 'saturate(1.25) brightness(0.97)', bvisor: 'brightness(0.62) contrast(1.2) saturate(0.6)', eodHelm: 'brightness(0.86)' };
 for (const [k, t] of Object.entries(HELM_TONES)) if (ART.helmets[k]) ART.helmets[k].tone = t;
-if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'hue-rotate(20deg) saturate(0.6) brightness(0.98) contrast(1.1)'; // 군용 헬멧: 방탄모(올리브)와 구분되는 회녹색 (v2.1.47 너무 어두워 검은 두건처럼 보이던 것 밝힘)
+// v2.1.63 옆모습 헬멧 크기 · 위치: 손전등 · 야간투시경이 폭에 들어가 본체가 작아 보이던 전술 · 군용 헬멧은 키우고 낮춤
+const HELM_SIDE_FIT = { tacHelmet: { k: 1.16, dx: -0.04, dy: 0.04 }, milHelm: { k: 1.2, dx: -0.06, dy: 0.05 }, hazHood: { k: 1.05 } };
+for (const [k, v] of Object.entries(HELM_SIDE_FIT)) if (ART.helmetsSide && ART.helmetsSide[k]) Object.assign(ART.helmetsSide[k], v);
+if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'saturate(0.85) brightness(0.96) contrast(1.05)'; // v2.1.63 군용 강화복(올리브)과 같은 색 계열로 (예전 회녹색 보정은 옷과 따로 놀았음 · 모양이 방탄모와 달라 색으로 구분할 필요 없음) // 군용 헬멧: 방탄모(올리브)와 구분되는 회녹색 (v2.1.47 너무 어두워 검은 두건처럼 보이던 것 밝힘)
 for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eodHelm', 'exoHelm']]) if (!ART.helmets[nk] && ART.helmets[from]) ART.helmets[nk] = { ...ART.helmets[from] };
 
 
