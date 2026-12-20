@@ -1862,6 +1862,7 @@ function render() {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, TAU); ctx.fill();
     if (c[3]) { ctx.strokeStyle = `rgba(${c[3]},${0.45 * pul})`; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; }
   }
+  Skill3.drawGround(); // v2.1.65 덫 · 포격 표식
   for (const f of G.fires) { // v1.11 소이탄 불길
     const a = Math.min(1, (f.life - f.t) / 0.6), fl = 0.85 + Math.sin(G.time * 13 + f.x) * 0.15;
     const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
@@ -1939,6 +1940,10 @@ function render() {
       ctx.fillStyle = `rgba(255,170,60,${0.55 * (1 - k)})`; ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.4 + k * 0.6), 0, TAU); ctx.fill();
     } else if (ef.type === 'smoke') { // v1.83 큰 폭발 뒤 피어오르는 연기
       drawVfx('smoke', ef.x, ef.y - k * 24, ef.r * ISO_K * (0.9 + k * 0.5), 0.5 * Math.min(1, k * 4) * (1 - k), 0.8); // v1.84.6 1.6 → 0.9 · 진하기 0.75 → 0.5
+    } else if (ef.type === 'bolt') { // v2.1.65 연쇄 번개
+      ctx.strokeStyle = `rgba(190,230,255,${1 - k})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ef.x, ef.y);
+      for (let q = 1; q < 6; q++) ctx.lineTo(lerp(ef.x, ef.x2, q / 6) + rand(-8, 8), lerp(ef.y, ef.y2, q / 6) + rand(-8, 8));
+      ctx.lineTo(ef.x2, ef.y2); ctx.stroke(); ctx.lineWidth = 1;
     } else if (ef.type === 'ring') {
       ctx.strokeStyle = ef.color; ctx.globalAlpha = 1 - k; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * k, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1;
@@ -2082,6 +2087,7 @@ function render() {
     ctx.lineTo(bx, by); ctx.stroke(); ctx.lineWidth = 1;
   }
   Gadgets.draw(); // v1.14 지뢰
+  Skill3.drawAir(); // v2.1.65 연막 · 포탄
   Juice.drawWorld(); // v1.28 탄피 · 총구 섬광
   for (const g of G.grenades) {
     drawShadow(Iso.sx(g.x, g.y), Iso.sy(g.x, g.y), 4);

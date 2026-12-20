@@ -266,7 +266,7 @@ function startGame(save, name) {
     G.autoStory = true; // v0.16: 1장을 바로 시작 (캠프 대화 없이)
     G.welcome = true; // v1.15 첫 플레이 안내
   }
-  G.enemies = []; G.bullets = []; G.drops = []; G.particles = []; G.texts = []; G.effects = []; G.decals = []; G.grenades = []; G.fires = []; G.mines = []; G.turrets = []; G.corpses = []; Juice.reset();
+  G.enemies = []; G.bullets = []; G.drops = []; G.particles = []; G.texts = []; G.effects = []; G.decals = []; G.grenades = []; G.fires = []; G.mines = []; G.turrets = []; G.corpses = []; Skill3.reset(); Juice.reset();
   G.boss = null; G.elite = null; G.strikes = []; G.pools = []; G.assault = null; G.fieldBoss = null; G.echoBoss = null; G.fbT = 150; G.inside = null;
   G.player.assaults = G.player.assaults || {}; // v0.9 어설트 기록
   G.exits = []; G.extractT = 0;
@@ -625,6 +625,7 @@ function useSkill(i) {
     floatText(p.x, p.y - 30, '+' + now, '#6f6', 16); burst(p.x, p.y, '#6f6', 16, 80);
     if (stree('heal', 'cap')) { p.invT = Math.max(p.invT || 0, 1.5); floatText(p.x, p.y - 46, '불굴', '#ffe08a', 13); } // v1.22
   } else if (s.id === 'turret') Turrets.place(p); // v1.26 엔지니어
+  else if (Skill3.ids.includes(s.id)) Skill3.use(s.id, p, m); // v2.1.65 연막탄 · 전기 덫 · 지원 포격
   else if (s.id === 'adren') {
     if (stree('adren', 'cap')) { // v1.22 전장의 함성
       for (const e of G.enemies) {
@@ -761,6 +762,7 @@ function damagePlayer(dmg, srcX, srcY, by) { // v1.70 by = 때린 적(또는 이
   if (p.dead || World.inSafe(p.x, p.y)) return;
   if (p.invT > 0) return; // v1.11 두 번째 숨 무적
   if (p.god) return; // v2.0.9 테스트 계정 무적 (F9)
+  if (p.inSmoke && p.inSmoke.mod === 'b') dmg *= 0.65; // v2.1.65 엄폐 연막
   if (p.rollT > 0) { // 회피 무적
     if (G.time - (p.lastRoll || -9) < PERFECT_DODGE && p.perfRoll !== p.lastRoll) { // v1.65 완벽 회피: 구르기 시작 직후에 맞을 뻔함 → 잠깐 느려지고 3초 동안 피해 +30%
       p.perfRoll = p.lastRoll; p.buffs.perfect = 3; G.slowT = 0.45; p.dodgeTxt = G.time;
@@ -1353,6 +1355,7 @@ function updateGrenades(dt) {
     if (f.tick <= 0) { f.tick = 0.5; for (const e of G.enemies) if (e.hp > 0 && Math.hypot(e.x - f.x, e.y - f.y) < f.r + e.r) damageEnemy(e, f.dmg, false, undefined, { noProc: true, blast: true, fire: true }); }
   }
   G.fires = G.fires.filter(f => f.t < f.life);
+  Skill3.update(dt); // v2.1.65
 }
 
 // v1.7.1 장비가 땅에 닿는 순간의 연출 — 드랍이 귀해진 만큼 등급별로 확실하게

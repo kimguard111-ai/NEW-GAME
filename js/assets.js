@@ -243,6 +243,10 @@ const ART = {
   // v1.35.1 아이콘 그림 (프롬프트 17 · icons_gear / icons_items / icons_skills) — 키는 아이콘 이름 (vest · medkit · ammo_pistol · rapid · roll …)
   // 예: vest: { file: 'icons_gear.png', rect: [x, y, w, h] } · 없으면 코드 아이콘
   icons: {
+    // v2.1.65 새 스킬 아이콘 (프롬프트 112-1)
+    sk_smoke: { file: 'icons_skills3.png', rect: [2, 2, 358, 358] }, sk_trap: { file: 'icons_skills3.png', rect: [365, 2, 358, 358] }, sk_arty: { file: 'icons_skills3.png', rect: [728, 2, 358, 358] },
+    // v2.1.65 가방 단계별 아이콘 (프롬프트 117): 천가방 · 더플백 · 군용 배낭 · 전술 배낭
+    bag0: { file: 'icons_bags.png', rect: [58, 34, 209, 258] }, bag1: { file: 'icons_bags.png', rect: [340, 30, 298, 265] }, bag2: { file: 'icons_bags.png', rect: [673, 2, 283, 321] }, bag3: { file: 'icons_bags.png', rect: [999, 3, 284, 320] },
     // v2.1.24 먹을거리 아이콘 13종 (프롬프트 90 · 91)
     can: { file: 'icons_food.png', rect: [1, 1, 144, 214] }, ramen: { file: 'icons_food.png', rect: [145, 1, 171, 222] }, gimbap: { file: 'icons_food.png', rect: [1, 223, 232, 202] }, water: { file: 'icons_food.png', rect: [233, 223, 92, 230] }, energy: { file: 'icons_food.png', rect: [324, 223, 107, 224] }, choco: { file: 'icons_food.png', rect: [1, 452, 195, 216] }, ration: { file: 'icons_food.png', rect: [196, 452, 214, 224] }, ion: { file: 'icons_food.png', rect: [410, 452, 97, 229] },
     bento: { file: 'icons_food2.png', rect: [1, 1, 381, 274] }, snack: { file: 'icons_food2.png', rect: [1, 275, 320, 320] }, hotbar: { file: 'icons_food2.png', rect: [1, 596, 298, 301] }, milk: { file: 'icons_food2.png', rect: [299, 596, 206, 299] }, coffee: { file: 'icons_food2.png', rect: [1, 897, 198, 293] },
@@ -403,6 +407,10 @@ const ART = {
 
   // 랜드마크 건물 그림 (가공 도구의 "랜드마크" 항목으로 가공). 없으면 코드로 그린 건물 사용
   vfx: { // v1.83 48절 전투 이펙트 (vfx_1.png 가로 아틀라스 · 칸마다 자기 크기)
+    // v2.1.65 새 스킬 이펙트 (프롬프트 112-2): 연막 3단계 · 덫 (꺼짐 · 번쩍 A · B) · 포격 (표식 · 포탄 · 폭발)
+    sm1: { file: 'vfx_skills3.png', rect: [72, 82, 164, 143] }, sm2: { file: 'vfx_skills3.png', rect: [345, 56, 234, 196] }, sm3: { file: 'vfx_skills3.png', rect: [631, 40, 278, 228] },
+    trap0: { file: 'vfx_skills3.png', rect: [10, 344, 287, 235] }, trapA: { file: 'vfx_skills3.png', rect: [318, 344, 287, 235] }, trapB: { file: 'vfx_skills3.png', rect: [626, 332, 287, 260] },
+    arty_ring: { file: 'vfx_skills3.png', rect: [21, 693, 265, 153] }, arty_shell: { file: 'vfx_skills3.png', rect: [388, 626, 147, 288] }, arty_boom: { file: 'vfx_skills3.png', rect: [618, 649, 303, 241] },
     // v2.1.19 82절 전투 이펙트 2 (vfx_4.png): 피 웅덩이 · 피 튐 · 핏안개 · 피 자국 · 전기 · 금속 불꽃 · 산성 · 먼지 고리 · 살점
     vblood_pool: { file: 'vfx_4.png', rect: [4, 4, 247, 137] }, vblood_spray: { file: 'vfx_4.png', rect: [255, 4, 241, 183] }, vblood_mist: { file: 'vfx_4.png', rect: [500, 4, 246, 214] }, vblood_streak: { file: 'vfx_4.png', rect: [750, 4, 249, 144] }, velec: { file: 'vfx_4.png', rect: [4, 222, 237, 226] }, vsparks: { file: 'vfx_4.png', rect: [245, 222, 238, 223] }, vacid: { file: 'vfx_4.png', rect: [487, 222, 213, 163] }, vdust: { file: 'vfx_4.png', rect: [704, 222, 280, 190] }, vgibs: { file: 'vfx_4.png', rect: [4, 452, 194, 181] },
     mz_pistol: { file: 'vfx_2.png', rect: [4, 4, 102, 76] }, mz_rifle: { file: 'vfx_2.png', rect: [110, 4, 148, 84] }, mz_shotgun: { file: 'vfx_2.png', rect: [262, 4, 134, 108] }, mz_smg: { file: 'vfx_2.png', rect: [400, 4, 123, 85] }, hit_concrete: { file: 'vfx_2.png', rect: [527, 4, 125, 105] }, hit_metal: { file: 'vfx_2.png', rect: [656, 4, 121, 110] }, ricochet: { file: 'vfx_2.png', rect: [781, 4, 195, 97] }, casing: { file: 'vfx_2.png', rect: [980, 4, 59, 52] }, boom_ring: { file: 'vfx_2.png', rect: [1043, 4, 171, 102] }, deb_concrete: { file: 'vfx_3.png', rect: [4, 4, 164, 133] }, deb_wood: { file: 'vfx_3.png', rect: [172, 4, 146, 122] }, deb_glass: { file: 'vfx_3.png', rect: [322, 4, 143, 123] }, blood_s: { file: 'vfx_3.png', rect: [469, 4, 108, 82] }, blood_l: { file: 'vfx_3.png', rect: [581, 4, 158, 109] }, acid_splash: { file: 'vfx_3.png', rect: [743, 4, 145, 115] }, dust_puff: { file: 'vfx_3.png', rect: [892, 4, 147, 112] }, smoke_col: { file: 'vfx_3.png', rect: [1043, 4, 72, 112] }, ember: { file: 'vfx_3.png', rect: [1119, 4, 110, 111] }, // v2.0.92 70절 전투 이펙트 확장 (vfx_2 · vfx_3)

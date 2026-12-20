@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')} — 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.64' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.65' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -460,6 +460,10 @@ const SKILLS = [
   { id: 'heal',    name: '응급 처치', icon: 'heal',  lvl: 6,  cd: 22, stat: 'vit', price: 2000, modPrice: 3500 },
   { id: 'adren',   name: '아드레날린', icon: 'adren', lvl: 10, cd: 40, stat: 'str', price: 5000, modPrice: 5000 },
   { id: 'turret',  name: '포탑 설치', icon: 'turret', lvl: 8, cd: 20, stat: 'dex', eng: true }, // v1.26 엔지니어
+  // v2.1.65 새 스킬 3종 (패치 A): 끝에 붙여야 기존 세이브의 스킬 칸 번호(sk0~4)가 안 바뀜
+  { id: 'smoke',   name: '연막탄',   icon: 'sk_smoke', lvl: 12, cd: 18, stat: 'agi' },
+  { id: 'trap',    name: '전기 덫',  icon: 'sk_trap',  lvl: 16, cd: 16, stat: 'dex' },
+  { id: 'arty',    name: '지원 포격', icon: 'sk_arty', lvl: 22, cd: 45, stat: 'dex' },
 ];
 
 // v1.11 특성: 이 레벨이 되면 3개 중 1개 선택 (총 6개). 의무병의 능력치 초기화 때 함께 초기화
@@ -552,6 +556,12 @@ const SKILL_MODS = {
              b: { name: '박격 포탑', desc: '느리지만 멀리(420) 포탄을 쏴 범위 폭발' } },
   adren:   { a: { name: '광폭', desc: '지속 중 처치할 때마다 지속 +1.5초 (최대 +8초)' },
              b: { name: '진통제', desc: '지속 중 받는 피해 -30% (피해 증가는 절반)' } },
+  smoke:   { a: { name: '독 연막', desc: '연기 속 적에게 초당 독 피해' },
+             b: { name: '엄폐 연막', desc: '연기 속에 있는 동안 받는 피해 -35%' } },
+  trap:    { a: { name: '덫 두 개', desc: '덫을 동시에 2개까지 깔 수 있음' },
+             b: { name: '과충전', desc: '감전 반경 +30% · 기절 +1초 (보스 제외)' } },
+  arty:    { a: { name: '집중 포격', desc: '포탄 3발을 한 점에 · 한 발 피해 +80%' },
+             b: { name: '소이 포격', desc: '포탄 떨어진 자리마다 4초 불길' } },
 };
 
 // v1.25 스킬은 스킬 포인트(SP)로 배움: 시작 1 · 레벨 업마다 +1 · 장(챕터) 완료마다 +1 (Lv30까지 약 35) — 전부 배우려면 44라 골라야 함
@@ -580,6 +590,15 @@ const SKILL_TREE = {
   adren:   { r1: { name: '분노 조절', desc: '지속 +2초', lvl: 13, price: 5000 },
              r2: { name: '투지 숙달', desc: '재사용 대기 -15%', lvl: 16, price: 7000 },
              cap: { name: '전장의 함성', desc: '발동할 때 주변 적 1.5초 기절 (보스 0.4초)', lvl: 25, price: 12000 } },
+  smoke:   { r1: { name: '짙은 연기', desc: '지속 +2초 · 반경 +15%', lvl: 14, price: 0 },
+             r2: { name: '연막 숙달', desc: '재사용 대기 -15%', lvl: 18, price: 0 },
+             cap: { name: '표적 연막', desc: '연기 속 적은 표적이 됨 (받는 피해 +15%)', lvl: 24, price: 0 } },
+  trap:    { r1: { name: '고압 전선', desc: '감전 피해 +30%', lvl: 18, price: 0 },
+             r2: { name: '덫 숙달', desc: '재사용 대기 -15%', lvl: 22, price: 0 },
+             cap: { name: '연쇄 번개', desc: '터질 때 덫 밖의 가까운 적 4마리에게 번개 (피해 60%)', lvl: 28, price: 0 } },
+  arty:    { r1: { name: '추가 포탄', desc: '포탄 +2발', lvl: 24, price: 0 },
+             r2: { name: '포격 숙달', desc: '재사용 대기 -15%', lvl: 28, price: 0 },
+             cap: { name: '대구경 포탄', desc: '마지막에 큰 포탄 한 발 (피해 ×3 · 반경 ×1.6)', lvl: 32, price: 0 } },
 };
 
 // 임무는 js/quests.js (v0.7 챕터 구조)

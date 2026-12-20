@@ -311,6 +311,14 @@ const SkillCalc = {
   turretDmg: p => (8 + p.level * 3.4) /* v1.98.10 ×1.4 */ * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * Camp.dmgMul() * rankMul('turret'), // v1.26 포탑 한 발
   turretDur: p => 22 /* v2.1.43 18→22 */ + (stree('turret', 'r1') ? 6 : 0), // v1.98.10 14 → 18
   cdMul: id => (1 - gearBonus(G.player, 'cdr')) * (stree(id, 'r2') ? 0.85 : 1) * (pas('t3') ? 0.94 : 1) * (branchOn('tac') ? 0.9 : 1), // v1.22 숙달 · v1.23 전술 단련·갈래 보너스
+  // v2.1.65 새 스킬 3종
+  smokeDur: p => (6 + (stree('smoke', 'r1') ? 2 : 0)) * (1 + Math.min(0.3, statUp(p, 'agi') * 0.01)),
+  smokeR: p => 110 * (stree('smoke', 'r1') ? 1.15 : 1),
+  smokePoison: p => (8 + p.level * 2.2) * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * rankMul('smoke'), // 초당
+  trapDmg: p => (45 + p.level * 9) * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * (stree('trap', 'r1') ? 1.3 : 1) * rankMul('trap'),
+  trapR: p => 110 + Math.min(40, statUp(p, 'dex') * 1.5),
+  artyDmg: p => (55 + p.level * 11) * (1 + (PlayerStats.gunMul(p) - 1) * 0.5) * (perk('demolition') ? 1.3 : 1) * rankMul('arty'), // 한 발
+  artyR: p => 95 * (perk('demolition') ? 1.3 : 1),
   adrenDmg: p => Math.min(0.6, 0.3 + statUp(p, 'str') * 0.01) * (smod('adren') === 'b' ? 0.75 : 1) * rankMul('adren'), // v1.98.10 진통제 피해 증가 절반 → 3/4
 };
 const srank = id => { const p = G.player; return p && p.skills && p.skills[id] ? Math.max(1, (p.srank && p.srank[id]) || 1) : 0; }; // v1.26 스킬 등급
@@ -332,6 +340,9 @@ function skillBaseDesc(s, p) {
     case 'grenade': return `반경 ${SkillCalc.grenadeR(p)} 폭발, 피해 ${Math.round(SkillCalc.grenadeDmg(p))}`;
     case 'heal': return `즉시 최대 체력 ${pc(SkillCalc.healPct(p))} 회복`;
     case 'turret': return `${SkillCalc.turretDur(p)}초 동안 자동 포탑 (한 발 ${Math.round(SkillCalc.turretDmg(p))} · 사거리 ${TURRET.range}) · 맞은 적은 3초 동안 표적 지정 (받는 피해 +15% · 둔화 20%) · 커서 근처에 설치`;
+    case 'smoke': return `던진 자리에 ${SkillCalc.smokeDur(p).toFixed(1)}초 연막 (반경 ${Math.round(SkillCalc.smokeR(p))}) · 안의 적은 느려지고 총을 못 쏨 · 내가 안에 있으면 밖에서도 못 쏨`;
+    case 'trap': return `덫 설치 · 적이 밟으면 반경 ${SkillCalc.trapR(p)} 감전 (피해 ${Math.round(SkillCalc.trapDmg(p))} · 2초 기절, 보스 0.5초) · 이어서 3번 더 지짐 (35%)`;
+    case 'arty': return `조준한 곳에 1.2초 뒤 포탄 ${5 + (stree('arty', 'r1') ? 2 : 0)}발 (한 발 ${Math.round(SkillCalc.artyDmg(p))} · 반경 ${Math.round(SkillCalc.artyR(p))})`;
     case 'adren': return `${SkillCalc.adrenDur(p)}초간 이동속도 +35%, 피해 +${pc(SkillCalc.adrenDmg(p))}, 재장전 +30%, 받는 피해 -20%`;
   }
   return '';

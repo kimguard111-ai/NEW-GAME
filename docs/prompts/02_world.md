@@ -1547,3 +1547,31 @@ Match the art style of the attached images exactly (use them as style, color and
 ```
 (받으면 `art_raw/new/helmet_tac3.png` · 전술 헬멧 아이콘 · 옆모습 · 뒷모습을 한 번에 교체)
 (✅ v2.1.64 적용 — `assets/helmet_tac.png` · 아이콘 · 옆 · 뒤 모두)
+
+## ✅ 112. 새 스킬 3종 — 아이콘 + 효과 · 📐 **16:9** · `skills3_icons.png` · `skills3_vfx.png`
+
+패치 A 의 새 스킬(연막탄 · 전기 덫 · 지원 포격)용입니다. 그림이 오면 스킬을 게임에 넣습니다.
+📎 같이 첨부할 그림: [`icons_skills_existing.png`](refs/icons_skills_existing.png) (지금 스킬 아이콘 — 같은 화풍) · [`vfx1_existing.png`](refs/vfx1_existing.png) · 글자 없음
+
+### 112-1 · 스킬 아이콘 3개 · `skills3_icons.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a single row of 3 separate square game skill icons, each centered in its own equal cell with wide empty space between them, flat and front-facing, readable at 48 pixels, same icon style, thick dark outline and a flat dark rounded-square background inside each icon like the attached skill icons. Left to right: 1. a smoke grenade canister releasing a grey smoke cloud; 2. a ground shock trap with two metal prongs and a blue-white electric arc between them; 3. an artillery shell falling from the sky with a small red target ring below it. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/skills3_icons.png`)
+
+### 112-2 · 효과 3×3 · `skills3_vfx.png`
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a 3 by 3 grid of 9 separate game effect sprites, each centered in its own equal cell with wide empty space between them, flat top-down isometric feel, soft glow edges, semi-transparent look on the magenta. Row 1 (smoke cloud, three growth stages): a small grey smoke puff, a medium billowing grey smoke cloud, a large wide dense grey smoke cloud. Row 2 (electric ground trap): an armed metal shock trap lying on the ground with a faint blue light, the trap with a bright blue-white electric arc between its prongs (frame A), the same trap with a different jagged arc and small sparks (frame B). Row 3 (artillery strike): a thin red circular target marker ring on the ground, an artillery shell with a short fire trail falling straight down, a big orange-white ground explosion with dust and smoke. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/skills3_vfx.png`)
+(✅ v2.1.65 적용 — 연막탄 · 전기 덫 · 지원 포격 · `assets/icons_skills3.png` · `assets/vfx_skills3.png`)
+
+## ✅ 117. 가방 아이콘 4종 · 1×4 · 📐 **16:9** · `bags4.png`
+
+가방이 장비(파밍 요소)가 되어 단계별 아이콘이 필요합니다 (지금은 모두 같은 배낭 그림). 외형(캐릭터에 메는 모습)은 아직 안 넣습니다.
+📎 같이 첨부할 그림: [`icons_items.png`](refs/icons_items.png) (아이템 아이콘 화풍 · 크기 감) · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color. Detailed dark pixel art, gritty post-apocalyptic Seoul, worn, dusty and abandoned. Create ONE image with a single row of 4 separate square item icons of bags, each centered in its own equal cell with wide empty space between them, flat and front-facing three-quarter view like inventory icons, thick dark outline, readable at 48 pixels, same icon style as the attached item icons, increasing quality from left to right. 1. a small patched cloth drawstring sack bag in faded tan canvas; 2. a medium olive-green duffel bag with a zipper and two carry handles, slightly worn; 3. a large military rucksack in olive drab with pouches, buckles and a rolled sleeping mat on top; 4. a large black-and-grey tactical backpack with MOLLE webbing, many pouches, a hydration tube and one small orange accent strap. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground. Do not use pink or magenta on the objects.
+```
+(받으면 `art_raw/new/bags4.png`)
+(✅ v2.1.65 적용 — `assets/icons_bags.png` · 가방 단계별 아이콘)
