@@ -320,7 +320,8 @@ function startGame(save, name) {
     if (!P.equip.belt) P.equip.belt = makeBelt(Math.min(3, Math.ceil(acts.length / 2) - 1));
   }
   if (!('belt' in P.equip)) P.equip.belt = null;
-  if (!P.equip.bag) P.equip.bag = makeBag(0); // v2.1.50 가방은 장비 (기존 세이브는 천가방 = 예전과 같은 40칸)
+  if (!P.equip.bag) P.equip.bag = makeBag(0);
+  if (P.tester || (P.name === '테스터' && SAVE_SLOT === 3)) { P.tester = true; P.mats = P.mats || {}; for (const k of Object.keys(MATS)) P.mats[k] = Math.max(P.mats[k] || 0, 999); P.medals = Math.max(P.medals || 0, 999); P.credits = Math.max(P.credits || 0, 999999); } // v2.1.69 테스트 계정: 불러올 때마다 재료 · 훈장 · 크레딧을 채움 // v2.1.50 가방은 장비 (기존 세이브는 천가방 = 예전과 같은 40칸)
   if (save && !save.p.hb150) { // v1.50 옛 벨트(스킬) → 스킬 퀵바 · 벨트는 가진 소모품으로 채움
     P.skillbar = (P.hotbar || []).filter(a => a && a.startsWith('sk')).concat([null, null, null, null]).slice(0, 4);
     const own = BELT_ITEMS.filter(k => k !== 'ammo' && P.inventory.some(i => i && i.kind === 'cons' && i.key === k));
@@ -1382,6 +1383,7 @@ function makeTester() {
   P.equip = { w1: w('rifle', 4), w2: w('shotgun', 4), armor: makeArmor('bsuit', L, 4), helmet: makeHelmet('bvisor', L, 4), belt: makeBelt(2), bag: makeBag(3) };
   // v2.1.55 입어 보기용: 무기 · 방어구 · 헬멧 · 벨트 · 가방 전부 (창고 증축 3단계 = 96칸) · 요구 레벨은 무시 (P.tester)
   P.tester = true; P.camp = Object.assign(P.camp || {}, { store: 3 });
+  P.mats = { scrap: 999, chip: 999 }; P.medals = 999; // v2.1.69 건축 · 제작 · 강화 재료와 작전 훈장도 넉넉히
   P.stash = [...Object.keys(WEAPONS).map(k => WEAPONS[k].myth ? makeMyth(k, L) : makeWeapon(k, L, 4)), ...Object.keys(ARMORS).map(k => makeArmor(k, L, 4)), ...Object.keys(HELMETS).map(k => makeHelmet(k, L, 4)), ...[1, 2, 3].map(t => makeBelt(t, L)), ...[1, 2, 3].map(t => makeBag(t))];
   P.inventory = [makeConsumable('medkit', 20), makeConsumable('ammo', 20)];
   for (const k of Object.keys(AMMO)) P.ammo[k] = AMMO_CAP[k] || 300;
@@ -1843,7 +1845,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
     btnT.classList.remove('hidden');
     btnT.onclick = () => {
       const old = loadSave(3);
-      if (old && !Ask.ok(`슬롯 3의 「${old.p.name} Lv${old.p.level}」 저장이 지워지고 만렙 테스트 계정이 만들어집니다. 계속할까요?`, () => btnT.onclick())) return;
+      if (old && !Ask.ok(`슬롯 3의 「${old.p.name} Lv${old.p.level}」 저장이 지워지고 만렙 테스트 계정이 생긴다. 계속할까?`, () => btnT.onclick())) return;
       SAVE_SLOT = 3; try { localStorage.setItem('seoul2049-slot', 3); } catch (e) { /* */ }
       startGame(null, '테스터'); G.player = Object.assign(G.player, makeTester()); G.player.hp = PlayerStats.maxHp(G.player); saveGame();
     };

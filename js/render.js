@@ -929,10 +929,12 @@ function animState(moving, hitT, lastAtk, key) {
 function upAim(p) { const y = Iso.dir(p.aim).y, firing = (typeof input !== 'undefined' && input.down) || G.time - (p.lastAtk || -9) < 0.3; return (p.upAim = settle(p, 'upAim', p.upAim ? y < -0.3 : y < -0.45, firing ? 0 : 0.12)); } // v1.50.6 나올 때 -0.6 · v2.1.27 들어가는 기준 -0.8 → -0.45 (약 27° 위) · 나올 때 -0.3 · 쏘는 중엔 바로 바꿈 (총은 옆인데 총알이 위로 나가 어색하던 것)
 // v1.50.7 바뀐 상태가 t초 동안 이어져야 실제로 바꿈 (어떤 이유로든 매 프레임 왔다 갔다 하면 화면에서 깜빡이지 않게)
 function settle(o, k, want, t) { const cur = o[k] === undefined ? want : o[k], sk = k + 'Since'; if (want === cur) { o[sk] = 0; return cur; } if (!o[sk]) o[sk] = G.time; if (G.time - o[sk] >= t) { o[sk] = 0; return want; } return cur; }
-const SHEET_OFF = { player_vest_shotgun: 1, player_exo_shotgun: 1 }; // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
+const SHEET_OFF = { player_vest_shotgun: 1, player_exo_shotgun: 1 };
+const SHEET_ALT = { player_vest_shotgun: 'player_shotgun' }; // v2.1.69 조끼 + 산탄총: 장총 그림(소총이 보이던 것) 대신 같은 후드 차림의 산탄총 그림 // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
 function heldBody(p, w, strict) {
   const arm = p.equip.armor, base = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player', grp = ART.weaponGroup[w.key];
-  if (Sprites.get(base + '_' + w.key) && !SHEET_OFF[base + '_' + w.key]) return base + '_' + w.key; // v2.1.54 아래 목록은 같은 방어구인데 옷차림이 달라 보이는 그림 → 장총 그림으로
+  if (Sprites.get(base + '_' + w.key) && !SHEET_OFF[base + '_' + w.key]) return base + '_' + w.key;
+  if (SHEET_ALT[base + '_' + w.key] && Sprites.get(SHEET_ALT[base + '_' + w.key])) return SHEET_ALT[base + '_' + w.key]; // v2.1.69 // v2.1.54 아래 목록은 같은 방어구인데 옷차림이 달라 보이는 그림 → 장총 그림으로
   if (grp && Sprites.get(base + '_' + grp)) return base + '_' + grp;
   return strict ? null : base + '_' + grp;
 }
@@ -1433,6 +1435,7 @@ function meleeSwing(p, w) {
 }
 
 // 플레이어 손에 무기 그리기 (무기 그림이 있으면 그림, 없으면 코드로 그린 총·칼)
+const WEAPON_TONE = 'brightness(0.84) saturate(0.78) contrast(1.05)';
 function drawWeaponOverlay(sx, sy, w, p, fr) {
   const b = WEAPONS[w.key], len = (ART.weaponLen[w.key] || 26) * (ART.charScale || 1);
   const swing = b.melee ? meleeSwing(p, w) : 0;
@@ -1462,7 +1465,9 @@ function drawWeaponOverlay(sx, sy, w, p, fr) {
     const [rx, ry, rw, rh] = art.rect || [0, 0, art.img.width, art.img.height]; // rect: 한 장 안의 위치
     const sc = len / rw, grip = art.grip ?? ART.weaponGrip[w.key] ?? 0.3, h = rh * sc * (ART.weaponThickArt ?? 1); // v1.7.6 그림은 원래 두께 그대로 (과장은 코드 총용)
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 2; // 어두운 테두리로 몸·바닥과 구분
+    if ('filter' in ctx) ctx.filter = (WEAPON_TONE + ' ' + (bk ? 'brightness(0.82)' : '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.69 손에 붙인 총 그림이 몸보다 밝고 선명해 튀던 것 (나무 산탄총 · 뒷모습은 몸 그늘이라 더 어둡게)
     ctx.drawImage(art.img, rx, ry, rw, rh, -rw * sc * grip, -h / 2, rw * sc, h);
+    if ('filter' in ctx) ctx.filter = 'none';
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     if (p.nbOn && !p.gunBack) { // v2.1.37 새 몸: 총 위에 장갑 낀 손을 덧그려 「쥐고 있는」 느낌 (뒤 몸일 땐 총이 몸 뒤라 생략)
       const gl = (gx, gy, r) => { ctx.fillStyle = '#2a2420'; ctx.strokeStyle = '#120e0b'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.ellipse(gx, gy, r * 1.15, r, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.ellipse(gx - r * 0.2, gy - r * 0.35, r * 0.6, r * 0.3, 0, 0, TAU); ctx.fill(); };
