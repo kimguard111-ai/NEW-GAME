@@ -50,13 +50,13 @@ const ART = {
 
   // 헬멧 그림 (1장, 오른쪽을 보는 3/4 시점). 몸 그림의 프레임별 머리 위치(heads)에 씌움
   helmetsSide: { // v2.1.62 프롬프트 119: 몸 그림과 같은 오른쪽 3/4 각도 헬멧 (왼쪽을 볼 때 좌우 뒤집음) · 앞 · 옆 · 아래를 볼 때 이 그림 (아이콘은 예전 정면 그림)
-    cap: { file: 'helmets_side.png', rect: [25, 50, 260, 209] }, tacHelmet: { file: 'helmets_side.png', rect: [316, 47, 297, 216] },
+    cap: { file: 'helmets_side.png', rect: [25, 50, 260, 209] }, tacHelmet: { file: 'helmet_tac.png', rect: [418, 54, 393, 302] },
     gasmask: { file: 'helmets_side.png', rect: [650, 6, 249, 298] }, exoHelm: { file: 'helmets_side.png', rect: [963, 4, 243, 302] },
     milHelm: { file: 'helmets_side.png', rect: [3, 340, 304, 249] }, hazHood: { file: 'helmets_side.png', rect: [331, 313, 268, 303] },
     bvisor: { file: 'helmets_side.png', rect: [649, 313, 252, 303] }, eodHelm: { file: 'helmets_side.png', rect: [960, 313, 249, 303] },
   },
   helmetsBack: { // v2.1.60 프롬프트 120: 캐릭터 뒷모습처럼 오른쪽 위를 보는 대각(뒤 3/4) · 왼쪽 위를 볼 때는 좌우로 뒤집음
-    cap: { file: 'helmets_back.png', rect: [20, 49, 290, 232] }, tacHelmet: { file: 'helmets_back.png', rect: [355, 23, 280, 283], headRect: [355, 23, 280, 232] },
+    cap: { file: 'helmets_back.png', rect: [20, 49, 290, 232] }, tacHelmet: { file: 'helmet_tac.png', rect: [836, 46, 377, 317] },
     gasmask: { file: 'helmets_back.png', rect: [679, 20, 291, 289] }, exoHelm: { file: 'helmets_back.png', rect: [1025, 19, 259, 291] },
     milHelm: { file: 'helmets_back.png', rect: [24, 350, 281, 289], headRect: [24, 350, 281, 240] }, hazHood: { file: 'helmets_back.png', rect: [367, 335, 256, 320] },
     bvisor: { file: 'helmets_back.png', rect: [689, 348, 272, 293] }, eodHelm: { file: 'helmets_back.png', rect: [1016, 345, 278, 299] },
@@ -64,7 +64,7 @@ const ART = {
   helmets: {
     // v1.7.4 Gemini 아트 4종 한 장 (인벤토리 아이콘도 이 그림)
     cap: { file: 'helmets.png', rect: [0, 0, 180, 208], headRect: [0, 0, 180, 130] }, // v2.1.48 headRect = 머리에 쓸 때 그림 (턱끈 고리를 잘라 얼굴을 안 가림 · 아이콘은 rect 전체)
-    tacHelmet: { file: 'helmets.png', rect: [188, 0, 212, 208], headRect: [188, 0, 212, 126] },
+    tacHelmet: { file: 'helmet_tac.png', rect: [16, 58, 378, 294] }, // v2.1.64 전술 헬멧 새 그림 (프롬프트 121 · 모래색 하이컷 · 예전 검은 그림은 helmets.png 에 남아 있음)
     gasmask: { file: 'helmets.png', rect: [408, 0, 188, 228] },
     exoHelm: { file: 'helmets.png', rect: [604, 0, 164, 204] },
     // v2.0 52-3 갑옷 단계 헬멧
@@ -602,10 +602,10 @@ const PLAYER_FIT = {'player_blade': 1.037, 'player_blaster': 1.048, 'player_bsui
 for (const [k, v] of Object.entries(PLAYER_FIT)) if (ART.sprites[k]) ART.sprites[k].fit = v;
 if (ART.helmets.hazHood) ART.helmets.hazHood.backCut = 0.34; // v2.1.48 뒷모습에서 바이저 창이 보이지 않게 위쪽만 쓰는 비율
 // v2.1.61 헬멧 밝기를 짝이 되는 방어구 몸 밝기에 맞춤 (그림마다 평균 밝기를 재서: 방탄모 · 처리반 헬멧이 몸보다 1.3~1.6배 밝아 따로 놀던 것) · 블랙선 바이저는 블랙선 전투복과 같은 검정 보정
-const HELM_TONES = { cap: 'brightness(0.76)', gasmask: 'brightness(0.92)', exoHelm: 'brightness(1.06)', hazHood: 'saturate(1.25) brightness(0.97)', bvisor: 'brightness(0.62) contrast(1.2) saturate(0.6)', eodHelm: 'brightness(0.86)' };
+const HELM_TONES = { tacHelmet: 'brightness(0.8)', cap: 'brightness(0.76)', gasmask: 'brightness(0.92)', exoHelm: 'brightness(1.06)', hazHood: 'saturate(1.25) brightness(0.97)', bvisor: 'brightness(0.62) contrast(1.2) saturate(0.6)', eodHelm: 'brightness(0.86)' };
 for (const [k, t] of Object.entries(HELM_TONES)) if (ART.helmets[k]) ART.helmets[k].tone = t;
 // v2.1.63 옆모습 헬멧 크기 · 위치: 손전등 · 야간투시경이 폭에 들어가 본체가 작아 보이던 전술 · 군용 헬멧은 키우고 낮춤
-const HELM_SIDE_FIT = { tacHelmet: { k: 1.16, dx: -0.04, dy: 0.04 }, milHelm: { k: 1.2, dx: -0.06, dy: 0.05 }, hazHood: { k: 1.05 } };
+const HELM_SIDE_FIT = { milHelm: { k: 1.2, dx: -0.06, dy: 0.05 }, hazHood: { k: 1.05 } };
 for (const [k, v] of Object.entries(HELM_SIDE_FIT)) if (ART.helmetsSide && ART.helmetsSide[k]) Object.assign(ART.helmetsSide[k], v);
 if (ART.helmets.milHelm) ART.helmets.milHelm.filter = 'saturate(0.85) brightness(0.96) contrast(1.05)'; // v2.1.63 군용 강화복(올리브)과 같은 색 계열로 (예전 회녹색 보정은 옷과 따로 놀았음 · 모양이 방탄모와 달라 색으로 구분할 필요 없음) // 군용 헬멧: 방탄모(올리브)와 구분되는 회녹색 (v2.1.47 너무 어두워 검은 두건처럼 보이던 것 밝힘)
 for (const [nk, from] of [['hazHood', 'gasmask'], ['bvisor', 'tacHelmet'], ['eodHelm', 'exoHelm']]) if (!ART.helmets[nk] && ART.helmets[from]) ART.helmets[nk] = { ...ART.helmets[from] };
