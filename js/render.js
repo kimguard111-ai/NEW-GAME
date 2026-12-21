@@ -807,24 +807,39 @@ const Mip = {
 // 같은 그림 · 같은 칸 · 같은 필터는 한 번만 만들어 두고 필터 없이 그림. 색만 바꾸는 필터(밝기 · 채도 · 대비 · 세피아 · 색조)라 결과는 같음
 const Tint = {
   map: new Map(), px: 0,
-  get(img, rx, ry, rw, rh, f) {
+  get(img, rx, ry, rw, rh, f, keep) {
     if (img._mid === undefined) img._mid = ++Mip.n;
-    const key = img._mid + '|' + rx + '|' + ry + '|' + rw + '|' + rh + '|' + f;
+    const key = img._mid + '|' + rx + '|' + ry + '|' + rw + '|' + rh + '|' + f + (keep ? '|k' : '');
     let c = this.map.get(key);
     if (!c) {
       if (this.map.size > 3000 || this.px > CANVAS_BUDGET.tint) this.clear();
       c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(rw)); c.height = Math.max(1, Math.ceil(rh));
-      const g = c.getContext('2d'); g.filter = f; g.drawImage(img, rx, ry, rw, rh, 0, 0, c.width, c.height);
+      const g = c.getContext('2d', keep ? { willReadFrequently: true } : undefined); g.filter = f; g.drawImage(img, rx, ry, rw, rh, 0, 0, c.width, c.height);
+      if (keep) this.keepGlow(g, img, rx, ry, c.width, c.height);
       c._mid = ++Mip.n; this.map.set(key, c); this.px += c.width * c.height;
     }
     return c;
   },
   clear() { for (const c of this.map.values()) freeCanvas(c); this.map.clear(); this.px = 0; },
+  // v2.1.80 빛나는 청록 · 파랑(고주파 블레이드 날 · 에너지 무기)은 몸 색 보정에서 빼고 원래 색 그대로 (블랙선 전투복에서 블레이드가 회색으로 죽던 것)
+  keepGlow(g, img, rx, ry, w, h) {
+    try {
+      const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d', { willReadFrequently: true }); tg.drawImage(img, rx, ry, w, h, 0, 0, w, h);
+      const o = tg.getImageData(0, 0, w, h).data, d = g.getImageData(0, 0, w, h);
+      for (let i = 0; i < o.length; i += 4) {
+        if (o[i + 3] < 30) continue;
+        const r = o[i], gg = o[i + 1], b = o[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+        if (mx < 110 || mx - mn < 45 || r >= gg || r >= b) continue; // 밝고 · 채도 있고 · 빨강이 가장 약한(청록 ~ 파랑) 픽셀만
+        d.data[i] = r; d.data[i + 1] = gg; d.data[i + 2] = b; d.data[i + 3] = o[i + 3];
+      }
+      g.putImageData(d, 0, 0); freeCanvas(t);
+    } catch (e) { /* 읽기 막힘: 보정된 그대로 */ }
+  },
 };
 // f(필터 글)를 입혀 그림 · 없으면 그대로. 부르기 전 ctx.filter 는 'none' 이어야 함
-function tintDraw(img, rx, ry, rw, rh, dx, dy, dw, dh, f) {
+function tintDraw(img, rx, ry, rw, rh, dx, dy, dw, dh, f, keep) {
   if (!f || f === 'none' || !('filter' in ctx) || !(img.naturalWidth || img.width)) return Mip.draw(img, rx, ry, rw, rh, dx, dy, dw, dh); // 아직 안 읽힌 그림은 굳히지 않음
-  const c = Tint.get(img, rx, ry, rw, rh, f); Mip.draw(c, 0, 0, c.width, c.height, dx, dy, dw, dh);
+  const c = Tint.get(img, rx, ry, rw, rh, f, keep); Mip.draw(c, 0, 0, c.width, c.height, dx, dy, dw, dh);
 }
 // v1.50.9 그림 주소: webp(약 1/8 크기)를 먼저, 못 읽으면 png · 버전을 붙여 업데이트 뒤 옛 그림이 남지 않게
 // v2.1.30 로딩 · 이동 화면 배경: 처음 쓸 때까지 안 읽다가 미리 읽어 둠 (webp 만 · 작음)
@@ -961,7 +976,7 @@ const Sprites = {
     // v1.40 맞은 순간은 하얗게 · v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어) · v2.1.78 필터는 미리 입힌 그림으로 (부른 쪽이 건 ctx.filter 도 여기서 굳힘)
     let F = flash ? (flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)') : ((s.filter || '') + ' ' + (this.grade || '')).trim();
     if ('filter' in ctx) { if (!F && ctx.filter && ctx.filter !== 'none') F = ctx.filter; ctx.filter = 'none'; }
-    tintDraw(s.legX && !ol ? legWarp(s) : s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size, F); // v2.1.71 다리 굵기는 미리 늘려 둔 그림으로 (띠로 나눠 그리던 v2.1.70 은 바지에 가로줄이 생김)
+    tintDraw(s.legX && !ol ? legWarp(s) : s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size, F, !flash && s.keepGlow); // v2.1.71 다리 굵기는 미리 늘려 둔 그림으로 (띠로 나눠 그리던 v2.1.70 은 바지에 가로줄이 생김)
     if (s.filter && !flash && !ol && fr.head && 'filter' in ctx) { // v2.1.40 몸 색만 바꾸는 filter 가 얼굴까지 물들이지 않게 — 머리 둘레는 원래 색으로 다시 그림
       const hw = (fr.head.w || 20) * sc, hxl = fr.head.x * sc, hyl = (fr.head.y - ART.feetPad) * sc;
       ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip();
@@ -995,7 +1010,7 @@ function animState(moving, hitT, lastAtk, key) {
 function upAim(p) { const y = Iso.dir(p.aim).y, firing = (typeof input !== 'undefined' && input.down) || G.time - (p.lastAtk || -9) < 0.3; return (p.upAim = settle(p, 'upAim', p.upAim ? y < -0.3 : y < -0.45, firing ? 0 : 0.12)); } // v1.50.6 나올 때 -0.6 · v2.1.27 들어가는 기준 -0.8 → -0.45 (약 27° 위) · 나올 때 -0.3 · 쏘는 중엔 바로 바꿈 (총은 옆인데 총알이 위로 나가 어색하던 것)
 // v1.50.7 바뀐 상태가 t초 동안 이어져야 실제로 바꿈 (어떤 이유로든 매 프레임 왔다 갔다 하면 화면에서 깜빡이지 않게)
 function settle(o, k, want, t) { const cur = o[k] === undefined ? want : o[k], sk = k + 'Since'; if (want === cur) { o[sk] = 0; return cur; } if (!o[sk]) o[sk] = G.time; if (G.time - o[sk] >= t) { o[sk] = 0; return want; } return cur; }
-const SHEET_OFF = { player_vest_shotgun: 1, player_exo_shotgun: 1 };
+const SHEET_OFF = { player_vest_shotgun: 1 }; // v2.1.80 외골격 + 산탄총 다시 켬 (흰 테두리를 지우고 색을 맞춤 — 꺼 두니 소총 그림으로 보였음)
 const SHEET_ALT = { player_vest_shotgun: 'player_shotgun' }; // v2.1.69 조끼 + 산탄총: 장총 그림(소총이 보이던 것) 대신 같은 후드 차림의 산탄총 그림 // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
 function heldBody(p, w, strict) {
   const arm = p.equip.armor, base = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player', grp = ART.weaponGroup[w.key];
