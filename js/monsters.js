@@ -34,7 +34,7 @@ const Monsters = {
   onDeath(e) {
     if (e.affix === 'volatile') {
       this.strike(e.x, e.y, 95, 0.8, e.dmg * 2.2, 'rgba(255,170,60,');
-      floatText(e.x, e.y - 30, '폭발한다!', '#ffb040', 15);
+      barkText(e.x, e.y - 30, '폭발한다!', '#ffb040');
     }
     if (e.affix === 'splitter') {
       for (let i = 0; i < 2; i++) {
@@ -43,7 +43,7 @@ const Monsters = {
         m.hp = m.maxHp = Math.round(m.maxHp * 0.6); m.scale = 0.85; m.state = 'chase';
         G.enemies.push(m);
       }
-      floatText(e.x, e.y - 30, '분열!', '#7fff6a', 15);
+      barkText(e.x, e.y - 30, '분열!', '#7fff6a');
     }
   },
   // 지휘관 주변 적 강화 (buffT 동안 속도·공격력 +30%)
@@ -90,7 +90,7 @@ const Monsters = {
     if (!e.phase2 && (e.elite === 'glutton' || e.elite === 'panther') && e.hp < e.maxHp * 0.5) {
       e.phase2 = true; e.speed *= 1.25; e.skillT = 1.2; e.patIdx = -1;
       e.patterns = e.elite === 'glutton' ? ['dash', 'glutton', 'glutton'] : ['grenade', 'panther', 'grenade', 'dash'];
-      floatText(e.x, e.y - 60, e.elite === 'glutton' ? '크아아아—!' : '이 자식이…!', '#ff5a3a', 22);
+      barkText(e.x, e.y - 60, e.elite === 'glutton' ? '크아아아!' : '이 자식이…!', '#ff5a3a');
       SFX.playAt('roar', e.x, e.y, 1, 1600); G.shake = Math.max(G.shake, 8);
       G.effects.push({ type: 'ring', x: e.x, y: e.y, t: 0, life: 0.6, color: '#ff5a3a', r: 140 });
       log(`${e.bossName || '보스'}이(가) 날뛰기 시작했다!`, '#ff8a6a');
@@ -102,11 +102,11 @@ const Monsters = {
     if (id === 'grenade') { // v1.46 흑표 2단계: 수류탄 — 내 자리에 큰 예고 원 1.1초
       e.skillT = 3.5; e.lastAtk = G.time;
       this.strike(p.x, p.y, 80, 1.1, e.dmg * 1.8, 'rgba(255,150,50,');
-      floatText(e.x, e.y - 44, '받아라!', '#ffb050', 15);
+      barkText(e.x, e.y - 44, '받아라!', '#ffb050');
     } else if (id === 'glutton') { // 산성 토사물: 플레이어 주변 3곳에 장판
       e.skillT = e.phase2 ? 3.5 : 5.5; e.lastAtk = G.time;
       for (let i = 0; i < (e.phase2 ? 4 : 3); i++) this.strike(p.x + rand(-70, 70), p.y + rand(-70, 70), 55, 1.05, e.dmg * 0.6, 'rgba(140,220,70,', true); // v1.94.2 2단계 5곳 → 4곳 · 예고 0.9 → 1.05초
-      floatText(e.x, e.y - 50, '우웨엑!', '#8fd14a', 18);
+      barkText(e.x, e.y - 50, '우웨엑!', '#8fd14a');
     } else if (id === 'panther') { // 호위병 호출 (최대 4)
       e.skillT = 11; e.lastAtk = G.time;
       const guards = G.enemies.filter(o => o.guardOf === e && o.hp > 0).length;
@@ -116,13 +116,13 @@ const Monsters = {
         g.guardOf = e; g.minion = true; g.state = 'chase';
         G.enemies.push(g);
       }
-      floatText(e.x, e.y - 40, '얘들아, 쳐라!', '#ff7a5a', 16);
+      barkText(e.x, e.y - 40, '얘들아, 쳐라!', '#ff7a5a');
     } else if (id === 'argos') { // 미사일 포격: 플레이어 위치 3곳 예고 후 폭발
       e.skillT = 6; e.lastAtk = G.time;
       const md = e.elite === 'argos' ? 1.7 : 2.2; // v1.62 아르고스 본인의 포격만 2.2 → 1.7 (다른 보스가 빌려 쓰는 포격은 그대로)
       this.strike(p.x, p.y, 70, 1.1, e.dmg * md, 'rgba(255,60,60,');
       for (let i = 0; i < 2; i++) this.strike(p.x + rand(-110, 110), p.y + rand(-110, 110), 70, 1.1 + i * 0.25, e.dmg * md, 'rgba(255,60,60,');
-      floatText(e.x, e.y - 50, '표적 지정', '#ff6060', 16);
+      barkText(e.x, e.y - 50, '표적 지정', '#ff6060');
     } else if (id === 'dash') { // 돌진: 붉은 선 예고 0.5초 후 질주 (보스 돌진과 같은 방식)
       e.skillT = 4; e.charge = 1.3; e.chargeA = angleTo(e, p);
     } else if (id === 'howl') { // 울부짖음: 변이견 부하 호출 (최대 6)
@@ -133,13 +133,13 @@ const Monsters = {
         if (World.circleBlocked(g.x, g.y, g.r)) continue;
         g.guardOf = e; g.minion = true; g.state = 'chase'; G.enemies.push(g);
       }
-      floatText(e.x, e.y - 50, '아우우우!', '#ff7a5a', 18);
+      barkText(e.x, e.y - 50, '아우우우!', '#ff7a5a');
     } else if (id === 'raven') { // v1.6 레이븐: 폭격 요청(플레이어 쪽으로 이어지는 원 5개) ↔ 용병 호출 (최대 3)
       e.skillT = 6.5; e.lastAtk = G.time;
       if ((e.ravenN = (e.ravenN || 0) + 1) % 2) {
         const a = angleTo(e, p), d0 = dist(e, p);
         for (let i = 0; i < 5; i++) { const r = d0 - 120 + i * 70; this.strike(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, 65, 0.9 + i * 0.18, e.dmg * 2, 'rgba(255,60,60,'); }
-        floatText(e.x, e.y - 50, '폭격 좌표 전송!', '#ff6060', 16);
+        barkText(e.x, e.y - 50, '폭격 좌표 전송!', '#ff6060');
       } else {
         const n = G.enemies.filter(o => o.guardOf === e && o.hp > 0).length;
         for (let i = 0; i < 2 && n + i < 3; i++) {
@@ -147,7 +147,7 @@ const Monsters = {
           if (World.circleBlocked(g.x, g.y, g.r)) continue;
           g.guardOf = e; g.minion = true; g.state = 'chase'; G.enemies.push(g);
         }
-        floatText(e.x, e.y - 50, '엄호해!', '#ffb040', 16);
+        barkText(e.x, e.y - 50, '엄호해!', '#ffb040');
       }
     } else if (id === 'babel') { // v1.6 바벨: 은신 변이체 호출 → 거대 내려찍기 → 산성 비 순환
       e.skillT = 5; e.lastAtk = G.time;
@@ -159,10 +159,10 @@ const Monsters = {
           if (World.circleBlocked(g.x, g.y, g.r)) continue;
           g.guardOf = e; g.minion = true; g.state = 'chase'; G.enemies.push(g);
         }
-        floatText(e.x, e.y - 70, '그어어어...', '#e050ff', 18);
+        barkText(e.x, e.y - 70, '그어어어...', '#e050ff');
       } else if (k === 2) {
         this.strike(e.x, e.y, 200, 1.3, e.dmg * 2, 'rgba(230,80,255,');
-        floatText(e.x, e.y - 70, '쿵!!', '#e050ff', 20);
+        barkText(e.x, e.y - 70, '쿵!!', '#e050ff');
       } else {
         for (let i = 0; i < 6; i++) this.strike(p.x + (i ? rand(-150, 150) : 0), p.y + (i ? rand(-150, 150) : 0), 58, 1.0 + i * 0.12, e.dmg * 0.8, 'rgba(140,220,70,', true);
       }
@@ -174,7 +174,7 @@ const Monsters = {
         if (World.circleBlocked(g.x, g.y, g.r)) continue;
         g.guardOf = e; g.minion = true; g.state = 'chase'; G.enemies.push(g);
       }
-      floatText(e.x, e.y - 60, '끼이이익!', '#ff5050', 18);
+      barkText(e.x, e.y - 60, '끼이이익!', '#ff5050');
     } else if (id === 'fan') { // 부채꼴 사격 7발
       e.skillT = 3.5; e.lastAtk = G.time;
       const a = angleTo(e, p);
@@ -182,7 +182,7 @@ const Monsters = {
     } else if (id === 'quake') { // 내려찍기: 자기 주변 큰 원
       e.skillT = 5; e.lastAtk = G.time;
       this.strike(e.x, e.y, 150, 1.0, e.dmg * 1.8, 'rgba(255,150,50,');
-      floatText(e.x, e.y - 50, '쿵!', '#ffb040', 18);
+      barkText(e.x, e.y - 50, '쿵!', '#ffb040');
     }
   },
 
@@ -196,7 +196,7 @@ const Monsters = {
       if (e.fireT <= 0 && d < e.def.range && World.lineOfSight(e, p)) {
         e.fireT = e.def.fireCd * (e.fireMul || 1) * rand(0.85, 1.2); e.lastAtk = G.time;
         this.strike(p.x + rand(-20, 20), p.y + rand(-20, 20), 52, 1.0, e.dmg * b, 'rgba(140,220,70,', true);
-        floatText(e.x, e.y - 40, '퉤!', '#8fd14a', 12);
+        barkText(e.x, e.y - 40, '퉤!', '#8fd14a');
       }
       return false;
     }
@@ -212,7 +212,7 @@ const Monsters = {
         const tx = p.x + rand(-15, 15), ty = p.y + rand(-15, 15);
         this.strike(tx, ty, 60 /* v2.0.24 72 → 60 */, 1.2, e.dmg * (e.def.nade === 'weak' ? 1.3 : 2.2) * b, 'rgba(255,150,50,');
         G.effects.push({ type: 'nade', x: e.x, y: e.y, x2: tx, y2: ty, t: 0, life: 0.75 }); // 날아가는 수류탄
-        floatText(e.x, e.y - 40, '수류탄!', '#ffb040', 13);
+        barkText(e.x, e.y - 40, '수류탄!', '#ffb040');
         return true;
       }
     }

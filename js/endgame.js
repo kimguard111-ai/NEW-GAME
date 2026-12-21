@@ -125,7 +125,7 @@ const Weekly = {
       p.weekly.bonus = true;
       const big = Math.random() < 0.8 ? randomGear(lv, 2, 4) : null; if (big && !addItem(big)) G.drops.push({ x: p.x, y: p.y, kind: 'item', t: 0, item: big }); // v2.1.14 80%
       Workshop.gain(20, 10); SFX.play('legend');
-      UI.toast('★ 주간 도전 전부 완료 ★', big ? `전설 장비: ${itemName(big)}` : '부품 +20 · 전자 부품 +10');
+      UI.toast('주간 도전 전부 완료', big ? `전설 장비: ${itemName(big)}` : '부품 +20 · 전자 부품 +10');
     }
     saveGame();
   },

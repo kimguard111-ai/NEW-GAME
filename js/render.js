@@ -860,7 +860,7 @@ function drawHoldFade(f) {
   if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); }
   ctx.globalAlpha = a; ctx.textAlign = 'center';
   if (f.text) { ctx.font = '26px GameHead, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
-  if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + f.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; }
+  if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(f.tip, VW / 2, VH - 96); ctx.shadowBlur = 0; }
   if (f.wait) { if (f.t >= hold && !f.go) { ctx.textAlign = 'center'; ctx.font = '10px GameSans, sans-serif'; ctx.fillStyle = `rgba(255,255,255,${0.55 + Math.sin(G.time * 4) * 0.3})`; ctx.fillText(IS_TOUCH ? '화면을 눌러 출발' : '클릭해서 출발', VW / 2, VH - 30); } }
   else if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
@@ -1025,6 +1025,21 @@ function drawSoftShadow(sx, sy, r, a = 0.5) {
   const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
 }
+// v2.1.86 돌진 · 도약 예고: 바닥에 옅은 진로 + 앞쪽으로 밀려가는 화살촉 3개 (월드 좌표 · 바닥 변환 안에서 호출)
+function teleLane(x, y, a, len, w, k) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, `rgba(255,110,60,${0.1 + k * 0.18})`); g.addColorStop(1, 'rgba(255,110,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, -w / 2, len, w);
+  ctx.strokeStyle = `rgba(255,170,110,${0.35 + k * 0.5})`; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i < 3; i++) { const cx = ((i / 3 + G.time * 0.9) % 1) * len * 0.9 + 10, h = w * 0.32; ctx.moveTo(cx - h * 0.7, -h); ctx.lineTo(cx, 0); ctx.lineTo(cx - h * 0.7, h); }
+  ctx.stroke(); ctx.lineWidth = 1; ctx.restore();
+}
+// v2.1.86 바닥에 번지는 색 (엘리트 오라 등): 테두리 고리 대신 가장자리 없는 타원 그라데이션
+function groundGlow(sx, sy, r, color, a = 0.3) {
+  const rx = r * ISO_K, ry = rx * 0.5, c = /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffd76a'; ctx.save(); ctx.globalAlpha *= a; ctx.translate(sx, sy); ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, rx * 0.2, 0, 0, rx); g.addColorStop(0, c + 'aa'); g.addColorStop(0.6, c + '55'); g.addColorStop(1, c + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
+}
 function drawShadow(sx, sy, r, contact) { // v2.1.28 진한 타원 두세 겹 → 발밑에 붙는 작고 부드러운 그림자 하나 (타원 테두리 때문에 떠 보이던 것)
   if (contact) sy -= 2; // v2.1.17 발바닥 쪽으로
   drawSoftShadow(sx, sy, r * (contact ? 0.9 : 1), contact ? 0.55 : 0.42);
@@ -1126,12 +1141,8 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
   const HEL = { cap: '#3b4a32', tacHelmet: '#26292c', gasmask: '#4a5a3a', exoHelm: '#9aa2aa', hazHood: '#a8902e', bvisor: '#3a3e44', milHelm: '#3d4a32', eodHelm: '#4e5c40' };
   const o = { s: 1.05, body: look[0], skin: '#d9b48f', helmet: hel ? HEL[hel.key] : null, legs: look[1], aim: p.aim, flash: p.hurtT > 0, walk: moving ? G.time : 0,
     eyes: hel && hel.key === 'gasmask' ? '#7fff6a' : hel && hel.key === 'exoHelm' ? '#6cf' : null, hair: '#2a2420' };
-  // 고강화(+7) 장비가 있으면 발밑에 빛
+  // 고강화 장비: v2.1.86 발밑 금색 고리는 뺌 (원색 도형) → +7부터 몸 둘레 작은 반짝임만 (아래 +10 반짝임과 같은 것, 더 드물게)
   const maxPlus = Math.max(0, ...['w1', 'w2', 'armor', 'helmet'].map(k => (p.equip[k] && p.equip[k].plus) || 0));
-  if (maxPlus >= 7) {
-    ctx.strokeStyle = `rgba(255,215,106,${0.35 + Math.sin(G.time * 4) * 0.15 + (maxPlus - 7) * 0.08})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(sx, sy, 17, 8.5, 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
-  }
   if (b && b.melee) {
     o.blade = w.key === 'katana' ? '#bfe6ff' : w.key === 'axe' ? '#b33' : '#999';
     o.swing = meleeSwing(p, w);
@@ -1172,15 +1183,17 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
       if ((ca && ca.ready || hel) && info.anim.indexOf('death') < 0) drawHelmetOverlay(sxb, sy, info, hel, o.helmet, ca && ca.ready ? ca : null, useBack); }
     Sprites.grade = null; glowOff();
     if (!back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, info); glowOff(); }
-    if (!ui && !G.paused && maxPlus >= 10 && bGl && Math.random() < 0.06 && G.particles.length < partCap()) G.particles.push({ x: p.x + rand(-8, 8), y: p.y + rand(-4, 4), vx: 0, vy: 0, t: 0, life: 0.7, color: '#ffe9a8', size: 2, z: rand(8, 34), vz: 22 }); // +10 반짝임
+    if (!ui && !G.paused && maxPlus >= 7 && bGl && Math.random() < (maxPlus >= 10 ? 0.06 : 0.025) && G.particles.length < partCap()) G.particles.push({ x: p.x + rand(-8, 8), y: p.y + rand(-4, 4), vx: 0, vy: 0, t: 0, life: 0.7, color: '#ffe9a8', size: 2, z: rand(8, 34), vz: 22 }); // +10 반짝임
   } else drawHuman(sx, sy, o);
-  if (p.buffs.adren > 0 || p.buffs.rapid > 0) {
-    ctx.strokeStyle = p.buffs.adren > 0 ? 'rgba(255,120,40,0.7)' : 'rgba(120,255,220,0.7)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(sx, sy, 20, 10, 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
+  if ((p.buffs.adren > 0 || p.buffs.rapid > 0) && !ui && !G.paused && Math.random() < 0.3 && G.particles.length < partCap()) { // v2.1.86 버프: 발밑 원 → 몸에서 피어오르는 작은 불티
+    G.particles.push({ x: p.x + rand(-9, 9), y: p.y + rand(-5, 5), vx: 0, vy: 0, t: 0, life: 0.6, color: p.buffs.adren > 0 ? '#ff9a4a' : '#8affe0', size: 1.6, z: rand(6, 30), vz: 30 });
   }
-  if (!ui && (p.buffs.shield > 0 || p.invT > 0 || p.plate > 0)) { // v1.11 방어막 · 두 번째 숨 무적
-    ctx.strokeStyle = `rgba(120,184,255,${0.45 + Math.sin(G.time * 10) * 0.2})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(sx, sy - 22, 20, 30, 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
+  if (!ui && (p.buffs.shield > 0 || p.invT > 0 || p.plate > 0)) { // v1.11 방어막 · v2.1.86 선 대신 옅은 막 + 둘레를 도는 빛 두 점 (맞을 때 잠깐 밝아짐)
+    const hk = p.hurtT > 0 ? 1 : 0, cy = sy - 22;
+    const g = ctx.createRadialGradient(sx, cy, 8, sx, cy, 30); g.addColorStop(0, 'rgba(140,200,255,0)'); g.addColorStop(0.75, `rgba(140,200,255,${0.07 + hk * 0.18})`); g.addColorStop(1, 'rgba(140,200,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, cy, 22, 31, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(210,235,255,0.85)';
+    for (let i = 0; i < 2; i++) { const a = G.time * 2.4 + i * Math.PI; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * 19, cy + Math.sin(a) * 27, 1.6, 0, TAU); ctx.fill(); }
   }
   if (ui) return;
   // v1.64 캠프에서도 내 이름표 없음 (첫 화면 글자 줄이기)
@@ -1633,8 +1646,7 @@ function drawEnemyBody(e) {
   let topY = sy - 44;
   if (e.affix) { // 엘리트 오라
     const c = ELITE_AFFIXES[e.affix].color;
-    ctx.strokeStyle = c; ctx.globalAlpha = (e.visA ?? 1) * (0.55 + Math.sin(G.time * 5 + e.x) * 0.25); ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.5, e.r * 0.75, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = e.visA ?? 1; ctx.lineWidth = 1;
+    groundGlow(sx, sy, e.r * 1.6, c, (e.visA ?? 1) * (0.32 + Math.sin(G.time * 3 + e.x) * 0.08)); // v2.1.86 테두리 고리 → 바닥에 번지는 색 (가장자리 없음)
     if (e.affix === 'commander') { ctx.strokeStyle = 'rgba(255,215,106,0.18)'; ctx.beginPath(); ctx.ellipse(sx, sy, 230 * ISO_K, 115 * ISO_K, 0, 0, TAU); ctx.stroke(); }
   }
   // 보스 전용 그림(e.art)이 있으면 그 그림을 제 크기로, 없으면 기본 적 그림을 e.scale 배로
@@ -1646,7 +1658,7 @@ function drawEnemyBody(e) {
     drawShadow(sx + (ak === 'drowned' ? (Iso.dir(f).x < 0 ? 4 : -4) : 0), sy, e.r * (e.def.flying ? 0.8 : ak === 'drowned' ? 1.45 : 1) / k); if (ak === 'drowned') drawShadow(sx + (Iso.dir(f).x < 0 ? 4 : -4), sy, e.r * 1.0 / k); // 몸 밑은 더 짙게 (바닥에 닿은 느낌) // v2.0.111 물귀신은 몸이 길게 엎드려 있어 그림자도 몸 크기만큼 (작은 그림자 위로 몸이 떠 보임)
     enemyMark(e, sx, sy, k, hz);
     if (Settings.foeMark === 'ring' && !e.minion && e.hp > 0) { const rx = Math.max(9, Math.min(22, e.r * 0.75)), ch = e.state === 'chase'; ctx.save(); ctx.strokeStyle = `rgba(255,50,40,${ch ? 0.9 : 0.6})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.5, 0, 0, TAU); ctx.stroke(); ctx.restore(); } // v2.0.48 발밑 작은 빨간 원
-    if (e.def.boss) { ctx.fillStyle = 'rgba(80,255,90,0.16)'; ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7, e.r * 0.85, 0, 0, TAU); ctx.fill(); }
+    if (e.def.boss) drawSoftShadow(sx, sy, e.r * 1.6, 0.35); // v2.1.86 보스 발밑 초록 원 → 넓고 옅은 그림자 (무게감)
     let [anim, at] = animState(walk !== 0 && e.stunT <= 0, e.stunT > 0 ? Math.min(0.1, e.stunT) : e.hitT, e.lastAtk, ak);
     let bobY = 0;
     if (ak === 'drowned') { // v2.0.121 물귀신: 기는 동작을 실제로 움직인 거리에 맞춤 (한 번 기는 데 몸길이의 절반) — 시간으로 돌리면 속도와 안 맞아 미끄러지듯 떠다님. 멈추면 동작도 멈춤 · 한 걸음마다 몸이 살짝 내려앉음
@@ -1748,8 +1760,7 @@ function drawEnemyBody(e) {
     }
     case 'boss': {
       const pulse = 1 + Math.sin(G.time * 4) * 0.06;
-      ctx.fillStyle = 'rgba(80,255,90,0.16)';
-      ctx.beginPath(); ctx.ellipse(sx, sy, e.r * 1.7 * pulse, e.r * 0.85 * pulse, 0, 0, TAU); ctx.fill();
+      drawSoftShadow(sx, sy, e.r * 1.6, 0.35);
       drawShadow(sx, sy, e.r, true);
       drawHuman(sx, sy, { s: 2.8 * pulse, body: '#2f6a3a', skin: '#5fbf5a', legs: '#1f3a24', aim: f, claws: true, flash, walk: walk * 0.4, eyes: '#eaff5a' });
       topY = sy - 115;
@@ -1767,16 +1778,16 @@ function hoverFoe() { // 마우스에 가장 가까운 적 하나 (프레임마�
 }
 function drawEnemyTags(e, sx, sy, topY) {
   if (e.alertT > 0) { // v1.29 처음 알아챔 「!」 (튀어 오르며 나타남)
-    const t = 0.9 - e.alertT, pop = t < 0.12 ? t / 0.12 * 1.3 : t < 0.2 ? 1.3 - (t - 0.12) / 0.08 * 0.3 : 1, by = topY - 20 - Math.min(t, 0.12) * 40;
+    const t = 0.9 - e.alertT, pop = t < 0.12 ? t / 0.12 * 1.15 : t < 0.2 ? 1.15 - (t - 0.12) / 0.08 * 0.15 : 1, by = topY - 20 - Math.min(t, 0.12) * 40;
     ctx.save(); ctx.globalAlpha = (e.visA ?? 1) * Math.min(1, e.alertT / 0.2); ctx.translate(sx, by); ctx.scale(pop, pop);
-    ctx.fillStyle = FACTION[e.type] === 'machine' ? '#5ad0ff' : '#ff3a2a'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.font = '18px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = FACTION[e.type] === 'machine' ? '#7fd8ff' : '#ffb040'; ctx.strokeStyle = 'rgba(12,11,8,0.9)'; ctx.lineWidth = 2.5; ctx.font = '13px GameHead, sans-serif'; // v2.1.86 크고 새빨간 ! → 작은 호박색 (조준 · 공격 예고의 빨강과 구분) ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeText('!', 0, 0); ctx.fillText('!', 0, 0); ctx.restore();
   }
   if (e.elite || e.bossName) {
-    nameTag(sx, topY - 2, `★ ${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 9.5px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); // v2.0.111 몬스터 이름표 글씨 줄임 (화면 배율 2.6에서 너무 커 가시성이 떨어짐)
+    nameTag(sx, topY - 2, `${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 9.5px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); // v2.0.111 몬스터 이름표 글씨 줄임 (화면 배율 2.6에서 너무 커 가시성이 떨어짐)
   } else if (e.affix) {
     const A = ELITE_AFFIXES[e.affix];
-    nameTag(sx, topY - 4, `◆ Lv${e.level} ${A.name} ${e.def.name}`, A.color, 'bold 9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+    nameTag(sx, topY - 4, `Lv${e.level} ${A.name} ${e.def.name}`, A.color, 'bold 9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
     ctx.fillStyle = '#300'; ctx.fillRect(sx - 15, topY + 1, 30, 3);
     ctx.fillStyle = A.color; ctx.fillRect(sx - 15, topY + 1, 30 * e.hp / e.maxHp, 3);
   } else if (!e.def.boss) { // v1.28 일반 적은 이름표 없이 (마우스를 올리면 이름 · 레벨이 훨씬 높으면 붉은 !! · 맞으면 체력 바)
@@ -1790,6 +1801,27 @@ function drawEnemyTags(e, sx, sy, topY) {
   }
 }
 
+function drawNpcTags() {
+  for (const [n, sx, sy] of drawNpc.tags || []) {
+    // v2.1.86 이름표 다이어트: 평소엔 머리 위 작은 역할 아이콘만 · 가까이 가거나(대화 거리) 마우스를 올리면 이름 + [키] 대화 · 튜토리얼 차례인 사람은 이름 + 작은 ▼
+    const foc = Tut.focusNpc(), near = !G.player.dead && nearestNpc() === n, headY = sy - 50 * (ART.charScale || 1) - 4,
+      hov = !IS_TOUCH && Math.hypot(input.mx - sx, (input.my - (sy - 28)) * 1.25) < 32, show = foc === n.id || near || hov, F = 'GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+    if (foc && foc !== n.id) ctx.globalAlpha = 0.35;
+    let markY = headY - 4;
+    if (show) {
+      nameTag(sx, headY - (near ? 13 : 0), n.name, '#ffd76a', `bold 11px ${F}`);
+      if (near) nameTag(sx, headY, IS_TOUCH ? '눌러서 대화' : `[${keyLabel(keyOf('interact'))}] 대화`, '#cfc6b0', `10px ${F}`);
+      markY = headY - (near ? 13 : 0) - 20;
+    }
+    if (foc === n.id) { const by = markY - Math.abs(Math.sin(G.time * 3)) * 5; ctx.fillStyle = '#e0a040'; ctx.beginPath(); ctx.moveTo(sx - 5, by - 6); ctx.lineTo(sx + 5, by - 6); ctx.lineTo(sx, by); ctx.closePath(); ctx.fill(); markY -= 12; } // 작은 ▼
+    let mark = null, hot = false;
+    if (n.id === 'captain') { const p = G.player, c = Story.chapter(p); if (c && !p.quest.active && p.level >= c.minLevel) { mark = 'quest'; hot = true; } } // 새 장 시작 가능 (이것만 늘 또렷하게)
+    else mark = { merchant: 'credits', medic: 'medkit', mechanic: 'settings', deploy: 'map', stash: 'box' }[n.id] || null;
+    if (mark) { const a0 = ctx.globalAlpha; if (!hot && !show) ctx.globalAlpha = a0 * 0.7; const my = markY - 6 + (hot ? Math.sin(G.time * 3) * 2 : 0), R = hot ? 9 : 7.5; ctx.fillStyle = 'rgba(12,11,8,0.78)'; ctx.strokeStyle = hot ? '#e0a040' : 'rgba(224,160,64,0.55)'; ctx.lineWidth = hot ? 1.5 : 1; ctx.beginPath(); ctx.arc(sx, my, R, 0, TAU); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1; Icons.draw(mark, sx, my, R * 1.5); ctx.globalAlpha = a0; } // 어두운 동그란 받침 (아이콘 그림이 소품처럼 보이던 것)
+    ctx.globalAlpha = 1;
+  }
+  if (drawNpc.tags) drawNpc.tags.length = 0;
+}
 function drawNpc(n) {
   const sx = Iso.sx(n.x, n.y), sy = Iso.sy(n.x, n.y);
   drawShadow(sx, sy, 12);
@@ -1801,29 +1833,13 @@ function drawNpc(n) {
   }[n.id];
   if (!Sprites.draw(n.id, 'idle', G.time + n.x * 0.01, sx, sy, angleTo(n, G.player), false))
     drawHuman(sx, sy, { s: 1.05, skin: '#d9b48f', aim: angleTo(n, G.player), ...look });
-  const foc = Tut.focusNpc(), far = Math.hypot(n.x - G.player.x, n.y - G.player.y) > 260; // v1.54 출격 차례엔 윤씨만 또렷하게 · v1.64 멀리 있는 사람 이름도 흐리게 (첫 화면에 노란 이름 7개가 한꺼번에 보이던 것)
-  if (foc ? foc !== n.id : far) ctx.globalAlpha = foc ? 0.25 : 0.55; // v2.1.44 이름표를 작게 · 멀어도 또렷하게 (예전엔 36px 가까운 큰 반투명 글씨가 소품 위에 겹침)
-  nameTag(sx, sy - 50 * (ART.charScale || 1) - 4, n.name, '#ffd76a', `bold ${foc === n.id ? 12 : far ? 8.5 : 10}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`);
-  ctx.globalAlpha = 1;
-  if (foc === n.id) { const by = sy - 50 * (ART.charScale || 1) - 26 - Math.abs(Math.sin(G.time * 3)) * 8; ctx.fillStyle = '#ffd76a'; ctx.beginPath(); ctx.moveTo(sx - 8, by - 10); ctx.lineTo(sx + 8, by - 10); ctx.lineTo(sx, by); ctx.closePath(); ctx.fill(); } // v1.64 ▼
-  if (foc === n.id) { const k = 0.5 + 0.5 * Math.sin(G.time * 4); ctx.strokeStyle = `rgba(127,224,138,${0.5 + 0.4 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx, sy, 26 + 6 * k, 13 + 3 * k, 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; }
-  let mark = null;
-  if (n.id === 'captain') {
-    const p = G.player, c = Story.chapter(p);
-    if (c && !p.quest.active && p.level >= c.minLevel) mark = ['!', '#ffd700']; // 새 장 시작 가능
-  } else if (n.id === 'merchant') mark = ['₵', '#bbb'];
-  else if (n.id === 'medic') mark = ['✚', '#f55'];
-  else if (n.id === 'mechanic') mark = ['@settings', '#ddd'];
-  if (mark && mark[0][0] === '@') Icons.draw(mark[0].slice(1), sx, sy - 72 + Math.sin(G.time * 3) * 3, 22); // 아이콘 표시
-  else if (mark) {
-    ctx.font = '20px GameHead, sans-serif'; ctx.fillStyle = mark[1];
-    ctx.fillText(mark[0], sx, sy - 66 + Math.sin(G.time * 3) * 3);
-  }
+  (drawNpc.tags || (drawNpc.tags = [])).push([n, sx, sy]); // v2.1.86 이름표 · 아이콘은 소품 위에 따로 (drawNpcTags) — 뒤에 그려지는 게시판 · 상자에 가려지던 것
 }
 
 // ---------------- 조명 ----------------
 // 어둠 레이어를 깔고 광원 위치만 지워서 밝힘. color 가 있는 광원은 색 번짐(가산)도 더함
 const Light = { cv: document.createElement('canvas'), list: [] };
+function fireFlick(s) { const t = G.time; return 0.9 + Math.sin(t * 11 + s) * 0.05 + Math.sin(t * 23.7 + s * 1.7) * 0.03 + Math.sin(t * 3.1 + s) * 0.03; } // v2.1.86 불빛 반경이 불규칙하게 출렁
 function addLight(x, y, r, a = 1, color = null) { Light.list.push({ x, y, r, a, color }); }
 function isBurningCar(tx, ty) { return hash2(tx * 7, ty * 13) < 0.18 && World.distTiles(tx * TILE, ty * TILE) > World.safeR + 4; }
 
@@ -2053,13 +2069,14 @@ function render() {
     if (pl.gas ? !(ART.vfx && ART.vfx.smoke.ready) : !drawVfx('acid', pl.x, pl.y, pl.r * 2.9 * ISO_K, 0.85 * a, 0.5, pl.x % 2 > 1)) { ctx.fillStyle = pl.gas ? `rgba(150,70,200,${0.4 * a})` : `rgba(230,90,30,${0.38 * a})`; ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, TAU); ctx.fill(); } /* v1.64 초록 → 주황·빨강 · v1.83 산성은 그림 · 독가스는 보라 */
     if (Settings.cb) { ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, TAU); ctx.strokeStyle = `rgba(255,50,40,${(0.55 + Math.sin(G.time * 8) * 0.2) * a})`; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; } // v1.98.35 장판 그림 밖 빨간 원은 뺌 (그림이 곧 범위) · 색약 모드에서만
   }
-  for (const s of G.strikes) { // 예고 원: 테두리 + 안쪽이 차오름
-    const k = Math.min(1, s.t / s.delay);
-    ctx.strokeStyle = `rgba(255,40,30,${0.6 + Math.sin(G.time * 20) * 0.25})`; ctx.lineWidth = 3.5; // v1.64 테두리는 늘 빨강 (안쪽만 공격 색)
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
+  for (const s of G.strikes) { // v2.1.86 예고 원 → 「전술 투영」: 얇은 바깥선 + 네 방향 눈금 + 안쪽이 차오르는 면과 그 앞선 · 떨어지기 0.3초 전에만 밝아짐 (빨간 굵은 원이 초당 3번 깜빡이던 것)
+    const k = Math.min(1, s.t / s.delay), last = s.delay - s.t < 0.3, A = last ? 0.95 : 0.55;
+    ctx.fillStyle = s.color + (0.1 + k * 0.16 + (last ? 0.1 : 0)) + ')'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * k, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(255,${last ? 120 : 150},70,${A})`; ctx.lineWidth = last ? 2.5 : 1.5;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.stroke();
+    ctx.beginPath(); for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2, c = Math.cos(a), d = Math.sin(a); ctx.moveTo(s.x + c * s.r * 0.82, s.y + d * s.r * 0.82); ctx.lineTo(s.x + c * s.r * 1.1, s.y + d * s.r * 1.1); } ctx.stroke();
+    ctx.strokeStyle = `rgba(255,200,130,${0.35 + k * 0.4})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * k, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
     if (Settings.cb) { ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([10, 7]); ctx.beginPath(); ctx.arc(s.x, s.y, s.r + 4, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; } // v1.92 색약 모드: 밝은 점선 테두리 (색 말고 밝기로)
-    ctx.fillStyle = s.color + '0.32)'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * k, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,40,30,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x - s.r * 0.25, s.y - s.r * 0.25); ctx.lineTo(s.x + s.r * 0.25, s.y + s.r * 0.25); ctx.moveTo(s.x + s.r * 0.25, s.y - s.r * 0.25); ctx.lineTo(s.x - s.r * 0.25, s.y + s.r * 0.25); ctx.stroke(); ctx.lineWidth = 1; // ✕ 표시
   }
   if (G.assault) { // 어설트 봉쇄선
     const l = G.assault.l;
@@ -2079,7 +2096,7 @@ function render() {
       continue;
     }
     const SC = Settings.cb ? '80,200,255' : '110,240,130'; // v1.92 색약 모드: 탈출은 하늘색 (빨강 위험 원과 헷갈리지 않게)
-    ctx.strokeStyle = `rgba(${SC},0.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, EXTRACT_R, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = `rgba(${SC},0.7)`; ctx.lineWidth = 3; ctx.setLineDash([22, 12]); ctx.lineDashOffset = -G.time * 8; ctx.beginPath(); ctx.arc(e.x, e.y, EXTRACT_R, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; // v2.1.86 바닥 페인트처럼 끊어진 선 (천천히 돎)
     ctx.strokeStyle = `rgba(${SC},${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(e.x, e.y, EXTRACT_R * k, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = `rgba(${SC},0.12)`; ctx.beginPath(); ctx.arc(e.x, e.y, EXTRACT_R, 0, TAU); ctx.fill();
   }
@@ -2110,16 +2127,9 @@ function render() {
     }
   }
   for (const e of G.enemies) { // v0.16 일반 적 예고: 변이견 도약선 · 원거리 조준선
-    if (e.pounceT > 0) {
-      ctx.strokeStyle = `rgba(255,80,60,${0.3 + (0.7 - e.pounceT) * 0.8})`; ctx.lineWidth = e.r * 1.4;
-      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(e.leapA) * 140, e.y + Math.sin(e.leapA) * 140); ctx.stroke(); ctx.lineWidth = 1; // v1.33 도약 거리에 맞춤
-    }
+    if (e.pounceT > 0) teleLane(e.x, e.y, e.leapA, 140, e.r * 1.4, clamp((0.7 - e.pounceT) / 0.7, 0, 1)); // v1.33 도약 거리에 맞춤 · v2.1.86 굵은 빨간 줄 → 바닥 진로 + 화살촉
   }
-  for (const e of G.enemies) if (e.charge > 0.8) { // 돌진 예고선 (타이탄 · 필드 보스)
-    ctx.strokeStyle = 'rgba(255,60,60,0.5)'; ctx.lineWidth = e.r * 1.6;
-    ctx.beginPath(); ctx.moveTo(e.x, e.y);
-    ctx.lineTo(e.x + Math.cos(e.chargeA) * 270, e.y + Math.sin(e.chargeA) * 270); ctx.stroke(); ctx.lineWidth = 1;
-  }
+  for (const e of G.enemies) if (e.charge > 0.8) teleLane(e.x, e.y, e.chargeA, 270, e.r * 1.6, 0.7); // 돌진 예고 (타이탄 · 필드 보스)
   // 아이템 바닥 빛
   for (const d of G.drops) if (d.kind === 'item') {
     ctx.fillStyle = RARITIES[d.item.rarity || 0].color; ctx.globalAlpha = 0.25 + Math.sin(G.time * 5) * 0.1;
@@ -2186,6 +2196,7 @@ function render() {
     if (o.draw) o.draw(o.ent);
     else { drawSolidTile(o); if (o.t === T.CAR && isBurningCar(o.tx, o.ty) && !City.carSkip.has(o.ty * World.W + o.tx)) burnFx(o.tx, o.ty); }
   }
+  drawNpcTags();
   drawCampRoomLabels(); // v2.0.101 방 이름표는 물건 위에 (소품에 가려 안 읽히던 것)
 
   drawShopSigns(); drawDgMarks();
@@ -2195,18 +2206,19 @@ function render() {
   // v0.16 공격 예고: 조준선(원거리) · 붉은 ! (근접)
   for (const e of G.enemies) {
     if (e.hp <= 0) continue;
-    if (e.aimT > 0) {
-      const k = 1 - e.aimT / (Monsters.TELE[e.type] || 0.3), len = Math.min(e.def.range, 600);
-      ctx.strokeStyle = `rgba(255,40,40,${0.25 + k * 0.6})`; ctx.lineWidth = 1 + k * 1.5;
-      ctx.beginPath(); ctx.moveTo(Iso.sx(e.x, e.y), Iso.sy(e.x, e.y, 22));
-      ctx.lineTo(Iso.sx(e.x + Math.cos(e.aimA) * len, e.y + Math.sin(e.aimA) * len), Iso.sy(e.x + Math.cos(e.aimA) * len, e.y + Math.sin(e.aimA) * len, 22)); ctx.stroke(); ctx.lineWidth = 1;
+    if (e.aimT > 0) { // v2.1.86 조준 2단계: ① 흐리고 흔들리는 점선 (겨누는 중) → ② 쏘기 0.4초 전부터 고정 · 밝은 실선 + 끝 점 (빨간 직선 한 줄이 점점 굵어지던 것)
+      const T = Monsters.TELE[e.type] || 0.3, k = 1 - e.aimT / T, lock = e.aimT < Math.min(0.4, T * 0.6), len = Math.min(e.def.range, 600);
+      const a = e.aimA + (lock ? 0 : Math.sin(G.time * 9 + e.x) * 0.05 * (1 - k)), x2 = e.x + Math.cos(a) * len, y2 = e.y + Math.sin(a) * len;
+      ctx.strokeStyle = lock ? `rgba(255,90,60,${0.7 + Math.sin(G.time * 30) * 0.15})` : `rgba(255,150,110,${0.18 + k * 0.25})`; ctx.lineWidth = lock ? 1.8 : 1;
+      if (!lock) ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(Iso.sx(e.x, e.y), Iso.sy(e.x, e.y, 22)); ctx.lineTo(Iso.sx(x2, y2), Iso.sy(x2, y2, 22)); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+      if (lock) { ctx.fillStyle = 'rgba(255,120,80,0.9)'; ctx.beginPath(); ctx.arc(Iso.sx(x2, y2), Iso.sy(x2, y2, 22), 2.5, 0, TAU); ctx.fill(); }
     }
-    if (e.windT > 0) {
-      const k = 1 - e.windT / (e.windMax || 0.3), sx = Iso.sx(e.x, e.y), sy = Iso.sy(e.x, e.y);
-      ctx.strokeStyle = `rgba(255,60,40,${0.4 + k * 0.5})`; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(sx, sy, (e.r + 16) * (1.4 - k * 0.4), (e.r + 16) * (0.7 - k * 0.2), 0, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
-      ctx.fillStyle = '#ff4030'; ctx.font = '16px GameHead, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('!', sx, sy - (ART.height[e.type] || 44) * (e.scale || 1) - 10);
+    if (e.windT > 0) { // v2.1.86 근접 예고: 붉은 고리 + 「!」 글자 → 때릴 방향 바닥에 부채꼴이 차오름
+      const k = 1 - e.windT / (e.windMax || 0.3), P = G.player, fa = P ? Math.atan2(P.y - e.y, P.x - e.x) : 0, R = e.r + (e.def.range || 30) + 10;
+      ctx.beginPath(); ctx.moveTo(Iso.sx(e.x, e.y), Iso.sy(e.x, e.y));
+      for (let q = -6; q <= 6; q++) { const a = fa + q * 0.13, rr = R * (0.45 + 0.55 * k); ctx.lineTo(Iso.sx(e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr), Iso.sy(e.x + Math.cos(a) * rr, e.y + Math.sin(a) * rr)); }
+      ctx.closePath(); ctx.fillStyle = `rgba(255,90,50,${0.12 + k * 0.28})`; ctx.fill(); ctx.strokeStyle = `rgba(255,160,110,${0.3 + k * 0.5})`; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineWidth = 1;
     }
   }
   drawDropBeams();
@@ -2283,11 +2295,11 @@ function render() {
   if (p.recoilT > 0) addLight(psx + Math.cos(p.aim) * 20, psy - 6, 150, 0.9, 'rgba(255,200,110,A)');
   const cc = World.campCenter();
   if (World.map === 'camp') { // v2.0.55 벙커 조명: 천장 형광등 줄 (하나는 깜빡임) + 가운데 모닥불 따뜻한 빛
-    addLight(Iso.sx(cc.x, cc.y), Iso.sy(cc.x, cc.y), 260, 0.7, 'rgba(255,170,90,A)');
+    addLight(Iso.sx(cc.x, cc.y), Iso.sy(cc.x, cc.y), 260 * fireFlick(1), 0.7, 'rgba(255,170,90,A)'); // v2.1.86 모닥불 빛 출렁임
     for (let i = 0; i < 12; i++) { const lx = cc.x + ((i % 4) - 1.5) * 190, ly = cc.y + (Math.floor(i / 4) - 1) * 220, fl = i === 5 ? (Math.sin(G.time * 17 + 1) > -0.3 ? 1 : 0.25) : 1; addLight(Iso.sx(lx, ly), Iso.sy(lx, ly, 70), 190, 0.5 * fl, 'rgba(205,225,235,A)'); }
   }
   for (const e of G.exits || []) if (!e.locked) addLight(Iso.sx(e.x, e.y), Iso.sy(e.x, e.y), 160, 0.9, Settings.cb ? 'rgba(80,200,255,A)' : 'rgba(110,240,130,A)'); // 탈출 지점
-  for (const f of G.fires) addLight(Iso.sx(f.x, f.y), Iso.sy(f.x, f.y), f.r * 2.2, 0.8, 'rgba(255,130,50,A)'); // v1.11 불길
+  for (const f of G.fires) addLight(Iso.sx(f.x, f.y), Iso.sy(f.x, f.y), f.r * 2.2 * fireFlick(f.x), 0.8, 'rgba(255,130,50,A)'); // v1.11 불길 · v2.1.86 출렁임
   for (const ef of G.effects) if (ef.type === 'boom') addLight(Iso.sx(ef.x, ef.y), Iso.sy(ef.x, ef.y), ef.r * 2.4 * (1 - ef.t / ef.life), 1, 'rgba(255,150,50,A)');
   for (const b of G.bullets) if (b.from === 'e') addLight(Iso.sx(b.x, b.y), Iso.sy(b.x, b.y, 22), 36, 0.6, b.r > 4 ? 'rgba(255,150,50,A)' : 'rgba(255,90,60,A)');
   for (const s of G.strikes) addLight(Iso.sx(s.x, s.y), Iso.sy(s.x, s.y), s.r * 1.8, 0.5 + 0.4 * s.t / s.delay, s.pool ? 'rgba(255,130,40,A)' : 'rgba(255,90,50,A)');
@@ -2333,7 +2345,7 @@ function render() {
     if (k >= 1) G.fade = null; else { ctx.fillStyle = `rgba(4,5,8,${1 - k})`; ctx.fillRect(0, 0, VW, VH);
       const fb = G.fade.bg && fadeBg(G.fade.bg); // v2.1.30 로딩 · 이동 화면 배경 그림 (프롬프트 98): 처음 0.6초는 또렷하게 → 서서히 걷힘
       if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
-      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText('· ' + G.fade.tip + ' ·', VW / 2, VH - 96); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
+      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(G.fade.tip, VW / 2, VH - 96); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
   }
 
   // 목표 방향 화살표 + 거리
@@ -2354,6 +2366,11 @@ function render() {
   for (const t of G.texts) {
     const sx = Iso.sx(t.x, t.y), sy = Iso.sy(t.x, t.y, t.z);
     ctx.globalAlpha = 1 - t.t / t.life;
+    if (t.bark) { // v2.1.86 적 외침: 어두운 작은 말풍선 (큰 색 글씨 대신)
+      ctx.globalAlpha = Math.min(1, (t.life - t.t) / 0.3); ctx.font = `bold 11px GameSans, "Malgun Gothic", sans-serif`; ctx.textAlign = 'center';
+      const w = ctx.measureText(t.text).width + 12; ctx.fillStyle = 'rgba(12,11,8,0.78)'; ctx.fillRect(sx - w / 2, sy - 12, w, 16);
+      ctx.fillStyle = t.color; ctx.fillRect(sx - w / 2, sy - 12, 2, 16); ctx.fillStyle = '#e6dfcc'; ctx.fillText(t.text, sx + 1, sy); continue;
+    }
     ctx.font = t.size >= 14 ? `${t.size}px GameHead, sans-serif` : `bold ${t.size}px GameSans, "Malgun Gothic", sans-serif`; ctx.lineJoin = 'round'; // v1.39 포스터 글꼴 + 외곽선 (v1.40.1 작은 글씨는 일반 굵은 글꼴)
     ctx.lineWidth = t.size >= 14 ? 3 : 2; ctx.strokeStyle = '#0c0b08'; ctx.strokeText(t.text, sx, sy); ctx.lineWidth = 1;
     ctx.fillStyle = t.color; ctx.fillText(t.text, sx, sy);
@@ -2446,7 +2463,7 @@ function drawLandmark(l) {
   }
   ctx.restore();
   ctx.globalAlpha = 1;
-  if (G.player.found.includes(l.id)) nameTag(Iso.sx(l.x, l.y), Iso.sy(l.x, l.y) + l.size * 9, '★ ' + l.name, '#ffd76a', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
+  if (G.player.found.includes(l.id)) nameTag(Iso.sx(l.x, l.y), Iso.sy(l.x, l.y) + l.size * 9, l.name, '#ffd76a', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
 }
 
 // 희귀 이상 장비 빛기둥 (v0.16): 멀리서도 보이게
@@ -2534,7 +2551,7 @@ function drawDgMarks() {
     const sx = Iso.sx(b.outX, b.outY), sy = Iso.sy(b.outX, b.outY), pu = 0.5 + Math.sin(G.time * (b.dg ? 4 : 2)) * 0.5, c1 = b.dg ? '#ff7a2a' : '#e0c070', c2 = b.dg ? '#ffb060' : '#f3dc9a'; // v2.1.22 큰 건물 입구는 노란빛 (위험 건물은 주황)
     ctx.save(); ctx.globalAlpha = (b.dg ? 0.25 : 0.15) + pu * (b.dg ? 0.3 : 0.15); ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = b.dg ? 0.7 : 0.5; ctx.strokeStyle = c2; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sx, sy, 34 + pu * 6, 17 + pu * 3, 0, 0, TAU); ctx.stroke(); ctx.restore();
-    if (d < 400) nameTag(sx, sy - 56 - pu * 4, b.dg ? '▼ [E] 위험 건물 입장' : `▼ [E] ${b.name}`, c2, 'bold 13px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+    if (d < 400) nameTag(sx, sy - 56 - pu * 4, b.dg ? '[E] 위험 건물 입장' : `[E] ${b.name}`, c2, 'bold 13px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
   }
 }
 // 상가 이름 (바깥에서 가까이 가면 출입문 위에 표시)

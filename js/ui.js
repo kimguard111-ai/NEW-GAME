@@ -261,7 +261,7 @@ const UI = {
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
     if (mapId && World.map !== mapId) h += `<br><span style="color:#8cf">${ICON('map')} ${World.map === 'camp' ? '작전 장교 윤씨에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
     if (st.type === 'kill' || st.type === 'collect') h += ` <b>${p.quest.progress} / ${st.count}</b>`;
-    if (tg) h += `<br><span class="muted">▶ ${Math.round(dist(p, tg) / TILE * 2)}m</span>`;
+    if (tg) h += `<br><span class="muted">${Math.round(dist(p, tg) / TILE * 2)}m</span>`;
     return h;
   },
 
@@ -985,7 +985,7 @@ const UI = {
     const k = (pc, m) => IS_TOUCH ? m : pc;
     UI.dialog('생존 수칙', `<div class="welcome">`
       + `<b>1. 나가기</b> 캠프의 <b>작전 장교 윤씨</b>한테 말을 걸면 나갈 맵을 고른다.<br>`
-      + `<b>2. 뒤지고 싸우기</b> 노란 반짝임은 뒤질 수 있는 곳이다 ${k('[E]', '(E 버튼)')}. 붉은 느낌표나 붉은 원이 보이면 곧 맞는다. ${k('Space', '회피 버튼')}로 빠져라. 미니맵의 노란 ◆는 사건이 터진 자리.<br>`
+      + `<b>2. 뒤지고 싸우기</b> 노란 반짝임은 뒤질 수 있는 곳이다 ${k('[E]', '(E 버튼)')}. 바닥에 붉은 원이나 부채꼴이 차오르면 곧 맞는다. ${k('Space', '회피 버튼')}로 빠져라. 미니맵의 노란 ◆는 사건이 터진 자리.<br>`
       + `<b>3. 탈출해야 내 것</b> 주운 건 맵 끝 초록 ◎에서 5초 버텨야 챙긴다. 죽으면 그 자리에 시체 가방이 남는다.<br>`
       + `<b>4. 캠프에서 키우기</b> 레벨이 오르면 능력치 ${k('(C)', '(능력치 버튼)')}. 정비공 최씨는 장비를 강화하고, 한씨는 캠프 시설을 맡고, 정씨 창고엔 귀한 걸 맡겨 둔다.<br><br>`
       + `<span class="muted">${k('WASD 이동 · 마우스 조준·클릭 공격 · R 재장전 · Q 무기 교체 · 1~8 벨트 칸 (스킬·구급상자·소모품, B로 등록) · K 스킬 · I 가방 · J 임무', '왼쪽 끌기 이동 · 오른쪽 끌기 조준·공격 · 아래 칸 스킬·소모품')}</span></div>`,

@@ -194,5 +194,5 @@ function drawFacility(o) {
     }
   }
   const F = FACILITIES[o.fac];
-  if (l) nameTag(sx, sy - (o.fac === 'radio' ? 96 : 66), `${F.name} ${'★'.repeat(l)}`, '#c9b07a', '10px sans-serif');
+  if (l) nameTag(sx, sy - (o.fac === 'radio' ? 96 : 66), `${F.name} Lv${l}`, '#c9b07a', '10px sans-serif');
 }

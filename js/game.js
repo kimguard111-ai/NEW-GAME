@@ -80,8 +80,20 @@ function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0
   // v1.47.1 글씨가 겹쳐 난잡하던 것: 0.35초 안에 근처(28px)에 뜬 같은 색 피해 숫자는 하나로 합침 · 한 화면 최대 18개
   const n = typeof text === 'number' ? text : /^-?\d+$/.test(text) ? +text : null;
   // v2.0.37 피해 숫자는 합치지 않고 하나씩 (한 화면 최대 24개)
+  if (n === null && typeof text === 'string') { // v2.1.86 머리 위엔 숫자 · 짧은 낱말만. 긴 문장은 오른쪽 알림 카드로 (화면 가운데 글자 줄이기) · ◆★ 같은 기호는 뺌
+    text = text.replace(/[◆◈▣★▲✓✚]/g, '').trim(); if (!text) return;
+    const numLike = /^[+\-]?\d/.test(text), len = text.replace(/[\s!?.,·~]/g, '').length;
+    if (!numLike && len > 6 && G.player && x === G.player.x) { if (typeof Juice !== 'undefined' && Juice.note) Juice.note(text, color); return; }
+    if (!numLike) size = Math.min(size, 15);
+  }
   if (G.texts.length >= 24) G.texts.shift();
   G.texts.push({ x: x + rand(-6, 6), y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n, icon });
+}
+// v2.1.86 적의 외침: 머리 위 작은 말풍선 (1.4초) · 화면 전체에서 1.2초에 하나만 (무리가 한꺼번에 외치면 글자가 쌓이던 것)
+function barkText(x, y, text, color = '#e6dfcc') {
+  if (G.time - (G.barkT ?? -9) < 1.2) return; G.barkT = G.time;
+  if (G.texts.length >= 24) G.texts.shift();
+  G.texts.push({ x, y, z: 30, text: String(text), color, size: 11, t: 0, life: 1.4, bark: true });
 }
 function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) {
   for (let i = 0; i < n; i++) {
@@ -745,7 +757,6 @@ function gainExp(n) {
     const pt = PERK_TIERS.find(t => t.lvl === p.level); // v1.11 특성 선택
     if (pt) { UI.toast(`Lv${pt.lvl} 특성 선택`, `능력치 창(C)에서 ${pt.perks.map(k => k.name).join(' · ')} 중 하나`); log(`특성을 고를 수 있다: ${pt.perks.map(k => k.name).join(' · ')} (능력치 창 C)`, '#ffd76a'); }
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.8, color: '#ffd76a', r: 80 });
-    floatText(p.x, p.y - 40, 'LEVEL UP!', '#ffd76a', 22);
     levelUpFx(p); UI.levelBanner(p.level); // v2.1.15 빛기둥 · 띠
     UI.buildHotbar(); UI.refreshStats();
     saveGame();
@@ -992,7 +1003,7 @@ function killEnemy(e) {
   if (G.decals.length > 150) G.decals.shift();
   if (e.def.splitDeath && !e.minion) { // v2.1.51 분열체: 몸속 새끼 변이견 2마리
     for (let i = 0; i < 2; i++) { const c = makeEnemy('dog', e.x + rand(-16, 16), e.y + rand(-16, 16), Math.max(1, e.level - 2)); if (World.circleBlocked(c.x, c.y, c.r)) continue; c.minion = true; c.state = 'chase'; G.enemies.push(c); }
-    floatText(e.x, e.y - 30, '새끼!', '#e8c8a0', 12);
+    barkText(e.x, e.y - 30, '새끼!', '#e8c8a0');
   }
   if (e.def.gasDeath) { G.pools.push({ x: e.x, y: e.y, r: 58, t: 0, life: 4.5, dps: e.dmg * 0.25, gas: true, by: '변이 연구원의 독가스' }); G.effects.push({ type: 'smoke', x: e.x, y: e.y, t: 0, life: 1, r: 40 }); SFX.playAt('boom', e.x, e.y, 0.3, 900); } // v1.83 가스통 폭발
   burst(e.x, e.y, FACTION[e.type] === 'machine' ? '#aab' : '#7a0d0d', e.def.boss ? 40 : 6, e.def.boss ? 260 : 150, 0.5, 4);
@@ -1107,7 +1118,7 @@ function updateBoss(e, dt, d) {
       m.minion = true; m.state = 'chase';
       G.enemies.push(m);
     }
-    floatText(e.x, e.y - 50, '크아아아!', '#7fff6a', 18);
+    barkText(e.x, e.y - 50, '크아아아!', '#7fff6a');
   }
   if (e.bossT3 <= 0 && e.charge <= 0 && d < 500) {
     e.bossT3 = 6; e.charge = 1.3; e.chargeA = angleTo(e, p);
@@ -1448,7 +1459,7 @@ function dropReveal(d, r) {
     G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.4, color: mc, r: 260 }); G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 0.9, color: '#ffe08a', r: 150 });
     floatText(d.x, d.y - 56, `◆ ${RARITIES[5].name} ◆`, mc, 26);
     hitstop(0.3); G.shake = Math.max(G.shake, 16); G.flash = { color: mc, t: 0, life: 1.2, a: 0.55 };
-    UI.toast(`◆ ${RARITIES[5].name} 무기 ◆`, `${itemName(d.item)} — ${WEAPONS[d.item.key].role}`);
+    UI.toast(`${RARITIES[5].name} 무기`, `${itemName(d.item)} — ${WEAPONS[d.item.key].role}`);
     log(`${RARITIES[5].name} 무기가 떨어졌다: ${itemName(d.item)}`, mc);
     return;
   }
@@ -1458,7 +1469,7 @@ function dropReveal(d, r) {
     G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.1, color: uc, r: 200 });
     floatText(d.x, d.y - 52, '◈ 고유 장비 ◈', uc, 22);
     hitstop(0.2); G.shake = Math.max(G.shake, 12); G.flash = { color: uc, t: 0, life: 0.9, a: 0.5 };
-    UI.toast('◈ 고유 장비 ◈', `${itemName(d.item)}: ${UNIQUES[d.item.unique].desc}`);
+    UI.toast('고유 장비', `${itemName(d.item)}: ${UNIQUES[d.item.unique].desc}`);
     log(`고유 장비가 떨어졌다: ${itemName(d.item)}`, uc);
     return;
   }
@@ -1467,13 +1478,13 @@ function dropReveal(d, r) {
   burst(d.x, d.y, c, 10 + r * 8, 120 + r * 40, 0.6, 3);
   G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 0.6 + r * 0.1, color: c, r: 50 + r * 25 });
   if (d.kind === 'item' && d.item.set) { const S = SETS[d.item.set]; floatText(d.x, d.y - 46, `▣ ${S.name} 세트`, S.color, 17 + r * 2); log(`세트 장비가 떨어졌다: ${itemName(d.item)}`, S.color); } // v1.12
-  else floatText(d.x, d.y - 46, r >= 4 ? `★ ${RARITIES[r].name} ★` : `${RARITIES[r].name}!`, c, 15 + r * 3);
+  else floatText(d.x, d.y - 46, RARITIES[r].name, c, 15 + r * 3);
   if (r >= 3) { // 영웅 이상: 화면이 잠깐 멈추고 번쩍
     hitstop(r >= 4 ? 0.22 : 0.1); G.shake = Math.max(G.shake, r >= 4 ? 13 : 6); // v2.0.117 멈춤 · 번쩍을 더 길고 세게 (드랍이 귀해진 만큼 떨어지는 순간이 이벤트)
     G.flash = { color: c, t: 0, life: r >= 4 ? 1.0 : 0.5, a: r >= 4 ? 0.55 : 0.3 };
     if (r >= 4) { burst(d.x, d.y, '#fff2c0', 40, 260, 0.9, 3); G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.0, color: '#fff2c0', r: 170 }); }
     else burst(d.x, d.y, c, 18, 190, 0.7, 3);
-    UI.toast(r >= 4 ? '★ 전설 장비 ★' : `${RARITIES[r].name} 장비 드랍!`, itemName(d.item) + (isUpgrade(p, d.item) ? '  ▲ 지금 장비보다 좋음' : ''));
+    UI.toast(r >= 4 ? '전설 장비' : `${RARITIES[r].name} 장비`, itemName(d.item) + (isUpgrade(p, d.item) ? '  ▲ 지금 장비보다 좋음' : ''));
     log(`${RARITIES[r].name} 장비가 떨어졌다: ${itemName(d.item)}`, c);
   }
 }
@@ -1628,7 +1639,7 @@ function update(dt) {
   }
   G.corpses = G.corpses.filter(c => G.time - c.t0 < 8);
   G.particles = G.particles.filter(pt => pt.t < pt.life);
-  for (const t of G.texts) { t.t += dt; t.z += 36 * dt; }
+  for (const t of G.texts) { t.t += dt; t.z += (t.bark ? 8 : 36) * dt; } // v2.1.86 말풍선은 거의 안 뜸
   G.texts = G.texts.filter(t => t.t < t.life);
   for (const ef of G.effects) ef.t += dt;
   G.effects = G.effects.filter(ef => ef.t < ef.life);

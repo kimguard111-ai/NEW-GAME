@@ -1125,3 +1125,6 @@ body.touch .panel-head .close { width: 22px; height: 22px; }
 #combo-bar { position: absolute; left: 0; right: 0; bottom: -5px; margin: 0; }
 body.combat #combo-n { font-size: 22px; }
 body.touch #combo { right: auto !important; left: 50%; bottom: 96px; } body.touch #combo-n { font-size: 18px; }
+
+/* v2.1.86 머리 위 긴 문장 → 오른쪽 알림 카드 (글자만 · 왼쪽 색 띠) */
+.loot-card.note { padding: 4px 10px; color: var(--hud-text); font-size: 12px; box-shadow: none; font-weight: normal; animation: toastIn .25s ease-out; }

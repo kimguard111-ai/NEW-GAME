@@ -97,7 +97,7 @@ const Journal = {
     for (const it of items.filter(it => it.rarity === 5 && WEAPONS[it.key] && WEAPONS[it.key].myth)) {
       const first = !p.codex.myth[it.key]; p.codex.myth[it.key] = true;
       const n = Object.keys(p.codex.myth).length, all = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth).length, mc = RARITIES[5].color;
-      UI.toast(`◆ 신화 무기 확보 ◆${first ? '' : ' (중복)'}`, `${itemName(it)} · 신화 ${n} / ${all}${n === all && first ? ' · 전부 모았다!' : ''}`);
+      UI.toast(`신화 무기 확보${first ? '' : ' (중복)'}`, `${itemName(it)} · 신화 ${n} / ${all}${n === all && first ? ' · 전부 모았다!' : ''}`);
       log(`신화 무기를 들고 살아 돌아왔다: ${itemName(it)} (${n}/${all})`, mc);
       if (first) { G.flash = { color: mc, t: 0, life: 1.0, a: 0.4 }; SFX.play('legend', 3); }
     }
