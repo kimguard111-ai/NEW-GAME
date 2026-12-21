@@ -506,6 +506,7 @@ function playerAttack() {
       const crit = Math.random() < cc + (M.crit || 0);
       anyCrit = anyCrit || crit;
       damageEnemy(e, dmg * (crit ? critMul : 1), crit, angleTo(p, e), { knock: b.knock * M.knock, stagger: b.stagger + M.stagger, w, melee: true, fin });
+      vfxAt(wbase(w.key) === 'katana' ? 'mv_blade_hit' : 'mv_axe_hit', e.x, e.y, (fin ? 34 : 24) * (crit ? 1.25 : 1), 0.22, { z: 18, grow: 0.5, rot: rand(0, TAU) }); // v2.1.82 맞은 자리 그림
       hits++;
     }
     if (fin) G.effects.push({ type: 'slash', x: p.x, y: p.y, a: p.aim, arc, r: range, kind: w.key, t: 0, life: 0.3 });

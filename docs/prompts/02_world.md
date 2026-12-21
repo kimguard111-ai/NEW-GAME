@@ -1613,3 +1613,49 @@ Match the art style of the attached images (use them only as style and scale ref
 
 (받으면 `art_raw/new/prol_1.png` ~ `prol_5.png` 로 올려 주세요. 일부만 먼저 올려도 됩니다 — 없는 장면은 기존 그림으로 대신 보여 줌)
 (✅ v2.1.67 적용 — `assets/prol_1~5.webp` · Gemini ✦ 표식 지움)
+
+## ✅ 123. 근접 타격 이펙트 8종 (도끼 · 블레이드) · 2×4 · 📐 **16:9** · `melee_vfx8.png`
+
+지금 근접 공격 궤적은 코드로 그린 초승달이라 「코드 느낌」이 남아 있습니다 (v2.1.81에서 무기별 색 · 두께 · 박자는 맞춰 둠). 이 그림이 오면 휘두르기 · 마무리 일격 · 맞은 자리를 그림으로 바꿉니다. 게임에서 방향에 맞춰 돌리고 늘려 씁니다.
+📎 같이 첨부할 그림: [`vfx1_existing.png`](refs/vfx1_existing.png) · [`vfx2_existing.png`](refs/vfx2_existing.png) (지금 전투 이펙트 — 같은 화풍 · 크기 감) · 글자 없음
+```
+Match the art style of the attached images (use them only as style and scale references, do not copy their layout). Palette rules: dark desaturated grey-blue base, warm orange lamp highlights, at most ONE small accent color per effect. Detailed dark pixel art, gritty post-apocalyptic Seoul. Create ONE image with a 2 rows by 4 columns grid of 8 separate melee attack effect sprites, each centered in its own equal cell with wide empty space between them, soft glowing edges, semi-transparent look, seen from a 3/4 top-down isometric camera so round shapes look like flattened ellipses. Every curved slash is drawn as an arc around an imaginary character standing to the LEFT of the arc, sweeping from bottom to top, with the leading tip at the top being the brightest and thickest and the tail at the bottom fading out. Row 1 (a heavy fire axe, warm white and orange): 1. a thick heavy crescent swing trail with motion-blur streaks and a few dust flecks and sparks along the outer edge; 2. a full 360-degree spinning slash ring, a thick swirling trail around an empty center, as a flattened ellipse; 3. a heavy ground impact burst with cracked concrete chunks, dust and a flat shockwave ring, as a flattened ellipse; 4. a hit effect: a small burst of orange sparks, metal chips and a bright flash. Row 2 (a high-frequency energy blade, white core with cyan glow): 5. a thin razor-sharp crescent slash trail with a bright white core, cyan glow and fine electric particles; 6. a straight piercing thrust: a long narrow horizontal beam of cyan light with a sharp pointed tip on the RIGHT and two faint afterimage streaks; 7. an X-shaped crossing double slash flash; 8. a hit effect: a small burst of cyan electric sparks and a bright flash. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no grid lines, no border, no shadow, no ground, no characters, no weapons. Do not use pink or magenta on the effects.
+```
+(받으면 `art_raw/new/melee_vfx8.png`)
+(✅ v2.1.82 적용 — `assets/vfx_melee.png` · 휘두르기 · 회전 베기 · 바닥 충격 · 찌르기 · X 섬광 · 맞은 자리)
+
+## ✅ 124. 착용 모습 빈칸 메우기 (v2.1.80 전수 점검에서 남은 것) · 한 장에 하나 · 📐 **16:9**
+
+방어구 × 무기 160장 점검에서 코드로는 못 맞춘 4가지입니다. 모두 **첨부 그림 2~3장**이 중요해요 (첫 번째 = 그 방어구 차림, 두 번째 = 무기 · 자세).
+
+### 124-1 · 방탄 조끼 + 산탄총 · `player_vest_shotgun.png`
+지금은 조끼 없는 후드 차림 산탄총 그림을 대신 씀.
+📎 첨부 순서: ① [`ref_vest_body.png`](refs/ref_vest_body.png) (조끼 차림) ② [`ref_shotgun_pose.png`](refs/ref_shotgun_pose.png) (산탄총 · 자세)
+```
+Use the FIRST attached image as the exact reference for the character and his outfit (same face, same hair, same body, same clothes and armor, same backpack, same size, bare head). Use the SECOND attached image only as the reference for the weapon, the pose and the animation (copy the weapon's shape, color and size exactly, but NOT the clothes). Create ONE sprite sheet image of the character from the first image holding a black pump-action shotgun with a wooden pump grip, held with both hands at hip-to-chest height: the stock against the right side of the body, the left hand on the pump, the barrel pointing straight to the RIGHT and level with the ground. The shotgun stays in his hands in every frame except the death frames. Rows: row 1: 4 frames of idle breathing while holding the shotgun forward; row 2: 6 frames of a walk cycle while keeping the shotgun forward; row 3: 3 frames of firing: a strong recoil kick that pushes the shoulders back, then racking the pump grip back and forward, no muzzle flash, no bullets, no shells in the air; row 4: 2 frames of getting hit and flinching backward while still holding the shotgun; row 5: 5 frames of a death animation, dropping the shotgun, falling down and lying on the ground. Same size in every frame, all facing right, wide empty gaps between frames, feet of each row on the same line. Isometric 3/4 top-down view (camera about 35 degrees above). Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No helmet, no shadow, no ground, no text, no numbers, no grid lines, no border. Do not use pink or magenta on the character.
+```
+### 124-2 · 전술 조끼 + 도끼 · `player_tactical_heavy.png`
+지금은 윗옷이 후드티 (바지는 v2.1.80에서 색만 맞춤).
+📎 첨부 순서: ① [`ref_tactical_body.png`](refs/ref_tactical_body.png) (전술 조끼 차림) ② [`ref_axe_pose.png`](refs/ref_axe_pose.png) (도끼 · 자세)
+```
+Use the FIRST attached image as the exact reference for the character and his outfit (same face, same hair, same body, same clothes and armor, same backpack, same size, bare head). Use the SECOND attached image only as the reference for the weapon, the pose and the animation (copy the weapon's shape, color and size exactly, but NOT the clothes). He wears a plain black t-shirt under the tan plate carrier, khaki cargo pants with knee pads and brown boots, exactly as in the first image (NOT a hoodie, NOT jeans). Create ONE sprite sheet image of the character from the first image holding a big red fire axe with a long wooden handle in both hands, the axe exactly as long and as large as in the second image, in a ready stance with the axe head raised near the right shoulder. The axe stays in his hands in every frame except the death frames. Rows: row 1: 4 frames of idle breathing in the ready stance; row 2: 6 frames of a walk cycle holding the axe ready; row 3: 4 frames of one big horizontal swing to the RIGHT: wind-up behind the shoulder, fast swing forward, follow-through, return to ready (no motion blur, no slash effect); row 4: 2 frames of getting hit and flinching backward while still holding the axe; row 5: 5 frames of a death animation, dropping the axe, falling down and lying on the ground. Keep the head and face steady and upright in every frame. Same size in every frame, all facing right, wide empty gaps between frames, feet of each row on the same line. Isometric 3/4 top-down view (camera about 35 degrees above). Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No helmet, no shadow, no ground, no text, no numbers, no grid lines, no border. Do not use pink or magenta on the character.
+```
+### 124-4 · 도끼 · 블레이드 든 뒷모습 (방어구 5종 · 5번 생성)
+**왜:** 지금 도끼나 블레이드를 들고 화면 위쪽을 보면, 뒷모습 그림이 없어서 캐릭터가 앞을 보는 그림으로 나옵니다 (총은 뒷모습이 있음).
+
+**어떻게:** 아래 프롬프트 **하나**를 그대로 쓰고, **첨부 그림 ①만 바꿔서 5번** 만듭니다. 한 장 안에 도끼 든 뒷모습(1 · 2줄)과 블레이드 든 뒷모습(3 · 4줄)이 같이 들어갑니다.
+
+| 순서 | 첨부 ① (방어구 뒷모습) | 첨부 ② | 첨부 ③ | 받은 그림 이름 |
+|---|---|---|---|---|
+| 1번째 | [`ref_back_none.png`](refs/ref_back_none.png) | [`ref_axe_pose.png`](refs/ref_axe_pose.png) | [`ref_blade_pose.png`](refs/ref_blade_pose.png) | `player_back_melee.png` |
+| 2번째 | [`ref_back_vest.png`](refs/ref_back_vest.png) | 같음 | 같음 | `player_vest_back_melee.png` |
+| 3번째 | [`ref_back_tactical.png`](refs/ref_back_tactical.png) | 같음 | 같음 | `player_tactical_back_melee.png` |
+| 4번째 | [`ref_back_military.png`](refs/ref_back_military.png) | 같음 | 같음 | `player_military_back_melee.png` |
+| 5번째 | [`ref_back_exo.png`](refs/ref_back_exo.png) | 같음 | 같음 | `player_exo_back_melee.png` |
+
+방호 · 블랙선 · 처리반은 만들 필요 없음 (4번째 군용 그림에서 색만 바꿔 만듦).
+```
+Use the FIRST attached image as the exact reference for the character and his outfit seen FROM BEHIND (same hair, same body, same clothes and armor, same backpack, same size, bare head). Use the SECOND attached image as the reference for the red fire axe and the THIRD attached image as the reference for the cyan glowing high-frequency sword (copy their shape, color and size exactly). Create ONE sprite sheet image of him seen FROM BEHIND, his back turned to the camera, facing away and slightly to the upper RIGHT, so we see the back of his head, his back and the backpack. Rows: row 1: 4 frames of idle breathing seen from behind, holding the red fire axe in both hands in front of him, the axe head raised over his right shoulder; row 2: 6 frames of a walk cycle walking away toward the upper right, holding the axe the same way; row 3: 4 frames of idle breathing seen from behind, holding the cyan glowing sword in his right hand, the blade pointing forward and down to the upper right, away from the camera; row 4: 6 frames of a walk cycle walking away toward the upper right, holding the sword the same way. Same size in every frame, wide empty gaps between frames, feet of each row on the same line. Isometric 3/4 top-down view (camera about 35 degrees above, behind him). Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No helmet, no shadow, no ground, no text, no numbers, no grid lines, no border, no slash effect. Do not use pink or magenta on the character.
+```
+(받으면 `art_raw/new/` 에 위 파일 이름으로)
+(✅ v2.1.82 적용 — 124-1 · 124-2 · 124-4 (뒷모습 5종 + 방호 · 블랙선 · 처리반은 색 바꿈). 124-3 은 아직 대기 → `04_new_pending.md`)

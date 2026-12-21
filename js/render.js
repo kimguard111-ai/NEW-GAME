@@ -1010,8 +1010,8 @@ function animState(moving, hitT, lastAtk, key) {
 function upAim(p) { const y = Iso.dir(p.aim).y, firing = (typeof input !== 'undefined' && input.down) || G.time - (p.lastAtk || -9) < 0.3; return (p.upAim = settle(p, 'upAim', p.upAim ? y < -0.3 : y < -0.45, firing ? 0 : 0.12)); } // v1.50.6 나올 때 -0.6 · v2.1.27 들어가는 기준 -0.8 → -0.45 (약 27° 위) · 나올 때 -0.3 · 쏘는 중엔 바로 바꿈 (총은 옆인데 총알이 위로 나가 어색하던 것)
 // v1.50.7 바뀐 상태가 t초 동안 이어져야 실제로 바꿈 (어떤 이유로든 매 프레임 왔다 갔다 하면 화면에서 깜빡이지 않게)
 function settle(o, k, want, t) { const cur = o[k] === undefined ? want : o[k], sk = k + 'Since'; if (want === cur) { o[sk] = 0; return cur; } if (!o[sk]) o[sk] = G.time; if (G.time - o[sk] >= t) { o[sk] = 0; return want; } return cur; }
-const SHEET_OFF = { player_vest_shotgun: 1 }; // v2.1.80 외골격 + 산탄총 다시 켬 (흰 테두리를 지우고 색을 맞춤 — 꺼 두니 소총 그림으로 보였음)
-const SHEET_ALT = { player_vest_shotgun: 'player_shotgun' }; // v2.1.69 조끼 + 산탄총: 장총 그림(소총이 보이던 것) 대신 같은 후드 차림의 산탄총 그림 // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
+const SHEET_OFF = {}; // v2.1.80 외골격 + 산탄총 다시 켬 · v2.1.82 조끼 + 산탄총 새 그림 (프롬프트 124-1)
+const SHEET_ALT = {}; // v2.1.69 조끼 + 산탄총: 장총 그림(소총이 보이던 것) 대신 같은 후드 차림의 산탄총 그림 // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
 function heldBody(p, w, strict) {
   const arm = p.equip.armor, base = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player', grp = ART.weaponGroup[w.key];
   if (Sprites.get(base + '_' + w.key) && !SHEET_OFF[base + '_' + w.key]) return base + '_' + w.key;
@@ -1146,7 +1146,7 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
   const nbOn = NEW_BODY && !!Sprites.get('pb_side') && (!arm || NEW_BODY_ARMOR); let nbKey = null;
   if (nbOn) { const vy = Iso.dir(p.aim).y, raw = vy > 0.85 ? 0 : vy > 0.35 ? 1 : vy >= -0.35 ? 2 : vy >= -0.85 ? 3 : 4; nbKey = 'pb_' + ['front', 'f34', 'side', 'b34', 'back'][ui ? raw : settle(p, 'nbView', raw, 0.07)]; }
   p.nbOn = nbOn;
-  const grp = w ? ART.weaponGroup[w.key] : null, backKey = baseKey + '_back', useBack = !nbOn && !ui && !!(grp && grp !== 'blade' && grp !== 'heavy' && Sprites.get(backKey) && upAim(p)); // v1.50.5 초상화(ui)는 조준 상태를 건드리지 않음 — 0.4초마다 오른쪽 보는 초상화가 상태를 지워 깜빡이던 것
+  const grp = w ? ART.weaponGroup[w.key] : null, melee = grp === 'blade' || grp === 'heavy', backKey = baseKey + (melee ? (grp === 'blade' ? '_back_blade' : '_back_axe') : '_back'), useBack = !nbOn && !ui && !!(grp && Sprites.get(backKey) && upAim(p)); // v2.1.82 근접 무기도 뒷모습 (무기가 그림에 들어 있음) // v1.50.5 초상화(ui)는 조준 상태를 건드리지 않음 — 0.4초마다 오른쪽 보는 초상화가 상태를 지워 깜빡이던 것
   if (!ui) p.backBody = useBack; const heldKey = grp && !useBack && !nbOn ? heldBody(p, w, true) : null; // v1.49.2 총마다 몸 그림 (없으면 장총 그룹) · v1.50.2 등 모습
   const bodyKey = nbKey || (useBack ? backKey : heldKey || baseKey);
   let sxb = sx; // 몸을 그릴 x (총 반동으로 살짝 밀림)
@@ -1163,7 +1163,7 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
     const ad = Iso.dir(p.aim); if (!ui) p.faceX = settle(p, 'faceX', ad.x > 0.12 ? 1 : ad.x < -0.12 ? -1 : (p.faceX || 1), 0.08);
     const fx = ui ? (ad.x < 0 ? -1 : 1) : p.faceX, face = { x: fx * Math.max(0.01, Math.abs(ad.x)), y: ad.y };
     if (!ui) p.gunBack = settle(p, 'gunBack', p.gunBack ? ad.y < -0.05 : ad.y < -0.25, 0.1); // v1.50.6 총을 몸 뒤/앞에 그리는 기준에도 여유 (-0.15 한 줄이라 그 근처에서 앞뒤로 깜빡)
-    const back = ui ? ad.y < -0.15 : p.gunBack, fr = Sprites.frame(bodyKey, anim, at, face), hold = w && !heldKey && !p.dead && fr.anim.indexOf('death') < 0;
+    const back = ui ? ad.y < -0.15 : p.gunBack, fr = Sprites.frame(bodyKey, anim, at, face), hold = w && !heldKey && !(useBack && melee) && !p.dead && fr.anim.indexOf('death') < 0;
     const wGl = w ? gearGlow([w]) : null, bGl = gearGlow([arm, hel]);
     if (back && hold) { glowOn(wGl); drawWeaponOverlay(sx, sy, w, p, fr); glowOff(); }
     Sprites.grade = !ui ? playerGrade() : null; // v2.1.41
@@ -1849,6 +1849,7 @@ const SWING_STYLE = {
   pipe: { core: [245, 242, 232], edge: [165, 170, 182], thick: 0.65, trail: 0.65, ease: 2.6, delay: 0.04, dur: 0.18, add: false, spark: [255, 235, 190] },
 };
 const SWING_Z = 15; // 궤적 높이 (월드 단위 · 바닥 변환에서 (-z, -z) 로 옮기면 화면에서 위로 z·ISO_K)
+function meleeArt(st, part) { const k = (st === SWING_STYLE.katana ? 'mv_blade_' : 'mv_axe_') + part; return ART.vfx && ART.vfx[k] && ART.vfx[k].ready ? k : null; } // v2.1.82 그림이 있으면 그 이름
 function swingStyle(key) { return SWING_STYLE[wbase(key)] || (ART.weaponGroup[key] === 'blade' ? SWING_STYLE.katana : SWING_STYLE.axe); }
 // (cx, cy) 둘레 반지름 r 의 초승달: a0(꼬리) → a1(머리) · 머리 쪽이 두껍고 진하며 꼬리 쪽으로 가늘고 옅어짐
 function crescent(cx, cy, r, a0, a1, thick, rgb, alpha) {
@@ -1867,6 +1868,12 @@ function drawSwing(p, w) {
   const st = swingStyle(w.key), rc = meleeReach(w), arc = (p.swingArc || rc.arc) * 1.15, r = (p.swingRange || rc.range) * 0.5, dir = p.swingDir || 1;
   const t = G.time - (p.lastAtk || -9) - st.delay; if (t < 0 || t > st.dur) return; // 몸 그림이 무기를 내리치는 순간에 맞춤 (무기마다 지연 · 길이)
   const k = clamp(t / st.dur, 0, 1), e = 1 - Math.pow(1 - k, st.ease), al = k < 0.65 ? 1 : (1 - k) / 0.35;
+  if (meleeArt(st, 'arc')) { // v2.1.82 그림 궤적: 몸 앞 가슴 높이에서, 휘두르는 쪽으로 돌며 커지고 옅어짐 (2타는 위아래 뒤집어 반대로 지나감)
+    const d = Iso.dir(p.aim), ang = Math.atan2(d.y, d.x), ww = st === SWING_STYLE.katana ? Math.min(46, (p.swingRange || rc.range) * 0.4) : (p.swingRange || rc.range) * 0.7, off = ww * 0.32;
+    const wx = p.x + Math.cos(p.aim) * off, wy = p.y + Math.sin(p.aim) * off;
+    ctx.save(); drawVfxZ(meleeArt(st, 'arc'), wx, wy, SWING_Z + 6, ww * (0.85 + 0.25 * e), al * Math.min(1, k * 5), ang + dir * (0.55 - 0.9 * e), dir < 0); ctx.restore();
+    return;
+  }
   const a0 = p.aim - dir * arc / 2, head = a0 + dir * arc * Math.min(1, e * 1.08), tail = a0 + dir * arc * Math.max(0, e * 1.08 - st.trail);
   ctx.save(); ctx.translate(-SWING_Z, -SWING_Z); if (st.add) ctx.globalCompositeOperation = 'lighter'; // 바닥이 아니라 가슴 높이에
   crescent(p.x, p.y, r, tail, head, st.thick, st.edge, 0.6 * al);
@@ -1877,6 +1884,18 @@ function drawSwing(p, w) {
 // 마무리 일격: 도끼 = 한 바퀴 회전 베기 + 바닥 충격 고리 · 블레이드 = 앞으로 뻗는 빛의 창 + 잔상 · 그 밖 = 두꺼운 강타 궤적 + 섬광
 function drawFinisher(ef) {
   const k = ef.t / ef.life, al = k < 0.6 ? 1 : (1 - k) / 0.4, kind = wbase(ef.kind) || ef.kind, st = swingStyle(ef.kind);
+  if (meleeArt(st, 'arc')) { // v2.1.82 그림 마무리
+    const d = Iso.dir(ef.a), ang = Math.atan2(d.y, d.x);
+    if (st === SWING_STYLE.katana) { // 찌르기: 빛의 창이 앞으로 뻗음 + 끝에 X 섬광
+      const e = 1 - Math.pow(1 - Math.min(1, k * 1.8), 3), len = Math.min(110, ef.r * 0.6) * (0.55 + 0.45 * e), mid = len * 0.5;
+      drawVfxZ('mv_blade_thrust', ef.x + Math.cos(ef.a) * mid, ef.y + Math.sin(ef.a) * mid, SWING_Z + 6, len, al, ang);
+      if (k > 0.25 && meleeArt(st, 'x')) drawVfxZ('mv_blade_x', ef.x + Math.cos(ef.a) * len * 0.9, ef.y + Math.sin(ef.a) * len * 0.9, SWING_Z + 6, 34 * (0.8 + 0.4 * k), al * Math.min(1, (k - 0.25) * 6), 0);
+    } else if (ef.arc >= Math.PI * 1.9) { // 회전 베기: 소용돌이 고리 + 바닥 충격
+      drawVfxZ('mv_axe_spin', ef.x, ef.y, SWING_Z - 4, ef.r * 1.5 * (0.75 + 0.35 * k), al, 0, Math.floor(k * 10) % 2 === 1);
+      if (k > 0.3 && meleeArt(st, 'ground')) drawVfx('mv_axe_ground', ef.x, ef.y, ef.r * 1.25 * (0.8 + 0.3 * k), Math.min(1, (k - 0.3) * 5) * al, 0.62);
+    } else drawVfxZ(meleeArt(st, 'arc'), ef.x + Math.cos(ef.a) * ef.r * 0.3, ef.y + Math.sin(ef.a) * ef.r * 0.3, SWING_Z + 6, ef.r * 0.9 * (0.9 + 0.3 * k), al, ang);
+    return;
+  }
   ctx.save(); ctx.translate(-SWING_Z, -SWING_Z); if (st.add) ctx.globalCompositeOperation = 'lighter';
   if (kind === 'katana' || st === SWING_STYLE.katana) {
     const c = Math.cos(ef.a), s = Math.sin(ef.a), px = -s, py = c, e = 1 - Math.pow(1 - Math.min(1, k * 1.6), 3), len = ef.r * (0.3 + 0.55 * e), base = 3.2;
