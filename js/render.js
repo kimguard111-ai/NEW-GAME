@@ -282,11 +282,11 @@ function drawOutsideTile(tx, ty) { // v2.1.30 맵 바깥: 네모 얼룩 · 검�
 const OUT_PAD = 14; // 맵 바깥으로 그리는 칸 수
 // v1.50.8 캔버스 메모리 예산: 폰(특히 아이폰 사파리)은 캔버스 메모리 합이 한도를 넘으면 새 캔버스가 소리 없이 비어 버림
 // (타이틀·캐릭터 그림이 벗겨지거나 깜빡이던 것) → 캐시마다 픽셀 예산을 두고, 버릴 때 크기를 0으로 만들어 바로 돌려줌
-const CANVAS_BUDGET = { ground: IS_TOUCH ? 12e6 : 40e6, mip: IS_TOUCH ? 6e6 : 20e6 };
+const CANVAS_BUDGET = { ground: IS_TOUCH ? 12e6 : 40e6, mip: IS_TOUCH ? 6e6 : 20e6, tint: IS_TOUCH ? 6e6 : 16e6 };
 function freeCanvas(c) { if (c) { c.width = 0; c.height = 0; } }
 const GroundCache = {
   CH: 16, map: new Map(), LIMIT: 28, px: 0,
-  clear() { for (const c of this.map.values()) freeCanvas(c.cv); this.map.clear(); this.px = 0; }, // v1.50.8 비울 때 메모리도 바로 돌려줌
+  clear() { for (const c of this.map.values()) freeCanvas(c.cv); this.map.clear(); this.px = 0; this.lvalid = false; }, // v1.50.8 비울 때 메모리도 바로 돌려줌
   get(cx, cy) {
     const key = cx + ',' + cy;
     let c = this.map.get(key);
@@ -309,7 +309,36 @@ const GroundCache = {
     while (this.map.size > 1 && (this.map.size > this.LIMIT || this.px > CANVAS_BUDGET.ground)) { const k = this.map.keys().next().value, o = this.map.get(k); this.px -= o.cv.width * o.cv.height; freeCanvas(o.cv); this.map.delete(k); } // v1.50.8 예산 넘으면 오래된 것부터 바로 해제
     return c;
   },
+  // v2.1.78 바닥 한 장: 화면보다 조금 큰 불투명 캔버스에 청크들을 미리 합쳐 두고, 카메라가 여유(M)를 넘게 움직일 때만 다시 합침
+  // 예전엔 매 프레임 반투명 큰 청크(약 2400×1200) 4~6장을 겹쳐 그려, 그래픽 가속이 없으면 이것만으로 프레임이 크게 떨어짐 (측정 22 → 31fps 여지)
+  layer: null, lg: null, lx: 0, ly: 0, lvalid: false, lkey: '', M: 320,
   draw(tx0, ty0, tx1, ty1) {
+    const Z = ZOOM * RES, ox = Math.round(G.cam.x * Z) / Z, oy = Math.round(G.cam.y * Z) / Z;
+    const W = Math.ceil(VW * Z), H = Math.ceil(VH * Z), M = this.M;
+    let L = this.layer;
+    if (!L || L.width !== W + 2 * M || L.height !== H + 2 * M) { if (L) freeCanvas(L); L = this.layer = document.createElement('canvas'); L.width = W + 2 * M; L.height = H + 2 * M; this.lg = L.getContext('2d', { alpha: false }); this.lvalid = false; }
+    let dx = Math.round((ox - this.lx) * Z), dy = Math.round((oy - this.ly) * Z);
+    const key = World.map + '|' + Z;
+    if (!this.lvalid || this.lkey !== key || Math.abs(dx) > M || Math.abs(dy) > M) { this.bake(ox, oy, Z, M, W, H); this.lkey = key; dx = dy = 0; }
+    ctx.drawImage(L, M + dx, M + dy, W, H, 0, 0, W / Z, H / Z);
+  },
+  bake(ox, oy, Z, M, W, H) {
+    const g = this.lg, CH = this.CH, m = M / Z;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#08080a'; g.fillRect(0, 0, W + 2 * M, H + 2 * M);
+    const cs = [Iso.toWorld(-m, -m), Iso.toWorld(VW + m, -m), Iso.toWorld(-m, VH + m), Iso.toWorld(VW + m, VH + m)], gx = v => Math.floor(v / TILE);
+    const tx0 = Math.max(-OUT_PAD, gx(Math.min(...cs.map(c => c.x))) - 1), ty0 = Math.max(-OUT_PAD, gx(Math.min(...cs.map(c => c.y))) - 1);
+    const tx1 = Math.min(World.W + OUT_PAD, gx(Math.max(...cs.map(c => c.x))) + 1), ty1 = Math.min(World.H + OUT_PAD, gx(Math.max(...cs.map(c => c.y))) + 1);
+    for (let cy = Math.floor(ty0 / CH); cy <= Math.floor(ty1 / CH); cy++)
+      for (let cx = Math.floor(tx0 / CH); cx <= Math.floor(tx1 / CH); cx++) {
+        const x0 = cx * CH * TILE, y0 = cy * CH * TILE, span = CH * TILE;
+        const sl = (x0 - y0 - span) * ISO_K - G.cam.x, st = (x0 + y0) * ISO_K / 2 - G.cam.y;
+        if (sl > VW + m || sl + 2 * span * ISO_K < -m || st > VH + m || st + span * ISO_K < -m) continue;
+        const c = this.get(cx, cy);
+        g.drawImage(c.cv, Math.round((c.left - ox) * Z) + M, Math.round((c.top - oy) * Z) + M, c.cv.width * Z / c.z, c.cv.height * Z / c.z);
+      }
+    this.lx = ox; this.ly = oy; this.lvalid = true;
+  },
+  drawOld(tx0, ty0, tx1, ty1) { // 예전 방식 (비교용)
     const Z = ZOOM * RES, CH = this.CH, ox = Math.round(G.cam.x * Z) / Z, oy = Math.round(G.cam.y * Z) / Z;
     for (let cy = Math.floor(ty0 / CH); cy <= Math.floor(ty1 / CH); cy++)
       for (let cx = Math.floor(tx0 / CH); cx <= Math.floor(tx1 / CH); cx++) {
@@ -774,6 +803,29 @@ const Mip = {
   },
 };
 
+// v2.1.78 색 필터를 미리 입힌 그림 칸 — ctx.filter 는 그릴 때마다 픽셀을 다시 계산해서, 그래픽 가속이 없는 PC에서는 프레임이 반토막 남 (측정: 13 → 22fps)
+// 같은 그림 · 같은 칸 · 같은 필터는 한 번만 만들어 두고 필터 없이 그림. 색만 바꾸는 필터(밝기 · 채도 · 대비 · 세피아 · 색조)라 결과는 같음
+const Tint = {
+  map: new Map(), px: 0,
+  get(img, rx, ry, rw, rh, f) {
+    if (img._mid === undefined) img._mid = ++Mip.n;
+    const key = img._mid + '|' + rx + '|' + ry + '|' + rw + '|' + rh + '|' + f;
+    let c = this.map.get(key);
+    if (!c) {
+      if (this.map.size > 3000 || this.px > CANVAS_BUDGET.tint) this.clear();
+      c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(rw)); c.height = Math.max(1, Math.ceil(rh));
+      const g = c.getContext('2d'); g.filter = f; g.drawImage(img, rx, ry, rw, rh, 0, 0, c.width, c.height);
+      c._mid = ++Mip.n; this.map.set(key, c); this.px += c.width * c.height;
+    }
+    return c;
+  },
+  clear() { for (const c of this.map.values()) freeCanvas(c); this.map.clear(); this.px = 0; },
+};
+// f(필터 글)를 입혀 그림 · 없으면 그대로. 부르기 전 ctx.filter 는 'none' 이어야 함
+function tintDraw(img, rx, ry, rw, rh, dx, dy, dw, dh, f) {
+  if (!f || f === 'none' || !('filter' in ctx) || !(img.naturalWidth || img.width)) return Mip.draw(img, rx, ry, rw, rh, dx, dy, dw, dh); // 아직 안 읽힌 그림은 굳히지 않음
+  const c = Tint.get(img, rx, ry, rw, rh, f); Mip.draw(c, 0, 0, c.width, c.height, dx, dy, dw, dh);
+}
 // v1.50.9 그림 주소: webp(약 1/8 크기)를 먼저, 못 읽으면 png · 버전을 붙여 업데이트 뒤 옛 그림이 남지 않게
 // v2.1.30 로딩 · 이동 화면 배경: 처음 쓸 때까지 안 읽다가 미리 읽어 둠 (webp 만 · 작음)
 const fadeImgs = {};
@@ -906,13 +958,14 @@ const Sprites = {
     if (d.x < 0) ctx.scale(-1, 1); // 그림은 오른쪽을 보는 기준, 왼쪽은 좌우 반전
     if (s.fitX) ctx.scale(s.fitX, 1); // v2.1.56 뒷모습 그림 가로 보정
     if (ol && !flash) { const o = this.outline(s); if (o) { ctx.globalAlpha = ol; const ok = s.olK || 1; Mip.draw(o, f * cw * ok, row * s.cell * ok, cw * ok, s.cell * ok, -cw * sc / 2, -size, cw * sc, size); ctx.globalAlpha = 1; } } // v1.46 적 윤곽
-    if (flash && 'filter' in ctx) ctx.filter = flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)'; // v1.40 맞은 순간은 하얗게
-    else if ((s.filter || this.grade) && 'filter' in ctx) ctx.filter = ((s.filter || '') + ' ' + (this.grade || '')).trim(); // v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어)
-    Mip.draw(s.legX && !ol ? legWarp(s) : s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size); // v2.1.71 다리 굵기는 미리 늘려 둔 그림으로 (띠로 나눠 그리던 v2.1.70 은 바지에 가로줄이 생김)
+    // v1.40 맞은 순간은 하얗게 · v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어) · v2.1.78 필터는 미리 입힌 그림으로 (부른 쪽이 건 ctx.filter 도 여기서 굳힘)
+    let F = flash ? (flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)') : ((s.filter || '') + ' ' + (this.grade || '')).trim();
+    if ('filter' in ctx) { if (!F && ctx.filter && ctx.filter !== 'none') F = ctx.filter; ctx.filter = 'none'; }
+    tintDraw(s.legX && !ol ? legWarp(s) : s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size, F); // v2.1.71 다리 굵기는 미리 늘려 둔 그림으로 (띠로 나눠 그리던 v2.1.70 은 바지에 가로줄이 생김)
     if (s.filter && !flash && !ol && fr.head && 'filter' in ctx) { // v2.1.40 몸 색만 바꾸는 filter 가 얼굴까지 물들이지 않게 — 머리 둘레는 원래 색으로 다시 그림
       const hw = (fr.head.w || 20) * sc, hxl = fr.head.x * sc, hyl = (fr.head.y - ART.feetPad) * sc;
-      ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip(); ctx.filter = this.grade || 'none';
-      Mip.draw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.ellipse(hxl, hyl + hw * 0.66, hw * 0.66, hw * 0.78, 0, 0, TAU); ctx.clip();
+      tintDraw(s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size, this.grade || ''); ctx.restore();
     }
     ctx.restore();
     // 머리 위치 (가공 도구가 기록한 프레임별 값, 발 기준 칸 좌표)
@@ -925,7 +978,7 @@ const NEW_BODY = /[?&]newbody/.test(location.search), NEW_BODY_ARMOR = false; //
 // v2.1.41 플레이어 색 보정: 캠프(따뜻한 불빛)는 그대로 · 출격 맵(차가운 회청색 · 낮은 채도)에서는 살색 · 신발 · 옷 채도를 살짝 눌러 배경에 앉힘 (어두울수록 더)
 function playerGrade() {
   if (World.map === 'camp' || G.inside) return null;
-  const d = clamp(G.darkness || 0, 0, 1);
+  const d = Math.round(clamp(G.darkness || 0, 0, 1) * 10) / 10; // v2.1.78 0.1 단위 (어둠이 천천히 바뀔 때마다 새 그림을 만들지 않게)
   return `saturate(${(0.9 - d * 0.18).toFixed(2)}) brightness(${(0.98 - d * 0.04).toFixed(2)}) contrast(0.97)`;
 }
 function animState(moving, hitT, lastAtk, key) {
@@ -1284,18 +1337,18 @@ function drawHelmetOverlay(sx, sy, info, hel, color, over, back) {
   if (art && art.ready) {
     const [rx, ry, rw, rh] = art.headRect || art.rect || [0, 0, art.img.width, art.img.height];
     const h = rh * hw / rw;
-    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); if (('filter' in ctx)) ctx.filter = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (art.tone || '') + ' ' + (Sprites.grade || '')).trim() || 'none'; // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
+    ctx.save(); ctx.translate(hx, hy - hw * upK); if (info.flip) ctx.scale(-1, 1); const HF = (HELM_TONE + ' ' + (art.filter || '') + ' ' + (art.tone || '') + ' ' + (Sprites.grade || '')).trim(); if ('filter' in ctx) ctx.filter = 'none'; /* v2.1.78 필터는 미리 입힌 그림으로 */ // v2.1.40 색만 다른 헬멧 · v2.1.41 몸과 같은 색 보정 · v2.1.56 헬멧 그림이 몸보다 선명해 붙인 티가 나던 것 → 채도 · 밝기를 눌러 몸에 맞춤
     const ba = back && !over && hel && ART.helmetsBack && ART.helmetsBack[hel.key];
     if (ba && ba.ready) { // v2.1.59 뒷모습 전용 그림 (같은 폭으로 · 위치는 앞모습과 같음)
-      const [bx, by, bw, bh] = ba.headRect || ba.rect; ctx.drawImage(ba.img, bx, by, bw, bh, -hw / 2, 0, hw, bh * hw / bw);
+      const [bx, by, bw, bh] = ba.headRect || ba.rect; tintDraw(ba.img, bx, by, bw, bh, -hw / 2, 0, hw, bh * hw / bw, HF);
     } else if (back && !over) { // v2.1.58 뒷모습 그림이 없으면 앞모습 그림 한 장을 통째로
-      ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
+      tintDraw(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h, HF);
     } else {
       // v2.1.56 헬멧 아래 테두리 밑으로 얼굴에 살짝 그림자 (헬멧이 얼굴 위에 뜬 것처럼 보이던 것) — 헬멧보다 먼저 그려 위쪽은 헬멧이 덮음
-      if (!over) { const sf = ctx.filter; ctx.filter = 'none'; const sy2 = h * 0.8, g2 = ctx.createRadialGradient(0, sy2, 0, 0, sy2, hw * 0.42); g2.addColorStop(0, 'rgba(0,0,0,0.38)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(0, sy2); ctx.scale(1, 0.38); ctx.translate(0, -sy2); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, sy2, hw * 0.42, 0, TAU); ctx.fill(); ctx.restore(); ctx.filter = sf; }
+      if (!over) { const sy2 = h * 0.8, g2 = ctx.createRadialGradient(0, sy2, 0, 0, sy2, hw * 0.42); g2.addColorStop(0, 'rgba(0,0,0,0.38)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(0, sy2); ctx.scale(1, 0.38); ctx.translate(0, -sy2); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, sy2, hw * 0.42, 0, TAU); ctx.fill(); ctx.restore(); }
       const sa = !over && hel && ART.helmetsSide && ART.helmetsSide[hel.key]; // v2.1.62 몸과 같은 3/4 각도 그림이 있으면 그것
-      if (sa && sa.ready) { const [qx, qy, qw, qh] = sa.headRect || sa.rect, k = sa.k || 1, w2 = hw * k; ctx.drawImage(sa.img, qx, qy, qw, qh, -w2 / 2 + hw * (sa.dx || 0), hw * (sa.dy || 0) - (w2 - hw) * 0.35, w2, qh * w2 / qw); } // v2.1.63 그림마다 크기(k) · 위치(dx · dy, 머리 폭 비율) 보정
-      else ctx.drawImage(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h);
+      if (sa && sa.ready) { const [qx, qy, qw, qh] = sa.headRect || sa.rect, k = sa.k || 1, w2 = hw * k; tintDraw(sa.img, qx, qy, qw, qh, -w2 / 2 + hw * (sa.dx || 0), hw * (sa.dy || 0) - (w2 - hw) * 0.35, w2, qh * w2 / qw, HF); } // v2.1.63 그림마다 크기(k) · 위치(dx · dy, 머리 폭 비율) 보정
+      else tintDraw(art.img, rx, ry, rw, rh, -hw / 2, 0, hw, h, HF);
     }
     ctx.restore();
   } else {
@@ -1490,9 +1543,8 @@ function drawWeaponOverlay(sx, sy, w, p, fr) {
     const [rx, ry, rw, rh] = art.rect || [0, 0, art.img.width, art.img.height]; // rect: 한 장 안의 위치
     const sc = len / rw, grip = art.grip ?? ART.weaponGrip[w.key] ?? 0.3, h = rh * sc * (ART.weaponThickArt ?? 1); // v1.7.6 그림은 원래 두께 그대로 (과장은 코드 총용)
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 2; // 어두운 테두리로 몸·바닥과 구분
-    if ('filter' in ctx) ctx.filter = (WEAPON_TONE + ' ' + (bk ? 'brightness(0.82)' : '') + ' ' + (Sprites.grade || '')).trim(); // v2.1.69 손에 붙인 총 그림이 몸보다 밝고 선명해 튀던 것 (나무 산탄총 · 뒷모습은 몸 그늘이라 더 어둡게)
-    ctx.drawImage(art.img, rx, ry, rw, rh, -rw * sc * grip, -h / 2, rw * sc, h);
     if ('filter' in ctx) ctx.filter = 'none';
+    tintDraw(art.img, rx, ry, rw, rh, -rw * sc * grip, -h / 2, rw * sc, h, (WEAPON_TONE + ' ' + (bk ? 'brightness(0.82)' : '') + ' ' + (Sprites.grade || '')).trim()); // v2.1.69 손에 붙인 총 그림이 몸보다 밝고 선명해 튀던 것 (나무 산탄총 · 뒷모습은 몸 그늘이라 더 어둡게) · v2.1.78 미리 입힌 그림으로
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     if (p.nbOn && !p.gunBack) { // v2.1.37 새 몸: 총 위에 장갑 낀 손을 덧그려 「쥐고 있는」 느낌 (뒤 몸일 땐 총이 몸 뒤라 생략)
       const gl = (gx, gy, r) => { ctx.fillStyle = '#2a2420'; ctx.strokeStyle = '#120e0b'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.ellipse(gx, gy, r * 1.15, r, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.ellipse(gx - r * 0.2, gy - r * 0.35, r * 0.6, r * 0.3, 0, 0, TAU); ctx.fill(); };
@@ -1774,26 +1826,28 @@ function lightTint(color) { // 색 번짐 (가운데 색 → 투명) — 색 문
   gr.addColorStop(0, color.replace('A', '1')); gr.addColorStop(1, color.replace('A', '0')); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   LightSpr.tint.set(color, c); return c;
 }
+// v2.1.78 그래픽 가속이 꺼진 기기 (Feedback.gpu: WebGL 이 소프트웨어 렌더러) — 화면 전체를 덮는 효과를 가볍게
+function softGpu() { if (softGpu.v === undefined) softGpu.v = typeof Feedback !== 'undefined' && !!Feedback.gpu().soft; return softGpu.v; }
 function renderLighting(dark) {
   if (!Settings.light) { // 조명 끔: 단순 어둠만 (저사양·모바일)
     ctx.fillStyle = `rgba(4,5,12,${dark * 0.45})`; ctx.fillRect(0, 0, VW, VH);
     Light.list.length = 0; return;
   }
   // 어둠 레이어는 부드러운 그라데이션뿐이라 절반 해상도로 그리고 확대 (성능)
-  const c = Light.cv, LW = Math.ceil(VW / 2), LH = Math.ceil(VH / 2);
+  const q = softGpu() ? 4 : 2, c = Light.cv, LW = Math.ceil(VW / q) + 2, LH = Math.ceil(VH / q) + 2; // +2: 확대할 때 가장자리가 투명한 바깥과 섞여 밝아지지 않게 // v2.1.78 그래픽 가속이 없으면 1/4 해상도 (그라데이션뿐이라 티가 거의 안 남)
   if (c.width !== LW || c.height !== LH) { c.width = LW; c.height = LH; }
   const g = c.getContext('2d');
-  g.setTransform(0.5, 0, 0, 0.5, 0, 0);
+  g.setTransform(1 / q, 0, 0, 1 / q, 0, 0);
   g.globalCompositeOperation = 'source-over';
-  g.clearRect(0, 0, VW, VH);
-  g.fillStyle = `rgba(4,5,12,${dark})`; g.fillRect(0, 0, VW, VH);
+  g.clearRect(0, 0, LW * q, LH * q);
+  g.fillStyle = `rgba(4,5,12,${dark})`; g.fillRect(0, 0, LW * q, LH * q);
   g.globalCompositeOperation = 'destination-out';
   for (const l of Light.list) {
     if (l.x < -l.r || l.y < -l.r || l.x > VW + l.r || l.y > VH + l.r) continue;
     g.globalAlpha = l.a; g.drawImage(lightHole(), l.x - l.r, l.y - l.r * 0.62, l.r * 2, l.r * 1.24); // 쿼터뷰 바닥에 맞춰 타원형 (세로 0.62)
   }
   g.globalAlpha = 1;
-  ctx.drawImage(c, 0, 0, VW, VH);
+  ctx.drawImage(c, 0, 0, VW / q, VH / q, 0, 0, VW, VH);
   // 색 번짐
   ctx.globalCompositeOperation = 'lighter';
   for (const l of Light.list) {
@@ -2555,6 +2609,7 @@ function drawWeather() {
   if (typeof Settings !== 'undefined' && Settings.weather === false) return;
   if (!G.running || G.inside || !World.map || World.map === 'camp' || (World.def && (World.def.lab || World.def.tower))) return;
   let L = WEATHER[World.map]; if (!L) return;
+  if (softGpu()) return; // v2.1.78 그래픽 가속이 없으면 날씨(화면 전체를 덮는 비 · 안개 · 먼지)는 생략 — 한 겹만으로도 측정 28 → 37fps 차이
   if (resLevel() >= 2) L = L.slice(0, 1);
   ctx.save(); Iso.reset && Iso.reset(); ctx.globalCompositeOperation = 'screen';
   for (const [k, a, vx, vy] of L) {
