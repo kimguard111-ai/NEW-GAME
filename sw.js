@@ -2,7 +2,7 @@
 // - 화면 틀(index.html · js · css · manifest): 네트워크 먼저 → 실패하면 저장본 (온라인이면 늘 최신 패치)
 // - 그림 · 소리 · 글꼴(assets/): 저장본 먼저 → 뒤에서 새로 받아 다음 실행 때 반영 (주소의 ?v= 는 무시하고 같은 파일로 봄)
 // VERSION 은 tools/bump-cache.sh 가 바꿈 — 바뀌면 옛 화면 틀 저장본을 지움 (그림 저장본은 그대로 · 바뀐 그림은 뒤에서 갱신)
-const VERSION = 'v2.1.75';
+const VERSION = 'v2.1.76';
 const CORE = 'seoul2049-core-' + VERSION, ART = 'seoul2049-art';
 
 self.addEventListener('install', e => {
@@ -19,6 +19,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // 다른 사이트(구글 글꼴 등)는 건드리지 않음
+  if (url.pathname.startsWith('/_vercel/')) return; // v2.1.76 방문자 통계 스크립트는 저장하지 않음
   if (url.pathname.includes('/assets/')) { // 그림 · 소리: 저장본 먼저
     const key = url.origin + url.pathname; // ?v= 를 뺀 주소 하나로만 저장 (버전마다 같은 그림이 쌓이지 않게)
     e.respondWith(caches.open(ART).then(c => c.match(key).then(hit => {
