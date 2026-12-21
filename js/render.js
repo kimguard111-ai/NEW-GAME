@@ -1841,6 +1841,61 @@ function lightTint(color) { // 색 번짐 (가운데 색 → 투명) — 색 문
   gr.addColorStop(0, color.replace('A', '1')); gr.addColorStop(1, color.replace('A', '0')); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   LightSpr.tint.set(color, c); return c;
 }
+// v2.1.81 근접 궤적 (바닥 변환 안에서 그림 · 월드 좌표). 무기마다 색 · 두께 · 빠르기가 다름
+//   도끼: 묵직하고 두꺼운 주황빛 초승달 · 블레이드: 얇고 빠른 청록 빛 (더하기 합성) · 쇠파이프 등: 회백색
+const SWING_STYLE = {
+  axe: { core: [255, 238, 205], edge: [255, 135, 45], thick: 0.8, trail: 0.7, ease: 2.2, delay: 0.06, dur: 0.2, add: false, spark: [255, 190, 110] },
+  katana: { core: [240, 255, 255], edge: [40, 190, 245], thick: 0.5, trail: 0.85, ease: 4.5, delay: 0.01, dur: 0.15, add: false, spark: [170, 245, 255] },
+  pipe: { core: [245, 242, 232], edge: [165, 170, 182], thick: 0.65, trail: 0.65, ease: 2.6, delay: 0.04, dur: 0.18, add: false, spark: [255, 235, 190] },
+};
+const SWING_Z = 15; // 궤적 높이 (월드 단위 · 바닥 변환에서 (-z, -z) 로 옮기면 화면에서 위로 z·ISO_K)
+function swingStyle(key) { return SWING_STYLE[wbase(key)] || (ART.weaponGroup[key] === 'blade' ? SWING_STYLE.katana : SWING_STYLE.axe); }
+// (cx, cy) 둘레 반지름 r 의 초승달: a0(꼬리) → a1(머리) · 머리 쪽이 두껍고 진하며 꼬리 쪽으로 가늘고 옅어짐
+function crescent(cx, cy, r, a0, a1, thick, rgb, alpha) {
+  if (alpha <= 0.01 || Math.abs(a1 - a0) < 0.02) return;
+  const N = 16, c = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},`;
+  for (let i = 0; i < N; i++) {
+    const t0 = i / N, t1 = (i + 1) / N, b0 = a0 + (a1 - a0) * t0, b1 = a0 + (a1 - a0) * (t1 + 0.01), w0 = r * thick * (0.1 + 0.9 * t0), w1 = r * thick * (0.1 + 0.9 * t1);
+    ctx.fillStyle = c + (alpha * (0.12 + 0.88 * t1 * t1)).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(b0) * (r + w0 * 0.35), cy + Math.sin(b0) * (r + w0 * 0.35)); ctx.lineTo(cx + Math.cos(b1) * (r + w1 * 0.35), cy + Math.sin(b1) * (r + w1 * 0.35));
+    ctx.lineTo(cx + Math.cos(b1) * (r - w1 * 0.65), cy + Math.sin(b1) * (r - w1 * 0.65)); ctx.lineTo(cx + Math.cos(b0) * (r - w0 * 0.65), cy + Math.sin(b0) * (r - w0 * 0.65));
+    ctx.closePath(); ctx.fill();
+  }
+}
+function drawSwing(p, w) {
+  const st = swingStyle(w.key), rc = meleeReach(w), arc = (p.swingArc || rc.arc) * 1.15, r = (p.swingRange || rc.range) * 0.5, dir = p.swingDir || 1;
+  const t = G.time - (p.lastAtk || -9) - st.delay; if (t < 0 || t > st.dur) return; // 몸 그림이 무기를 내리치는 순간에 맞춤 (무기마다 지연 · 길이)
+  const k = clamp(t / st.dur, 0, 1), e = 1 - Math.pow(1 - k, st.ease), al = k < 0.65 ? 1 : (1 - k) / 0.35;
+  const a0 = p.aim - dir * arc / 2, head = a0 + dir * arc * Math.min(1, e * 1.08), tail = a0 + dir * arc * Math.max(0, e * 1.08 - st.trail);
+  ctx.save(); ctx.translate(-SWING_Z, -SWING_Z); if (st.add) ctx.globalCompositeOperation = 'lighter'; // 바닥이 아니라 가슴 높이에
+  crescent(p.x, p.y, r, tail, head, st.thick, st.edge, 0.6 * al);
+  crescent(p.x, p.y, r * 0.99, tail + (head - tail) * 0.3, head, st.thick * 0.42, st.core, 0.85 * al);
+  if (k < 0.75) { const hx = p.x + Math.cos(head) * r, hy = p.y + Math.sin(head) * r, g = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.16); g.addColorStop(0, `rgba(${st.spark},${0.7 * al})`); g.addColorStop(1, `rgba(${st.spark},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, r * 0.16, 0, TAU); ctx.fill(); } // 날 끝의 빛
+  ctx.restore();
+}
+// 마무리 일격: 도끼 = 한 바퀴 회전 베기 + 바닥 충격 고리 · 블레이드 = 앞으로 뻗는 빛의 창 + 잔상 · 그 밖 = 두꺼운 강타 궤적 + 섬광
+function drawFinisher(ef) {
+  const k = ef.t / ef.life, al = k < 0.6 ? 1 : (1 - k) / 0.4, kind = wbase(ef.kind) || ef.kind, st = swingStyle(ef.kind);
+  ctx.save(); ctx.translate(-SWING_Z, -SWING_Z); if (st.add) ctx.globalCompositeOperation = 'lighter';
+  if (kind === 'katana' || st === SWING_STYLE.katana) {
+    const c = Math.cos(ef.a), s = Math.sin(ef.a), px = -s, py = c, e = 1 - Math.pow(1 - Math.min(1, k * 1.6), 3), len = ef.r * (0.3 + 0.55 * e), base = 3.2;
+    const spear = (wid, rgb, a, off) => { ctx.fillStyle = `rgba(${rgb},${a})`; ctx.beginPath(); ctx.moveTo(ef.x - c * 8 + px * (wid + off), ef.y - s * 8 + py * (wid + off)); ctx.lineTo(ef.x + c * len + px * off, ef.y + s * len + py * off); ctx.lineTo(ef.x - c * 8 - px * (wid - off), ef.y - s * 8 - py * (wid - off)); ctx.closePath(); ctx.fill(); };
+    spear(base * 1.6, st.edge, 0.45 * al, 0); spear(base * 0.6, st.core, 0.9 * al, 0);
+    spear(base * 0.45, st.edge, 0.3 * al * (1 - k), base * 1.8); spear(base * 0.45, st.edge, 0.3 * al * (1 - k), -base * 1.8); // 잔상
+    if (k < 0.5) { const tx = ef.x + c * len, ty = ef.y + s * len, g = ctx.createRadialGradient(tx, ty, 0, tx, ty, 14); g.addColorStop(0, `rgba(${st.core},${0.9 * (1 - k * 2)})`); g.addColorStop(1, `rgba(${st.edge},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, 14, 0, TAU); ctx.fill(); }
+  } else if (ef.arc >= Math.PI * 1.9) { // 회전 베기
+    const e = 1 - Math.pow(1 - Math.min(1, k * 1.3), 2.4), head = ef.a + TAU * 1.1 * e, r = ef.r * 0.5;
+    crescent(ef.x, ef.y, r, head - Math.PI * 1.3, head, st.thick * 0.75, st.edge, 0.5 * al);
+    crescent(ef.x, ef.y, r * 0.99, head - Math.PI * 0.8, head, st.thick * 0.38, st.core, 0.85 * al);
+    ctx.strokeStyle = `rgba(${st.spark},${0.5 * (1 - k)})`; ctx.lineWidth = 3 * (1 - k) + 1; ctx.save(); ctx.translate(SWING_Z, SWING_Z); ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.3 + 0.6 * k), 0, TAU); ctx.stroke(); ctx.restore(); ctx.lineWidth = 1; // 바닥 충격 고리 (바닥 높이)
+  } else { // 강타
+    const e = 1 - Math.pow(1 - Math.min(1, k * 1.5), 2.5), a0 = ef.a - ef.arc / 2 * 1.2, head = a0 + ef.arc * 1.2 * e;
+    crescent(ef.x, ef.y, ef.r * 0.62, a0, head, st.thick * 1.2, st.edge, 0.55 * al); crescent(ef.x, ef.y, ef.r * 0.61, a0 + (head - a0) * 0.35, head, st.thick * 0.5, st.core, 0.9 * al);
+    if (k < 0.55) { const hx = ef.x + Math.cos(ef.a) * ef.r * 0.75, hy = ef.y + Math.sin(ef.a) * ef.r * 0.75; ctx.fillStyle = `rgba(${st.spark},${0.4 * (1 - k / 0.55)})`; ctx.beginPath(); ctx.arc(hx, hy, 26 * (0.5 + k), 0, TAU); ctx.fill(); }
+  }
+  ctx.restore();
+}
 // v2.1.78 그래픽 가속이 꺼진 기기 (Feedback.gpu: WebGL 이 소프트웨어 렌더러) — 화면 전체를 덮는 효과를 가볍게
 function softGpu() { if (softGpu.v === undefined) softGpu.v = typeof Feedback !== 'undefined' && !!Feedback.gpu().soft; return softGpu.v; }
 function renderLighting(dark) {
@@ -2009,32 +2064,15 @@ function render() {
     ctx.strokeStyle = `rgba(${SC},${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(e.x, e.y, EXTRACT_R * k, 0, TAU); ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = `rgba(${SC},0.12)`; ctx.beginPath(); ctx.arc(e.x, e.y, EXTRACT_R, 0, TAU); ctx.fill();
   }
-  // 근접 공격 궤적
+  // 근접 공격 궤적 (v2.1.81 무기마다 다른 초승달 궤적이 휘두르는 방향으로 지나감 — 예전엔 흰 원호 한 줄이 한꺼번에 떴다 사라짐)
   const w = curWeapon();
-  if (w && WEAPONS[w.key].melee && p.swingT > 0 && !p.dead && !p.swingFin) {
-    const rc = meleeReach(w), arc = p.swingArc || rc.arc, r = (p.swingRange || rc.range) * 0.85;
-    ctx.strokeStyle = `rgba(255,255,255,${p.swingT * 3})`; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, p.aim - arc / 2, p.aim + arc / 2); ctx.stroke(); ctx.lineWidth = 1;
-  }
+  if (w && WEAPONS[w.key].melee && !p.dead && !p.swingFin && G.time - (p.lastAtk || -9) < 0.5) drawSwing(p, w);
   for (const ef of G.effects) if (ef.type === 'vfx') { // v2.1.19 그림 이펙트 (커지며 옅어짐)
     const k = ef.t / ef.life, al = (ef.a ?? 1) * (k < 0.15 ? 1 : 1 - (k - 0.15) / 0.85);
     if (ef.ground) drawVfx(ef.key, ef.x, ef.y, ef.w * (1 + k * (ef.grow || 0)), al, 0.5, !!ef.flip);
     else drawVfxZ(ef.key, ef.x, ef.y, (ef.z ?? 18) + k * (ef.rise || 0), ef.w * (1 + k * (ef.grow || 0)), al, ef.rot || 0, !!ef.flip);
   }
-  for (const ef of G.effects) if (ef.type === 'slash') { // v1.9 근접 마무리 궤적
-    const k = ef.t / ef.life, al = 1 - k;
-    if (ef.kind === 'katana') { // 찌르기: 앞으로 뻗는 빛줄기
-      const c = Math.cos(ef.a), sn = Math.sin(ef.a);
-      ctx.strokeStyle = `rgba(190,230,255,${al})`; ctx.lineWidth = 10 * al + 2;
-      ctx.beginPath(); ctx.moveTo(ef.x - c * 10, ef.y - sn * 10); ctx.lineTo(ef.x + c * ef.r * (0.6 + k * 0.4), ef.y + sn * ef.r * (0.6 + k * 0.4)); ctx.stroke();
-    } else {
-      const full = ef.arc >= Math.PI * 1.9;
-      ctx.strokeStyle = ef.kind === 'axe' ? `rgba(255,170,120,${al})` : `rgba(255,240,200,${al})`; ctx.lineWidth = 9 * al + 2;
-      ctx.beginPath(); if (full) ctx.arc(ef.x, ef.y, ef.r * (0.7 + k * 0.3), 0, Math.PI * 2); else ctx.arc(ef.x, ef.y, ef.r * (0.75 + k * 0.25), ef.a - ef.arc / 2, ef.a + ef.arc / 2); ctx.stroke();
-      if (ef.kind === 'pipe') { ctx.fillStyle = `rgba(255,230,160,${0.35 * al})`; ctx.beginPath(); ctx.arc(ef.x + Math.cos(ef.a) * ef.r * 0.7, ef.y + Math.sin(ef.a) * ef.r * 0.7, 26 * (0.5 + k), 0, Math.PI * 2); ctx.fill(); }
-    }
-    ctx.lineWidth = 1;
-  }
+  for (const ef of G.effects) if (ef.type === 'slash') drawFinisher(ef); // v1.9 근접 마무리 궤적 · v2.1.81 무기마다 다른 모양
   for (const ef of G.effects) {
     const k = ef.t / ef.life;
     if (ef.type === 'boom') {
