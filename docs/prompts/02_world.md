@@ -1691,3 +1691,12 @@ Match the art style of the attached images. Create ONE sprite sheet image of a m
 ```
 (받으면 `art_raw/new/enemy_<이름>.png`)
 (✅ v2.1.51 적용 — 약탈자 사냥꾼 · 약탈자 방패수 · 경비 로봇 · 블랙선 저격수 · 분열체 · 포식자 · `tools/art/cut_enemy.py`)
+
+## ✅ 124-3. 군용 강화복 + 도끼 (124 중 남은 것) · 📐 **16:9** · `player_military_heavy.png`
+
+지금은 도끼가 작은 손도끼 모양. 이 한 장이 오면 방호 · 블랙선 · 처리반 도끼 그림은 같은 도구로 색만 바꿔 만듭니다.
+📎 첨부 순서: ① [`ref_military_body.png`](refs/ref_military_body.png) (군용 강화복 차림) ② [`ref_axe_pose.png`](refs/ref_axe_pose.png) (도끼 · 자세)
+```
+Use the FIRST attached image as the exact reference for the character and his outfit (same face, same hair, same body, same clothes and armor, same backpack, same size, bare head). Use the SECOND attached image only as the reference for the weapon, the pose and the animation (copy the weapon's shape, color and size exactly, but NOT the clothes). Create ONE sprite sheet image of the character from the first image holding a big red fire axe with a long wooden handle in both hands, the axe exactly as long and as large as in the second image (a full-size fire axe, the handle almost as long as his legs, NOT a small hatchet), in a ready stance with the axe head raised near the right shoulder. The axe stays in his hands in every frame except the death frames. Rows: row 1: 4 frames of idle breathing in the ready stance; row 2: 6 frames of a walk cycle holding the axe ready; row 3: 4 frames of one big horizontal swing to the RIGHT: wind-up behind the shoulder, fast swing forward, follow-through, return to ready (no motion blur, no slash effect); row 4: 2 frames of getting hit and flinching backward while still holding the axe; row 5: 5 frames of a death animation, dropping the axe, falling down and lying on the ground. Keep the head and face steady and upright in every frame. Same size in every frame, all facing right, wide empty gaps between frames, feet of each row on the same line. Isometric 3/4 top-down view (camera about 35 degrees above). Detailed dark pixel art, desaturated colors with warm orange highlights. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No helmet, no shadow, no ground, no text, no numbers, no grid lines, no border. Do not use pink or magenta on the character.
+```
+(✅ v2.1.83 적용 — 방호 · 블랙선 · 처리반 도끼는 recolor_armor.py 로 색 바꿈)

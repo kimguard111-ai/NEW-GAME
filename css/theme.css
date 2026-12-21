@@ -1855,3 +1855,7 @@ body.fade-hold #hud > *:not(#ch-cover), body.fade-hold #menu-buttons, body.fade-
 /* v2.1.77 그래픽 가속 꺼짐 안내 (타이틀) */
 #gpu-warn { margin: 8px auto 0; max-width: 520px; padding: 6px 10px; border: 1px solid #a8642c; background: rgba(60,30,10,.75); color: #ffc890; font-size: 12px; line-height: 1.5; border-radius: 4px; }
 #gpu-warn b { color: #ffd76a; }
+
+/* v2.1.83 가방 창 오른쪽 끝(8번째 칸)이 잘리던 것: 장비 인형 382px + 가방 8칸 350px + 여백이 760px 보다 큼 → 넓힘 (화면이 좁으면 화면 폭에 맞춤) */
+body:not(.touch) #panel-inventory { width: min(812px, calc(100vw - 16px)); }
+body:not(.touch).shop-open #panel-inventory.panel { width: min(812px, calc(100vw - 452px)); }

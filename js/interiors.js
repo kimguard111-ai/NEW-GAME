@@ -87,6 +87,7 @@ const Interiors = {
     const grow = (A, fill) => { const n = new A.constructor(W * nH); if (fill !== undefined) n.fill(fill); n.set(A); return n; };
     World.tiles = grow(World.tiles, T.BUILDING); World.shade = grow(World.shade); World.height = grow(World.height); World.bid = grow(World.bid, -1);
     World.H = nH; World.tiles.fill(T.BUILDING, W * y0r); World.height.fill(60, W * y0r);
+    if (typeof GroundCache !== 'undefined') GroundCache.clear(); // v2.1.83 맵 아래에 행을 붙이면, 전에 「맵 밖(검정)」으로 그려 둔 바닥 조각을 다시 그림 (위험 건물에 들어가면 바닥 절반이 검게 잘리던 것)
     const x0 = 4, x1 = x0 + IW - 1, by0 = y0r + PAD + 2, by1 = by0 + IH - 1;
     for (let y = by0 - PAD; y <= by1 + PAD; y++) for (let x = x0 - PAD; x <= x1 + PAD; x++) World.tiles[y * W + x] = T.RUBBLE;
     const rng = mulberry32(ob.id * 977 + 13 + W);

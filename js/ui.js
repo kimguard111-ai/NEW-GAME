@@ -736,7 +736,7 @@ const UI = {
   },
   enhanceList() {
     const p = G.player;
-    return [p.equip.w1, p.equip.w2, p.equip.armor, p.equip.helmet, ...p.inventory.filter(i => i.kind !== 'cons' && i.kind !== 'belt')].filter(Boolean); // v1.24 벨트는 강화 없음
+    return [p.equip.w1, p.equip.w2, p.equip.armor, p.equip.helmet, ...p.inventory.filter(i => i.kind === 'weapon' || i.kind === 'armor' || i.kind === 'helmet')].filter(Boolean); // v1.24 벨트는 강화 없음 · v2.1.83 무기 · 방어구 · 헬멧만 (총기 부품 · 가방을 고르면 비용이 NaN 이 되어 크레딧이 깨지던 것)
   },
   renderEnhance() {
     const p = G.player, list = $('enh-list'), box = $('enh-detail');
@@ -791,7 +791,7 @@ const UI = {
   },
   doEnhance(it) {
     const p = G.player, cost = enhanceCost(it);
-    if (p.credits < cost || it.plus >= ENHANCE.max) return;
+    if (!Number.isFinite(cost) || !Number.isFinite(p.credits) || p.credits < cost || it.plus >= ENHANCE.max) return; // v2.1.83 비용이 숫자가 아니면 막음
     const pc = enhanceProtectCost(it), prot = pc > 0 && UI.enhProtect && p.mats.chip >= pc; // v2.1.4 보호 부품
     p.credits -= cost; if (prot) p.mats.chip -= pc;
     Bounty.on('enhance');

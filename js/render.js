@@ -318,7 +318,7 @@ const GroundCache = {
     let L = this.layer;
     if (!L || L.width !== W + 2 * M || L.height !== H + 2 * M) { if (L) freeCanvas(L); L = this.layer = document.createElement('canvas'); L.width = W + 2 * M; L.height = H + 2 * M; this.lg = L.getContext('2d', { alpha: false }); this.lvalid = false; }
     let dx = Math.round((ox - this.lx) * Z), dy = Math.round((oy - this.ly) * Z);
-    const key = World.map + '|' + Z;
+    const key = World.map + '|' + Z + '|' + World.W + 'x' + World.H; // v2.1.83 맵 크기가 바뀌어도 다시 합침
     if (!this.lvalid || this.lkey !== key || Math.abs(dx) > M || Math.abs(dy) > M) { this.bake(ox, oy, Z, M, W, H); this.lkey = key; dx = dy = 0; }
     ctx.drawImage(L, M + dx, M + dy, W, H, 0, 0, W / Z, H / Z);
   },

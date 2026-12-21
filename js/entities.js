@@ -179,7 +179,7 @@ function dmgComp(key) { const b = WEAPONS[key]; return (RATE_COMP[wbase(key)] ||
 function armorDef(arm) { return arm ? Math.round(arm.def * plusMul(arm)) : 0; }
 function itemSellPrice(it) { return Math.max(1, Math.floor((it.value || 0) * ECON.sell * /* v1.25 0.3 → 0.2 */ (1 + (it.plus || 0) * 0.25))) * (it.count || 1); }
 
-function enhanceCost(it) { return Math.round((20 + it.ilvl * 6) * Math.pow(it.plus + 1, 1.3) * (1 + it.rarity * 0.25) * (1 + Math.max(0, it.plus - 6) * 0.35) /* v2.1.4 후반 비용 곡선: +7 ×1.35 · +8 ×1.7 · +9 ×2.05 */ * Camp.enhanceMul()); }
+function enhanceCost(it) { if (!it || !(it.kind === 'weapon' || it.kind === 'armor' || it.kind === 'helmet')) return Infinity; /* v2.1.83 강화할 수 없는 물건 */ return Math.round((20 + it.ilvl * 6) * Math.pow(it.plus + 1, 1.3) * (1 + it.rarity * 0.25) * (1 + Math.max(0, it.plus - 6) * 0.35) /* v2.1.4 후반 비용 곡선: +7 ×1.35 · +8 ×1.7 · +9 ×2.05 */ * Camp.enhanceMul()); }
 function enhanceProtectCost(it) { return it.plus >= ENHANCE.dropFrom && it.plus < ENHANCE.max ? 4 + (it.plus - ENHANCE.dropFrom) * 4 : 0; } // v2.1.4 보호 부품: 전자 부품 (+8→9 4개 · +9→10 8개) — 실패해도 단계가 안 내려감 // v1.13 작업대
 function enhanceRate(it) { return Math.min(1, ENHANCE.rates[it.plus] + (it.fails || 0) * ENHANCE.failBonus + Camp.enhanceBonus()); }
 

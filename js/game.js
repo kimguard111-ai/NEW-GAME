@@ -180,6 +180,7 @@ function sanitizeSave(v) {
   if (P.compData && typeof P.compData === 'object') { for (const k of Object.keys(P.compData)) { const c = P.compData[k]; if (!c || typeof c !== 'object') delete P.compData[k]; else if (c.gun && !okItem(c.gun)) c.gun = null; } }
   if (typeof P.name !== 'string' || !P.name.trim()) P.name = '생존자';
   if (P.mats) for (const k of ['scrap', 'chip']) if (!Number.isFinite(P.mats[k])) P.mats[k] = 0; // v1.84.3 신화 분해로 NaN 이 된 재료 복구
+  if (!Number.isFinite(P.credits)) P.credits = 0; // v2.1.83 총기 부품 강화로 NaN 이 된 크레딧 (저장하면 null)
   return v;
 }
 function validSave(str) { try { const s = typeof str === 'string' ? JSON.parse(str) : str; return !!(s && (!SEASON2 || s.season === SEASON) /* v1.98.22 새 시즌엔 옛 세이브(코드 · 옛 주소에서 옮긴 것 포함) 안 받음 */ && s.p && typeof s.p === 'object' && s.p.name !== undefined && Array.isArray(s.p.inventory) && s.p.equip && typeof s.p.equip === 'object' && !Array.isArray(s.p.equip) && s.p.stats && typeof s.p.stats === 'object'); } catch (e) { return false; } }
@@ -1521,6 +1522,7 @@ function updateDrops(dt) {
 const AGGRO_MUL = 0.6, AGGRO_NEAR = 130; // v2.1.34
 function update(dt) {
   G.time += dt;
+  if (G.player && !Number.isFinite(G.player.credits)) G.player.credits = 0; // v2.1.83 어떤 이유로든 크레딧이 숫자가 아니게 되면 바로 0 (NaN 이면 상점 · 강화 비교가 모두 통과돼 무한 구매가 됨)
   const p = G.player;
   p.playTime += dt;
   if ((G.combatT = (G.combatT || 0) - dt) <= 0) { // v1.47.1 싸우는 중: 팁 미룸 · 로그 2줄만
