@@ -1128,3 +1128,5 @@ body.touch #combo { right: auto !important; left: 50%; bottom: 96px; } body.touc
 
 /* v2.1.86 머리 위 긴 문장 → 오른쪽 알림 카드 (글자만 · 왼쪽 색 띠) */
 .loot-card.note { padding: 4px 10px; color: var(--hud-text); font-size: 12px; box-shadow: none; font-weight: normal; animation: toastIn .25s ease-out; }
+/* v2.1.87 목표 · 기록 · 알림: 낱말 중간(「키메라」 / 를)에서 줄이 끊기지 않게 */
+#quest-tracker, #log, .loot-card.note, #tip, #keyhint { word-break: keep-all; overflow-wrap: anywhere; }
