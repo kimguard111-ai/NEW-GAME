@@ -22,10 +22,11 @@ const LOOK_TRACE = [
 ];
 // v2.1.34 외형은 전부 잠금: 스팀 상점 과금 상품으로 쓸 예정이라 레벨 · 업적 · 광고로는 열리지 않음 (구매하면 Unlocks.grant 가 p.own 에 기록 → 그때부터 열림)
 const LOOKS_LOCKED = true;
+const LOOKS_OFF = true; // v2.1.79 외형은 아예 닫음: 능력치 창의 「외형」 줄을 숨기고, 예전에 고른 · 시험판에서 얻은 것도 안 보임 (기본 모습 · 기본 황금 궤적)
 const looksHas = (p, d) => LOOKS_LOCKED ? (d.key === '' || Unlocks.own(p, d.id)) : Unlocks.has(p, d); // 기본 황금 궤적(key '')만 항상 가능
 const Looks = {
-  head(p) { const k = p.look && p.look.head; const h = k && LOOK_HEADS.find(x => x.key === k); return h && looksHas(p, h) ? h : null; },
-  trace(p) { const k = p.look && p.look.trace; const t = k && LOOK_TRACE.find(x => x.key === k); return t && looksHas(p, t) ? t : null; },
+  head(p) { if (LOOKS_OFF) return null; const k = p.look && p.look.head; const h = k && LOOK_HEADS.find(x => x.key === k); return h && looksHas(p, h) ? h : null; },
+  trace(p) { if (LOOKS_OFF) return null; const k = p.look && p.look.trace; const t = k && LOOK_TRACE.find(x => x.key === k); return t && looksHas(p, t) ? t : null; },
   bulletColor(p, dflt) { const t = this.trace(p); return t ? t.color : dflt; },
   set(p, kind, key) { if (!p.look) p.look = { head: '', trace: '' }; p.look[kind] = key; },
   // 잠긴 항목 밑줄: 조건 · (광고/구매가 켜져 있으면) 얻는 방법
@@ -38,6 +39,7 @@ const Looks = {
     return t;
   },
   open() {
+    if (LOOKS_OFF) return;
     const p = G.player; if (!p) return;
     const item = (d, kind, extra, inner) => { const on = looksHas(p, d), sel = on && ((p.look && p.look[kind]) || '') === d.key, get = !on && Unlocks.canGet(d);
       return `<button class="look-it${extra}${sel ? ' sel' : ''}${on ? '' : ' lock'}${get ? ' get' : ''}" data-kind="${kind}" data-key="${d.key}" data-id="${d.id}" ${on || get ? '' : 'disabled'} title="${d.name} — ${d.desc}">${inner(d)}<span>${this.lab(p, d, on)}</span></button>`; };

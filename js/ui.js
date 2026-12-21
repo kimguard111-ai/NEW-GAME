@@ -513,7 +513,7 @@ const UI = {
       ${gearBonus(p, 'exp') ? `<div class="stat-row"><span>경험치 획득</span><span>+${pc(gearBonus(p, 'exp'))}</span></div>` : ''}
       <div class="stat-row" title="몬스터 장비 드랍이 ${PITY_DROPS}번 연속 영웅 미만이면 다음은 영웅 이상 확정"><span>영웅 장비 확정까지</span><span class="r3">${Math.max(0, PITY_DROPS - (p.pity || 0))}개</span></div>
       <div class="stat-row"><span>처치</span><span>${fmt(p.totalKills)} (보스 ${p.bossKills})</span></div>
-      <div class="stat-row"><span>외형 <span class="muted">성능 변화 없음</span></span><button id="btn-look" class="smod">머리 장식 · 궤적 색</button></div></div>`;
+      ${LOOKS_OFF ? '' : `<div class="stat-row"><span>외형 <span class="muted">성능 변화 없음</span></span><button id="btn-look" class="smod">머리 장식 · 궤적 색</button></div>`}</div>`; // v2.1.79 외형 닫음
     // 특성: 단계마다 한 줄 (고르는 건 패시브 트리에서)
     let R = `<div class="st2-head">특성 <button id="btn-ptree" class="smod">패시브 트리${PERK_TIERS.some((t, i) => p.level >= t.lvl && !p.perks[i]) ? ' <b class="r2">고를 것 있음</b>' : ''}</button></div>`;
     PERK_TIERS.forEach((t, i) => {
