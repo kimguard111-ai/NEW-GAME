@@ -192,6 +192,7 @@
 | 121 | 121. 전술 헬멧 새로 · 앞 · 옆 · 뒤 (1×3) · `helmet_tac3.png` | ✅ v2.1.64 | [`02_world.md`](prompts/02_world.md) |
 | 122 | 122. 프롤로그 일러스트 5장 · `prol_1~5.png` | ✅ v2.1.67 | [`02_world.md`](prompts/02_world.md) |
 | 123 | 123. 근접 타격 이펙트 8종 (도끼 · 블레이드) (2×4) · `melee_vfx8.png` | 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 124 | 124. 착용 모습 빈칸: 조끼+산탄총 · 전술+도끼 · 군용+도끼 · 근접 뒷모습 5종 · `player_*` | 대기 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 
 ## 결과가 이상할 때
 
