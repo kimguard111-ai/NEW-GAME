@@ -208,6 +208,13 @@
 - v1.98.15: `2ba9823`
 - v1.98.16: 브랜치 최신
 
+## v2.1.77 — 그래픽 가속 꺼짐 안내 (테스터 피드백)
+- 테스터: 「프레임이 뚝뚝 떨어짐」 → 본인이 찾아보니 크롬 그래픽 가속이 꺼져 있었음. 같은 사람이 더 있을 수 있어 게임이 알아채게 함
+- 감지: WebGL 렌더러가 소프트웨어(SwiftShader · llvmpipe · Basic Render)거나 WebGL 이 없으면 「꺼짐」 (`Feedback.gpu()`)
+- 타이틀 아래 안내줄: 「브라우저 그래픽 가속이 꺼져 있어 화면이 뚝뚝 끊길 수 있다. 크롬 · 엣지: 설정 → 시스템 → 가능한 경우 그래픽 가속 사용」 (PC 웹판만 · PC 앱 · 폰은 안 띄움)
+- 출격 중 프레임이 낮아 해상도를 내릴 때 그래픽 가속이 꺼져 있으면 그 안내로 바꿔 띄움
+- 「피드백 복사」 기기 줄에 「그래픽 가속 꺼짐」 표시
+
 ## v2.1.76 — 웹판 방문자 통계 (Vercel Web Analytics)
 - 버셀 Observability 로는 접속자 수를 알 수 없어서 → Vercel Web Analytics 스크립트(`/_vercel/insights/script.js`)를 붙임. 쿠키 없음 · 익명 합산 (페이지 · 들어온 경로 · 국가 · 기기/브라우저)
 - 브라우저로 연 웹판(`*.vercel.app`)에서만 켬. PC 앱(window.desktop) · 설치한 앱(TWA · 홈 화면 앱 = display-mode standalone/fullscreen · android-app 리퍼러)에서는 안 켬 → 구글 플레이 「수집하는 데이터 없음」 그대로

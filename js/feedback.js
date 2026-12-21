@@ -11,13 +11,23 @@ const Feedback = {
   },
   notes: [], note(t) { this.notes.push(t); if (this.notes.length > 6) this.notes.shift(); }, // v1.93 자동으로 바꾼 그래픽 단계
   err(msg, where) { this.errs.push(`${msg} ${where || ''}`.trim().slice(0, 200)); if (this.errs.length > 5) this.errs.shift(); },
+  // v2.1.77 브라우저 그래픽 가속 꺼짐 감지 (테스터: 프레임이 뚝뚝 → 크롬 그래픽 가속이 꺼져 있었음) — WebGL 이 소프트웨어 렌더러(SwiftShader · llvmpipe · Basic Render)면 꺼진 것
+  gpu() {
+    if (this._gpu) return this._gpu;
+    let soft = false, name = '';
+    try { const c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (!gl) soft = true;
+      else { const ext = gl.getExtension('WEBGL_debug_renderer_info'); name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || ''); soft = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(name); const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
+    } catch (e) { /* 모름 */ }
+    return (this._gpu = { soft, name });
+  },
   device() {
     const ua = navigator.userAgent, m = s => (ua.match(s) || [])[1];
     const os = m(/Android ([\d.]+)/) ? 'Android ' + m(/Android ([\d.]+)/) : m(/OS (\d+[_\d]*) like Mac/) ? 'iOS ' + m(/OS (\d+[_\d]*) like Mac/).replace(/_/g, '.') : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '?';
     const model = (ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1]; // 안드로이드 기종 (새 크롬은 「K」로 가려져 있음)
     const br = m(/SamsungBrowser\/([\d]+)/) ? '삼성 인터넷 ' + m(/SamsungBrowser\/([\d]+)/) : m(/Whale\/([\d]+)/) ? '웨일 ' + m(/Whale\/([\d]+)/) : m(/Edg\/([\d]+)/) ? '엣지 ' + m(/Edg\/([\d]+)/) : m(/Firefox\/([\d]+)/) ? '파이어폭스 ' + m(/Firefox\/([\d]+)/) : m(/Chrome\/([\d]+)/) ? '크롬 ' + m(/Chrome\/([\d]+)/) : m(/Version\/([\d]+).*Safari/) ? '사파리 ' + m(/Version\/([\d]+).*Safari/) : '?';
     const app = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ? ' · 앱(홈 화면)' : '';
-    return `${os}${model && model !== 'K' ? ' ' + model : ''} · ${br}${app} · 화면 ${innerWidth}×${innerHeight} @${(devicePixelRatio || 1).toFixed(1)}x${IS_TOUCH ? ' · 터치' : ''}${navigator.hardwareConcurrency ? ` · 코어 ${navigator.hardwareConcurrency}` : ''}${navigator.deviceMemory ? ` · 메모리 ${navigator.deviceMemory}GB` : ''}`;
+    return `${os}${model && model !== 'K' ? ' ' + model : ''} · ${br}${app} · 화면 ${innerWidth}×${innerHeight} @${(devicePixelRatio || 1).toFixed(1)}x${IS_TOUCH ? ' · 터치' : ''}${navigator.hardwareConcurrency ? ` · 코어 ${navigator.hardwareConcurrency}` : ''}${navigator.deviceMemory ? ` · 메모리 ${navigator.deviceMemory}GB` : ''}${this.gpu().soft ? ' · 그래픽 가속 꺼짐' : ''}`;
   },
   text() {
     const p = G.player, S = Settings, on = v => v ? '켬' : '끔';

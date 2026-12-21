@@ -1719,7 +1719,7 @@ const FpsWatch = {
         try { localStorage.setItem('seoul2049-reslv', lv + 1); } catch (e) { /* 무시 */ }
         if (this.capped < 0 || lv + 1 > this.capped) this.capped = lv + 1; // 여기서 버벅였으니 이 위로는 다시 안 올림
         applyRes(); Feedback.note(`해상도 ${['높음', '보통', '낮음'][lv + 1]} (${Math.round(fps)}fps)`);
-        if (!this.toldRes) { this.toldRes = true; UI.toast('화면을 조금 낮췄다', `화면이 초당 ${Math.round(fps)}프레임이라 해상도를 한 단계 내렸다 (설정의 화면 해상도)`); }
+        if (!this.toldRes) { this.toldRes = true; const sw = !window.desktop && !IS_TOUCH && Feedback.gpu().soft; UI.toast(sw ? '그래픽 가속이 꺼져 있다' : '화면을 조금 낮췄다', sw ? `초당 ${Math.round(fps)}프레임. 브라우저 설정 → 시스템 → 「가능한 경우 그래픽 가속 사용」을 켜고 브라우저를 다시 켜면 훨씬 부드러워진다` : `화면이 초당 ${Math.round(fps)}프레임이라 해상도를 한 단계 내렸다 (설정의 화면 해상도)`); } // v2.1.77 그래픽 가속이 꺼져 있으면 그 안내
         return;
       }
       if (Settings.light) {
@@ -1770,6 +1770,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
         b.innerHTML = `<p style="line-height:1.7">게임이 많이 바뀌어서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작한다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 처음으로 돌아간다. 설정은 그대로다. 그동안 테스트해 줘서 고맙다.</span></p><div class="cr-head">이번 시즌에 달라진 것</div><ul class="news">${SEASON3_NEWS.map(t => `<li>${t}</li>`).join('')}</ul>`;
         sc.classList.remove('hidden'); document.getElementById('btn-season-close').onclick = () => sc.classList.add('hidden'); } }
   }
+  if (!window.desktop && !IS_TOUCH && Feedback.gpu().soft) { const gw = document.getElementById('gpu-warn'); if (gw) { gw.innerHTML = '⚠ 브라우저 <b>그래픽 가속</b>이 꺼져 있어 화면이 뚝뚝 끊길 수 있다.<br>크롬 · 엣지: 설정 → 시스템 → 「<b>가능한 경우 그래픽 가속 사용</b>」을 켜고 브라우저를 다시 켜자.'; gw.classList.remove('hidden'); } } // v2.1.77
   if (document.fonts) for (const f of ['12px GameHead', '12px GameSans', 'bold 12px GameSans', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
   Sprites.loadAll();
   { const tp = document.getElementById('title-part'); if (tp) tp.textContent = (V3_OPEN ? PARTS.map(x => partLabel(x.n)).join('   ') : partLabel(1)); } // v2.0.49 타이틀 파트 표기

@@ -1851,3 +1851,7 @@ body.touch .chc-txt { max-width: 80vw; } body.touch .chc-story, body.touch .chc-
 
 /* v2.1.68 출격 · 귀환 그림이 떠 있는 동안 HUD · 안내 숨김 */
 body.fade-hold #hud > *:not(#ch-cover), body.fade-hold #menu-buttons, body.fade-hold #hotbar, body.fade-hold #keyhint, body.fade-hold #toast, body.fade-hold #tip, body.fade-hold #log, body.fade-hold #sms, body.fade-hold #loot-feed, body.fade-hold #ctl-guide, body.fade-hold #quest-tracker, body.fade-hold #touch-buttons, body.fade-hold #touch-side, body.fade-hold #minimap { visibility: hidden !important; }
+
+/* v2.1.77 그래픽 가속 꺼짐 안내 (타이틀) */
+#gpu-warn { margin: 8px auto 0; max-width: 520px; padding: 6px 10px; border: 1px solid #a8642c; background: rgba(60,30,10,.75); color: #ffc890; font-size: 12px; line-height: 1.5; border-radius: 4px; }
+#gpu-warn b { color: #ffd76a; }
