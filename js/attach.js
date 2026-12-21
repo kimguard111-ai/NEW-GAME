@@ -74,7 +74,7 @@ const Attach = {
       const cur = w.att && w.att[s], row = document.createElement('div'); row.className = 'att-row';
       const fits = p.inventory.filter(it => it && it.kind === 'att' && ATTACHMENTS[it.key].slot === s && attFits(w, it));
       row.innerHTML = `<span class="att-slot">${ATT_SLOTS[s]}</span>` + (cur
-        ? `<button class="att-on" title="${ATTACHMENTS[cur.key].desc} · 눌러서 빼기">${itemIcon(cur)} ${cur.name} ✕</button>`
+        ? `<button class="att-on" title="${ATTACHMENTS[cur.key].desc} · 눌러서 빼기">${itemIcon(cur)} ${cur.name} <i class="x-ic"></i></button>`
         : `<span class="muted">${fits.length ? '끼울 것 →' : '비어 있음'}</span>`);
       if (cur) row.querySelector('.att-on').onclick = () => { this.take(w, s); UI.refreshInventory(); };
       for (const it of fits) { const b = document.createElement('button'); b.className = 'att-put' + (it.raid ? ' raid' : ''); b.title = ATTACHMENTS[it.key].desc + (it.raid ? ' · 탈출해야 끼울 수 있음' : ''); b.innerHTML = itemIcon(it); b.title = `${cur ? '바꾸기' : '끼우기'}: ${it.name} · ` + b.title; b.onclick = () => { if (this.put(w, it)) UI.refreshInventory(); }; row.appendChild(b); }

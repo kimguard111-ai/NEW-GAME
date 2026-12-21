@@ -45,7 +45,7 @@ const Raid = {
         + `<div class="mc-lv">${d.lab ? (D => `도전 · ${D.label(1)}~${D.label(D.floors)} · 적 Lv${D.lv(1)}~${D.lv(D.floors)}${p[D.best] ? ` · 최고 ${D.label(p[D.best])}` : ''}${gr && gr.floor ? ` · 가방 ${D.label(gr.floor)}` : ''}`)(DUNGEONS[id]) : `Lv${z.lvl[0]}~${z.lvl[1]}`}</div><div class="mc-desc"${ok && d.short ? ` title="${z.desc}"` : ''}>${ok ? (d.short || z.desc) : this.runsNote(id) || d.lock || `「${CHAPTERS[d.chapter].title}」에서 해금`}</div>`
         + (gr ? `<div class="mc-grave">${ICON('skull')} 시체 가방 (장비 ${gr.items.length})</div>` : '') + ev
         + (ok && diffOpen(p, id) > 0 ? `<div class="mc-diff">${DIFFS.map((D, i) => `<span class="dbtn" data-diff="${i}" style="border-color:${D.color};color:${D.color}">${D.name}${i ? ` <small>경험치 ×${D.exp} · 신화 ×${D.myth}</small>` : ''}</span>`).join('')}</div>` : ok && DIFF_MAPS.includes(id) ? `<div class="muted" style="font-size:11px">${ICON('lock')} 하드: ${id === 'lab' ? 'B5 키메라' : '옥상 뿌리'}를 쓰러뜨리면</div>` : '') // v1.98.13 던전 하드 (전: 잠실 하드 · 헬)
-        + (ok ? '<div class="mc-go">▶ 출격</div>' : '') + '</div></div>';
+        + (ok ? '<div class="mc-go">출격</div>' : '') + '</div></div>';
     };
     const norm = MAP_ORDER.filter(id => !MAPS[id].lab), chal = MAP_ORDER.filter(id => MAPS[id].lab);
     const soon = (t, d) => `<div class="map-card locked"><div class="mc-art ico-art">${ICON('lock')}</div><div class="mc-body"><div class="mc-name">${ICON('lock')} ${t}</div><div class="mc-lv">${d}</div></div></div>`;

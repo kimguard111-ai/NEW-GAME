@@ -160,7 +160,7 @@ const UI = {
   updateHUD(dt) {
     UI.hudT -= dt; UI.mapT = (UI.mapT || 0) - dt;
     if (UI.mapT <= 0) { UI.mapT = 0.066; UI.drawMinimap(); }
-    if (!IS_TOUCH && (UI.topT = (UI.topT || 0) - dt) <= 0) { UI.topT = 0.5; const z = $('hud-zone'), zb = z && z.offsetParent ? z.getBoundingClientRect().bottom : 10, ts = parseFloat(getComputedStyle(document.body).getPropertyValue('--ts')) || 1, tt = Math.round(zb + 6) + 'px', bt = Math.round(zb + 6 + 52 * ts + 8) + 'px', T = $('toast'), B = $('boss-bar'); if (T.style.top !== tt) T.style.setProperty('--mtop', tt); if (B.style.top !== bt) B.style.top = bt; } // v1.84.9 PC: 업적 알림 · 보스 체력바를 지역 띠의 실제 아래 끝부터 차례로 (화면이 크면 띠가 커져 겹치던 것)
+    if (!IS_TOUCH && (UI.topT = (UI.topT || 0) - dt) <= 0) { UI.topT = 0.5; const z = $('hud-zone'), zv = z && z.offsetParent && (z.classList.contains('zfade') ? z.querySelector('.zone-rad') : z), zb = zv ? zv.getBoundingClientRect().bottom : 10, ts = parseFloat(getComputedStyle(document.body).getPropertyValue('--ts')) || 1, tt = Math.round(zb + 6) + 'px', bt = Math.round(zb + 6 + 52 * ts + 8) + 'px', T = $('toast'), B = $('boss-bar'); if (T.style.top !== tt) T.style.setProperty('--mtop', tt); if (B.style.top !== bt) B.style.top = bt; } // v1.84.9 PC: 업적 알림 · 보스 체력바를 지역 띠의 실제 아래 끝부터 차례로 (화면이 크면 띠가 커져 겹치던 것)
     if (IS_TOUCH && (UI.sideT = (UI.sideT || 0) - dt) <= 0) { UI.sideT = 0.5; const wp = $('hud-weapon'), sd = $('touch-side'); if (wp && sd && wp.offsetParent) { const W = wp.getBoundingClientRect(), sk = [...document.querySelectorAll('#touch-skills .tsk')].map(e => e.getBoundingClientRect().top).filter(t => t > 0), skTop = sk.length ? Math.min(...sk) : innerHeight, under = true; /* v2.0.37 항상 무기 창 아래 (옆으로 올라와 화면을 가리던 것) */ const t = Math.round(under ? W.bottom + 6 : W.bottom - 36) + 'px', r = under ? '' : Math.round(innerWidth - W.left + 6) + 'px'; if (sd.style.top !== t) sd.style.top = t; if (sd.style.right !== r) sd.style.right = r; } } // 아래 자리가 스킬과 겹치면 무기 창 왼쪽에 // v1.84.8 E·Q·R 은 무기 창 바로 아래 (글자 크기를 키우면 무기 창이 커져 겹치던 것) // v1.84.1 외부 점검: 미니맵은 초당 15번만 (매 프레임 다시 그리던 것)
     if (UI.hudT > 0) return;
     UI.hudT = 0.08;
@@ -191,7 +191,12 @@ const UI = {
     if (World.inSafe(p.x, p.y)) buffs.push(`${ICON('shield')} 안전 지대${IS_TOUCH ? '' : ' (체력 회복)'}`);
     UI.html('hud-buffs', buffs.map(b => `<span class="bf">${b}</span>`).join(' &nbsp;'));
     const z = ZONES[G.zone];
-    UI.html('hud-zone', (G.zone === 0 ? z.name : `${z.name}${World.def && World.def.lab && DUNGEONS[World.map] ? ' ' + DUNGEONS[World.map].label(World.labFloor || 1) : ''}  ·  Lv${z.lvl[0]}~${z.lvl[1]}<div class="zone-sub">${World.def && World.def.lab ? z.desc : `${z.desc} · 특산 ${z.gearText}`}</div>`)
+    { // v2.1.85 지역 띠: 들어설 때 3.5초 보이고 사라짐 (지역 이름은 미니맵 위 작은 글자로 남음) · 레벨 · 특산은 글줄 대신 배지
+      const zname = G.zone === 0 ? z.name : `${z.name}${World.def && World.def.lab && DUNGEONS[World.map] ? ' ' + DUNGEONS[World.map].label(World.labFloor || 1) : ''}`, now = performance.now();
+      if (zname !== UI.zoneKey || G.fade || G.paused) { UI.zoneKey = zname; UI.zoneUntil = now + 3500; } // 로딩 · 정지 중엔 시간을 세지 않음
+      $('hud-zone').classList.toggle('zfade', now > UI.zoneUntil);
+    }
+    UI.html('hud-zone', `<div class="zb">` + (G.zone === 0 ? `<b class="zn">${z.name}</b>` : `<b class="zn">${UI.zoneKey}</b><span class="zbadge">Lv${z.lvl[0]}~${z.lvl[1]}</span><div class="zone-sub">${z.desc}${World.def && World.def.lab ? '' : `<span class="zbadge">특산 ${z.gearText}</span>`}</div>`) + '</div>'
       + (p.inRad ? `<div class="zone-rad">${ICON('rad')} ${p.radKind === 'toxic' ? '오염수 중독 중' : '방사능 피폭 중'}! 웅덩이에서 나와라</div>` : ''));
 
     const w = curWeapon();
@@ -669,13 +674,13 @@ const UI = {
     let h = Journal.tabsHtml();
     CHAPTERS.forEach((c, i) => {
       if (i === 0 || partOfChapter(i) !== partOfChapter(i - 1)) h += `<div class="part-head">${partLabel(partOfChapter(i))}</div>`; // v2.0.49
-      const state = i < p.quest.ch ? '✓' : i === p.quest.ch ? (p.quest.active ? '▶' : p.level >= c.minLevel ? '!' : ICON('lock')) : ICON('lock');
+      const state = i < p.quest.ch ? '<i class="mk ok"></i>' : i === p.quest.ch ? (p.quest.active ? '<i class="mk"></i>' : p.level >= c.minLevel ? '<i class="mk new"></i>' : ICON('lock')) : ICON('lock');
       h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
       if (i !== p.quest.ch) return;
       if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
       if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 대장 한씨에게 말을 걸면 시작한다.' : `Lv${c.minLevel}부터 시작할 수 있다.`}</div>`; return; }
       c.steps.forEach((st, j) => {
-        const mark = j < p.quest.step ? '✓' : j === p.quest.step ? '▶' : '·';
+        const mark = j < p.quest.step ? '<i class="mk ok"></i>' : j === p.quest.step ? '<i class="mk"></i>' : '<i class="mk off"></i>';
         h += `<div class="step-row${j === p.quest.step ? ' cur' : ''}">${mark} ${Story.objective(st)}${j === p.quest.step && (st.type === 'kill' || st.type === 'collect') ? ` <b>${p.quest.progress} / ${st.count}</b>` : ''}</div>`;
         if (j === p.quest.step) {
           const r = st.reward;
@@ -1153,7 +1158,7 @@ const Hotbar = {
       const L = look(act), at = bar.indexOf(act);
       h += `<div class="hbx-item${bar[sel] === act ? ' cur' : ''}${!sk && !consCount(act) ? ' none' : ''}" data-act="${act}">${ICON(L.ic)}<b>${L.nm}</b><small>${L.sub}${at >= 0 && at !== sel ? ` · 지금 ${at + 1}번` : ''}</small></div>`;
     }
-    h += `<div class="hbx-item clear" data-act=""><span class="x">✕</span><b>칸 비우기</b><small>&nbsp;</small></div></div>`;
+    h += `<div class="hbx-item clear" data-act=""><span class="x"></span><b>칸 비우기</b><small>&nbsp;</small></div></div>`;
     UI.dialog(sk ? '스킬 퀵바 등록' : '벨트 소모품 칸', h, [[sk ? '벨트(소모품) 칸으로' : '스킬 퀵바로', () => this.edit(undefined, sk ? 'belt' : 'skill')], ['닫기', () => UI.close('dialog')]]);
     const box = $('dialog-text');
     box.querySelectorAll('.hbx-slot[data-slot]').forEach(el => { el.onclick = () => { SFX.play('click'); this.edit(+el.dataset.slot, mode); }; });

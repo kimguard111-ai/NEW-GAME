@@ -325,7 +325,7 @@ body.touch #tip { bottom: 110px; font-size: 11px; max-width: 70vw; padding: 5px 
   box-shadow: 0 0 0 1px #000, 0 4px 16px rgba(0,0,0,.7), inset 0 0 30px rgba(0,0,0,.8); }
 #mm-label { position: absolute; left: -4px; top: -4px; background: var(--pn); border: 1px solid var(--bd); border-radius: 3px; padding: 1px 8px; font-size: 12px; font-weight: bold; color: #ddd; }
 #quest-tracker { top: 200px; right: 12px; width: 230px; background: var(--pn); border: 1px solid var(--bd); border-left: 3px solid var(--acc); border-radius: 4px; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
-#quest-tracker::before { content: '❗ 현재 목표'; display: block; color: var(--acc); font-weight: bold; font-size: 13px; margin-bottom: 2px; }
+#quest-tracker::before { content: '현재 목표'; display: block; color: var(--acc); font-weight: bold; font-size: 13px; margin-bottom: 2px; }
 #hud-weapon { right: 12px; bottom: 12px; min-width: 230px; padding: 6px 12px 8px; background: var(--pn); border: 1px solid var(--bd); border-radius: 6px; text-align: right; }
 #weapon-icon { display: block; width: 180px; height: 60px; margin: 0 0 -4px auto; }
 #weapon-name { font-size: 12px; }
@@ -483,7 +483,7 @@ button.mini { font-size: 10px; padding: 1px 6px; margin-left: 6px; background: #
 /* v1.22 출격 지도: 맵 이름을 눌러 바로 출격 */
 .map-row.go { cursor: pointer; padding: 3px 6px; border: 1px solid #2c3138; border-radius: 6px; background: #13161a; }
 .map-row.go:hover { border-color: #7fe08a; background: #172119; }
-.map-row.go b::after { content: ' ▶ 출격'; color: #7fe08a; font-size: 11px; font-weight: normal; }
+.map-row.go b::after { content: ' · 출격'; color: #7fe08a; font-size: 11px; font-weight: normal; }
 /* v1.22 긴 대화창(스킬 트리·출격 지도)이 화면 위로 넘치지 않게 */
 #dialog-text { max-height: calc(100vh - 230px); overflow-y: auto; }
 @media (max-height: 520px) {

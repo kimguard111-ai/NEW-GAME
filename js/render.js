@@ -2547,7 +2547,7 @@ function drawShopSigns() {
     ctx.save(); City.faceTransform(dx, dy, b.south ? 's' : 'e', 54 + 22); if (!b.south) ctx.translate(-TILE, 0);
     const da = City.signArt('door'); ctx.fillStyle = da ? da.ink[doorSignVar(b.name)] : '#2a1c08'; // v1.47 판 색에 맞는 글자색
     ctx.font = 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8 + (da && da.bo ? da.bo[doorSignVar(b.name)] * 16 / da.bh[doorSignVar(b.name)] : 0)); ctx.restore(); // v2.0.99 판이 아래쪽에 있는 그림(나무 판 위 기와)은 글자도 내려줌
-    nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.dg ? '⚠ ' : ''}${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'door');
+    nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', b.dg ? 'warn' : 'door'); // v2.1.85 ⚠ 이모지 → 경고 아이콘
   }
 }
 
