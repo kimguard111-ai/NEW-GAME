@@ -807,15 +807,26 @@ const World = {
   solidAt(px, py) { return SOLID.has(this.tileAt(Math.floor(px / TILE), Math.floor(py / TILE))); },
   groundOk(px, py) { const t = this.tileAt(Math.floor(px / TILE), Math.floor(py / TILE)); return !SOLID.has(t) && t !== T.DEEP; }, // v2.0 걸어서 설 수 있는 곳 (밀려남 · 떨어지는 아이템)
 
+  // v2.1.84 얇은 칸막이(커튼 · 유리 · 판자) 충돌: 그림(render.js — 칸 가운데 12~20px 띠)과 같은 모양에 2px 여유. 예전엔 칸 전체(32px)가 막혀 지나갈 수 있어 보이는 길이 막혔음
+  partHit(tx, ty, x, y, r) {
+    const W = this.W, i = ty * W + tx, isW = (dx, dy) => this.tileAt(tx + dx, ty + dy) === T.WALL && this.bid[(ty + dy) * W + tx + dx] === this.bid[i];
+    const x0 = tx * TILE, y0 = ty * TILE, x1 = x0 + TILE, y1 = y0 + TILE, hz = isW(-1, 0) || isW(1, 0), vt = isW(0, -1) || isW(0, 1), R = [];
+    if (hz) R.push([isW(-1, 0) ? x0 : vt ? x0 + 10 : x0, y0 + 10, isW(1, 0) ? x1 : vt ? x0 + 22 : x1, y0 + 22]);
+    if (vt) R.push([x0 + 10, isW(0, -1) ? y0 : hz ? y0 + 10 : y0, x0 + 22, isW(0, 1) ? y1 : hz ? y0 + 22 : y1]);
+    if (!hz && !vt) R.push([x0 + 8, y0 + 8, x0 + 24, y0 + 24]);
+    for (const [a0, b0, a1, b1] of R) { const nx = clamp(x, a0, a1), ny = clamp(y, b0, b1); if ((x - nx) ** 2 + (y - ny) ** 2 < r * r) return true; }
+    return false;
+  },
   // 원형 충돌체가 벽과 겹치는지
   circleBlocked(x, y, r) {
     const x0 = Math.floor((x - r) / TILE), x1 = Math.floor((x + r) / TILE);
     const y0 = Math.floor((y - r) / TILE), y1 = Math.floor((y + r) / TILE);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       const tt = this.tileAt(tx, ty); if (!SOLID.has(tt) && tt !== T.DEEP) continue; // v2.0 깊은 물도 막힘 (걷는 것만)
+      if (tt === T.WALL && this.part && this.part.has(ty * this.W + tx)) { if (this.partHit(tx, ty, x, y, r)) return true; continue; } // v2.1.84 얇은 칸막이는 그림처럼 가운데 띠만 막음
       let ax0 = tx * TILE, ay0 = ty * TILE, ax1 = ax0 + TILE, ay1 = ay0 + TILE;
       if (tt === T.CAR || tt === T.BARRICADE || tt === T.PROP) { // v2.0.106 소품 칸은 그림보다 넉넉히 막히던 것: 바깥에 드러난 변을 안쪽으로 6px (옆 칸이 막힌 쪽은 그대로)
-        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = this.softCells && this.softCells.has(ty * this.W + tx) ? 11 : 6; // 쉘터 가구 칸은 그림이 칸보다 작아 더 안쪽까지
+        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = this.softCells && this.softCells.has(ty * this.W + tx) ? 11 : tt === T.PROP && this.bid && this.bid[ty * this.W + tx] >= 0 ? 9 : 6; // v2.1.84 가게 안 가구도 그림보다 넉넉히 막히던 것 → 9px // 쉘터 가구 칸은 그림이 칸보다 작아 더 안쪽까지
         if (sd(-1, 0)) ax0 += I; if (sd(1, 0)) ax1 -= I; if (sd(0, -1)) ay0 += I; if (sd(0, 1)) ay1 -= I;
       }
       const nx = clamp(x, ax0, ax1), ny = clamp(y, ay0, ay1);
