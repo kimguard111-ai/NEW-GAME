@@ -229,12 +229,12 @@ function loadSave(n = SAVE_SLOT) {
 function setupCampNpcs() {
   const c = World.campCenter();
   G.npcs = [
-    { id: 'merchant', name: '암시장 상인 박씨', x: c.x - 120, y: c.y - 70, color: '#c9a227' },
-    { id: 'captain', name: '생존자 대장 한씨', x: c.x + 120, y: c.y - 70, color: '#4f7fbf' },
-    { id: 'medic', name: '의무병 이씨', x: c.x, y: c.y + 110, color: '#e8e8e8' },
-    { id: 'mechanic', name: '정비공 최씨', x: c.x - 170, y: c.y + 150, color: '#888' },
-    { id: 'deploy', name: '작전 장교 윤씨', x: c.x + 150, y: c.y + 70, color: '#6a8a5a' },
-    { id: 'stash', name: '창고 관리인 정씨', x: c.x, y: c.y - 140, color: '#8a6a4a' },
+    { id: 'merchant', name: '박 사장', x: c.x - 120, y: c.y - 70, color: '#c9a227' },
+    { id: 'captain', name: '한 대장', x: c.x + 120, y: c.y - 70, color: '#4f7fbf' },
+    { id: 'medic', name: '의무관 서진', x: c.x, y: c.y + 110, color: '#e8e8e8' },
+    { id: 'mechanic', name: '고물상 최씨', x: c.x - 170, y: c.y + 150, color: '#888' },
+    { id: 'deploy', name: '윤 중위', x: c.x + 150, y: c.y + 70, color: '#6a8a5a' },
+    { id: 'stash', name: '정 반장', x: c.x, y: c.y - 140, color: '#8a6a4a' },
   ];
 }
 function startGame(save, name) {
@@ -256,7 +256,7 @@ function startGame(save, name) {
       const P0 = G.player; let cr = 0; const out = [];
       for (const t of Object.keys(AMMO)) { const cap = ammoCap(P0, t), n = (P0.ammo[t] || 0) - cap; if (n > 0) { P0.ammo[t] = cap; cr += Math.round(n * AMMO[t].price / AMMO[t].pack * 0.5); out.push(`${AMMO[t].name} ${fmt(n)}발`); } }
       for (const it of P0.inventory) if (it.kind === 'cons' && it.count > consCap(it.key)) { const n = it.count - consCap(it.key); it.count -= n; cr += Math.round(n * (CONSUMABLES[it.key].price || 20) * 0.3); out.push(`${CONSUMABLES[it.key].name} ${n}개`); }
-      if (out.length) { P0.credits += cr; setTimeout(() => UI.toast('최대 소지량이 생겼다', `넘친 ${out.join(' · ')} → ₵${fmt(cr)}`), 2500); log(`v1.98 탄약 · 소모품 최대 소지량: 넘친 ${out.join(', ')}을(를) ₵${fmt(cr)}에 정리했다.`, '#ffd76a'); }
+      if (out.length) { P0.credits += cr; setTimeout(() => UI.toast('최대 소지량이 생겼다', `넘친 ${out.join(' · ')} → ₵${fmt(cr)}`), 2500); log(`v1.98 탄약 · 소모품 최대 소지량: 넘친 ${josa(out.join(', '), '을를')} ₵${fmt(cr)}에 정리했다.`, '#ffd76a'); }
     }
     if (!('helmet' in G.player.equip)) G.player.equip.helmet = null; // v0.6.2 헬멧 칸
     for (const k of ['w1', 'w2']) { const w = G.player.equip[k]; if (w && !WEAPONS[w.key].melee) w.loaded = Math.min(w.loaded || 0, magSize(w)); }
@@ -275,7 +275,7 @@ function startGame(save, name) {
     G.player = newPlayer(name || '생존자');
     G.player.hp = PlayerStats.maxHp(G.player);
     G.player.tips = ['deploy', 'extract']; G.player.hints = []; // v1.45 같은 말은 키 그림 · 첫 출격 카드가 대신함
-    log('대붕괴 20년 후, 서울. 시청역 생존자 캠프에서 눈을 떴다.', '#e0b23a');
+    log('2049년. 시청역 캠프, 06시 기상.', '#e0b23a');
     G.autoStory = true; // v0.16: 1장을 바로 시작 (캠프 대화 없이)
     G.welcome = true; // v1.15 첫 플레이 안내
   }
@@ -359,7 +359,7 @@ function startGame(save, name) {
     if (save && seen !== NEWS.ver) setTimeout(() => { if (!G.running) return; UI.dialog(NEWS.title, `<ul class="news">${NEWS.items.map(t => `<li>${t}</li>`).join('')}</ul><div class="muted" style="font-size:11px">${GAME_VERSION} · 자세한 내용은 커뮤니티 공지</div>`, [['확인', () => UI.close('dialog')]]); $('panel-dialog').classList.add('newsdlg'); }, 1200);
     try { localStorage.setItem('seoul2049-news', NEWS.ver); } catch (e) { /* 막힘 */ } }
   if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점씩, 다시 골라 보자. (K · 패시브 트리)`), 4500); }
-  if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (암시장 상인 박씨 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 이제 상인에게 배워야 쓴다. 예전에 낸 스킬 · 갈래 값 ₵${fmt(r)}은 돌려받았다.`, '#7fd'); }, 1200); }
+  if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (박 사장 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 이제 상인에게 배워야 쓴다. 예전에 낸 스킬 · 갈래 값 ₵${fmt(r)}은 돌려받았다.`, '#7fd'); }, 1200); }
   if (G.autoStory) { G.autoStory = false; StoryCard.prologue(() => Story.start(G.player)); } // v2.1.66 프롤로그 뒤 1장
   saveGame();
 }
@@ -439,7 +439,7 @@ function startReload() {
   w.arBoost = false; p.arTried = false;
   if (!p.arTold && G.player.raid) { p.arTold = true; log(`재장전 중 막대가 금색 칸에 왔을 때 ${IS_TOUCH ? '장전 버튼' : keyLabel(keyOf('reload'))}을 한 번 더 → 완벽 장전 (즉시 · 이 탄창 피해 +20%). 빗나가면 조금 늦어짐.`, '#ffd76a'); } // v1.65
   if ((p.ammo[b.ammo] || 0) <= 0 && !b.infinite) {
-    if (G.noAmmoT <= 0) { log(`${ICON('ammo_' + b.ammo)} ${AMMO[b.ammo].name}이 떨어졌다! Q로 다른 무기를 들거나, 탄은 윤씨한테서 사자.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
+    if (G.noAmmoT <= 0) { log(`${ICON('ammo_' + b.ammo)} ${AMMO[b.ammo].name}이 떨어졌다! Q로 다른 무기를 들거나, 탄은 윤 중위한테서 사자.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
     return;
   }
   p.reloadT = p.reloadMax = b.reload * PlayerStats.reloadMul(p) * attMul(w, 'reload'); // v1.50 탄창 부품
@@ -619,7 +619,7 @@ function explode(x, y, dmg, r, opts = {}) {
 
 function useSkill(i) {
   const p = G.player, s = SKILLS[i];
-  if (p.level < s.lvl) { log(`${s.name}: Lv${s.lvl}부터 배울 수 있다. (암시장 상인 박씨)`, '#aaa'); return; }
+  if (p.level < s.lvl) { log(`${s.name}: Lv${s.lvl}부터 배울 수 있다. (박 사장)`, '#aaa'); return; }
   if (!p.skills[s.id]) { log(`${s.name}: 아직 안 배웠다. 스킬 창(K)에서 배울 수 있다`, '#aaa'); SFX.play('empty'); return; } // v1.16
   if ((p.skillCd[i] || 0) > 0) return;
   SFX.play(s.id === 'heal' ? 'heal' : 'skill');
@@ -673,13 +673,13 @@ function useItem(it) {
     p.hp = Math.min(mh, p.hp + amt);
     floatText(p.x, p.y - 30, '+' + amt, '#6f6', 16);
   } else if (it.key === 'ammo') {
-    const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)}). 탄약 상자는 그대로 둔다`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
-    log(n ? `${ICON('ammo_' + t)} ${AMMO[t].name} +${n}` : `${ICON('ammo_' + t)} ${AMMO[t].name}이(가) 가득 차 있다 (최대 ${ammoCap(p, t)})`, '#cc8');
+    const [t, n] = giveAmmoUnits(p, 120); if (!n) { log(`${ICON('ammo_' + t)} ${josa(AMMO[t].name, '이가')} 가득 차 있다 (최대 ${ammoCap(p, t)}). 탄약 상자는 그대로 둔다`, '#cc8'); return; } // v2.0.11 가득이면 상자를 쓰지 않음
+    log(n ? `${ICON('ammo_' + t)} ${AMMO[t].name} +${n}` : `${ICON('ammo_' + t)} ${josa(AMMO[t].name, '이가')} 가득 차 있다 (최대 ${ammoCap(p, t)})`, '#cc8');
   } else if (CONSUMABLES[it.key].food) { // v2.1.23 먹을거리
     if (!Needs.eat(it.key)) return;
   } else if (CONSUMABLES[it.key].slot) { // v1.14 투척물·보조: 가방에서 누르면 그 칸에 선택
     const slot = CONSUMABLES[it.key].slot; p.gsel = p.gsel || {}; p.gsel[slot] = it.key;
-    const on = Hotbar.autoAdd(it.key); log(`${it.name}${on ? `을(를) 벨트 ${G.player.hotbar.indexOf(it.key) + 1}번 칸에 올렸다.` : '. 벨트 칸이 가득 (B로 바꾸기)'}`, '#cfe'); // v1.50 벨트 = 소모품
+    const on = Hotbar.autoAdd(it.key); log(`${on ? josa(it.name, '을를') : it.name}${on ? ` 벨트 ${G.player.hotbar.indexOf(it.key) + 1}번 칸에 올렸다.` : '. 벨트 칸이 가득 (B로 바꾸기)'}`, '#cfe'); // v1.50 벨트 = 소모품
   } else return;
   if (!CONSUMABLES[it.key].food && Math.random() < gearBonus(p, 'gadSave')) { floatText(p.x, p.y - 44, '절약', '#9fe0ff', 12); UI.refreshInventory(); return; } // v1.25 벨트 옵션
   it.count--;
@@ -1880,8 +1880,8 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
       if (s && s.p && s.season !== SEASON) { alert('지난 시즌 세이브라 불러올 수 없다. 새 시즌은 모두 처음부터 시작한다.'); return; } // v2.1.73
       if (!validSave(s)) throw new Error('bad');
       sanitizeSave(s);
-      if (save && !confirm(`슬롯 ${SAVE_SLOT}의 「${save.p.name} Lv${save.p.level}」 위에 「${s.p.name} Lv${s.p.level}」을(를) 덮어쓸까요?`)) return;
-      localStorage.setItem(slotKey(SAVE_SLOT), JSON.stringify(s)); slots(); alert(`「${s.p.name} Lv${s.p.level}」을(를) 불러왔다. [이어서]를 누르면 된다.`);
+      if (save && !confirm(`슬롯 ${SAVE_SLOT}의 「${save.p.name} Lv${save.p.level}」 위에 ${josa(`「${s.p.name} Lv${s.p.level}」`, '을를')} 덮어쓸까요?`)) return;
+      localStorage.setItem(slotKey(SAVE_SLOT), JSON.stringify(s)); slots(); alert(`${josa(`「${s.p.name} Lv${s.p.level}」`, '을를')} 불러왔다. [이어서]를 누르면 된다.`);
     } catch (e) { alert('세이브 코드가 맞지 않다.'); }
   };
   document.getElementById('btn-respawn').onclick = respawn;

@@ -27,7 +27,7 @@ const Bosses = {
       fb.awayT = dist(fb, p) > 2600 ? (fb.awayT || 0) + dt : 0;
       if (fb.awayT > 30) {
         fb.hp = 0; G.enemies = G.enemies.filter(e => e !== fb);
-        log(`${fb.bossName}이(가) 자취를 감췄다.`, '#aaa');
+        log(`${josa(fb.bossName, '이가')} 자취를 감췄다.`, '#aaa');
         G.fieldBoss = null; G.fbT = 120;
       }
       return;
@@ -67,8 +67,8 @@ const Bosses = {
       e.hp = e.maxHp = Math.round(e.maxHp * def.hpMul * 0.55); e.dmg *= def.dmgMul; // 던전 체력 배율이 이미 붙어서 원래보다 낮게
       e.r = Math.round(e.r * def.scale); e.fireMul = def.fireMul || 1; e.weight = e.def.weight * 6; e.skillT = 2;
       G.enemies.push(e); G.echoBoss = e; // 체력바 · 미니맵 · 보스전
-      UI.bossIntro(`${def.name} (메아리)`, '이 층 어딘가에 있다 · 처치해야 다음 층으로 · 고유 장비 기회', '#b57aff'); // v2.1.12
-      log(`${ICON('warn')} 이 층 어딘가에 ${def.name}의 메아리가 있다 · 처치하면 「${def.name}」 고유 장비가 나올 수 있다`, '#ff7a5a');
+      UI.bossIntro(`${def.name} (메아리)`, '메아리 확인. 이 층. 처치 시 다음 층 개방', '#b57aff'); // v2.1.12
+      log(`${ICON('warn')} ${def.name}의 메아리 확인. 이 층. 처치 시 ${def.name} 고유 장비 가능`, '#ff7a5a');
       return;
     }
   },
@@ -82,7 +82,7 @@ const Bosses = {
     if (Math.random() < 0.25 * ECON.gear) dropAt('item', { item: randomGear(e.level + 1, 1, 1, ZONES[e.fieldBoss].gear) });
     dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 2 → 1
     { const bg = rollBagDrop([0.3, 0.14, 0.04], G.player.level); if (bg) dropAt('item', { item: bg }); } // v2.1.50 필드 보스 가방
-    if (e.echo && World.def && World.def.lab && DUNGEONS[World.map]) { const D = DUNGEONS[World.map]; log(`${ICON('star')} 메아리를 쓰러뜨렸다. ${D.lift}이(가) 열렸다. (미니맵 ${D.arrow})`, '#8f8'); UI.toast(`${D.lift} 열림`, '다음 층으로 갈 수 있다'); } // v2.1.28
+    if (e.echo && World.def && World.def.lab && DUNGEONS[World.map]) { const D = DUNGEONS[World.map]; log(`${ICON('star')} 메아리를 쓰러뜨렸다. ${josa(D.lift, '이가')} 열렸다. (미니맵 ${D.arrow})`, '#8f8'); UI.toast(`${D.lift} 열림`, '다음 층으로 갈 수 있다'); } // v2.1.28
     rollUnique(e.art, e.level + 1, dropAt, e.echo ? (curDiff() || {}).uniq || 1 : 1); // v1.12 보스 고유 장비 · v1.98.13 하드 메아리 ×1.5
     for (const o of G.enemies) if (o.guardOf === e) o.hp = 0; // 부하 정리
     p.fieldBossKills = (p.fieldBossKills || 0) + 1;
@@ -108,7 +108,7 @@ const Bosses = {
       G.enemies.push(b); G.labBoss = b;
       G.shake = 14; SFX.play('roar', 1);
       UI.bossIntro(BD.name, T ? '옥상의 뿌리 · 은신 변이체 호출, 내려찍기, 산성 비, 돌진' : '격리실 봉인 해제 · 산성 장판, 돌진, 실험체 호출, 내려찍기', T ? '#ffb347' : '#ff4a4a'); // v2.1.12
-      log(T ? `${ICON('warn')} 옥상을 뒤덮은 뿌리가 일어선다! ${BD.name}!` : `${ICON('warn')} 격리 탱크가 깨졌다! ${BD.name}이(가) 깨어났다!`, '#ff5050');
+      log(T ? `${ICON('warn')} 옥상을 뒤덮은 뿌리가 일어선다! ${BD.name}!` : `${ICON('warn')} 격리 탱크가 깨졌다! ${josa(BD.name, '이가')} 깨어났다!`, '#ff5050');
       return;
     }
     if (e.hp <= 0) { G.labBoss = null; return; }

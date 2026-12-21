@@ -29,9 +29,9 @@ const Raid = {
   openMap() {
     const p = G.player, btns = [], med = (p.inventory.find(i => i.key === 'medkit') || { count: 0 }).count;
     let h = '<div class="mc-intro">"어디로 나갈 건가? 뭘 줍든 살아서 돌아와야 네 거야." <span class="muted">카드를 누르면 바로 나간다</span></div>'
-      + `<div class="prep">출격 준비: 체력 <b style="color:${p.hp < PlayerStats.maxHp(p) * 0.7 ? '#ff8a8a' : 'inherit'}">${Math.round(p.hp)}/${PlayerStats.maxHp(p)}</b>${p.hp < PlayerStats.maxHp(p) * 0.7 ? ' <span style="color:#ff8a8a">(의무병 이씨에게 치료부터)</span>' : ''} · ${ICON('medkit')} 구급상자 <b>${med}</b> · 탄약 ${Object.entries(AMMO).map(([k, a]) => `<span title="${a.name}">${ICON('ammo_' + k)} <b>${fmt(p.ammo[k] || 0)}</b></span>`).join(' ')} · 가방 <b>${Bag.used()}/${Bag.cells()}칸</b> · ₵${fmt(p.credits)}</div>`;
+      + `<div class="prep">출격 준비: 체력 <b style="color:${p.hp < PlayerStats.maxHp(p) * 0.7 ? '#ff8a8a' : 'inherit'}">${Math.round(p.hp)}/${PlayerStats.maxHp(p)}</b>${p.hp < PlayerStats.maxHp(p) * 0.7 ? ' <span style="color:#ff8a8a">(의무관 서진에게 치료부터)</span>' : ''} · ${ICON('medkit')} 구급상자 <b>${med}</b> · 탄약 ${Object.entries(AMMO).map(([k, a]) => `<span title="${a.name}">${ICON('ammo_' + k)} <b>${fmt(p.ammo[k] || 0)}</b></span>`).join(' ')} · 가방 <b>${Bag.used()}/${Bag.cells()}칸</b> · ₵${fmt(p.credits)}</div>`;
     const mn = Math.min(3, medRoom()), m3 = medPrice(p.level) * mn; if (mn > 0) btns.push([`${ICON('medkit')} +${mn} (${fmt(m3)}₵)`, () => { if (p.credits < m3) return log('크레딧이 모자란다.', '#f88'); if (!addItem(makeConsumable('medkit', mn))) return log('가방이 꽉 찼다.', '#f88'); p.credits -= m3; SFX.play('coin'); this.openMap(); }]);
-    for (const [k, a] of Object.entries(AMMO)) btns.push([`${ICON('ammo_' + k)} ${a.name} +${a.pack} (${a.price}₵)`, () => { if ((p.ammo[k] || 0) >= ammoCap(p, k)) return log(`${a.name}은(는) 더 들 수 없다 (최대 ${ammoCap(p, k)})`, '#f88'); if (p.credits < a.price) return log('크레딧이 모자란다.', '#f88'); addAmmo(p, k, a.pack); p.credits -= a.price; SFX.play('ammo'); this.openMap(); }]); // v1.33 탄약 4종
+    for (const [k, a] of Object.entries(AMMO)) btns.push([`${ICON('ammo_' + k)} ${a.name} +${a.pack} (${a.price}₵)`, () => { if ((p.ammo[k] || 0) >= ammoCap(p, k)) return log(`${josa(a.name, '은는')} 더 들 수 없다 (최대 ${ammoCap(p, k)})`, '#f88'); if (p.credits < a.price) return log('크레딧이 모자란다.', '#f88'); addAmmo(p, k, a.pack); p.credits -= a.price; SFX.play('ammo'); this.openMap(); }]); // v1.33 탄약 4종
     const TAB = Ops.on() ? (this.mapTab || 'go') : 'go', opList = Ops.on() ? Ops.list(p) : [], opNew = opList.some(id => !(p.opSeen || []).includes(id)); // v2.0.5 새 작전을 발견하면 탭에 「!」 // v2.0.4 출격 · 작전 · 도전 탭
     if (Ops.on()) h += `<div class="jtabs mtabs">${[['go', '출격'], ['ops', `작전${opNew && TAB !== 'ops' ? ' <b class="mtab-new">!</b>' : ''}`], ['chal', '도전']].map(([id, n]) => `<button class="jtab${TAB === id ? ' on' : ''}" data-mtab="${id}">${n}</button>`).join('')}</div>`;
     // v1.53.1 3×2 카드 (지하 연구소는 아래 가로 한 줄) · 지금 갈 곳에 「추천」 — 한 줄 목록이라 출격 버튼을 못 찾던 것
@@ -61,7 +61,7 @@ const Raid = {
       }
       else h += (fe ? `<div class="map-grid one">${card(fe, true)}</div>` : '') + `<div class="map-grid">${rest.map(id => card(id)).join('')}</div>`; }
     btns.push(['닫기', () => UI.close('dialog')]);
-    UI.dialog('작전 장교 윤씨', h, btns); $('panel-dialog').classList.add('mapdlg');
+    UI.dialog('윤 중위', h, btns); $('panel-dialog').classList.add('mapdlg');
     $('dialog-text').querySelectorAll('[data-map]').forEach(r => { r.onclick = () => { UI.close('dialog'); FirstRun.rules(() => this.deploy(r.dataset.map)); }; }); // v1.22 맵 이름을 눌러 바로 출격
     if (TAB === 'ops') p.opSeen = opList.slice(); // 작전 탭을 열면 새 작전 표시 끔
     Ops.bind($('dialog-text'));
@@ -100,8 +100,8 @@ const Raid = {
     const p = G.player; G.hurtLog = []; Needs.reset(p); // v2.1.23 허기 · 목마름 가득 · v1.70 사망 원인 기록 초기화
     // v1.7 비상 보급: 구급상자도 돈도 없으면 2개, 예비 탄약이 바닥이면 120발 (죽음의 악순환 방지 — 봇 측정에서 발견)
     const med = p.inventory.find(i => i.key === 'medkit');
-    if (!med && p.credits < medPrice(p.level) && addItem(makeConsumable('medkit', 1))) log('작전 장교 윤씨: "빈손으로 보낼 순 없지." (비상 구급상자 1개)', '#8cf'); // v1.98.26 2 → 1
-    for (const t of gunAmmoTypes(p)) if ((p.ammo[t] || 0) < AMMO[t].pack / 2) { addAmmo(p, t, AMMO[t].pack); log(`작전 장교 윤씨: 비상 ${AMMO[t].name} ${AMMO[t].pack}발 지급`, '#8cf'); }
+    if (!med && p.credits < medPrice(p.level) && addItem(makeConsumable('medkit', 1))) log('윤 중위: "빈손으로 보낼 순 없지." (비상 구급상자 1개)', '#8cf'); // v1.98.26 2 → 1
+    for (const t of gunAmmoTypes(p)) if ((p.ammo[t] || 0) < AMMO[t].pack / 2) { addAmmo(p, t, AMMO[t].pack); log(`윤 중위: 비상 ${AMMO[t].name} ${AMMO[t].pack}발 지급`, '#8cf'); }
     if (Camp.medkits() && addItem(makeConsumable('medkit', Camp.medkits()))) log(`의무실: 구급상자 ${Camp.medkits()}개 지급`, '#8cf'); // v1.13
     if (perk('supplyLine')) { for (const t of Object.keys(AMMO)) p.ammo[t] = Math.max(p.ammo[t] || 0, ammoCap(p, t)); if (addItem(makeConsumable('medkit', 2))) log('보급선: 탄약 가득 · 구급상자 2개', '#8cf'); } // v2.x
     saveGame();
@@ -151,7 +151,7 @@ const Raid = {
     const L = World.labLift, p = G.player; if (!L || !p.raid) return;
     const f = p.raid.floor, D = DUNGEONS[World.map];
     const P = World.labLiftSpot; // v1.80 뒷벽 자리 (없으면 방 가운데)
-    RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ get hint() { return G.echoBoss && G.echoBoss.hp > 0 ? `${D.lift} 잠김. 이 층 보스부터 잡아야 한다 (미니맵 붉은 점)` : `[E] ${D.lift}: ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`; }, dur: 3, open: true, onStart: () => { if (G.echoBoss && G.echoBoss.hp > 0) { log(`${ICON('warn')} ${D.lift}이(가) 잠겨 있다. 이 층의 보스 「${G.echoBoss.bossName}」를 먼저 처치해야 한다 (미니맵 붉은 점).`, '#ff8a5a'); SFX.play('empty'); return false; } return true; }, // v2.1.28 보스를 잡아야 다음 층
+    RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ get hint() { return G.echoBoss && G.echoBoss.hp > 0 ? `${D.lift} 잠김. 이 층 보스부터 잡아야 한다 (미니맵 붉은 점)` : `[E] ${D.lift}: ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`; }, dur: 3, open: true, onStart: () => { if (G.echoBoss && G.echoBoss.hp > 0) { log(`${ICON('warn')} ${josa(D.lift, '이가')} 잠겨 있다. 이 층의 보스 「${G.echoBoss.bossName}」를 먼저 처치해야 한다 (미니맵 붉은 점).`, '#ff8a5a'); SFX.play('empty'); return false; } return true; }, // v2.1.28 보스를 잡아야 다음 층
       onFinish: e => { e.done = true; this.descend(); },
       track: () => G.echoBoss && G.echoBoss.hp > 0 ? `${D.label(f)} · 보스 「${G.echoBoss.bossName}」 처치 → ${D.lift}(미니맵 ${D.arrow}) 열림 · 또는 비상구(초록 원)로 탈출` : `${D.label(f)} · ${D.lift}(미니맵 ${D.arrow})로 ${D.label(f + 1)} · 또는 비상구(초록 원)로 탈출`,
       mini: (g, e, b) => { g.fillStyle = b ? D.col : '#555'; g.fillRect(e.x / TILE - 3, e.y / TILE - 3, 6, 6); },
@@ -176,7 +176,7 @@ const Raid = {
     G.fade = { t: 0, life: 1.6, text: `${MAPS[id].name} ${D.label(r.floor)}`, sub: `적 Lv${ZONES[MAPS[id].zone].lvl[0]}${last() ? ` · 마지막 층 · ${D.bossRoom}에 ${bossName}` : ''} · 층 보상 ₵${fmt(bonus)} (탈출해야 내 것)` };
     if (rec) setTimeout(() => UI.toast(`신기록 · ${MAPS[id].name} ${D.label(r.floor)}`, last() ? '마지막 층' : '최고 기록 갱신'), 1700);
     const nf = D.extra && r.floor === D.extra.f && ENEMIES[D.extra.spawn[0]]; // v1.84 전용 적이 처음 섞이는 층에서 한 줄 안내
-    if (nf) log(`${ICON('warn')} 이 층부터 「${nf.name}」이(가) 나온다. ${nf.gasDeath ? '쓰러지면 등의 가스통이 터져 보라 독가스가 남는다. 근접 처치 뒤엔 바로 물러서자.' : '정면 장갑이 두껍다. 옆이나 뒤를 노리거나 폭발물로.'}`, '#ffc890');
+    if (nf) log(`${ICON('warn')} 이 층부터 ${josa(nf.name, '이가')} 나온다. ${nf.gasDeath ? '쓰러지면 등의 가스통이 터져 보라 독가스가 남는다. 근접 처치 뒤엔 바로 물러서자.' : '정면 장갑이 두껍다. 옆이나 뒤를 노리거나 폭발물로.'}`, '#ffc890');
     SFX.play('quest'); log(`${ICON('warn')} ${D.label(r.floor)}. ${last() ? `마지막 층 — ${D.bossRoom}(미니맵 붉은 방)에 ${bossName}가 있다.` : `적이 강해졌다.`} 비상구는 층마다 한 곳 (미니맵 초록 원).`, '#ff8a8a');
     saveGame();
   },
@@ -263,8 +263,8 @@ const Raid = {
     Object.assign(p, World.campCenter()); clearInput(); p.rollT = 0; p.kbx = p.kby = 0; // v1.98.33
     G.fade = { bg: Math.random() < 0.6 ? 'bg_load2.webp' : 'bg_load3.webp', tip: loadTip(), t: 0, hold: 2.6, life: 3.5, text: '시청역 생존자 캠프', sub: '' }; // v1.17 · v2.1.30 배경 그림
     Needs.reset(p); // v2.1.23
-    p.dead = false; p.hp = Math.max(1, Math.min(p.hp, PlayerStats.maxHp(p))); p.stam = 100; // v1.57 돌아와도 체력 그대로 → 의무병 이씨(무료 · 바로) 또는 캠프에서 천천히 회복
-    if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무병 이씨한테 가면 바로 고쳐 준다. 캠프에 가만히 있어도 조금씩 낫는다.', '#8f8');
+    p.dead = false; p.hp = Math.max(1, Math.min(p.hp, PlayerStats.maxHp(p))); p.stam = 100; // v1.57 돌아와도 체력 그대로 → 의무관 서진(무료 · 바로) 또는 캠프에서 천천히 회복
+    if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무관 서진한테 가면 바로 고쳐 준다. 캠프에 가만히 있어도 조금씩 낫는다.', '#8f8');
     UI.refreshAll();
   },
 

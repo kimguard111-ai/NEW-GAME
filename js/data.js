@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.86' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.87' + (TEST_BUILD ? ' · 한강 테스트' : '');
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨
@@ -354,19 +354,19 @@ const ZONES = [
 // v0.6 지역 특성: desc 설명 · packs 무리 출몰(종류: [최소, 최대]) · gear 특산 장비(드랍의 50%) · gearText 표시용
   { name: '명동 잔해', maxDist: 28, lvl: [1, 4], dark: 0.32, tint: null,
     spawns: [['zombie', 70], ['dog', 30]],
-    desc: '감염자 무리가 몰려다닌다', packs: { zombie: [2, 4] },
+    desc: '감염체 무리 이동 중. 지하상가 진입 금지', packs: { zombie: [2, 4] },
     gear: ['pistol', 'smg', 'vest', 'cap'], gearText: '권총·기관단총·방탄모' } /* v1.57 도끼는 처음부터 있으니 특산에서 뺌 */,
   { name: '종로 폐허', maxDist: 44, lvl: [5, 9], dark: 0.42, tint: null,
     spawns: [['zombie', 22], ['dog', 22], ['raider', 22], ['hunter', 17], ['riot_raider', 17]], // v1.57 약탈자 40 → 28 · v2.1.44 약탈자 중심으로 (감염자는 시장 밖 골목에만 — 약탈자가 막아 놓은 모습) · 변이견은 약탈자가 길들인 사냥개
-    desc: '약탈자들이 무리 지어 매복한다 · 길목은 약탈자가 막고 있다', packs: { raider: [1, 2], dog: [2, 3] },
+    desc: '약탈자 매복 다수. 길목 봉쇄됨', packs: { raider: [1, 2], dog: [2, 3] },
     gear: ['shotgun', 'axe', 'tactical', 'tacHelmet'], gearText: '산탄총·소방 도끼·전술 조끼·전술 헬멧' },
   { /* v2.1.4 후반 사냥터는 레벨 범위를 위로 넓힘 (한 맵에서 더 오래) */ name: '용산 군사구역', maxDist: 58, lvl: [10, 16], dark: 0.52, tint: 'rgba(40,20,10,0.12)',
     spawns: [['drone', 24], ['walker', 16], ['brute', 26], ['zombie', 34]], // v2.1.51 원거리(드론 + 워커) 40% — v1.96 이후 45% 이하 유지 // v1.96 원거리 60% → 45% · v2.1.44 군이 남긴 경비 드론 + 탈주한 변이 거한 (드론은 사람도 변이체도 가리지 않고 쏨) · 약탈자 · 개 제거 · 원거리 38%
-    desc: '경비 드론 편대가 순찰한다 · 드론은 변이체도 쏜다', packs: { drone: [2, 3] },
+    desc: '무인 경비 드론 순찰 중. 변이체에게도 발포함', packs: { drone: [2, 3] },
     gear: ['rifle', 'lmg', 'military'], gearText: '돌격소총·기관총·군용 강화복' },
   { name: '여의도 방사능 지대', maxDist: 999, lvl: [15, 21], dark: 0.6, tint: 'rgba(40,120,30,0.12)',
     spawns: [['brute', 34], ['drone', 28], ['zombie', 38]], // v2.1.44 방사능에 노출된 변이체 + 드론 (약탈자 제거)
-    desc: '방사능 웅덩이. 들어가면 체력이 깎인다', packs: { zombie: [3, 5] },
+    desc: '방사능 고농도. 웅덩이 진입 시 체력 감소', packs: { zombie: [3, 5] },
     gear: ['katana', 'lmg', 'exo', 'gasmask', 'exoHelm'], gearText: '고주파 블레이드·기관총·외골격 슈트·방독면 헬멧' },
   // v1.5 여의도 지하 연구소 (실내 던전): 방과 복도, 붉은 비상등만 켜진 어둠
   { name: '여의도 지하 연구소', maxDist: 999, lvl: [30, 31], /* v1.77 층마다 바뀜 (Raid.labFloor) */ dark: 0.82, tint: 'rgba(70,0,0,0.10)',
@@ -376,11 +376,11 @@ const ZONES = [
   // v1.6
   { name: '강남 업무지구', maxDist: 999, lvl: [20, 27], dark: 0.55, tint: 'rgba(30,20,70,0.10)',
     spawns: [['merc', 26], ['shield', 24], ['sniper', 14], ['brute', 22], ['drone', 8], ['stalker', 6]], // v1.7 원거리 70% → 45% · v2.1.44 블랙선(용병 · 방패병) + 블랙선이 옮기다 놓친 탈주 실험체(거한 · 은신) · 개 · 약탈자 제거
-    desc: '민간 군사 회사 「블랙선」 구역. 방패병은 뒤를 잡거나 폭발로', packs: { merc: [1, 2] },
+    desc: '민간 군사 회사 블랙선 점거. 방패병은 뒤나 폭발로', packs: { merc: [1, 2] },
     gear: ['rifle', 'lmg', 'military', 'exo', 'tacHelmet', 'exoHelm'], gearText: '돌격소총·기관총·강화복·외골격' },
   { name: '잠실 변이 지대', maxDist: 999, lvl: [25, 32], dark: 0.62, tint: 'rgba(60,10,60,0.10)',
     spawns: [['stalker', 22], ['zombie', 22], ['splitter', 14], ['pouncer', 14], ['brute', 12], ['dog', 10], ['spitter', 10]], // v1.7 변이 거한 25→15 (잠실 사망 원인 2위)
-    desc: '보이지 않는 포식자 · 석촌호수 물가는 발이 느려진다', packs: { zombie: [3, 5] },
+    desc: '은신 포식자 확인. 석촌호수 물가는 이동 저하', packs: { zombie: [3, 5] },
     gear: ['katana', 'lmg', 'exo', 'exoHelm', 'gasmask'], gearText: '고주파 블레이드·기관총·외골격·방독면' },
   // v1.78 스카이타워 (도전): 바벨이 뿌리내린 초고층 — 블랙선 잔당 · 은신 변이체 · 경비 드론
   { name: '스카이타워', maxDist: 999, lvl: [34, 35], /* 층마다 바뀜 */ dark: 0.5, tint: 'rgba(60,20,70,0.10)',
@@ -390,7 +390,7 @@ const ZONES = [
   // v2.0 한강 다리 (9): 끊어진 다리 · 한강공원 둔치 · 물에서 올라오는 변이체
   { name: '한강 다리', maxDist: 999, lvl: [30, 36], dark: 0.58, tint: 'rgba(20,50,80,0.10)',
     spawns: [['drowned', 30], ['zombie', 18], ['pouncer', 10], ['brute', 12], ['spitter', 14], ['dog', 8], ['merc', 8]], // v2.1.44 한강 = 변이체(물귀신) 중심 · 블랙선은 잔당 조금
-    desc: '깊은 강은 다리로만 건넌다 · 물가에선 물귀신 변이체가 올라온다', packs: { drowned: [2, 4], zombie: [3, 5] },
+    desc: '도하는 다리로만. 물가에 물귀신 변이체 출몰', packs: { drowned: [2, 4], zombie: [3, 5] },
     gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
 ];
 // v3.0 인천 편 지역 (V3_OPEN 일 때만 · 지역 번호 10~): 10 남동공단 · 소래포구
@@ -465,7 +465,7 @@ const partLabel = n => { const q = PARTS.find(x => x.n === n); return q ? `PART 
 
 const SKILLS = [
 // stat: 스킬을 강화하는 능력치 (v0.3)
-// v1.16 스킬은 레벨만 되면 생기지 않고 암시장 상인 박씨에게서 크레딧으로 배움 (price) · 갈래도 따로 삼 (modPrice)
+// v1.16 스킬은 레벨만 되면 생기지 않고 박 사장에게서 크레딧으로 배움 (price) · 갈래도 따로 삼 (modPrice)
   { id: 'rapid',   name: '집중 사격', icon: 'rapid', lvl: 1,  cd: 30, /* v1.98.32 14 → 30: 쿨감 맞추면 거의 무한 지속 (하누라님) */ stat: 'agi', price: 200,  modPrice: 2500 },
   { id: 'grenade', name: '수류탄',   icon: 'grenade', lvl: 3,  cd: 9, /* v1.16 8→11 · v2.1.43 11→9 (피해를 키운 대신 더 자주) */ stat: 'dex', price: 1200, modPrice: 3500 },
   { id: 'heal',    name: '응급 처치', icon: 'heal',  lvl: 6,  cd: 22, stat: 'vit', price: 2000, modPrice: 3500 },
@@ -581,9 +581,9 @@ const SKILL_MODS = {
 const SKILL_SP = { root: 1, r1: 1, r2: 1, a: 1, b: 1, cap: 2 };
 const SKILL_RANKS = 5, RANK_BONUS = 0.06; // 등급마다 스킬 위력 +6% (5등급 +24%)
 const rankLvl = (s, r) => s.lvl + (r - 1) * 2; // r등급을 찍을 수 있는 레벨
-const skillResetCost = p => 300 + p.level * 120; // 캠프 상인 박씨: 스킬 초기화 (SP 전부 돌려받음)
+const skillResetCost = p => 300 + p.level * 120; // 박 사장: 스킬 초기화 (SP 전부 돌려받음)
 
-// v1.22 스킬 트리: 스킬마다 한 갈래 (배우기 → 숙련 → 숙달 → 갈래 a/b → 궁극). 모두 박씨에게서 크레딧으로 삼 · 되돌리기 없음
+// v1.22 스킬 트리: 스킬마다 한 갈래 (배우기 → 숙련 → 숙달 → 갈래 a/b → 궁극). 모두 박 사장에게서 크레딧으로 삼 · 되돌리기 없음
 // 선행: 숙련 ← 배우기 · 숙달 ← 숙련 · 갈래 ← 배우기 · 궁극 ← 숙달 + 갈래 하나
 const SKILL_TREE = {
   rapid:   { r1: { name: '숙련 사격', desc: '지속 +1.5초', lvl: 4, price: 700 },

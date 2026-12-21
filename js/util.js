@@ -36,3 +36,12 @@ function weighted(list) {
 }
 // 터치 기기 (v0.14 모바일): 손가락이 주 입력이면 가상 조이스틱 UI 사용
 const IS_TOUCH = typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0));
+
+// v2.1.87 조사 붙이기: josa('한 대장', '이가') → '한 대장이' · 「이(가)」「을(를)」처럼 괄호로 둘 다 쓰던 것 대신 받침을 보고 하나만
+// p: '이가' · '을를' · '은는' · '와과' · 끝의 괄호 · 따옴표 · 태그는 건너뛰고 마지막 글자로 판단 (숫자 · 영문 끝도 읽는 소리로)
+function josa(w, p) {
+  const s = String(w).replace(/<[^>]*>/g, '').replace(/[\s)\]」』"'.,!?·]+$/, ''), ch = s.slice(-1), c = ch.charCodeAt(0);
+  const b = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 !== 0 : /[0-9]/.test(ch) ? '013678'.includes(ch) : /[lmnr]/i.test(ch);
+  const P = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 와과: ['과', '와'] }[p] || ['', ''];
+  return w + (b ? P[0] : P[1]);
+}

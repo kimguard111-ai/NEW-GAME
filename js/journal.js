@@ -149,7 +149,7 @@ const Journal = {
     const L = [], seen = new Set(), add = (name, art, g, hint) => { if (!seen.has(name) && !V2X.includes(art)) { seen.add(name); L.push({ name, art, g, hint }); } };
     for (const [k, d] of Object.entries(ENEMIES)) if (!d.boss) add(d.name, d.art || k, 0);
     for (const [k, d] of Object.entries(ELITES)) add(d.name, k, 1, '??? · 이야기 중 나타나는 정예');
-    for (const d of Object.values(FIELD_BOSSES)) add(d.name, d.art, 2, '??? · 지역 어딘가의 필드 보스');
+    for (const d of Object.values(FIELD_BOSSES)) add(d.name, d.art, 2, '미확인 · 필드 보스');
     for (const a of Object.values(ASSAULTS)) add(a.boss.name, a.boss.art, 3, '??? · 어설트 작전의 끝');
     for (const [k, d] of Object.entries(ENEMIES)) if (d.boss) add(d.name, d.art || k, 4, '??? · 방사능 지대의 군주');
     add(LAB_BOSS.name, LAB_BOSS.art, 4, '??? · 격리 연구소 깊은 곳');

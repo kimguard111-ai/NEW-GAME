@@ -24,12 +24,12 @@ const Settlement = {
   rescue(name) { const p = G.player; if (!p.raid) return; (p.raid.rescued = p.raid.rescued || []).push(name || pick(RES_NAMES)); log(`구한 사람이 캠프로 따라가겠다고 한다. 살아서 나가면 합류.`, '#9fd0ff'); },
   join(name) {
     const p = G.player; p.residents = p.residents || [];
-    if (p.residents.length >= RES_CAP) { const cr = Math.round(p.level * 40); p.credits += cr; log(`캠프가 꽉 찼다. ${name}은(는) 다른 캠프로 보냈다. 고맙다며 ₵${cr}을 남겼다.`, '#aaa'); return; }
+    if (p.residents.length >= RES_CAP) { const cr = Math.round(p.level * 40); p.credits += cr; log(`캠프가 꽉 찼다. ${josa(name, '은는')} 다른 캠프로 보냈다. 고맙다며 ₵${cr}을 남겼다.`, '#aaa'); return; }
     const used = new Set(p.residents.map(r => r.job)), jobs = Object.keys(RES_JOBS), job = jobs.find(j => !used.has(j)) || pick(jobs);
     p.residents.push({ name, job, since: Date.now() });
     const n = p.residents.length, tier = CAMP_GROWTH.find(g => g.n === n);
     UI.toast(`${name} 합류`, `${RES_JOBS[job].name}, 캠프 사람 ${n}명${tier ? ' · 캠프가 커졌다' : ''}`);
-    log(`${name}이(가) 캠프에 자리를 잡았다. ${RES_JOBS[job].name}을(를) 맡는다.`, '#9fd0ff');
+    log(`${josa(name, '이가')} 캠프에 자리를 잡았다. ${josa(RES_JOBS[job].name, '을를')} 맡는다.`, '#9fd0ff');
   },
   // 탈출 (Raid.extract): 구한 사람 합류 + 사람들이 물건을 모아 둠
   onExtract(r) {
@@ -72,12 +72,12 @@ const Settlement = {
     const txt = Object.entries(got).map(([k, v]) => `${names[k] || k} ${k === 'cr' ? '₵' + fmt(v) : v}`).join(', ');
     UI.toast('캠프 사람들 몫', (txt || '가방이 꽉 차서 못 챙겼다') + (left.length && txt ? ` · 가방이 차서 ${left.length}개는 상자에 남김` : '')); SFX.play('item', 2); UI.refreshInventory(); saveGame();
   },
-  open() { // 한씨 대화: 캠프 사람들
+  open() { // 한 대장 대화: 캠프 사람들
     const rs = this.residents(), p = G.player, next = CAMP_GROWTH.find(g => g.n > rs.length);
     let h = `"사람이 늘었어. 다 자네가 데려온 사람들이지."<br><span class="muted">살아서 돌아오면 가끔 무전을 들은 피난민이 찾아와 캠프에 눌러앉는다. 출격하고 올 때마다 다들 뭔가 모아서 모닥불 옆 상자에 넣어 둔다.</span><br>`;
     h += rs.length ? rs.map(r => `<div class="sum-row"><span>${r.name}</span><b>${RES_JOBS[r.job].name} · ${RES_JOBS[r.job].what}</b></div>`).join('') : '<div class="muted">아직 아무도 없다.</div>';
     h += `<div class="muted" style="margin-top:6px">${rs.length} / ${RES_CAP}명${next ? ` · ${next.n}명이 되면 캠프가 커진다` : ''}</div>`;
-    UI.dialog('생존자 대장 한씨', h, [['닫기', () => UI.close('dialog')]]);
+    UI.dialog('한 대장', h, [['닫기', () => UI.close('dialog')]]);
   },
 
   // ---------- 그리기 ----------

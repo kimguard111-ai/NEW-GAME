@@ -91,7 +91,7 @@ const RaidEvents = {
   make_trader() { // 상인 NPC (총을 쏘지 않음 · 적이 노리지 않음)
     const s = this.spot(500); if (!s) return;
     const lvl = this.maxLvl(), gear = randomGear(lvl, 1.0, 2, this.gearBias());
-    G.npcs.push({ id: 'trader', name: '떠돌이 상인 오씨', x: s.x, y: s.y, color: '#b08a4a', stock: { gear, sold: false, price: Math.round(lvl * (90 + gear.rarity * 40)) } });
+    G.npcs.push({ id: 'trader', name: '떠돌이 오가', x: s.x, y: s.y, color: '#b08a4a', stock: { gear, sold: false, price: Math.round(lvl * (90 + gear.rarity * 40)) } });
     this.list.push({ kind: 'trader', ...s, state: 'idle', open: true });
   },
 

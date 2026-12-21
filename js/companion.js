@@ -1,4 +1,4 @@
-// v1.41 동료 생존자: 캠프 대장 한씨에게서 고용 → 출격에 한 명 데리고 감. 알아서 따라오고 쏨
+// v1.41 동료 생존자: 한 대장에게서 고용 → 출격에 한 명 데리고 감. 알아서 따라오고 쏨
 // 쓰러지면 [E]로 일으킴 (25초 안에) · 못 일으키면 이번 출격만 빠짐 (영영 잃지 않음)
 // v1.44 동료 2차: 총 쥐여 주기 (탄 무한) · 동료 레벨 (함께 잡으면 오름) · 명령 (따라와/대기/조용히) · 개인 부탁 → 전용 능력
 const COMP_MAX_LV = 10, COMP_CMDS = ['follow', 'hold', 'quiet'], COMP_CMD_NAMES = { follow: '따라와', hold: '여기서 대기', quiet: '조용히' };
@@ -38,8 +38,8 @@ const Companion = {
     while (cd.lv < COMP_MAX_LV && cd.xp >= cd.lv * 12) {
       cd.xp -= cd.lv * 12; cd.lv++; if (cd.lv >= COMP_MAX_LV) cd.xp = 0;
       if (G.comp && G.comp.state !== 'down') G.comp.hp = this.maxHp(G.player);
-      UI.toast(`${d.name} Lv${cd.lv}`, `체력 +8% · 피해 +6%${cd.lv === 3 && !cd.quest ? ' · 한씨에게 가면 개인 부탁을 들을 수 있다' : ''}`);
-      this.bark(d.bark.lv); SFX.play('levelup', 0.6); log(`${d.name}이(가) Lv${cd.lv}이 되었다.`, '#9fd0ff');
+      UI.toast(`${d.name} Lv${cd.lv}`, `체력 +8% · 피해 +6%${cd.lv === 3 && !cd.quest ? ' · 한 대장에게 가면 개인 부탁을 들을 수 있다' : ''}`);
+      this.bark(d.bark.lv); SFX.play('levelup', 0.6); log(`${josa(d.name, '이가')} Lv${cd.lv}이 되었다.`, '#9fd0ff');
     }
   },
 
@@ -59,13 +59,13 @@ const Companion = {
     if (it.locked) return log('잠가 둔 장비는 못 넘긴다.', '#f88');
     removeItem(it); if (cd.gun) stowItem(cd.gun); // v1.84.3 가방이 차 있으면 창고로
     cd.gun = it; it.isNew = false; SFX.play('equip');
-    log(`${d.name}에게 ${itemName(it)}을(를) 넘겼다.`, '#9fd0ff'); this.bark('"좋은 총이군요. 아껴 쓰겠습니다."');
+    log(`${d.name}에게 ${josa(itemName(it), '을를')} 넘겼다.`, '#9fd0ff'); this.bark('"좋은 총이군요. 아껴 쓰겠습니다."');
     UI.selected = null; UI.refreshInventory(); saveGame();
   },
   takeBack(id) {
     const p = G.player, cd = this.data(id); if (!cd.gun) return;
     if (!Bag.place(cd.gun)) return log('가방에 자리가 없다.', '#f88'); // v1.87
-    p.inventory.push(cd.gun); log(`${itemName(cd.gun)}을(를) 돌려받았다.`, '#9fd0ff'); cd.gun = null; SFX.play('equip'); saveGame();
+    p.inventory.push(cd.gun); log(`${josa(itemName(cd.gun), '을를')} 돌려받았다.`, '#9fd0ff'); cd.gun = null; SFX.play('equip'); saveGame();
   },
   gunStats(p, d) {
     const g = this.data().gun, wb = g && WEAPONS[g.key], m = this.dmgMul();
@@ -116,7 +116,7 @@ const Companion = {
       else if (!on) btns.push([`${d.name} 데려가기`, () => { p.comp = id; G.comp = null; SFX.play('equip'); log(`${d.name}: ${d.bark.hire}`, '#9fd0ff'); saveGame(); this.open(); }]);
       if (cd && cd.lv >= 3 && !cd.quest) btns.push([`${d.name}의 부탁 듣기`, () => {
         cd.quest = 'active'; SFX.play('quest'); log(`${d.name}: ${d.quest.ask}`, '#9fd0ff');
-        UI.toast(`부탁: ${d.quest.what}`, `${d.name}을(를) 데리고 「${MAPS[d.quest.map].name}」에 출격`); saveGame(); this.open();
+        UI.toast(`부탁: ${d.quest.what}`, `${josa(d.name, '을를')} 데리고 「${MAPS[d.quest.map].name}」에 출격`); saveGame(); this.open();
       }]);
       if (on && World.map === 'camp') btns.push([`${d.name}에게 총 쥐여 주기`, () => this.pickGun()]); // v1.59
       if (cd && cd.gun) btns.push([`${d.name}에게서 총 돌려받기`, () => { this.takeBack(id); this.open(); }]);
@@ -124,7 +124,7 @@ const Companion = {
     if (p.comp) btns.push(['혼자 가기', () => { p.comp = null; G.comp = null; saveGame(); this.open(); }]);
     btns.push(['닫기', () => UI.close('dialog')]);
     h += `<span class="muted">함께 가는 동료에게 「총 쥐여 주기」 (가방에서 무기를 눌러 「동료에게 주기」도 됨) · 출격 중 [${keyLabel(keyOf('compCmd'))}] 로 명령 (따라와 / 여기서 대기 / 조용히)</span>`;
-    UI.dialog('생존자 대장 한씨', h, btns);
+    UI.dialog('한 대장', h, btns);
   },
 
   // ---------- 매 프레임 ----------
@@ -141,7 +141,7 @@ const Companion = {
     c.hitT -= dt; c.barkT -= dt; if (c.say && (c.say.t -= dt) <= 0) c.say = null;
     if (c.state === 'gone') return;
     if (c.state === 'down') {
-      if ((c.downT -= dt) <= 0) { c.state = 'gone'; if (c.rev) c.rev.done = true; log(`${d.name}이(가) 부상을 입고 물러났다. 다음 출격엔 다시 온다.`, '#ff9a7a'); }
+      if ((c.downT -= dt) <= 0) { c.state = 'gone'; if (c.rev) c.rev.done = true; log(`${josa(d.name, '이가')} 부상을 입고 물러났다. 다음 출격엔 다시 온다.`, '#ff9a7a'); }
       return;
     }
     const mh = this.maxHp(p); c.hp = Math.min(c.hp, mh);
@@ -227,7 +227,7 @@ const Companion = {
       track: e => e.done ? `${d.name}의 부탁: ${q.what} 들고 탈출` : `${d.name}의 부탁: ${q.what} 찾기 (미니맵 하늘색 원)`,
       mini: (g, e, b) => Contracts.miniArea(g, e, b, '#7ad0ff'), draw: drawContractItem });
     RaidEvents.squad(s.x, s.y, 3, { r0: 60, r1: 150 });
-    log(`${d.name}: "여기 어딘가에 ${q.what}이(가) 있을 겁니다."`, '#9fd0ff');
+    log(`${d.name}: "여기 어딘가에 ${josa(q.what, '이가')} 있을 겁니다."`, '#9fd0ff');
   },
   onExtract(r) {
     const id = r && r.compQ, d = COMPANIONS[id]; if (!d) return;

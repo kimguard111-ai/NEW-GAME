@@ -160,7 +160,7 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null) {
     if (keys.length) return makeGear(pick(keys), level, r);
   }
   if (Math.random() < 0.7) {
-    const keys = Object.keys(WEAPONS).filter(k => WEAPONS[k].lvl <= level + 2 && !WEAPONS[k].myth && !(k === 'smg' && smgLocked())); // v1.52 불법 무기는 박씨에게서만
+    const keys = Object.keys(WEAPONS).filter(k => WEAPONS[k].lvl <= level + 2 && !WEAPONS[k].myth && !(k === 'smg' && smgLocked())); // v1.52 불법 무기는 박 사장에게서만
     return makeWeapon(pick(keys), level, r);
   }
   // v2.0 맵 레벨에 맞는 단계: 가장 높은 단계 80% · 한 단계 아래 20% (Lv34 맵에서 방탄 조끼가 나오던 것)

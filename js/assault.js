@@ -262,7 +262,7 @@ const Assault = {
 
 // v1.98.28 작전 (v2.0 과 같이 열림 · V2_OPEN): 어설트를 「해도 그만」 곁다리에서 메인 축으로
 // ① 작전 출격: 출격 지도에서 발견한 거점으로 바로 → 바로 어설트 → 클리어하면 15초 뒤 헬기 귀환 (그동안 전리품 줍기)
-// ② 작전 훈장: 클리어마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1) → 윤씨 「훈장 교환」 (구급상자 · 영웅 보급 상자 · 고유 · 신화)
+// ② 작전 훈장: 클리어마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1) → 윤 중위 「훈장 교환」 (구급상자 · 영웅 보급 상자 · 고유 · 신화)
 // ③ 주간 작전: 매주 거점 하나 — 훈장 ×2 · 그 주 첫 S 클리어에 전설 장비
 const OPS_SHOP = [
   { name: '구급상자 2개', cost: 2, give: p => makeConsumable('medkit', 2) },
@@ -324,6 +324,6 @@ const Ops = {
       const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 꽉 찼다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
       p.medals -= o.cost; Journal.onItem(it); SFX.play('coin'); log(`훈장 교환: ${itemName(it)}`, it.rarity >= 3 ? RARITIES[it.rarity].color : '#8cf'); saveGame(); this.shop(); }]);
     btns.push(['돌아가기', () => Raid.openMap()]);
-    UI.dialog('훈장 교환 · 작전 장교 윤씨', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b style="color:#ffd76a">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1 · 이번 주 작전 ×2)</span>`, btns);
+    UI.dialog('훈장 교환 · 윤 중위', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b style="color:#ffd76a">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1 · 이번 주 작전 ×2)</span>`, btns);
   },
 };

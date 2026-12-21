@@ -17,7 +17,7 @@ const Hangang = {
       const e = makeEnemy('drowned', x, y, randInt(z.lvl[0], z.lvl[1])); e.state = 'chase'; e.heard = true; G.enemies.push(e); made++;
       burst(x, y - (north ? 30 : -30), '#7ab8d8', 14, 120, 0.5, 3); // 물보라 (강 쪽에서)
     }
-    if (made) { SFX.play('water', 1.4); SFX.play('growl', 0.7); floatText(p.x, p.y - 40, '물에서 무언가 올라온다', '#7ab8d8', 14); if (!this.told) { this.told = true; log('물가에선 깊은 물에서 물귀신 변이체가 올라온다. 둔치에서 멀어지면 덜 온다.', '#7ab8d8'); } }
+    if (made) { SFX.play('water', 1.4); SFX.play('growl', 0.7); if (!this.told) { this.told = true; log('무전: "물가에 물귀신 출현. 둔치에서 떨어져."', '#7ab8d8'); } }
   },
   reset() { this.t = 14; },
 };

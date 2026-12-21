@@ -4,7 +4,7 @@
 const CONTRACT_TYPES = {
   retrieve: { name: '물건 회수', icon: 'box', desc: '물건을 찾아 들고 나올 것', items: ['비행 기록 장치', '백신 샘플 상자', '암호 장부', '정찰 드론 메모리', '구호 물자 목록'] },
   target:   { name: '표적 처치', icon: 'skull', desc: '현상금 걸린 놈을 잡고 나올 것', names: ['「흉터」', '「까마귀」', '「도살꾼 박」', '「붉은 손」', '「외눈」', '「검은 개」'] },
-  escort:   { name: '생존자 호위', icon: 'medkit', desc: '갇힌 사람을 데리고 나올 것. 죽게 두면 끝', names: ['김 간호사', '정비공 이씨', '꼬마 민준', '라디오 기사 한씨', '할머니 순자'] },
+  escort:   { name: '생존자 호위', icon: 'medkit', desc: '갇힌 사람을 데리고 나올 것. 죽게 두면 끝', names: ['김 간호사', '막내 민준', '안경잡이 문', '순자 할머니', '용접공 백'] },
 };
 
 const Contracts = {
@@ -59,12 +59,12 @@ const Contracts = {
       Monsters.makeElite(t, Monsters.rollAffix(type)); t.bossName = `현상범 ${c.what}`; t.evGuard = true; t.hp = t.maxHp = Math.round(t.maxHp * 1.4);
       G.enemies.push(t);
       RaidEvents.list.push({ ext: true, kind: 'c_target', ...s, ...area, carrier: t,
-        tick: e => { if (!e.done && t.hp <= 0) { e.done = true; p.raid.contract.done = true; UI.toast('현상범 처치', '탈출하면 계약 보상'); log(`현상범 ${c.what}을(를) 쓰러뜨렸다. 이제 탈출하자.`, '#ffd76a'); } },
+        tick: e => { if (!e.done && t.hp <= 0) { e.done = true; p.raid.contract.done = true; UI.toast('현상범 처치', '탈출하면 계약 보상'); log(`현상범 ${josa(c.what, '을를')} 쓰러뜨렸다. 이제 탈출하자.`, '#ffd76a'); } },
         track: e => `계약: 현상범 ${c.what} 처치 (미니맵 붉은 원)`, mini: (g, e, b) => this.miniArea(g, e, b, '#ff6a5a', t) });
       RaidEvents.squad(s.x, s.y, 3, { r0: 60, r1: 160 });
     } else if (c.type === 'escort') {
       const es = { ext: true, kind: 'c_escort', ...s, ...area, r: 10, hp: 160 + p.level * 12, maxHp: 160 + p.level * 12, state: 'wait', name: c.what, hint: `[E] ${c.what}에게 말 걸기 (호위 시작)`, dur: 1, open: true, walk: 0,
-        onFinish: e => { e.state = 'follow'; e.hint = null; log(`${c.what}: "따라갈게요. 탈출 지점까지만 부탁해요."`, '#8cf'); UI.toast('호위 시작', `${c.what}이(가) 따라온다. 함께 탈출 지점에 서면 완료`); },
+        onFinish: e => { e.state = 'follow'; e.hint = null; log(`${c.what}: "따라갈게요. 탈출 지점까지만 부탁해요."`, '#8cf'); UI.toast('호위 시작', `${josa(c.what, '이가')} 따라온다. 함께 탈출 지점에 서면 완료`); },
         tick: (e, dt) => this.escortTick(e, dt), track: e => e.state === 'wait' ? `계약: ${c.what} 찾기 (미니맵 하늘색 원)` : `계약: ${c.what} 호위 (체력 ${Math.ceil(e.hp)})`,
         mini: (g, e, b) => e.state === 'wait' ? this.miniArea(g, e, b, '#7ad0ff') : (g.fillStyle = '#7ad0ff', g.fillRect(e.x / TILE - 2, e.y / TILE - 2, 4, 4)), draw: drawEscort };
       RaidEvents.list.push(es); p.raid.contract.escort = es;
@@ -91,7 +91,7 @@ const Contracts = {
     for (const s of G.strikes) if (s.t < s.delay && s.t + dt >= s.delay && Math.hypot(s.x - e.x, s.y - e.y) < s.r + 10) hurt += s.dmg;
     if (hurt > 0) { e.hp -= hurt; e.hitT = 0.1; floatText(e.x, e.y - 34, Math.round(hurt), '#ff9a7a', 12); if (G.time - (e.cryT || 0) > 6) { e.cryT = G.time; log(`${e.name}: "으악! 도와줘요!"`, '#ff9a7a'); } }
     e.hitT = (e.hitT || 0) - dt;
-    if (e.hp <= 0) { e.dead = true; e.done = true; this.fail(`${e.name}이(가) 쓰러졌다`); }
+    if (e.hp <= 0) { e.dead = true; e.done = true; this.fail(`${josa(e.name, '이가')} 쓰러졌다`); }
   },
   fail(why) {
     const p = G.player; if (!p.contract) return;
@@ -103,7 +103,7 @@ const Contracts = {
     const p = G.player, r = p.raid, c = p.contract;
     if (!c || !r || !r.contract) return;
     let ok = r.contract.done;
-    if (c.type === 'escort') { const es = r.contract.escort; ok = es && es.state === 'follow' && !es.dead && Math.hypot(es.x - p.x, es.y - p.y) < 220; if (es && es.state === 'follow' && !ok && !es.dead) log(`${c.what}을(를) 두고 나왔다. 계약은 그대로다.`, '#aaa'); }
+    if (c.type === 'escort') { const es = r.contract.escort; ok = es && es.state === 'follow' && !es.dead && Math.hypot(es.x - p.x, es.y - p.y) < 220; if (es && es.state === 'follow' && !ok && !es.dead) log(`${josa(c.what, '을를')} 두고 나왔다. 계약은 그대로다.`, '#aaa'); }
     if (!ok) return; if (!r.contract) return;
     p.credits += c.cr; gainExp(Math.round(PlayerStats.expNext(p.level) * c.exp));
     if (c.type === 'escort') Settlement.rescue(c.what); // v1.43 호위한 사람은 캠프에 남음

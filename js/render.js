@@ -845,7 +845,7 @@ function tintDraw(img, rx, ry, rw, rh, dx, dy, dw, dh, f, keep) {
 // v2.1.30 로딩 · 이동 화면 배경: 처음 쓸 때까지 안 읽다가 미리 읽어 둠 (webp 만 · 작음)
 const fadeImgs = {};
 function fadeBg(file) { let im = fadeImgs[file]; if (!im) { im = fadeImgs[file] = new Image(); loadArt(im, file, () => { im.failed = true; }); } return im.failed ? null : im; }
-const LOAD_TIPS = ['허기와 목마름은 출격 중에만 줄어든다. V 로 급한 쪽부터 먹고 마신다.', '건물 안 보급 상자는 안쪽일수록 좋은 것이 들어 있다.', '큰 건물(마트 · 병원 · 은행 …)은 [E] 로 들어가는 별도 내부다.', '메아리 보스를 잡아야 도전 던전의 다음 층이 열린다.', '회피(Space)는 무적이 아니라 짧은 순간 피하는 것. 타이밍이 중요하다.', '편의점에는 도시락 · 과자 · 캔커피처럼 먹으면 버프가 붙는 음식이 많다.', '체력이 낮을 땐 구급상자를. 8초에 한 번만 쓸 수 있다.', '탈출 지점까지 가야 주운 것이 확정된다. 욕심은 금물.', '위험 건물은 매우 위험하지만 큰 보상 상자가 있다.', '어설트는 웨이브를 막다가 거점 보스를 잡는 전투다. 시간 안에 끝낼수록 등급이 오른다.'];
+const LOAD_TIPS = ['허기 · 갈증은 출격 중에만 준다. V 로 급한 쪽부터 섭취.', '건물 보급 상자는 안쪽일수록 좋다.', '마트 · 병원 · 은행 같은 큰 건물은 [E] 로 진입. 내부는 별도 구역.', '도전 던전: 메아리 처치 시 다음 층 개방.', '회피(Space)는 무적 아님. 맞기 직전에 짧게 끊어 쓸 것.', '편의점 음식(도시락 · 과자 · 캔커피)은 먹으면 버프가 붙는다.', '구급상자는 8초에 한 번. 아껴 쓸 것.', '습득물은 탈출 전까지 미확정. 가방이 차면 철수.', '위험 건물: 적 밀도 높음. 보상 상자 큼.', '어설트: 웨이브 방어 후 거점 보스 처치. 빨리 끝낼수록 등급 상승.']; // v2.1.87 훈계체 → 짧은 수칙체
 function loadTip() { return LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)]; }
 ['bg_load1.webp', 'bg_load2.webp', 'bg_load3.webp'].forEach(f => setTimeout(() => fadeBg(f), 3000)); // 첫 화면이 뜬 뒤 조용히 미리 읽음
 // v2.1.34 그림이 있는 출격 · 귀환 전환: hold 초 동안 또렷하게 보여 주고(월드는 멈춤) 0.9초 걷힘 · 0.7초 뒤부터 누르면 건너뜀
@@ -2350,7 +2350,7 @@ function render() {
 
   // 목표 방향 화살표 + 거리
   const tg = !p.dead && Story.target(p);
-  if (!tg) FirstRun.drawArrow(psx, psy); // v1.45 첫 캠프: 윤씨 · 첫 출격: 가까운 탈출 지점
+  if (!tg) FirstRun.drawArrow(psx, psy); // v1.45 첫 캠프: 윤 중위 · 첫 출격: 가까운 탈출 지점
   if (tg && dist(p, tg) > 260) {
     const dx = Iso.sx(tg.x, tg.y) - psx, dy = Iso.sy(tg.x, tg.y) - (psy - 6), l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
     const ax = psx + ux * 54, ay = psy - 6 + uy * 40, bob = Math.sin(G.time * 5) * 3;

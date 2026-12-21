@@ -1,5 +1,5 @@
 // 캠프 시설 (v1.13): 크레딧 · 고철 · 전자 부품으로 시설을 올리면 출격이 편해지고, 캠프 맵에 실제로 지어짐
-// 관리: 생존자 대장 한씨 → 「캠프 시설」. 시설마다 3단계
+// 관리: 한 대장 → 「캠프 시설」. 시설마다 3단계
 
 const FAC_COST = [ // 단계별 비용 · 요구 레벨
   { credits: 1500, scrap: 15, chip: 0, lvl: 5 },
@@ -74,7 +74,7 @@ const Camp = {
       if (c) btns.push([`${F.name} ${l + 1}단계`, () => this.upgrade(id)]);
     }
     btns.push(['닫기', () => UI.close('dialog')]);
-    UI.dialog('생존자 대장 한씨', '"자네가 가져온 것들로 캠프를 키워 보세. 시설이 생기면 다들 자네를 더 도울 수 있어."<br>' + h, btns);
+    UI.dialog('한 대장', '"자네가 가져온 것들로 캠프를 키워 보세. 시설이 생기면 다들 자네를 더 도울 수 있어."<br>' + h, btns);
   },
   upgrade(id) {
     const p = G.player, l = this.lv(id), c = FAC_COST[l], F = FACILITIES[id];

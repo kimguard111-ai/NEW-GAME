@@ -240,7 +240,7 @@ const UI = {
 
     const npc = !p.dead && nearestNpc();
     const gift = !npc && Settlement.near(p), crate = !npc && !gift && Interiors.nearCrate(), sc = !npc && !gift && !crate && Raid.inRaid() && !G.search && Scavenge.near(), gate = !npc && !gift && !crate && !sc && Interiors.gate(), asl = !npc && !gift && !crate && !sc && !gate && Assault.available();
-    if (npc || gift || crate || sc || asl || gate) { $('interact-hint').classList.remove('hidden'); $('interact-hint').textContent = (npc ? `[${keyLabel(keyOf('interact'))}] ${npc.name}와(과) 대화` : gift ? Settlement.hint() : crate ? `[${keyLabel(keyOf('interact'))}] ${crate.locked && !(G.inside && G.inside.keyGot) ? '잠긴 큰 상자 (엘리트의 열쇠 필요)' : '보급 상자 열기'}` : gate ? `[${keyLabel(keyOf('interact'))}] ${Interiors.hint(gate)}` : sc ? Scavenge.hint(sc) : Assault.hint(asl)).replace('[E]', `[${keyLabel(keyOf('interact'))}]`); }
+    if (npc || gift || crate || sc || asl || gate) { $('interact-hint').classList.remove('hidden'); $('interact-hint').textContent = (npc ? `[${keyLabel(keyOf('interact'))}] ${josa(npc.name, '와과')} 대화` : gift ? Settlement.hint() : crate ? `[${keyLabel(keyOf('interact'))}] ${crate.locked && !(G.inside && G.inside.keyGot) ? '잠긴 큰 상자 (엘리트의 열쇠 필요)' : '보급 상자 열기'}` : gate ? `[${keyLabel(keyOf('interact'))}] ${Interiors.hint(gate)}` : sc ? Scavenge.hint(sc) : Assault.hint(asl)).replace('[E]', `[${keyLabel(keyOf('interact'))}]`); }
     else $('interact-hint').classList.add('hidden');
     if (UI.shopOpen) UI.html('shop-cr', `내 돈 ₵${fmt(p.credits)}`); // v1.96.1 상점에 내 돈 (테스터: 거래 눌렀을 때 가진 돈이 안 보임)
     if (!IS_TOUCH && !UI.qtInit) { UI.qtInit = true; const qt = $('quest-tracker'); qt.addEventListener('click', () => { qt.classList.toggle('min'); try { localStorage.setItem('seoul2049-qtmin', qt.classList.contains('min') ? '1' : ''); } catch (e) { /* 무시 */ } }); try { if (localStorage.getItem('seoul2049-qtmin') === '1') qt.classList.add('min'); } catch (e) { /* 무시 */ } } // v1.97 PC 목표 창도 눌러서 접기
@@ -256,10 +256,10 @@ const UI = {
   trackerHtml(p) {
     const c = Story.chapter(p);
     if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천). 출격 지도에서 고른다</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
-    if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한씨에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
+    if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한 대장에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
-    if (mapId && World.map !== mapId) h += `<br><span style="color:#8cf">${ICON('map')} ${World.map === 'camp' ? '작전 장교 윤씨에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
+    if (mapId && World.map !== mapId) h += `<br><span style="color:#8cf">${ICON('map')} ${World.map === 'camp' ? '윤 중위에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
     if (st.type === 'kill' || st.type === 'collect') h += ` <b>${p.quest.progress} / ${st.count}</b>`;
     if (tg) h += `<br><span class="muted">${Math.round(dist(p, tg) / TILE * 2)}m</span>`;
     return h;
@@ -338,7 +338,7 @@ const UI = {
         + `<br><span class="muted">방어</span> ${PlayerStats.def(p)} (-${Math.round(PlayerStats.dmgReduce(p) * 100)}%)<br><span class="muted">DPS</span> ${w ? Math.round(weaponDps(p, w)) : 0}`
         + `<br><span class="muted">₵</span> ${fmt(p.credits)} · ${ICON('scrap')}${p.mats.scrap} ${ICON('chip')}${p.mats.chip}`;
       const slv = Camp.lv('store'), nx = slv < 2 ? 2 : slv < 3 ? 3 : 0; // v1.97 가방 늘리는 법 안내 (테스터: 가방이 작게 느껴짐 — 창고 증축으로 늘어나는 걸 몰랐음)
-      $('bag-count').innerHTML = `${Bag.used()} / ${Bag.cells()}칸` + (nx ? ` <span class="bag-up" title="캠프 생존자 대장 한씨 → 캠프 시설 → 창고 증축">· 창고 증축 ${nx}단계 → 가방 +8칸 (한씨)</span>` : '');
+      $('bag-count').innerHTML = `${Bag.used()} / ${Bag.cells()}칸` + (nx ? ` <span class="bag-up" title="캠프 한 대장 → 캠프 시설 → 창고 증축">· 창고 증축 ${nx}단계 → 가방 +8칸 (한 대장)</span>` : '');
       $('btn-sort').onclick = () => UI.sortBag(); // v1.15
     }
     Bag.render($('inv-grid'), it => { UI.selected = it; it.isNew = false; UI.refreshInventory(); }, { drag: true, sel: UI.selected }); // v1.87 칸 격자 (PC: 끌어 놓기)
@@ -417,7 +417,7 @@ const UI = {
     if (it.locked) return; // 잠긴 장비는 판매·버리기 버튼 없음
     if (UI.shopOpen) add(`판매 (${fmt(sellPrice)}₵)`, () => UI.sell(it, sellPrice));
     if (Raid.inRaid() && !G.player.dead) add('내려놓기', () => { BagSwap.putDown(it); UI.selected = null; UI.refreshInventory(); }); // v1.88 출격 중엔 발밑에 (다시 주울 수 있어서 확인 없이)
-    else add('버리기', () => Ask.show(`${itemName(it)}을(를) 버릴까요?`, () => { removeItem(it); UI.selected = null; UI.refreshInventory(); }));
+    else add('버리기', () => Ask.show(`${josa(itemName(it), '을를')} 버릴까요?`, () => { removeItem(it); UI.selected = null; UI.refreshInventory(); }));
   },
 
   // v2.1.50 가방 바꿔 메기: 새 가방 줄 수 안에 지금 물건이 다 들어가야 함 (안 들어가면 막음) · 벗은 가방은 가방 안으로
@@ -534,7 +534,7 @@ const UI = {
       + `<div class="stat-eff">${learned.length ? learned.map(s2 => `${ICON(s2.icon)} ${s2.name} ${srank(s2.id)}등급`).join(' · ') : '<span class="muted">아직 배운 스킬 없음</span>'}</div>`;
     const sets = Object.keys(SETS).filter(k => setCount(p, k) > 0); // v1.12 착용 중인 세트
     if (sets.length) R += sets.map(k => { const S = SETS[k], n = setCount(p, k); return `<div class="setname" style="color:${S.color}">▣ ${S.name} ${n}/3</div><div class="setb${n >= 2 ? ' on' : ''}">(2) ${S.b2}</div><div class="setb${n >= 3 ? ' on' : ''}">(3) ${S.b3}</div>`; }).join('');
-    R += `<div class="muted" style="margin-top:6px">능력치 초기화: 의무병 이씨 (${respecCost(p) ? fmt(respecCost(p)) + '₵' : '첫 1회 무료'})</div>`;
+    R += `<div class="muted" style="margin-top:6px">능력치 초기화: 의무관 서진 (${respecCost(p) ? fmt(respecCost(p)) + '₵' : '첫 1회 무료'})</div>`;
     const h = `<div class="st2"><div class="st2-a">${L}</div><div class="st2-m">${M}</div><div class="st2-r">${R}</div></div>`;
     $('stats-body').innerHTML = h;
     { const bl = $('btn-look'); if (bl) bl.onclick = () => Looks.open(); } // v2.0.30 외형
@@ -678,7 +678,7 @@ const UI = {
       h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
       if (i !== p.quest.ch) return;
       if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
-      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 대장 한씨에게 말을 걸면 시작한다.' : `Lv${c.minLevel}부터 시작할 수 있다.`}</div>`; return; }
+      if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 한 대장에게 말을 걸면 시작한다.' : `Lv${c.minLevel}부터 시작할 수 있다.`}</div>`; return; }
       c.steps.forEach((st, j) => {
         const mark = j < p.quest.step ? '<i class="mk ok"></i>' : j === p.quest.step ? '<i class="mk"></i>' : '<i class="mk off"></i>';
         h += `<div class="step-row${j === p.quest.step ? ' cur' : ''}">${mark} ${Story.objective(st)}${j === p.quest.step && (st.type === 'kill' || st.type === 'collect') ? ` <b>${p.quest.progress} / ${st.count}</b>` : ''}</div>`;
@@ -688,7 +688,7 @@ const UI = {
         }
       });
     });
-    if (Story.done(p)) h += '<hr style="border-color:#333">한씨: "서울에 다시 사람이 살 수 있게 됐네. 자네 덕이야."<br><span class="muted">타이탄은 4분마다 다시 나타난다.</span>';
+    if (Story.done(p)) h += '<hr style="border-color:#333">한 대장: "서울에 다시 사람이 살 수 있게 됐네. 자네 덕이야."<br><span class="muted">타이탄은 4분마다 다시 나타난다.</span>';
     h += Bounty.panelHtml() + Weekly.panelHtml() + Assault.panelHtml(p);
     $('quest-body').innerHTML = h; Journal.bind($('quest-body'));
   },
@@ -697,7 +697,7 @@ const UI = {
   dialog(name, text, buttons) {
     $('panel-dialog').classList.remove('mapdlg', 'newsdlg', 'mc1', 'mc2'); // v1.53.1 출격 지도만 넓게 · v1.98.25 업데이트 소식은 가운데 크게
     $('dialog-name').textContent = name;
-    const pi = ['박씨', '한씨', '이씨', '최씨', '윤씨', '정씨'].findIndex(k => typeof name === 'string' && name.includes(k) && /상인|대장|의무병|정비공|장교|창고/.test(name)); // v2.1.19 84절 NPC 초상화
+    const pi = ['박 사장', '한 대장', '서진', '고물상 최씨', '윤 중위', '정 반장'].findIndex(k => typeof name === 'string' && name.includes(k)); // v2.1.87 새 이름 // v2.1.19 84절 NPC 초상화
     $('dialog-text').innerHTML = (pi >= 0 ? `<i class="dlg-portrait" style="--c:${pi % 3};--r:${Math.floor(pi / 3)}"></i>` : '') + text;
     const box = $('dialog-buttons');
     box.innerHTML = '';
@@ -718,7 +718,7 @@ const UI = {
       const cost = respecCost(p);
       UI.dialog(npc.name, (p.hp < mh ? '"많이 다쳤군. 이리 와, 치료해 줄게."' : '"멀쩡해 보이네. 몸 조심하고."')
         + '<br><span class="muted">능력치를 전부 5로 되돌리고 포인트를 돌려받는다. ' + (cost ? `비용 ${fmt(cost)}₵` : '첫 1회 무료') + '</span>', [
-        ['치료받기 (무료)', () => { p.hp = mh; log('의무병이 상처를 치료해 주었다.', '#6f6'); UI.close('dialog'); }],
+        ['치료받기 (무료)', () => { p.hp = mh; log('서진: "끝. 다음엔 덜 다쳐 와."', '#6f6'); UI.close('dialog'); }],
         [`능력치 초기화 (${cost ? fmt(cost) + '₵' : '무료'})`, () => UI.respec()], bye]);
     } else if (npc.id === 'captain') UI.captainDialog(npc);
     else if (npc.id === 'deploy') Raid.openMap();
@@ -922,7 +922,7 @@ const UI = {
     if (kind === 'k') {
       const t = PERK_TIERS[i], k = t.perks.find(q => PERK_BRANCH[q.id] === b), got = p.perks[i];
       const st = got === k.id ? 'own' : got ? 'lock' : p.level < t.lvl ? 'lvl' : 'avail';
-      return { name: k.name, desc: k.desc, lvl: t.lvl, st, label: st === 'own' ? '선택함' : st === 'lock' ? '다른 특성' : st === 'lvl' ? 'Lv' + t.lvl : '선택 (무료)', why: st === 'lock' ? `이 단계는 「${t.perks.find(q => q.id === got).name}」을(를) 골랐음 · 의무병에게서 초기화` : st === 'lvl' ? `Lv${t.lvl}부터` : st === 'own' ? '선택함' : '', perk: k.id };
+      return { name: k.name, desc: k.desc, lvl: t.lvl, st, label: st === 'own' ? '선택함' : st === 'lock' ? '다른 특성' : st === 'lvl' ? 'Lv' + t.lvl : '선택 (무료)', why: st === 'lock' ? `이 단계는 ${josa(t.perks.find(q => q.id === got).name, '을를')} 골랐음 · 서진에게서 초기화` : st === 'lvl' ? `Lv${t.lvl}부터` : st === 'own' ? '선택함' : '', perk: k.id };
     }
     const n = PASSIVES[b][i], own = pas(n.id), pre = i === 0 || pas(PASSIVES[b][i - 1].id);
     const st = own ? 'own' : !pre ? 'lock' : p.level < n.lvl ? 'lvl' : 'avail';
@@ -984,10 +984,10 @@ const UI = {
     if (UI.anyOpen()) return;
     const k = (pc, m) => IS_TOUCH ? m : pc;
     UI.dialog('생존 수칙', `<div class="welcome">`
-      + `<b>1. 나가기</b> 캠프의 <b>작전 장교 윤씨</b>한테 말을 걸면 나갈 맵을 고른다.<br>`
+      + `<b>1. 나가기</b> 캠프의 <b>윤 중위</b>한테 말을 걸면 나갈 맵을 고른다.<br>`
       + `<b>2. 뒤지고 싸우기</b> 노란 반짝임은 뒤질 수 있는 곳이다 ${k('[E]', '(E 버튼)')}. 바닥에 붉은 원이나 부채꼴이 차오르면 곧 맞는다. ${k('Space', '회피 버튼')}로 빠져라. 미니맵의 노란 ◆는 사건이 터진 자리.<br>`
       + `<b>3. 탈출해야 내 것</b> 주운 건 맵 끝 초록 ◎에서 5초 버텨야 챙긴다. 죽으면 그 자리에 시체 가방이 남는다.<br>`
-      + `<b>4. 캠프에서 키우기</b> 레벨이 오르면 능력치 ${k('(C)', '(능력치 버튼)')}. 정비공 최씨는 장비를 강화하고, 한씨는 캠프 시설을 맡고, 정씨 창고엔 귀한 걸 맡겨 둔다.<br><br>`
+      + `<b>4. 캠프에서 키우기</b> 레벨이 오르면 능력치 ${k('(C)', '(능력치 버튼)')}. 고물상 최씨는 장비를 강화하고, 한 대장은 캠프 시설을 맡고, 정 반장 창고엔 귀한 걸 맡겨 둔다.<br><br>`
       + `<span class="muted">${k('WASD 이동 · 마우스 조준·클릭 공격 · R 재장전 · Q 무기 교체 · 1~8 벨트 칸 (스킬·구급상자·소모품, B로 등록) · K 스킬 · I 가방 · J 임무', '왼쪽 끌기 이동 · 오른쪽 끌기 조준·공격 · 아래 칸 스킬·소모품')}</span></div>`,
       [['출발하자', () => UI.close('dialog')]]);
   },
@@ -1107,7 +1107,7 @@ const Hotbar = {
   useItem(k) { // 소모품 하나 쓰기
     if (!k) return;
     if (k === 'medkit') return quickMedkit();
-    if (CONSUMABLES[k] && CONSUMABLES[k].food) { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === k); if (it) useItem(it); else log(`${CONSUMABLES[k].name}이(가) 없다.`, '#aaa'); return; } // v2.1.23
+    if (CONSUMABLES[k] && CONSUMABLES[k].food) { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === k); if (it) useItem(it); else log(`${josa(CONSUMABLES[k].name, '이가')} 없다.`, '#aaa'); return; } // v2.1.23
     if (k === 'ammo') { const it = G.player.inventory.find(i => i && i.kind === 'cons' && i.key === 'ammo'); if (it) useItem(it); else log('탄약 상자가 없다.', '#aaa'); return; }
     const slot = CONSUMABLES[k].slot; G.player.gsel = G.player.gsel || {}; G.player.gsel[slot] = k; Gadgets.use(slot);
   },

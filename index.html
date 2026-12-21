@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>폐허의 도시 · CITY OF RUINS: Extraction</title>
 <meta name="description" content="붕괴 20년 후 서울. 출격하고, 파밍하고, 살아서 탈출하라. 쿼터뷰 익스트랙션 액션 RPG">
-<link rel="stylesheet" href="css/style.css?v=v2.1.86">
-<link rel="stylesheet" href="css/theme.css?v=v2.1.86"> <!-- v1.38 UI 다시 입히기 -->
-<link rel="stylesheet" href="css/skin.css?v=v2.1.86"> <!-- v2.1.35 UI 그림 틀 -->
+<link rel="stylesheet" href="css/style.css?v=v2.1.87">
+<link rel="stylesheet" href="css/theme.css?v=v2.1.87"> <!-- v1.38 UI 다시 입히기 -->
+<link rel="stylesheet" href="css/skin.css?v=v2.1.87"> <!-- v2.1.35 UI 그림 틀 -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/app/icon192.png">
 <meta name="theme-color" content="#0b0c0e">
@@ -195,8 +195,8 @@
 </div>
 
 <div id="panel-stash" class="panel hidden">
-  <div class="panel-head">창고 관리인 정씨 <span class="close">✕</span></div>
-  <div class="shop-hint">정씨: "눌러서 넣고 빼. 여기 둔 건 밖에서 죽어도 안 없어진다." <span class="muted">· 칸 위에 올리면(길게 누르면) 정보</span></div>
+  <div class="panel-head">창고 · 정 반장 <span class="close">✕</span></div>
+  <div class="shop-hint">정 반장: "눌러서 넣고 빼. 여기 둔 건 밖에서 죽어도 안 없어진다." <span class="muted">· 칸 위에 올리면(길게 누르면) 정보</span></div>
   <div class="stash-body">
     <div><div class="bag-head">가방 <span id="stash-bag-n"></span></div><div id="stash-bag" class="stash-grid"></div></div>
     <div><div class="bag-head">창고 <span id="stash-n"></span></div><div id="stash-grid" class="stash-grid"></div></div>
@@ -226,13 +226,13 @@
 
 <div id="panel-shop" class="panel hidden">
   <div class="panel-head">암시장 상인 <span id="shop-cr" class="shop-cr"></span> <span class="close">✕</span></div>
-  <div class="shop-hint">박씨: "누르면 사는 거고, 팔 건 가방에서 골라 [판매]. 흥정은 없어."
+  <div class="shop-hint">박 사장: "누르면 사는 거고, 팔 건 가방에서 골라 [판매]. 흥정은 없어."
     <button id="btn-sell-junk">일반·고급 장비 일괄 판매</button></div>
   <div id="shop-list"></div>
 </div>
 
 <div id="panel-enhance" class="panel hidden">
-  <div class="panel-head">정비공 최씨의 작업대 <span class="close">✕</span></div>
+  <div class="panel-head">고물상 최씨의 작업대 <span class="close">✕</span></div>
   <div id="ws-tabs"><button data-ws="enhance">강화</button><button data-ws="salvage">분해 · 제작</button><button data-ws="reroll">옵션 재조정</button></div>
   <div class="shop-hint" id="ws-hint"></div>
   <div id="enh-list"></div>
@@ -245,57 +245,57 @@
   <div id="dialog-buttons"></div>
 </div>
 
-<script src="js/desktop.js?v=v2.1.86"></script>
-<script src="js/util.js?v=v2.1.86"></script>
-<script src="js/icons.js?v=v2.1.86"></script>
-<script src="js/settings.js?v=v2.1.86"></script>
-<script src="js/sfx.js?v=v2.1.86"></script>
-<script src="js/data.js?v=v2.1.86"></script>
-<script src="js/world.js?v=v2.1.86"></script>
-<script src="js/city.js?v=v2.1.86"></script>
-<script src="js/entities.js?v=v2.1.86"></script>
-  <script src="js/attach.js?v=v2.1.86"></script>
-<script src="js/quests.js?v=v2.1.86"></script>
-<script src="js/story.js?v=v2.1.86"></script>
-<script src="js/monsters.js?v=v2.1.86"></script>
-<script src="js/assault.js?v=v2.1.86"></script>
-<script src="js/raid.js?v=v2.1.86"></script>
-<script src="js/bag.js?v=v2.1.86"></script>
-<script src="js/scavenge.js?v=v2.1.86"></script>
-<script src="js/needs.js?v=v2.1.86"></script>
-<script src="js/events.js?v=v2.1.86"></script>
-<script src="js/hangang.js?v=v2.1.86"></script>
-<script src="js/contracts.js?v=v2.1.86"></script>
-<script src="js/companion.js?v=v2.1.86"></script>
-<script src="js/settlement.js?v=v2.1.86"></script>
-<script src="js/camp.js?v=v2.1.86"></script>
-<script src="js/gadgets.js?v=v2.1.86"></script>
-<script src="js/journal.js?v=v2.1.86"></script>
-<script src="js/pop.js?v=v2.1.86"></script>
-<script src="js/music.js?v=v2.1.86"></script>
-<script src="js/ambience.js?v=v2.1.86"></script>
-<script src="js/bosses.js?v=v2.1.86"></script>
-<script src="js/assets.js?v=v2.1.86"></script>
-<script src="js/props_config.js?v=v2.1.86"></script>
-<script src="js/render.js?v=v2.1.86"></script>
-<script src="js/ui.js?v=v2.1.86"></script>
-<script src="js/workshop.js?v=v2.1.86"></script>
-<script src="js/interiors.js?v=v2.1.86"></script>
-<script src="js/endgame.js?v=v2.1.86"></script>
-<script src="js/tips.js?v=v2.1.86"></script>
-<script src="js/monetize.js?v=v2.1.86"></script>
-<script src="js/looks.js?v=v2.1.86"></script>
-<script src="js/inapp.js?v=v2.1.86"></script>
-<script src="js/firstrun.js?v=v2.1.86"></script>
-<script src="js/touch.js?v=v2.1.86"></script>
-<script src="js/title.js?v=v2.1.86"></script>
-<script src="js/turrets.js?v=v2.1.86"></script>
-<script src="js/skills3.js?v=v2.1.86"></script>
-<script src="js/juice.js?v=v2.1.86"></script>
-<script src="js/feedback.js?v=v2.1.86"></script>
-<script src="js/pad.js?v=v2.1.86"></script>
-<script src="js/game.js?v=v2.1.86"></script>
-<script src="js/lang.js?v=v2.1.86"></script>
-<script src="js/lang_en.js?v=v2.1.86"></script>
+<script src="js/desktop.js?v=v2.1.87"></script>
+<script src="js/util.js?v=v2.1.87"></script>
+<script src="js/icons.js?v=v2.1.87"></script>
+<script src="js/settings.js?v=v2.1.87"></script>
+<script src="js/sfx.js?v=v2.1.87"></script>
+<script src="js/data.js?v=v2.1.87"></script>
+<script src="js/world.js?v=v2.1.87"></script>
+<script src="js/city.js?v=v2.1.87"></script>
+<script src="js/entities.js?v=v2.1.87"></script>
+  <script src="js/attach.js?v=v2.1.87"></script>
+<script src="js/quests.js?v=v2.1.87"></script>
+<script src="js/story.js?v=v2.1.87"></script>
+<script src="js/monsters.js?v=v2.1.87"></script>
+<script src="js/assault.js?v=v2.1.87"></script>
+<script src="js/raid.js?v=v2.1.87"></script>
+<script src="js/bag.js?v=v2.1.87"></script>
+<script src="js/scavenge.js?v=v2.1.87"></script>
+<script src="js/needs.js?v=v2.1.87"></script>
+<script src="js/events.js?v=v2.1.87"></script>
+<script src="js/hangang.js?v=v2.1.87"></script>
+<script src="js/contracts.js?v=v2.1.87"></script>
+<script src="js/companion.js?v=v2.1.87"></script>
+<script src="js/settlement.js?v=v2.1.87"></script>
+<script src="js/camp.js?v=v2.1.87"></script>
+<script src="js/gadgets.js?v=v2.1.87"></script>
+<script src="js/journal.js?v=v2.1.87"></script>
+<script src="js/pop.js?v=v2.1.87"></script>
+<script src="js/music.js?v=v2.1.87"></script>
+<script src="js/ambience.js?v=v2.1.87"></script>
+<script src="js/bosses.js?v=v2.1.87"></script>
+<script src="js/assets.js?v=v2.1.87"></script>
+<script src="js/props_config.js?v=v2.1.87"></script>
+<script src="js/render.js?v=v2.1.87"></script>
+<script src="js/ui.js?v=v2.1.87"></script>
+<script src="js/workshop.js?v=v2.1.87"></script>
+<script src="js/interiors.js?v=v2.1.87"></script>
+<script src="js/endgame.js?v=v2.1.87"></script>
+<script src="js/tips.js?v=v2.1.87"></script>
+<script src="js/monetize.js?v=v2.1.87"></script>
+<script src="js/looks.js?v=v2.1.87"></script>
+<script src="js/inapp.js?v=v2.1.87"></script>
+<script src="js/firstrun.js?v=v2.1.87"></script>
+<script src="js/touch.js?v=v2.1.87"></script>
+<script src="js/title.js?v=v2.1.87"></script>
+<script src="js/turrets.js?v=v2.1.87"></script>
+<script src="js/skills3.js?v=v2.1.87"></script>
+<script src="js/juice.js?v=v2.1.87"></script>
+<script src="js/feedback.js?v=v2.1.87"></script>
+<script src="js/pad.js?v=v2.1.87"></script>
+<script src="js/game.js?v=v2.1.87"></script>
+<script src="js/lang.js?v=v2.1.87"></script>
+<script src="js/lang_en.js?v=v2.1.87"></script>
 </body>
 </html>

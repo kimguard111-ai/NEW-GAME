@@ -114,7 +114,7 @@ const Workshop = {
     const p = G.player;
     if (Object.values(p.equip).includes(it)) return;
     if (it.locked) { log('잠가 둔 장비는 분해 못 한다. 가방에서 잠금부터 풀자.', '#f88'); return; } // v1.15
-    if ((it.rarity >= 3 || it.plus >= 3) && !Ask.ok(it.rarity >= 5 ? `신화 장비 ${itemName(it)}을(를) 정말 분해할까? 다시 구하기 거의 불가능하다.` : `${itemName(it)}을(를) 분해할까? 되돌릴 수 없다.`, () => this.salvage(it))) return;
+    if ((it.rarity >= 3 || it.plus >= 3) && !Ask.ok(it.rarity >= 5 ? `신화 장비 ${josa(itemName(it), '을를')} 정말 분해할까? 다시 구하기 거의 불가능하다.` : `${josa(itemName(it), '을를')} 분해할까? 되돌릴 수 없다.`, () => this.salvage(it))) return;
     const y = this.salvageYield(it);
     removeItem(it); this.gain(y.scrap, y.chip, `분해: ${itemName(it)}`);
     this.sel = null; this.after();

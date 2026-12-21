@@ -1,5 +1,5 @@
 // 메인 퀘스트 · 챕터 (v0.7)
-// 장 시작만 캠프의 한씨에게 받고, 장 안의 단계는 완료하면 무전으로 보상 → 바로 다음 단계
+// 장 시작만 캠프의 한 대장에게 받고, 장 안의 단계는 완료하면 무전으로 보상 → 바로 다음 단계
 // 단계 종류: kill(처치) · reach(랜드마크 도착) · collect(처치 시 확률로 회수) · hunt(네임드 적 사냥)
 
 // 네임드 적: 랜드마크 근처에 나타나는 강한 개체
@@ -89,7 +89,7 @@ const CHAPTERS = [
         reward: { exp: 40000, credits: 28000 } },
     ] },
   // v2.0 7장 · 한강 (Lv30~) — 바벨이 쓰러진 뒤에도 강 건너에서 신호가 남음
-  { title: '제7장 · 강을 건너는 것들', story: '바벨이 쓰러진 뒤에도 강은 조용하지 않았다. 물속에서 무언가가 다리 쪽으로 기어 올라오고 있었다.', minLevel: 30, finale: true,
+  { title: '제7장 · 강을 건너는 것들', story: '바벨이 쓰러진 뒤에도 강은 조용하지 않았다. 한강 교각 밑에서 뭔가 올라온다는 보고가 사흘 연속 들어왔다.', minLevel: 30, finale: true,
     intro: '바벨이 쓰러졌는데도 한강 쪽에서 신호가 하나 더 잡히네. 바벨의 부산물이 강으로 흘러 물속에서도 변이가 일어난 모양이야. 배수 펌프장이야. 다리는 거의 다 끊겼다니 남은 다리로만 건너게. 물가는 조심하게. 물속에서 뭔가 올라온다는 말이 있어.',
     outro: '수문장이 쓰러지자 펌프장이 다시 돌기 시작했네. …잠깐, 펌프장 통신기에 뭔가 잡히는군. 서쪽, 바다 쪽이야.',
     steps: [
@@ -138,7 +138,7 @@ if (V3_OPEN) {
     ] });
 }
 
-function radio(msg) { log(`${ICON('radio')} 한씨: "${msg}"`, '#8cf'); }
+function radio(msg) { log(`${ICON('radio')} 한 대장: "${msg}"`, '#8cf'); }
 
 const Story = {
   chapter(p) { return CHAPTERS[p.quest.ch]; },
@@ -255,8 +255,8 @@ const Story = {
     p.quest.step++; p.quest.progress = 0;
     if (p.quest.step >= c.steps.length) {
       radio(c.outro);
-      if (!c.finale && !c.ending) StoryCard.chapterEnd(p.quest.ch, c, CHAPTERS[p.quest.ch + 1] ? `다음 · ${CHAPTERS[p.quest.ch + 1].title} (Lv${CHAPTERS[p.quest.ch + 1].minLevel}부터 · 캠프의 한씨)` : ''); // v2.1.66 장 끝 카드
-      UI.toast(`${c.title} 완료!`, CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한씨` : '모든 장을 마쳤다');
+      if (!c.finale && !c.ending) StoryCard.chapterEnd(p.quest.ch, c, CHAPTERS[p.quest.ch + 1] ? `다음 · ${CHAPTERS[p.quest.ch + 1].title} (Lv${CHAPTERS[p.quest.ch + 1].minLevel}부터 · 캠프의 한 대장)` : ''); // v2.1.66 장 끝 카드
+      UI.toast(`${c.title} 완료!`, CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한 대장` : '모든 장을 마쳤다');
       p.quest.ch++; p.quest.step = 0; p.quest.active = false;
       p.sp = (p.sp || 0) + 1; log('장 완료 보상: 스킬 포인트 +1', '#7fd'); // v1.25
       if (c.finale && !p.seoulEnd) { p.seoulEnd = true; setTimeout(() => Pause.ending('seoul'), 2500); } // v2.x 7장 끝 = 서울 편 마지막 엔딩

@@ -93,7 +93,7 @@ const Monsters = {
       barkText(e.x, e.y - 60, e.elite === 'glutton' ? '크아아아!' : '이 자식이…!', '#ff5a3a');
       SFX.playAt('roar', e.x, e.y, 1, 1600); G.shake = Math.max(G.shake, 8);
       G.effects.push({ type: 'ring', x: e.x, y: e.y, t: 0, life: 0.6, color: '#ff5a3a', r: 140 });
-      log(`${e.bossName || '보스'}이(가) 날뛰기 시작했다!`, '#ff8a6a');
+      log(`${josa(e.bossName || '보스', '이가')} 날뛰기 시작했다!`, '#ff8a6a');
     }
     e.skillT = (e.skillT ?? 3) - dt;
     if (e.skillT > 0) return;
