@@ -398,6 +398,7 @@ const UI = {
     const btns = box.querySelector('.btns');
     if (it.kind === 'weapon' && !WEAPONS[it.key].melee) Attach.panel(box, it); // v1.50 부품 칸
     if (IS_TOUCH) box.prepend(btns); // v2.0.37 폰: 장착·판매 버튼을 맨 위 (옵션이 길어도 스크롤 없이)
+    if (!IS_TOUCH && btns) { const bd = document.createElement('div'); bd.className = 'idb'; for (const n of [...box.childNodes]) if (n !== btns) bd.appendChild(n); box.insertBefore(bd, btns); } // v2.1.89 PC: 설명만 칸 안에서 스크롤 · 버튼은 늘 칸 맨 아래 같은 자리
     const add = (label, fn) => { const b = document.createElement('button'); b.innerHTML = label; b.onclick = fn; btns.appendChild(b); };
     if (it.kind !== 'cons') add(it.locked ? `${ICON('lock')} 잠금 해제` : `${ICON('lock')} 잠금`, () => { it.locked = !it.locked; SFX.play('ui'); UI.refreshInventory(); }); // v1.15 잠금: 판매·분해·버리기 막음
     if (equippedSlot === 'bag') { btns.insertAdjacentHTML('beforeend', '<span class="muted">가방은 벗을 수 없고, 더 큰 걸로 바꿔 멜 수만 있다. 출격 중에 주운 가방은 죽으면 사라지고, 원래 메던 가방으로 돌아간다.</span>'); return; } // v2.1.50

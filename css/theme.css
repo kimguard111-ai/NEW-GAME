@@ -1130,3 +1130,9 @@ body.touch #combo { right: auto !important; left: 50%; bottom: 96px; } body.touc
 .loot-card.note { padding: 4px 10px; color: var(--hud-text); font-size: 12px; box-shadow: none; font-weight: normal; animation: toastIn .25s ease-out; }
 /* v2.1.87 목표 · 기록 · 알림: 낱말 중간(「키메라」 / 를)에서 줄이 끊기지 않게 */
 #quest-tracker, #log, .loot-card.note, #tip, #keyhint { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* v2.1.89 가방 창: 고른 물건(옵션 수)마다 창 높이가 453 → 760px 로 들쭉날쭉하던 것 → 설명 칸 높이 고정 (넘치면 칸 안에서만 스크롤) · 버튼은 늘 칸 맨 아래 같은 자리 */
+:root { --idh: clamp(160px, calc(100vh - 540px), 300px); }
+body:not(.touch) #item-detail { box-sizing: border-box; height: var(--idh); min-height: var(--idh); max-height: var(--idh); overflow: hidden; display: flex; flex-direction: column; }
+body:not(.touch) #item-detail > .idb { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
+body:not(.touch) #item-detail > .btns { flex: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.06); }
