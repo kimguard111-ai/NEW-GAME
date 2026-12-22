@@ -845,7 +845,8 @@ function tintDraw(img, rx, ry, rw, rh, dx, dy, dw, dh, f, keep) {
 // v2.1.30 로딩 · 이동 화면 배경: 처음 쓸 때까지 안 읽다가 미리 읽어 둠 (webp 만 · 작음)
 const fadeImgs = {};
 function fadeBg(file) { let im = fadeImgs[file]; if (!im) { im = fadeImgs[file] = new Image(); loadArt(im, file, () => { im.failed = true; }); } return im.failed ? null : im; }
-const LOAD_TIPS = ['허기 · 갈증은 출격 중에만 준다. V 로 급한 쪽부터 섭취.', '건물 보급 상자는 안쪽일수록 좋다.', '마트 · 병원 · 은행 같은 큰 건물은 [E] 로 진입. 내부는 별도 구역.', '도전 던전: 메아리 처치 시 다음 층 개방.', '회피(Space)는 무적 아님. 맞기 직전에 짧게 끊어 쓸 것.', '편의점 음식(도시락 · 과자 · 캔커피)은 먹으면 버프가 붙는다.', '구급상자는 8초에 한 번. 아껴 쓸 것.', '습득물은 탈출 전까지 미확정. 가방이 차면 철수.', '위험 건물: 적 밀도 높음. 보상 상자 큼.', '어설트: 웨이브 방어 후 거점 보스 처치. 빨리 끝낼수록 등급 상승.']; // v2.1.87 훈계체 → 짧은 수칙체
+const LOAD_TIPS = ['허기와 갈증은 지상에서만 준다. 급하면 V 로 손에 잡히는 것부터 삼켜라.', '건물 보급 상자는 안쪽일수록 쓸 만한 게 들어 있다.', '마트 · 병원 · 은행 같은 큰 건물은 [E] 로 들어간다. 안은 따로 노는 구역이다.', '도전 던전은 메아리를 잡아야 다음 층이 열린다.', '회피는 무적이 아니다. 맞기 직전에 짧게 끊어 써라.', '편의점 도시락 · 과자 · 캔커피는 먹으면 버프가 붙는다.', '구급상자는 8초에 한 번이다. 아껴라.', '주운 건 탈출하기 전까지 네 것이 아니다. 가방 찼으면 나가라.', '위험 건물은 적이 빽빽하다. 대신 보상 상자가 크다.', '어설트는 웨이브를 버틴 뒤 거점 보스를 잡는 싸움이다. 빨리 끝낼수록 등급이 오른다.',
+  '탄창 갈 때 금색 칸에 맞춰 R 을 한 번 더. 손에 익으면 화력이 다르다.', '서로 다른 세력이 붙으면 끼어들지 마라. 남은 놈만 털면 된다.', '경보가 울리면 증원이 몰려온다. 가방 찼으면 초록 원으로 뛰어라.', '방패병 정면에 탄 낭비하지 마라. 뒤를 잡거나 폭발로 깨라.']; // v2.1.94 생존자 메모 말투 · 팁 4개 추가 // v2.1.87 훈계체 → 짧은 수칙체
 function loadTip() { return LOAD_TIPS[Math.floor(Math.random() * LOAD_TIPS.length)]; }
 ['bg_load1.webp', 'bg_load2.webp', 'bg_load3.webp'].forEach(f => setTimeout(() => fadeBg(f), 3000)); // 첫 화면이 뜬 뒤 조용히 미리 읽음
 // v2.1.34 그림이 있는 출격 · 귀환 전환: hold 초 동안 또렷하게 보여 주고(월드는 멈춤) 0.9초 걷힘 · 0.7초 뒤부터 누르면 건너뜀
@@ -1817,9 +1818,20 @@ function drawEnemyTags(e, sx, sy, topY) {
   }
 }
 
+const NPC_BARKS = { // v2.1.94 캠프 사람들 혼잣말 (다가가면 한 줄)
+  captain: ['무전기 배터리 확인했나? 늦으면 문 닫네.', '자네 없는 사이 정찰조가 또 하나 줄었네.', '지상은 해 떨어지면 딴 데가 되네.'],
+  deploy: ['종로 쪽 약탈자가 늘었다. 조심해.', '탈출 지점은 미리 봐 둬.', '나갈 거면 말해.'],
+  medic: ['총상보다 감염이 무서워. 붕대 아끼지 마.', '또 다쳐 왔어?', '물 많이 마셔.'],
+  merchant: ['뭘 주웠든 가져와. 값은 쳐줄게.', '외상은 안 돼.', '좋은 건 늘 금방 나가.'],
+  stash: ['네 짐은 네가 챙겨. 잃어버려도 난 모른다.', '창고 자리 모자라면 말해. 넓혀는 준다.'],
+  mechanic: ['총열이 다 녹았네. 부품 있으면 던져 놔.', '고철 모아 오면 뭐라도 만들어 주지.'],
+};
 const NPC_TAG_R = 160; // v2.1.91 캠프 NPC 이름이 보이는 거리 (px · 대화 거리 75 보다 넓게)
 function drawNpcTags() {
   for (const [n, sx, sy] of drawNpc.tags || []) {
+    { const inR0 = !G.player.dead && dist(G.player, n) < NPC_TAG_R; // v2.1.94 처음 다가가면 한 줄 혼잣말 (한 사람당 25초에 한 번 · 창이 떠 있거나 이야기 카드 중엔 없음)
+      if (inR0 && !n._inR && G.time - (n._barkT ?? -99) > 25 && !UI.anyOpen() && !G.story && NPC_BARKS[n.id]) { n._barkT = G.time; const L = NPC_BARKS[n.id]; barkText(n.x - 46, n.y - 46, L[Math.floor(Math.random() * L.length)], '#e0a040'); }
+      n._inR = inR0; }
     // v2.1.86 이름표 다이어트: 평소엔 머리 위 작은 역할 아이콘만 · 가까이 가거나(대화 거리) 마우스를 올리면 이름 + [키] 대화 · 튜토리얼 차례인 사람은 이름 + 작은 ▼
     const foc = Tut.focusNpc(), near = !G.player.dead && nearestNpc() === n, headY = sy - 50 * (ART.charScale || 1) - 4,
       hov = !IS_TOUCH && Math.hypot(input.mx - sx, (input.my - (sy - 28)) * 1.25) < 32, F = 'GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',

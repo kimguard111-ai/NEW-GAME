@@ -1,9 +1,9 @@
 // v2.1.66 이야기 카드: 새 게임 프롤로그 (5장면) · 장 시작 · 장 끝 표지 — 화면 가득 그림 + 글, 눌러서 넘김 · 떠 있는 동안 월드 정지 (G.story)
 const PROLOGUE = [
-  { img: 'prol_1', alt: ['title2.webp', 'bg_load1.webp'], text: '2029년 여름, 서울 지하 연구소의 격리벽이 터졌다.<br>캠프에선 그날을 그냥 대붕괴라고 한다.' },
-  { img: 'prol_2', alt: ['bg_load3.webp', 'ch_7.webp'], text: '도시는 사흘 만에 무너졌다. 물린 사람은 다시 일어났고,<br>군은 한강 다리를 끊고 떠났다.' },
-  { img: 'prol_3', alt: ['bg_load2.webp', 'ch_1.webp'], text: '20년이 지났다. 살아남은 사람들은 지하철역에 모여 산다.<br>시청역 캠프도 그런 곳 중 하나다.' },
-  { img: 'prol_4', alt: ['ch_1.webp', 'bg_load1.webp'], text: '나는 지상에 나가는 사람이다. 폐허를 뒤져 먹을 것과 약을 가져온다.<br>들고 돌아오면 내 것이고, 쓰러지면 거기서 끝이다.' },
+  { img: 'prol_1', alt: ['title2.webp', 'bg_load1.webp'], text: '2029년 7월, 서울 지하 생물학 시설의 격벽이 무너졌다.<br>재난문자는 "지하철 운행 중단" 한 줄이 전부였다.' },
+  { img: 'prol_2', alt: ['bg_load3.webp', 'ch_7.webp'], text: '사흘 만에 한강 다리가 끊기고 계엄군이 들어왔다.<br>구하러 온 게 아니라, 밖으로 못 나가게 막으러 온 거였다.' },
+  { img: 'prol_3', alt: ['bg_load2.webp', 'ch_1.webp'], text: '일주일 뒤 군 무전이 끊겼다. 그로부터 20년.<br>살아남은 사람들은 시청역 지하로 기어들어 와 겨우 불을 피웠다.' },
+  { img: 'prol_4', alt: ['ch_1.webp', 'bg_load1.webp'], text: '지상에는 아직 쓸 만한 물자가 남아 있다. 나는 그걸 가지러 나가는 사람이다.<br>챙겨서 돌아오면 내 것이고, 못 돌아오면 시체 가방만 남는다.' },
   { img: 'prol_5', alt: ['bg_load2.webp', 'ch_2.webp'], text: '그날 아침, 한 대장이 나를 불렀다.<br>"명동 정찰조, 무전 끊긴 지 사흘일세. 자네가 가 보게."' },
 ];
 const StoryCard = {
