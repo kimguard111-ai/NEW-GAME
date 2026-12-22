@@ -220,8 +220,9 @@ const Raid = {
     Journal.onExtract(r, r.credits); // v1.15 기록
     p.raid = null;
     this.toCamp();
-    this.summary(true, r, items);
-    if (firstExtract) { p.smgGift = true; const g = makeGear('smg', Math.max(p.level, WEAPONS.smg.lvl || 3), 0); g.isNew = true; if (!addItem(g)) { p.stash = p.stash || []; p.stash.push(g); } log(`정찰조가 남긴 장비를 받았다: ${g.name}`, '#ffd76a'); }
+    let gift = null;
+    if (firstExtract) { p.smgGift = true; const g = gift = makeGear('smg', Math.max(p.level, WEAPONS.smg.lvl || 3), 0); g.isNew = true; if (!addItem(g)) { p.stash = p.stash || []; p.stash.push(g); } log(`정찰조가 남긴 장비를 받았다: ${g.name}`, '#ffd76a'); }
+    this.summary(true, r, items, gift); // v2.1.96 첫 탈출이면 보상 칸을 결과 화면 맨 위에 (예전엔 화면이 닫힌 뒤 기록창 한 줄)
     Journal.onMythSecured(items); // v1.63 신화 확보 (캠프로 돌아온 뒤 — 출격 중이면 알림이 밀림)
     log(`탈출 성공! 이번 출격: 장비 ${items.length}개, 크레딧 ${fmt(r.credits)} 확보.`, '#7fe08a');
     SFX.play('quest'); Music.sting('sting_extract'); // v1.76 탈출 음악
@@ -269,10 +270,10 @@ const Raid = {
   },
 
   // 출격 결과 (탈출 성공 / 사망)
-  summary(ok, r, items) {
-    const li = items.length ? items.map(it => `<div class="r${it.rarity || 0}">${ok && (this.lastUnsealed || []).includes(it) ? ICON('unlock') + ' ' : ''}${itemIcon(it)} ${itemName(it)}</div>`).join('') : '<span class="muted">없음</span>';
-    $('summary-title').textContent = ok ? '탈출 성공' : '사망';
-    $('summary-title').className = ok ? 'ok' : 'bad';
+  summary(ok, r, items, gift = null) {
+    const li = items.length ? items.map((it, i) => `<div class="r${it.rarity || 0}" style="--i:${Math.min(i, 14)}">${ok && (this.lastUnsealed || []).includes(it) ? ICON('unlock') + ' ' : ''}${itemIcon(it)} ${itemName(it)}</div>`).join('') : '<span class="muted">없음</span>';
+    $('summary-title').textContent = gift ? '첫 탈출 성공' : ok ? '탈출 성공' : '사망';
+    $('summary-title').className = ok ? (gift ? 'ok first' : 'ok') : 'bad';
     const myth = ok ? items.filter(it => it.rarity === 5) : (this.lastDeath && this.lastDeath.kept) || [], mc = RARITIES[5].color; // v1.63 신화 확보는 결과 카드 맨 위에
     $('summary-body').innerHTML = myth.map(it => `<div class="sum-row" style="border:1px solid ${mc};padding:4px 6px;margin-bottom:6px"><span style="color:${mc}">◆ 신화 무기 ${ok ? '확보' : '지킴 (장착 중)'}</span><b style="color:${mc}">${itemName(it)}</b></div>`).join('') + `<div class="sum-row"><span>맵</span><b>${MAPS[r.map].name}${(D => D ? ` · ${D.label(r.floor || 1)}${G.player[D.best] ? ` <span class="muted" style="font-weight:normal">(최고 ${D.label(G.player[D.best])})</span>` : ''}` : '')(DUNGEONS[r.map])}</b></div>`
       + (ok ? '' : (dc => dc.length ? `<div class="sum-row"><span>쓰러뜨린 것</span><b style="color:#ff8a6a">${dc.map(([n, d], i) => i ? `<span class="muted" style="font-weight:normal">${n} ${fmt(Math.round(d))}</span>` : `${n} ${fmt(Math.round(d))}`).join(' · ')}</b></div>` : '')(deathCause())) // v1.70 사망 원인 (마지막 6초 피해)
@@ -281,6 +282,15 @@ const Raid = {
       + `<div class="sum-row"><span>${ok ? '확보한 크레딧' : '잃은 크레딧 (회수 불가)'}</span><b>₵${fmt(ok ? r.credits : this.lastDeath.credits)}</b></div>`
       + `<div class="sum-head">${ok ? '가져온 장비' : '시체 가방에 남은 장비'} (${items.length})</div><div class="sum-items">${li}</div>`
       + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>${ICON('unlock')} 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">「${MAPS[r.map].name}」에 다시 나가면 쓰러진 자리(미니맵 붉은 ✚)에서 장비를 찾을 수 있다. 크레딧은 못 찾는다. 또 죽으면 그 가방은 새것으로 바뀐다.</div>`);
+    if (gift) { // v2.1.96 첫 탈출 보상 칸: 정찰조 기관단총 · 업적 ₵ · 영구 보너스 — 도장 찍히듯 나타나고 한 줄씩 (결과 화면 맨 위)
+      const A = typeof ACHIEVEMENTS !== 'undefined' && ACHIEVEMENTS.find(a => a.id === 'ext1'), J = Journal.JB;
+      $('summary-body').insertAdjacentHTML('afterbegin', `<div class="sum-first"><div class="sf-head">첫 탈출 보상</div>`
+        + `<div class="sf-row" style="--i:1">${itemIcon(gift)}<b>${itemName(gift)}</b><span class="muted">정찰조가 남긴 것 · 가방에 넣어 둠</span></div>`
+        + (A && A.r.credits ? `<div class="sf-row" style="--i:2">${ICON('credits')}<b>₵${fmt(A.r.credits)}</b><span class="muted">업적 「${A.name}」</span></div>` : '')
+        + `<div class="sf-row" style="--i:3">${ICON('star')}<b>영구 보너스</b><span class="muted">업적 하나마다 피해 · 최대 체력 +${(J.achDmg * 100).toFixed(1)}%</span></div>`
+        + `<div class="sf-note">들고 나온 건 이제 네 것이다. 죽어도 안 잃는다.</div></div>`);
+      setTimeout(() => SFX.play('item', 1.6), 450); setTimeout(() => SFX.play('coin'), 700);
+    }
     $('raid-summary').classList.toggle('ok', !!ok); $('raid-summary').classList.toggle('bad', !ok); // v1.83 50절 배경 그림
     $('raid-summary').classList.remove('hidden');
   },
