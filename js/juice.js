@@ -27,6 +27,7 @@ const Juice = {
   // 벽·건물에 맞음: 불꽃 + 먼지 + 총알 자국 + 가끔 튕기는 소리
   wall(x, y, a) {
     const c = Math.cos(a), s = Math.sin(a);
+    { const tt = World.tileAt(Math.floor((x + c * 6) / TILE), Math.floor((y + s * 6) / TILE)); if (tt === T.CAR) return this.metal(x, y, a); } // v2.1.92 차에 맞으면 금속 불꽃 (콘크리트 파편 · 먼지 대신)
     for (let i = 0; i < 4; i++) { const aa = a + Math.PI + rand(-0.9, 0.9), sp = rand(80, 220); G.particles.push({ x: x - c * 3, y: y - s * 3, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: rand(0.1, 0.22), color: Math.random() < 0.5 ? '#ffe08a' : '#fff', size: 1.5, z: 20, vz: rand(20, 90) }); }
     for (let i = 0; i < 3; i++) G.particles.push({ x: x - c * 4, y: y - s * 4, vx: -c * rand(10, 40) + rand(-15, 15), vy: -s * rand(10, 40) + rand(-15, 15), t: 0, life: rand(0.35, 0.6), color: 'rgba(150,140,120,0.55)', size: rand(3, 5), z: 20, vz: 20 });
     this.impacts.push({ art: Math.random() < 0.18 ? 'ricochet' : 'hit_concrete', a, x: x - c * 2, y: y - s * 2, t: 0, life: 0.11, r: 6, col: '#ffe8b0' });
@@ -34,6 +35,13 @@ const Juice = {
     { const tx = Math.floor((x + c * 6) / TILE), ty = Math.floor((y + s * 6) / TILE), k = World.partKind && World.partKind.get(ty * World.W + tx), deb = k === 2 || k === 5 ? 'deb_glass' : k === 3 ? 'deb_wood' : Math.random() < 0.28 ? 'deb_concrete' : null; // v2.0.92 맞은 벽 재질별 파편 (유리 칸막이 · 목재 칸막이 · 콘크리트)
       if (deb && (k === 2 || k === 5 || k === 3 || Math.random() < 0.5)) this.impacts.push({ art: deb, a, x: x - c * 4, y: y - s * 4, t: 0, life: 0.3, r: 8, col: '#ccc' }); }
     if (Math.random() < 0.25) SFX.playAt('ricochet', x, y, 0.6, 700);
+  },
+  // v2.1.92 금속(차 · 버스) 피탄: 하얗게 튀는 짧은 불꽃 줄 + 작은 섬광 · 먼지 없음 · 쨍 소리 자주
+  metal(x, y, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    for (let i = 0; i < 3; i++) { const aa = a + Math.PI + rand(-1, 1), sp = rand(140, 300); G.particles.push({ x: x - c * 3, y: y - s * 3, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: rand(0.08, 0.16), color: Math.random() < 0.5 ? '#fff6d8' : '#ffd27a', size: 1.6, z: 20, vz: rand(40, 120) }); }
+    this.impacts.push({ art: 'hit_metal', a, x: x - c * 2, y: y - s * 2, t: 0, life: 0.1, r: 6, col: '#fff2c0' });
+    if (Math.random() < 0.5) SFX.playAt('ricochet', x, y, 0.7, 700);
   },
   smoke(x, y, a, big) { for (let i = 0; i < (big ? 3 : 1); i++) this.smokes.push({ x: x + Math.cos(a) * rand(4, 14), y: y + Math.sin(a) * rand(4, 14), vx: Math.cos(a) * rand(8, 24) + rand(-8, 8), vy: Math.sin(a) * rand(8, 24) + rand(-8, 8), t: 0, life: rand(0.5, 0.9), r: rand(3, 5) * (big ? 1.4 : 1) }); if (this.smokes.length > 60) this.smokes.splice(0, this.smokes.length - 60); },
   shot(p, w, mx, my, a) {

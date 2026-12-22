@@ -2238,10 +2238,12 @@ function render() {
       ctx.strokeStyle = myth ? '#ffe3d0' : '#fffbe6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo((sx + ex) / 2, (sy + ey) / 2); ctx.stroke(); ctx.lineCap = 'butt';
       if (!G.paused && G.particles.length < partCap() && Math.random() < (myth ? 0.55 : b.tr === 'plus10' ? 0.4 : 0.25)) G.particles.push({ x: b.x - b.vx * 0.02 + rand(-3, 3), y: b.y - b.vy * 0.02 + rand(-3, 3), vx: rand(-14, 14), vy: rand(-14, 14), z: 22 + rand(-2, 2), vz: rand(8, 40), drag: 0.95, t: 0, life: rand(0.25, 0.5), color: myth ? pick(['#ff5a3a', '#d04aff', '#ff9a6a']) : pick(['#ffd76a', '#fff3b0']), size: rand(1.2, 2.2), k: 'streak' });
     } else if (b.from === 'p') {
-      const tx = b.x - b.vx * 0.032, ty = b.y - b.vy * 0.032, ex = Iso.sx(tx, ty), ey = Iso.sy(tx, ty, 22); // v1.40 더 길고 밝은 예광
-      ctx.lineCap = 'round'; ctx.globalAlpha = 0.35; ctx.strokeStyle = b.color; ctx.lineWidth = b.crit ? 5 : 4;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#fff8e0'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo((sx + ex) / 2, (sy + ey) / 2); ctx.stroke(); ctx.lineCap = 'butt';
+      const tx = b.x - b.vx * 0.032, ty = b.y - b.vy * 0.032, ex = Iso.sx(tx, ty), ey = Iso.sy(tx, ty, 22), mx = (sx + ex) / 2, my = (sy + ey) / 2; // v1.40 더 길고 밝은 예광
+      // v2.1.92 굵은 색 막대(4~5px) → 얇은 예광: 꼬리는 옅게 · 앞쪽 반은 진하게 · 맨 앞 4분의 1은 하얀 심 (그라데이션 없이 세 토막 — 연사에도 가벼움)
+      ctx.lineCap = 'round'; ctx.strokeStyle = b.color; ctx.lineWidth = b.crit ? 2.6 : 2;
+      ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(mx, my); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#fff8e0'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo((sx * 3 + ex) / 4, (sy * 3 + ey) / 4); ctx.stroke(); ctx.lineCap = 'butt';
     } else {
       ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(sx, sy, (b.r || 3) + 0.5, 0, TAU); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(sx, sy, (b.r || 3) * 0.4, 0, TAU); ctx.fill();

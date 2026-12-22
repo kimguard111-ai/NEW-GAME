@@ -825,9 +825,13 @@ const World = {
       const tt = this.tileAt(tx, ty); if (!SOLID.has(tt) && tt !== T.DEEP) continue; // v2.0 깊은 물도 막힘 (걷는 것만)
       if (tt === T.WALL && this.part && this.part.has(ty * this.W + tx)) { if (this.partHit(tx, ty, x, y, r)) return true; continue; } // v2.1.84 얇은 칸막이는 그림처럼 가운데 띠만 막음
       let ax0 = tx * TILE, ay0 = ty * TILE, ax1 = ax0 + TILE, ay1 = ay0 + TILE;
-      if (tt === T.CAR || tt === T.BARRICADE || tt === T.PROP) { // v2.0.106 소품 칸은 그림보다 넉넉히 막히던 것: 바깥에 드러난 변을 안쪽으로 6px (옆 칸이 막힌 쪽은 그대로)
-        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = this.softCells && this.softCells.has(ty * this.W + tx) ? 11 : tt === T.PROP && this.bid && this.bid[ty * this.W + tx] >= 0 ? 9 : 6; // v2.1.84 가게 안 가구도 그림보다 넉넉히 막히던 것 → 9px // 쉘터 가구 칸은 그림이 칸보다 작아 더 안쪽까지
+      if (tt === T.CAR || tt === T.BARRICADE || tt === T.PROP) { // v2.0.106 소품 칸은 그림보다 넉넉히 막히던 것: 바깥에 드러난 변을 안쪽으로 6px (옆 칸이 막힌 쪽은 그대로) · v2.1.92 차는 2px (차 그림이 칸만 해서 6px 면 차체 옆을 파고들었음)
+        const sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)); const I = tt === T.CAR ? 2 : this.softCells && this.softCells.has(ty * this.W + tx) ? 11 : tt === T.PROP && this.bid && this.bid[ty * this.W + tx] >= 0 ? 9 : 6; // v2.1.84 가게 안 가구도 그림보다 넉넉히 막히던 것 → 9px // 쉘터 가구 칸은 그림이 칸보다 작아 더 안쪽까지
         if (sd(-1, 0)) ax0 += I; if (sd(1, 0)) ax1 -= I; if (sd(0, -1)) ay0 += I; if (sd(0, 1)) ay1 -= I;
+      }
+      if (tt === T.CAR || tt === T.BARRICADE || tt === T.PROP) { // v2.1.92 바깥 모서리는 둥글게 (모서리에 턱 걸리지 않고 스쳐 지나감) — 두 변이 다 드러난 모서리만
+        const R = 7, sd = (a, b) => !SOLID.has(this.tileAt(tx + a, ty + b)), cxs = x < ax0 + R ? -1 : x > ax1 - R ? 1 : 0, cys = y < ay0 + R ? -1 : y > ay1 - R ? 1 : 0;
+        if (cxs && cys && sd(cxs, 0) && sd(0, cys)) { const ccx = cxs < 0 ? ax0 + R : ax1 - R, ccy = cys < 0 ? ay0 + R : ay1 - R; if ((x - ccx) ** 2 + (y - ccy) ** 2 < (r + R) ** 2) return true; continue; }
       }
       const nx = clamp(x, ax0, ax1), ny = clamp(y, ay0, ay1);
       if ((x - nx) ** 2 + (y - ny) ** 2 < r * r) return true;
@@ -840,6 +844,7 @@ const World = {
     let moved = false;
     if (dx && !this.circleBlocked(ent.x + dx, ent.y, ent.r)) { ent.x += dx; moved = true; }
     if (dy && !this.circleBlocked(ent.x, ent.y + dy, ent.r)) { ent.y += dy; moved = true; }
+    if (!moved && (dx || dy) && this.circleBlocked(ent.x, ent.y, ent.r)) { ent.x += dx; ent.y += dy; moved = true; } // v2.1.92 이미 막힌 자리 안(넉백 · 생성 위치)이면 빠져나오게 그냥 움직임
     return moved;
   },
 
