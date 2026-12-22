@@ -175,7 +175,7 @@ const UI = {
     $('hp-fill').style.width = clamp(100 * p.hp / mh, 0, 100) + '%';
     $('hp-text').textContent = `${Math.ceil(Math.max(0, p.hp))} / ${mh}`;
     $('exp-fill').style.width = (100 * p.exp / next) + '%';
-    $('exp-text').textContent = p.level >= MAX_LEVEL ? `최대 레벨 (Lv${MAX_LEVEL})` : `EXP ${fmt(p.exp)} / ${fmt(next)} (${(100 * p.exp / next).toFixed(1)}%)`;
+    $('exp-text').textContent = p.level >= MAX_LEVEL ? `최대 레벨 (Lv${MAX_LEVEL})` : `EXP ${(100 * p.exp / next).toFixed(1)}%`; // v2.1.93 「3,558 / 769,619」 큰 숫자 → 비율만 (막대가 이미 보여 줌)
     UI.html('hud-credits', `<span class="cr">${ICON('credits')} ${fmt(p.credits)}</span>` + (p.statPoints ? ` <span class="pt">${ICON('star')} ${p.statPoints}</span>` : '') + (p.sp ? ` <span class="pt" style="color:#5aa8ff">SP ${p.sp}</span>` : '')
       + (p.mats.scrap || p.mats.chip ? ` <span class="mt">${ICON('scrap')}${p.mats.scrap} ${ICON('chip')}${p.mats.chip}</span>` : ''));
     UI.html('hud-needs', Needs.hud(p)); // v2.1.23 허기 · 목마름

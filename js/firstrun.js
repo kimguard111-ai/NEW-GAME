@@ -121,18 +121,8 @@ const FirstRun = {
   target() { const c = this.cur; return c && c.h.guide ? c.h.guide() : null; },
   drawArrow(psx, psy) {
     const p = G.player, tg = !p.dead && this.target(); if (!tg) return;
-    const d = Math.hypot(tg.x - p.x, tg.y - p.y), tx = Iso.sx(tg.x, tg.y), ty = Iso.sy(tg.x, tg.y), bob = Math.sin(G.time * 5) * 4, col = { extract: '#6ef082', grave: '#ff8a8a' }[this.cur.h.id] || '#ffd76a';
-    const onScreen = tx > 30 && tx < VW - 30 && ty > 60 && ty < VH - 40;
-    if (onScreen && d > 60) { // 대상 머리 위에 아래로 향한 화살표
-      ctx.save(); ctx.translate(tx, ty - 74 + bob); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(-10, -2); ctx.lineTo(-4, -2); ctx.lineTo(-4, -12); ctx.lineTo(4, -12); ctx.lineTo(4, -2); ctx.lineTo(10, -2); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); ctx.lineWidth = 1;
-    }
-    if (d > 200) { // 내 발밑에서 그쪽으로
-      const dx = tx - psx, dy = ty - (psy - 6), l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, ax = psx + ux * 58, ay = psy - 6 + uy * 42;
-      ctx.save(); ctx.translate(ax + ux * bob, ay + uy * bob); ctx.rotate(Math.atan2(uy, ux)); ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-6, -8); ctx.lineTo(-2, 0); ctx.lineTo(-6, 8); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); ctx.lineWidth = 1;
-      nameTag(ax + ux * 24, ay + uy * 18 + 4, `${Math.round(d / TILE * 2)}m`, col, 'bold 11px GameSans, "Malgun Gothic", sans-serif');
-    }
+    const d = Math.hypot(tg.x - p.x, tg.y - p.y), tx = Iso.sx(tg.x, tg.y), ty = Iso.sy(tg.x, tg.y), bob = Math.sin(G.time * 5) * 4, col = { extract: '#7fc88a', grave: '#e07a6a' }[this.cur.h.id] || '#e0a040';
+    if (d > 60) navMarker(tg.x, tg.y, col, d); // v2.1.93 화면 가장자리 · 목표 위 작은 꺾쇠 (캐릭터 옆 큰 화살표 + 거리 숫자 대신)
   },
 
   // 첫 출격 직전 카드 한 장: 줍기 → 탈출 → 죽으면 시체 가방

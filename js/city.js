@@ -568,6 +568,7 @@ function cityArt(o) {
   if (o.type === 'bench' && World.map === 'camp') return 'workbench'; // 캠프의 bench = 정비 작업대
   return CITY_ART[o.type] || null;
 }
+const CAR_TONES = ['', 'brightness(0.9) saturate(0.8)', 'brightness(1.05) saturate(0.9)', 'brightness(0.94) saturate(1.1) sepia(0.08)']; // v2.1.93 같은 차 그림이 반복돼 보이던 것
 // v1.22 그림이 있어도 코드로 얹는 것: 전봇대 전선 · 지하철 역 이름 기둥
 function poleWires(o, sx, sy) {
   const K = ISO_K, top = sy - 128 * K, hh = (o.x * 7 + o.y * 3) % 97 / 97;
@@ -638,7 +639,7 @@ function drawCityProp(o) {
       : o.type === 'deco' && fw >= 200 ? Behind.big(o, px, py, fw, fw * 0.6) : o.type === 'deco' && fw >= 70 ? Behind.alpha(o, px, py, fw, fw * 1.2) // v1.58 큰 소품(회전목마·탱크 등) 뒤도 반투명
       : o.type === 'bus' || o.type === 'car' || o.type === 'police' ? Behind.vehicle(o, ak, px, py) : 1; // v1.47.1 버스·차 뒤에 사람·적이 있으면 반투명
     ctx.globalAlpha = fade;
-    drawPropArt(ak, px, py, o.type === 'deco' ? !!o.flip : o.type === 'bus' || o.type === 'police' || o.type === 'car' ? !!o.vertical : o.type === 'bench' || o.type === 'busstop' || o.type === 'lamp' ? o.side === 'x' : false, o.type === 'tree' ? (o.s || 1) : (o.k || 1)); // v2.0 o.k = 소품 크기 배율 (한강 아치 길이)
+    drawPropArt(ak, px, py, o.type === 'deco' ? !!o.flip : o.type === 'bus' || o.type === 'police' || o.type === 'car' ? !!o.vertical : o.type === 'bench' || o.type === 'busstop' || o.type === 'lamp' ? o.side === 'x' : false, o.type === 'tree' ? (o.s || 1) : (o.k || 1), o.type === 'car' && !o.burnt ? CAR_TONES[Math.floor((o.h || 0) * 131) % CAR_TONES.length] : ''); // v2.1.93 차마다 밝기 · 채도 조금씩 · v2.0 o.k = 소품 크기 배율 (한강 아치 길이)
     ctx.globalAlpha = 1;
     if (o.type === 'car' && o.burnt) burnFx(o.tx, o.ty);
     if (o._noFx) return;

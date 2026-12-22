@@ -437,7 +437,7 @@ function startReload() {
   }
   if (b.melee || p.reloadT > 0 || w.loaded >= magSize(w)) return;
   w.arBoost = false; p.arTried = false;
-  if (!p.arTold && G.player.raid) { p.arTold = true; log(`재장전 중 막대가 금색 칸에 왔을 때 ${IS_TOUCH ? '장전 버튼' : keyLabel(keyOf('reload'))}을 한 번 더 → 완벽 장전 (즉시 · 이 탄창 피해 +20%). 빗나가면 조금 늦어짐.`, '#ffd76a'); } // v1.65
+  if (!p.arTold && G.player.raid) { p.arTold = true; log(`[${IS_TOUCH ? '장전' : keyLabel(keyOf('reload'))}] 금색 칸에서 한 번 더: 완벽 장전 (이 탄창 피해 +20%)`, '#ffd76a'); /* v2.1.93 긴 설명 → 키캡 한 줄 */ } // v1.65
   if ((p.ammo[b.ammo] || 0) <= 0 && !b.infinite) {
     if (G.noAmmoT <= 0) { log(`${ICON('ammo_' + b.ammo)} ${AMMO[b.ammo].name}이 떨어졌다! Q로 다른 무기를 들거나, 탄은 윤 중위한테서 사자.`, '#f88'); G.noAmmoT = 2; SFX.play('empty'); }
     return;
@@ -914,7 +914,7 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
   if (e.hp > 0) Monsters.react(e, dmg, angle, hit); // v1.32 휘청 · 넘어짐
   const big = dmg >= e.maxHp * 0.25 || crit;
   SFX.play(crit ? 'crit' : FACTION[e.type] === 'machine' ? 'metal' : 'hit', 0.8);
-  if (Settings.dmgNum) floatText(e.x, e.y - e.r - 6, crit ? dmg + '!' : '' + dmg, crit ? '#ffe14a' : e.def.boss ? '#ffb0ff' : '#fff', crit ? 19 : big ? 15 : 13); // v1.49.7 「치명타 123」 → 「123!」
+  if (Settings.dmgNum) floatText(e.x, e.y - e.r - 6, crit ? dmg + '!' : '' + dmg, crit ? '#ffe14a' : e.def.boss ? '#ffb0ff' : '#fff', crit ? 16 : big ? 14 : 13); // v2.1.93 치명타 19 → 16 (화면 배율 2.6 에서 50px 넘던 것) · v1.49.7 「치명타 123」 → 「123!」
   hitFx(e, angle, crit, big); // v2.1.11
   if (crit) burst(e.x, e.y, '#fff3a0', 4, 180, 0.15, 2);
   if (e.def.boss && (crit || (hit.stagger || 0) >= 0.5)) { G.shake = Math.max(G.shake, 5); hitstop(0.035); }
@@ -1521,7 +1521,7 @@ function updateDrops(dt) {
     if (dd < 24 && !d.noPick) {
       if (d.kind === 'credits' && p.raid) p.raid.credits += d.amount; // 탈출해야 확정
       if (d.kind === 'credits') { p.credits += d.amount; floatText(p.x, p.y - 26, `+${d.amount}₵`, '#ffd76a', 12); d.gone = true; SFX.play('coin'); }
-      else if (d.kind === 'ammo') { const t = d.ammo || ammoPick(p), n = addAmmo(p, t, d.amount * AMMO[t].k); floatText(p.x, p.y - 26, n ? `+${n}` : `가득 (${ammoCap(p, t)})`, n ? AMMO[t].color : '#999', 12, 'ammo_' + t); d.gone = true; SFX.play('ammo'); }
+      else if (d.kind === 'ammo') { const t = d.ammo || ammoPick(p), n = addAmmo(p, t, d.amount * AMMO[t].k); floatText(p.x, p.y - 26, n ? `+${n}` : '가득', n ? AMMO[t].color : '#999', 12, 'ammo_' + t); /* v2.1.93 「가득 (1030)」 → 「가득」 */ d.gone = true; SFX.play('ammo'); }
       else if (d.kind === 'item' && (G.stackFull = null, !pickupItem(d))) { if (G.stackFull) { if (!d.warned) { d.warned = true; floatText(p.x, p.y - 30, `${CONSUMABLES[G.stackFull].name} 최대 ${consCap(G.stackFull)}개`, '#aaa', 12); } } else BagSwap.offer(d); } // v1.88 꽉 찼으면 「바꾸기」 카드 (예전: 「인벤토리가 가득 찼습니다」 한 줄)
     }
     if (d.t > 120) d.gone = true;

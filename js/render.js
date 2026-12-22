@@ -1025,6 +1025,21 @@ function drawSoftShadow(sx, sy, r, a = 0.5) {
   const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill(); ctx.restore();
 }
+// v2.1.93 길 안내 표시: 목표가 화면 안이면 그 위에 작은 꺾쇠(▼), 밖이면 화면 가장자리(HUD 를 피한 안쪽 틀)에 그쪽을 가리키는 꺾쇠 + 작은 거리
+function navMarker(wx, wy, col, d) {
+  const tx = Iso.sx(wx, wy), ty = Iso.sy(wx, wy) - 46, mL = 40, mR = 40, mT = 70, mB = 110, bob = Math.sin(G.time * 4) * 2;
+  const F = 'bold 9.5px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', lab = d > 200 ? `${Math.round(d / TILE * 2)}m` : '';
+  ctx.save(); ctx.lineJoin = 'round'; ctx.fillStyle = col; ctx.strokeStyle = 'rgba(10,9,7,0.85)'; ctx.lineWidth = 2;
+  if (tx > mL && tx < VW - mR && ty > mT && ty < VH - mB) {
+    ctx.translate(tx, ty + bob); ctx.beginPath(); ctx.moveTo(-6, -5); ctx.lineTo(6, -5); ctx.lineTo(0, 3); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+    if (lab && d > 420) nameTag(tx, ty - 9 + bob, lab, col, F);
+    return;
+  }
+  const cx = VW / 2, cy = VH / 2, dx = tx - cx, dy = ty - cy, k = Math.min(dx > 0 ? (VW - mR - cx) / dx : dx < 0 ? (mL - cx) / dx : 1e9, dy > 0 ? (VH - mB - cy) / dy : dy < 0 ? (mT - cy) / dy : 1e9);
+  const ex = cx + dx * k, ey = cy + dy * k, a = Math.atan2(dy, dx);
+  ctx.translate(ex + Math.cos(a) * bob, ey + Math.sin(a) * bob); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -6); ctx.lineTo(-2, 0); ctx.lineTo(-5, 6); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); ctx.lineWidth = 1;
+  if (lab) nameTag(ex - Math.cos(a) * 16, ey - Math.sin(a) * 12 + 3, lab, col, F);
+}
 // v2.1.86 돌진 · 도약 예고: 바닥에 옅은 진로 + 앞쪽으로 밀려가는 화살촉 3개 (월드 좌표 · 바닥 변환 안에서 호출)
 function teleLane(x, y, a, len, w, k) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -1478,12 +1493,13 @@ function drawTexBuilding(tx, ty, x0, y0, x1, y1, ht, sz, ez, v, shade, front) {
 
 // v1.18 소품 그림: 등록돼 있고 읽혔으면 바닥 점 (sx, sy) 위에 그리고 true. flip = 좌우 반전, k = 크기 배율
 function propArt(key) { const a = ART.props && ART.props[key]; return a && a.ready ? a : null; }
-function drawPropArt(key, sx, sy, flip = false, k = 1) {
+function drawPropArt(key, sx, sy, flip = false, k = 1, tone = '') { // v2.1.93 tone: 같은 그림을 조금씩 다른 밝기 · 채도로 (차 도장 찍기 완화 · Tint 캐시)
   const a = propArt(key); if (!a) return false;
   const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], fit = ART.propFit[key] || { w: 40, y: 4 };
   const w = fit.w * k, h = rh * w / rw;
   ctx.save(); ctx.translate(sx, sy + fit.y * k); if (flip !== !!a.mirror) ctx.scale(-1, 1); // v1.31 mirror: 반대 방향으로 그려진 그림
   if (fit.sh) ctx.transform(1, fit.sh, 0, 1, 0, 0); // v2.0.109 세로 기울임: 그림 속 바닥선이 쿼터뷰 기울기(0.5)보다 가팔라 먼 쪽 발이 떠 보이던 것 (한강 아치)
+  if (tone && typeof tintDraw === 'function') tintDraw(a.img, rx, ry, rw, rh, -w * (a.ax ?? 0.5), -h, w, h, tone); else
   Mip.draw(a.img, rx, ry, rw, rh, -w * (a.ax ?? 0.5), -h, w, h); // v1.49 축소 캐시 · ax = 바닥 점이 그림 가로 어디인지 (기본 가운데)
   ctx.restore();
   return true;
@@ -2046,7 +2062,7 @@ function render() {
   Iso.groundTransform();
   for (const d of G.decals) {
     if (d.scorch) { drawVfx('scorch', d.x, d.y, d.r * 2.9 * ISO_K, 0.85, 0.5, d.a > Math.PI); continue; } // v1.83 폭발 그을음
-    if (!d.drop && d.r > 9 && drawVfx(d.v || 'blood', d.x, d.y, d.r * (d.v === 'vblood_streak' ? 3.6 : d.v ? 3 : 3.2) * ISO_K, d.v === 'vacid' ? 0.7 : 0.8, 0.5, d.a > Math.PI)) continue; // v1.83 쓰러진 자리 피 웅덩이 그림 · v2.1.19 웅덩이 · 자국 변형 (d.v)
+    if (!d.drop && d.r > 9 && drawVfx(d.v || 'blood', d.x, d.y, d.r * (d.v === 'vblood_streak' ? 3.6 : d.v ? 3 : 3.2) * ISO_K, d.v === 'vacid' ? 0.7 : 0.8, 0.5, d.a > Math.PI, d.v === 'vacid' ? null : 'rgba(40,6,6,0.6)')) continue; // v2.1.93 쓰러진 자리 피: 쨍한 빨강 → 마른 암적색 (아스팔트와 섞이게) // v1.83 쓰러진 자리 피 웅덩이 그림 · v2.1.19 웅덩이 · 자국 변형 (d.v)
     ctx.fillStyle = d.drop ? 'rgba(110,12,12,0.6)' : 'rgba(90,10,10,0.45)';
     ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.6, d.a, 0, TAU); ctx.fill();
   }
@@ -2107,7 +2123,7 @@ function render() {
   if (w && WEAPONS[w.key].melee && !p.dead && !p.swingFin && G.time - (p.lastAtk || -9) < 0.5) drawSwing(p, w);
   for (const ef of G.effects) if (ef.type === 'vfx') { // v2.1.19 그림 이펙트 (커지며 옅어짐)
     const k = ef.t / ef.life, al = (ef.a ?? 1) * (k < 0.15 ? 1 : 1 - (k - 0.15) / 0.85);
-    if (ef.ground) drawVfx(ef.key, ef.x, ef.y, ef.w * (1 + k * (ef.grow || 0)), al, 0.5, !!ef.flip);
+    if (ef.ground) drawVfx(ef.key, ef.x, ef.y, ef.w * (1 + k * (ef.grow || 0)), al, 0.5, !!ef.flip, /blood/.test(ef.key) ? 'rgba(40,6,6,0.6)' : null); // v2.1.93 바닥 피는 마른 암적색
     else drawVfxZ(ef.key, ef.x, ef.y, (ef.z ?? 18) + k * (ef.rise || 0), ef.w * (1 + k * (ef.grow || 0)), al, ef.rot || 0, !!ef.flip);
   }
   for (const ef of G.effects) if (ef.type === 'slash') drawFinisher(ef); // v1.9 근접 마무리 궤적 · v2.1.81 무기마다 다른 모양
@@ -2332,6 +2348,7 @@ function render() {
     else { ctx.globalAlpha = f.a * (1 - f.t / f.life); ctx.fillStyle = f.color; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
   }
   drawWeather(); // v2.1.19 비 · 안개 · 먼지
+  drawVignette(); // v2.1.93 화면 가장자리를 은은하게 어둡게 (따로 그린 그림들이 한 화면에 붙어 보이게)
   if (!p.dead && p.hp < PlayerStats.maxHp(p) * 0.3) { // 저체력: 붉은 테두리가 맥박처럼
     const k = 0.25 + Math.max(0, Math.sin(G.time * 6)) * 0.25;
     const g3 = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VH * 0.85);
@@ -2355,15 +2372,7 @@ function render() {
   // 목표 방향 화살표 + 거리
   const tg = !p.dead && Story.target(p);
   if (!tg) FirstRun.drawArrow(psx, psy); // v1.45 첫 캠프: 윤 중위 · 첫 출격: 가까운 탈출 지점
-  if (tg && dist(p, tg) > 260) {
-    const dx = Iso.sx(tg.x, tg.y) - psx, dy = Iso.sy(tg.x, tg.y) - (psy - 6), l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
-    const ax = psx + ux * 54, ay = psy - 6 + uy * 40, bob = Math.sin(G.time * 5) * 3;
-    ctx.save(); ctx.translate(ax + ux * bob, ay + uy * bob); ctx.rotate(Math.atan2(uy, ux));
-    ctx.fillStyle = '#ffd76a'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.stroke(); ctx.fill();
-    ctx.restore(); ctx.lineWidth = 1;
-    nameTag(ax + ux * 22, ay + uy * 16 + 4, `${Math.round(dist(p, tg) / TILE * 2)}m`, '#ffd76a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
-  }
+  if (tg && dist(p, tg) > 260) navMarker(tg.x, tg.y, '#e0a040', dist(p, tg)); // v2.1.93 캐릭터 옆 화살표 + 「117m」 → 화면 가장자리(또는 목표 위) 작은 꺾쇠 + 작은 거리
 
   // 5) 떠오르는 텍스트
   ctx.textAlign = 'center';
@@ -2640,7 +2649,10 @@ function drawDrop(d) { // v2.0.107 떨어진 것은 바닥에 놓인 느낌으�
       ctx.fillRect(sx - 1.5 - r * 0.5, gy - hgt, 3 + r, hgt); ctx.globalAlpha = 1;
     }
     put(d.item.kind === 'att' ? 'att_' + d.item.key : d.item.key, (d.item.kind === 'att' ? 24 : 20) + (r >= 3 ? 4 : 0)); // v2.0.107 총기 부품은 그림 아이콘(att_) 으로
-    if (d.landed) nameTag(sx, gy - 24 - (r >= 3 ? 4 : 0), itemName(d.item), c, r >= 3 ? 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif' : undefined);
+    if (d.landed) { // v2.1.93 바닥 장비 이름: 가까이(150px) 가거나 마우스를 올렸을 때만 · 영웅 이상은 늘 (작게) — 주운 적 없는 이름이 화면에 크게 떠 있던 것
+      const gy2 = Iso.sy(d.x, d.y), near = dist(G.player, d) < 150, hov = !IS_TOUCH && Math.hypot(input.mx - sx, input.my - (gy2 - 12)) < 26;
+      if (near || hov || r >= 3) nameTag(sx, gy2 - 24 - (r >= 3 ? 4 : 0), itemName(d.item), c, `${r >= 3 ? 'bold ' : ''}${near || hov ? 10.5 : 9.5}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`);
+    }
   }
 }
 
@@ -2698,6 +2710,15 @@ const WEATHER = { // 지도 → [종류, 세기, 흐르는 속도 x, y]
   yeouido: [['rain', 0.45, -90, 520], ['fog', 0.22, 6, 0]], gangnam: [['rain', 0.38, -80, 480]], jamsil: [['fog', 0.28, 8, 0], ['dust', 0.4, -6, 6]],
   hangang: [['fog', 0.4, 10, 0]], namdong: [['fog', 0.3, 7, 0], ['dust', 0.35, -8, 5]], chinatown: [['dust', 0.45, -8, 6]],
 };
+// v2.1.93 비네팅: 화면 크기마다 한 번 그려 둔 그림을 찍기만 함 (매 프레임 그라데이션을 만들지 않음) · 그래픽 가속이 없으면 생략
+function drawVignette() {
+  if (!G.running || softGpu()) return;
+  const V = drawVignette, key = VW + 'x' + VH;
+  if (V.key !== key) { V.key = key; const c = V.c || (V.c = document.createElement('canvas')); c.width = Math.ceil(VW / 2); c.height = Math.ceil(VH / 2);
+    const g = c.getContext('2d'), gr = g.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.42, c.width / 2, c.height / 2, Math.hypot(c.width, c.height) * 0.55);
+    gr.addColorStop(0, 'rgba(8,7,6,0)'); gr.addColorStop(0.6, 'rgba(8,7,6,0.16)'); gr.addColorStop(1, 'rgba(8,7,6,0.46)'); g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); }
+  ctx.save(); Iso.reset && Iso.reset(); ctx.drawImage(V.c, 0, 0, VW, VH); ctx.restore();
+}
 function drawWeather() {
   if (typeof Settings !== 'undefined' && Settings.weather === false) return;
   if (!G.running || G.inside || !World.map || World.map === 'camp' || (World.def && (World.def.lab || World.def.tower))) return;
