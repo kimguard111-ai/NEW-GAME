@@ -222,7 +222,7 @@ function itemHtml(it, noAtt) {
   let h = `<span class="muted">${itemDesc(it)}</span>`;
   if (it.kind === 'weapon') h += `<br><span class="role">${WEAPONS[it.key].role}</span>`;
   if (it.kind === 'weapon' && it.att && !noAtt) for (const s in it.att) if (it.att[s]) h += `<br><span class="attline">${ICON('settings')} ${it.att[s].name}: ${ATTACHMENTS[it.att[s].key].desc}</span>`; // v1.50 부품
-  for (const a of it.affixes || []) h += `<br><span class="affix">◆ ${affixText(a)}</span>`;
+  for (const a of it.affixes || []) h += `<br><span class="affix"><i class="af-dot"></i>${affixText(a)}</span>`;
   if (it.legend) h += `<br><span class="legend">${ICON('star')} ${LEGENDARY[it.legend].name}: ${LEGENDARY[it.legend].desc}</span>`;
   if (it.unique) h += `<br><span class="unique">◈ 고유 (${UNIQUES[it.unique].boss}): ${UNIQUES[it.unique].desc}</span>`;
   if (it.set) { // 세트 효과 (장착 수에 따라 켜짐)

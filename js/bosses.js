@@ -75,7 +75,7 @@ const Bosses = {
 
   onFieldKill(e, dropAt) {
     const p = G.player;
-    log(`필드 보스 ${e.bossName} 처치!`, '#ffa53a');
+    log(`필드 보스 ${e.bossName} 처치.`, '#ffa53a');
     UI.toast('필드 보스 처치', e.bossName);
     dropAt('credits', { amount: e.level * 60 });
     if (Math.random() < 0.7) dropAt('item', { item: randomGear(e.level + 1, 1.5, Math.random() < 0.3 ? 3 : 2, ZONES[e.fieldBoss].gear) }); else Workshop.gain(6, 3, '필드 보스'); // v2.1.14 확정 → 70% (못 받으면 부품)
@@ -108,7 +108,7 @@ const Bosses = {
       G.enemies.push(b); G.labBoss = b;
       G.shake = 14; SFX.play('roar', 1);
       UI.bossIntro(BD.name, T ? '옥상의 뿌리 · 은신 변이체 호출, 내려찍기, 산성 비, 돌진' : '격리실 봉인 해제 · 산성 장판, 돌진, 실험체 호출, 내려찍기', T ? '#ffb347' : '#ff4a4a'); // v2.1.12
-      log(T ? `${ICON('warn')} 옥상을 뒤덮은 뿌리가 일어선다! ${BD.name}!` : `${ICON('warn')} 격리 탱크가 깨졌다! ${josa(BD.name, '이가')} 깨어났다!`, '#ff5050');
+      log(T ? `${ICON('warn')} 옥상 뿌리 움직임. ${BD.name} 확인.` : `${ICON('warn')} 격리 탱크 파손. ${BD.name} 활동 개시.`, '#ff5050');
       return;
     }
     if (e.hp <= 0) { G.labBoss = null; return; }
@@ -119,7 +119,7 @@ const Bosses = {
       G.effects.push({ type: 'ring', x: e.x, y: e.y, t: 0, life: 0.8, color: '#ff5050', r: 300 });
       for (let i = 0; i < 6; i++) Monsters.strike(e.x + Math.cos(i / 6 * TAU) * 140, e.y + Math.sin(i / 6 * TAU) * 140, 60, 1.0, e.dmg * 0.8, 'rgba(140,220,70,', true);
       UI.toast(T ? '바벨 원형체 각성' : '키메라 탈피', '더 빨라졌다. 장판 사이로 빠지며 거리를 벌려라');
-      log(T ? '뿌리가 껍질을 찢고 솟구친다! 주변에 산성액이 튄다!' : '키메라가 껍질을 찢고 나온다! 주변에 산성액이 튄다!', '#ff5050');
+      log(T ? '뿌리가 껍질을 뚫고 나왔다. 주변 산성액 주의.' : '키메라 탈피. 주변 산성액 주의.', '#ff5050');
     }
     if (e.molted && e.skillT > 2.5) e.skillT = 2.5; // 탈피 후 패턴 간격 단축
   },
@@ -127,7 +127,7 @@ const Bosses = {
     const p = G.player;
     G.labBoss = null; G.labBossDone = true;
     if (e.towerBoss) { // v1.78 스카이타워 옥상
-      log(`${e.bossName} 처치! 타워를 뒤덮은 뿌리가 시들어 간다.`, '#ffa53a'); UI.toast('바벨 원형체 처치', '전설급 장비 · 신화 무기 기회. 비상구로 탈출해야 내 것');
+      log(`${e.bossName} 처치. 타워를 덮은 뿌리가 시든다.`, '#ffa53a'); UI.toast('바벨 원형체 처치', '전설급 장비 · 신화 무기 기회. 비상구로 탈출해야 내 것');
       dropAt('credits', { amount: e.level * 160 });
       dropAt('item', { item: randomGear(e.level + DUN_ILVL, 2.4, Math.random() < 0.45 ? 4 : 3, ZONES[8].gear) }); if (Math.random() < 0.5) dropAt('item', { item: randomGear(e.level + DUN_ILVL, 1.6, 3, ZONES[8].gear) }); dropAt('item', { item: makeConsumable('medkit', 1) }); // v2.1.5 두 번째 장비 50%
       rollMyth('tower', e.level + DUN_ILVL, dropAt);
@@ -135,7 +135,7 @@ const Bosses = {
       p.towerKills = (p.towerKills || 0) + 1; if (p.towerKills === 1 && !p.hellOpen) { UI.toast('스카이타워 하드 개방', '출격 지도에서 「하드」를 고를 수 있다. 적 Lv+4 · 경험치 ×1.5 · 신화 ×2'); log('뿌리를 쓰러뜨렸다. 스카이타워 하드가 열렸다.', '#ff9a3a'); } // v1.98.13 Workshop.gain(18, 8, '뿌리 표본 회수'); Bounty.on('fieldBoss'); hitstop(0.2); G.shake = Math.max(G.shake, 18);
       return;
     }
-    log(`${e.bossName} 처치! 격리실의 연구 기록을 회수했다.`, '#ffa53a');
+    log(`${e.bossName} 처치. 격리실 연구 기록 회수.`, '#ffa53a');
     UI.toast('키메라 처치', '영웅 이상 장비와 전자 부품. 탈출해야 내 것');
     dropAt('credits', { amount: e.level * 120 });
     dropAt('item', { item: randomGear(e.level + DUN_ILVL, 2, Math.random() < 0.3 ? 4 : 3, ZONES[5].gear) });
@@ -166,8 +166,8 @@ const Bosses = {
         const a = angleTo(e, p); for (let i = 0; i < 8; i++) World.move(p, Math.cos(a) * 18, Math.sin(a) * 18);
         damagePlayer(e.dmg * 0.8, e.x, e.y, e);
       }
-      UI.toast(`타이탄 ${ph}페이즈`, ph === 2 ? '방사능 낙하! 바닥의 원을 피해라' : '폭주! 붉은 원이 차오르면 멀리 벗어나라');
-      log(ph === 2 ? '타이탄이 포효한다! 하늘에서 방사능 덩어리가 쏟아진다!' : '타이탄이 폭주한다! 몸에서 방사능이 끓어오른다!', '#7fff6a');
+      UI.toast(`타이탄 ${ph}페이즈`, ph === 2 ? '방사능 낙하. 바닥의 원을 피할 것' : '폭주. 붉은 원이 차오르면 멀리 벗어날 것');
+      log(ph === 2 ? '타이탄 2단계. 상공에서 방사능 덩어리 낙하 중.' : '타이탄 폭주. 방사능 방출 중.', '#7fff6a');
     }
     if (e.invulnT > 0) { e.invulnT -= dt; return; }
     if (e.state !== 'chase') return;

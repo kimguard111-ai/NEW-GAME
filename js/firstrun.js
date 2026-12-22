@@ -7,7 +7,7 @@ const HINTS = [
     done: (p, h) => Math.hypot(p.x - h.x0, p.y - h.y0) > 110 },
   { id: 'yun', when: p => World.map === 'camp' && FirstRun.rookie(), keys: ['interact'], text: '윤 중위에게 말 걸어 출격', touch: '윤 중위 곁에서 E 버튼으로 출격', max: 1e9,
     far: '노란 화살표를 따라 <b>윤 중위</b>에게', guide: () => G.npcs.find(n => n.id === 'deploy'), done: p => World.map !== 'camp' },
-  { id: 'grave', when: p => p.raid && G.grave, keys: [], text: '내 시체 가방이 이 맵에 있다. 붉은 화살표를 따라가자', touch: '', max: 7, ring: '✚',
+  { id: 'grave', when: p => p.raid && G.grave, keys: [], text: '내 시체 가방이 이 맵에 있다. 붉은 화살표를 따라가자', touch: '', max: 7, ring: 'red',
     guide: () => G.grave, done: () => !G.grave },
   { id: 'aim', when: p => p.raid && G.enemies.some(e => e.hp > 0 && dist(e, p) < 420 && !enemyCloaked(e) && World.lineOfSight(p, e)), keys: ['mouse'], text: '오른쪽 클릭을 누른 채 조준하고 쏜다. 조준 안 하고 쏘면 크게 퍼진다', touch: '화면 오른쪽을 끌어서 조준 · 사격 (놓으면 멈춤)',
     done: p => G.time - (p.lastShot || -9) < 0.3 },
@@ -19,7 +19,7 @@ const HINTS = [
     done: p => !!G.search },
   { id: 'heal', when: p => p.raid && p.hp < PlayerStats.maxHp(p) * 0.45 && (p.inventory.find(i => i.key === 'medkit') || {}).count > 0,
     keys: ['useMed'], text: '구급상자', touch: '아래 소모품 칸의 구급상자', done: (p, h) => p.hp > h.hp0 + 5, max: 8 },
-  { id: 'extract', when: p => p.raid && FirstRun.rookie() && (p.raid.t > 240 || Raid.allItems().filter(it => it.raid).length >= 3 || p.raid.kills >= 12), keys: [], text: '이만하면 됐다. 초록 ◎ 탈출 지점에 5초 서 있으면 주운 게 내 것이 된다', touch: '',
+  { id: 'extract', when: p => p.raid && FirstRun.rookie() && (p.raid.t > 240 || Raid.allItems().filter(it => it.raid).length >= 3 || p.raid.kills >= 12), keys: [], text: '이만하면 됐다. 초록 원 탈출 지점에 5초 서 있으면 주운 게 내 것이 된다', touch: '',
     max: 7, guide: () => FirstRun.nearestExit(), done: () => G.extractT > 0 },
 ];
 
@@ -29,7 +29,7 @@ const TUT = [
   { id: 'deploy', text: '윤 중위에게 가서 출격', how: () => `노란 화살표 · 윤 중위 곁에서 ${IS_TOUCH ? 'E 버튼' : keyLabel(keyOf('interact'))} → 카드 누르기`, done: p => !!p.raid },
   { id: 'kill', text: '감염자 쓰러뜨리기', how: () => IS_TOUCH ? '화면 오른쪽을 끌면 그쪽으로 조준·사격' : '마우스로 조준 · 클릭(누르고 있기)으로 사격', done: p => (p.totalKills || 0) > 0 },
   { id: 'loot', text: '상자·차 뒤지기', how: () => `가까이 가서 ${IS_TOUCH ? 'E 버튼' : keyLabel(keyOf('interact'))} 누르고 가만히 서 있기`, done: p => !!p.tutLoot },
-  { id: 'extract', text: '탈출해서 주운 것 챙기기', how: () => '미니맵의 초록 ◎까지 가서 5초 버티기', done: p => !!(p.rec && p.rec.extracts) },
+  { id: 'extract', text: '탈출해서 주운 것 챙기기', how: () => '미니맵의 초록 원까지 가서 5초 버티기', done: p => !!(p.rec && p.rec.extracts) },
   { id: 'equip', text: '가방 열어 주운 것 확인', how: () => `${IS_TOUCH ? '위쪽 가방 버튼' : `가방(${keyLabel(keyOf('inventory'))})`}을 열고, 초록 ▲ 붙은 걸 눌러 낀다`, done: p => !!p.tutEquip },
 ];
 const Tut = {
@@ -42,7 +42,7 @@ const Tut = {
     const i = this.step();
     if (i !== this.last && this.last !== undefined && i > this.last) { SFX.play('click', 0.7); floatText(p.x, p.y - 46, '✓ ' + TUT[this.last].text, '#7fe08a', 13); }
     this.last = i;
-    if (i < 0) { p.tutDone = true; UI.toast('기본 끝!', '이제 한 대장이 맡긴 일을 따라가 보자'); SFX.play('levelup'); }
+    if (i < 0) { p.tutDone = true; UI.toast('기본 훈련 끝', '이제 한 대장이 맡긴 일을 따라가 보자'); SFX.play('levelup'); }
     this.guide(p);
   },
   // 첫 출격 시작: 조작 그림 한 장 (모바일 = 왼쪽 이동 · 오른쪽 조준·사격 영역 / PC = 키 목록) · 움직이고 쏘거나 15초면 사라짐 · 조작은 막지 않음
@@ -85,7 +85,7 @@ const FirstRun = {
     if (h.far && g && Math.hypot(g.x - p.x, g.y - p.y) > 75) return `<span class="kh-text">${h.far}</span>`;
     if (IS_TOUCH) return `<span class="kh-text">${h.touch || h.text}</span>`;
     const keys = h.id === 'move' ? `<span class="kc-wasd">${this.keyCap('up')}<br>${this.keyCap('left')}${this.keyCap('down')}${this.keyCap('right')}</span>` : h.keys.map(k => this.keyCap(k)).join('');
-    return `${keys || `<span class="kh-ring${h.ring ? ' red' : ''}">${h.ring || '◎'}</span>`}<span class="kh-text">${h.text}</span>`;
+    return `${keys || `<span class="kh-ring${h.ring === 'red' ? ' red' : ''}"></span>`}<span class="kh-text">${h.text}</span>`;
   },
   show(h) {
     const p = G.player, el = $('keyhint');
@@ -132,8 +132,8 @@ const FirstRun = {
     p.hints.push('rules');
     UI.dialog('윤 중위', `"딱 세 가지만 기억해."<div class="rules3">`
       + `<div class="r3">${ICON('box')}<b>1. 줍는다</b><span>밖에서 주운 건 가방에 <i class="tag-raid">미확정</i> 표시. 아직 네 것이 아니야. <b style="color:#c77dff">영웅 이상 ${ICON('lock')}</b>은 탈출해야 낄 수 있다.</span></div>`
-      + `<div class="r3-arrow">→</div><div class="r3"><span class="r3-ring">◎</span><b>2. 탈출한다</b><span>맵 끝 <b style="color:#6ef082">초록 ◎</b>에 5초 서 있으면 확정. 미니맵에도 보인다.</span></div>`
-      + `<div class="r3-arrow">→</div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 그 자리 <b style="color:#ff8a8a">시체 가방</b>에 남는다. 같은 맵에 다시 가서 [E]로 되찾는다. 이번에 번 크레딧은 <b style="color:#ff8a8a">사라진다</b>.</span></div>`
+      + `<div class="r3-arrow"></div><div class="r3"><span class="r3-ring"></span><b>2. 탈출한다</b><span>맵 끝 <b style="color:#6ef082">초록 원</b>에 5초 서 있으면 확정. 미니맵에도 보인다.</span></div>`
+      + `<div class="r3-arrow"></div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 그 자리 <b class="c-danger">시체 가방</b>에 남는다. 같은 맵에 다시 가서 [E]로 되찾는다. 이번에 번 크레딧은 <b class="c-danger">사라진다</b>.</span></div>`
       + `</div><span class="muted">캠프에서 들고 나간 장비, 창고에 맡긴 물건은 죽어도 안 잃는다.</span>`,
       [['알겠다, 나간다', () => { UI.close('dialog'); go(); }]]);
     SFX.play('ui');

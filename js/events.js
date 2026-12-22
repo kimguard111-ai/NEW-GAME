@@ -25,7 +25,7 @@ const RaidEvents = {
     if (Math.random() < 0.5) this.makeExit(); // v1.46 특수 탈출은 출격 절반만
     if (!FirstRun.rookie() && Math.random() < 0.35) MapEvents.make(); Companion.setupRaid(); // 맵 고유 사건 · v1.47.1 출격 계약 게시판 삭제 · v1.45 첫 출격은 단순하게 (맵 고유 사건 없음)
     const names = this.list.filter(e => !e.exitPart && !e.ext).map(e => EVENT_DEFS[e.kind].name);
-    if (names.length) log(`${ICON('radio')} 무전: "${names.join(', ')} 신호가 잡힌다." (미니맵 노란 ◆)`, '#ffd76a');
+    if (names.length) log(`${ICON('radio')} 무전: "${names.join(', ')} 신호가 잡힌다." (미니맵 노란 표시)`, '#ffd76a');
   },
 
   lvl() { const z = ZONES[World.zoneIndex()]; return randInt(z.lvl[0], z.lvl[1]); },
@@ -131,8 +131,8 @@ const RaidEvents = {
   // 버티기 시작 순간 (매복 등)
   onStart(e) {
     if (e.ext) return e.onStart ? e.onStart(e) !== false : true; // v1.34 계약 · 고유 사건
-    if (e.kind === 'survivor' && !e.ambushed) { e.ambushed = true; log('생존자: "놈들이 소리를 들었어요...!" 매복이다!', '#ff8a5a'); this.squad(e.x, e.y, 4, { r0: 300, r1: 420, chase: true }); }
-    if (e.kind === 'generator' && !e.loud) { e.loud = true; for (const o of G.enemies) if (!o.def.boss && dist(o, e) < 750) { o.state = 'chase'; o.heard = true; } log('발전기가 덜컹거리며 돈다. 근처 적들이 몰려온다!', '#ff8a5a'); }
+    if (e.kind === 'survivor' && !e.ambushed) { e.ambushed = true; log('생존자: "놈들이 소리를 들었어요." 매복.', '#ff8a5a'); this.squad(e.x, e.y, 4, { r0: 300, r1: 420, chase: true }); }
+    if (e.kind === 'generator' && !e.loud) { e.loud = true; for (const o of G.enemies) if (!o.def.boss && dist(o, e) < 750) { o.state = 'chase'; o.heard = true; } log('발전기 가동. 소음에 근처 적이 몰린다.', '#ff8a5a'); }
     if (e.kind === 'safe' && e.state === 'locked') { log('잠겨 있다. 열쇠 소지자(미니맵 노란 점)를 찾아야 한다.', '#aaa'); SFX.play('empty'); return false; }
     return true;
   },
@@ -169,7 +169,7 @@ const RaidEvents = {
       UI.toast('금고를 열었다', '크레딧 · 전자 부품 (희귀 이상 장비는 운)');
     } else if (e.kind === 'generator') {
       e.state = 'on'; e.exit.locked = false;
-      UI.toast('발전기 가동', '전원 탈출 지점이 열렸다 (미니맵 초록 ◎)');
+      UI.toast('발전기 가동', '전원 탈출 지점이 열렸다 (미니맵 초록 원)');
     }
     SFX.play('item', 3); burst(e.x, e.y, '#ffd76a', 14, 140, 0.5);
     Bounty.on('crate'); Weekly.on('events'); Journal.onEvent(); // v1.15
@@ -196,19 +196,19 @@ const RaidEvents = {
         if (World.circleBlocked(hx, hy, 30) || World.buildingAt(hx, hy) || (Nav.dist && Nav.dist[Math.floor(hy / TILE) * World.W + Math.floor(hx / TILE)] < 0)) continue;
         this.squad(hx, hy, 1 + this.alert, { r0: 0, r1: 90, chase: true }); break;
       }
-      log(this.alert >= 3 ? '추적대가 다가온다!' : '증원이 다가온다!', '#ff5a5a');
+      log(this.alert >= 3 ? '추적대 접근 중.' : '증원 접근 중.', '#ff5a5a');
     }
     Heli.update(dt); // v1.34
     for (const e of this.list) {
       if (e.ext) { if (e.tick) e.tick(e, dt); continue; } // v1.34
       if (e.kind === 'airdrop') {
-        if (e.state === 'wait' && (e.t -= dt) <= 0) { e.state = 'falling'; e.fall = 12; log(`${ICON('radio')} 무전: "보급기가 상자를 떨어뜨린다! 12초 뒤 낙하." (미니맵 노란 ◆)`, '#ffd76a'); UI.toast('보급 투하', '12초 뒤 떨어진다. 먼저 가는 쪽이 갖는다'); }
+        if (e.state === 'wait' && (e.t -= dt) <= 0) { e.state = 'falling'; e.fall = 12; log(`${ICON('radio')} 무전: "보급기가 상자를 떨어뜨린다! 12초 뒤 낙하." (미니맵 노란 표시)`, '#ffd76a'); UI.toast('보급 투하', '12초 뒤 떨어진다. 먼저 가는 쪽이 갖는다'); }
         else if (e.state === 'falling' && (e.fall -= dt) <= 0) {
           e.state = 'landed'; G.shake = Math.max(G.shake, 4); burst(e.x, e.y, '#c9a24a', 16, 160, 0.5, 3); SFX.play('boom', 0.5);
           this.squad(e.x, e.y, 4 + Math.min(3, World.zoneIndex()), { r0: 70, r1: 200 }); // 연기를 보고 몰려온 무리
         }
       } else if (e.kind === 'safe' && e.state === 'locked' && e.carrier && e.carrier.hp <= 0) {
-        e.state = 'unlocked'; floatText(e.carrier.x, e.carrier.y - 40, '금고 열쇠 획득!', '#ffd76a', 15); log('금고 열쇠를 손에 넣었다! 금고(미니맵 노란 ◆)로 가자.', '#ffd76a'); SFX.play('item', 2);
+        e.state = 'unlocked'; floatText(e.carrier.x, e.carrier.y - 40, '금고 열쇠 획득!', '#ffd76a', 15); log('금고 열쇠 확보. 금고(미니맵 노란 표시)로 이동.', '#ffd76a'); SFX.play('item', 2);
       } else if (e.kind === 'nest' && e.state === 'alive' && e.nest.hp <= 0) {
         e.state = 'dead';
       }
@@ -268,10 +268,10 @@ const RaidEvents = {
       else if (e.kind === 'survivor') out.push('부상당한 생존자 구조');
       else if (e.kind === 'safe') out.push(e.state === 'locked' ? '금고: 열쇠 소지자 처치' : '금고 열기');
       else if (e.kind === 'nest') out.push(`${e.nest.def.name} 파괴`);
-      else if (e.kind === 'generator') out.push('발전기 켜기 → 전원 탈출');
+      else if (e.kind === 'generator') out.push('발전기를 켜면 전원 탈출');
     }
     const s = out.filter(Boolean);
-    const al = this.alert ? ` · <b style="color:#ff8a5a">경보 ${this.alert}단계</b>` : ` · 경보까지 ${Math.max(0, Math.ceil((ALERT_AT[0] + Camp.alertDelay() - p.raid.t) / 60))}분`;
+    const al = this.alert ? ` · <b class="c-danger">경보 ${this.alert}단계</b>` : ` · 경보까지 ${Math.max(0, Math.ceil((ALERT_AT[0] + Camp.alertDelay() - p.raid.t) / 60))}분`;
     return Companion.trackerLine() + `<br><span class="muted">${ICON('radio')} ${s.length ? s.join(' · ') : '사건 없음'}${al}${Heli.line()}</span>`;
   },
 

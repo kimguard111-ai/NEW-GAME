@@ -170,7 +170,7 @@ const Workshop = {
     let h = `<b class="r${it.rarity}">${itemIcon(it)} ${itemName(it)}</b><br><span class="muted">${itemDesc(it)}</span>`;
     it.affixes.forEach((a, i) => {
       const d = AFFIXES[a.k], lo = rollAffixRange(a.k, it, 0), hi = rollAffixRange(a.k, it, 1);
-      h += `<div class="ws-affix"><span class="affix">◆ ${affixText(a)}</span> <span class="muted">(범위 ${fmtAffix(d, lo)} ~ ${fmtAffix(d, hi)})</span><br>`
+      h += `<div class="ws-affix"><span class="affix"><i class="af-dot"></i>${affixText(a)}</span> <span class="muted">(범위 ${fmtAffix(d, lo)} ~ ${fmtAffix(d, hi)})</span><br>`
         + `<button data-i="${i}" data-full="0" ${this.canPay(val) ? '' : 'disabled'}>수치 재조정 ${this.costText(val)}</button> `
         + `<button data-i="${i}" data-full="1" ${this.canPay(full) ? '' : 'disabled'}>옵션 변경 ${this.costText(full)}</button></div>`;
     });

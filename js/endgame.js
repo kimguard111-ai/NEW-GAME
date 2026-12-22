@@ -132,7 +132,7 @@ const Weekly = {
   panelHtml() {
     const w = G.player.weekly; if (!w) return '';
     const left = Math.ceil(((weekNo() + 1) * 7 - 3) - Date.now() / 864e5);
-    let h = `<hr style="border-color:#333"><b style="color:#ffb07a">이번 주 도전</b> <span class="muted">${left}일 남음. 하나마다 영웅 장비, 다 하면 전설 장비</span>`;
+    let h = `<hr style="border-color:#333"><b class="c-danger">이번 주 도전</b> <span class="muted">${left}일 남음. 하나마다 영웅 장비, 다 하면 전설 장비</span>`;
     for (const b of w.list) h += `<div class="step-row${b.done ? '' : ' cur'}"><i class="mk${b.done ? ' ok' : ''}"></i>${WEEKLIES[b.k].text(b.need)} <b>${b.have} / ${b.need}</b></div>`;
     if (w.bonus) h += `<div class="step-row">${ICON('star')} 전설 보상 수령 완료</div>`;
     return h;

@@ -9,7 +9,14 @@ const Pause = {
     if (!G.running || G.player.dead) return;
     G.paused = !G.paused; input.down = false; input.keys = {};
     $('pause-screen').classList.toggle('hidden', !G.paused);
-    if (G.paused) { UI.closeAll(); $('pause-stats').innerHTML = Pause.statsHtml(); saveGame(); }
+    if (G.paused) { UI.closeAll(); $('pause-stats').innerHTML = Pause.statsHtml(); $('pause-sitrep').innerHTML = Pause.sitrep(); saveGame(); }
+  },
+  // v2.1.100 지금 상황 한 줄 (지역 · 출격 시간 · 미확정 장비 · 크레딧)
+  sitrep() {
+    const p = G.player, M = MAPS[World.map], name = World.map === 'camp' ? '시청역 캠프' : M ? M.name : '';
+    if (!p.raid) return `<span class="c-dim">위치</span> ${name}`;
+    const t = Math.floor(p.raid.t || 0), loot = Raid.allItems().filter(it => it.raid);
+    return `<span class="c-dim">출격 중</span> ${name} · ${Math.floor(t / 60)}분 ${String(t % 60).padStart(2, '0')}초 · <span class="c-accent">미확정 장비 ${loot.length}개</span> · ₵${fmt(p.raid.credits || 0)}`;
   },
   statsHtml() {
     const p = G.player, m = Math.floor(p.playTime / 60);
@@ -186,10 +193,10 @@ const UI = {
     if (p.buffs.shield > 0) buffs.push(`${ICON('shield')}방어막 ${p.buffs.shield.toFixed(1)}s`);
     if (p.buffs.stim > 0) buffs.push(`${ICON('stim')}자극제 ${p.buffs.stim.toFixed(1)}s`);
     if (p.plate > 0) buffs.push(`${ICON('plate')}방탄판 ${Math.ceil(p.plate)}`);
-    if (p.sp > 0) buffs.push(`<b style="color:#7fc8ff">${ICON('rapid')}스킬 포인트 ${p.sp}${IS_TOUCH ? '' : ' (K)'}</b>`); // v1.97 남은 스킬 포인트도 능력치처럼 알림 (폰은 위 메뉴 버튼에 점)
-    if (p.statPoints > 0) buffs.push(`<b style="color:#ffd76a">${ICON('star')} 능력치 ${p.statPoints}${IS_TOUCH ? '' : ' (C)'}</b>`);
+    if (p.sp > 0) buffs.push(`<b class="c-info">${ICON('rapid')}스킬 포인트 ${p.sp}${IS_TOUCH ? '' : ' (K)'}</b>`); // v1.97 남은 스킬 포인트도 능력치처럼 알림 (폰은 위 메뉴 버튼에 점)
+    if (p.statPoints > 0) buffs.push(`<b class="c-accent">${ICON('star')} 능력치 ${p.statPoints}${IS_TOUCH ? '' : ' (C)'}</b>`);
     { const m = document.querySelector('#menu-buttons [data-panel="skills"]'), s = document.querySelector('#menu-buttons [data-panel="stats"]'); if (m) m.classList.toggle('alert', p.sp > 0); if (s) s.classList.toggle('alert', p.statPoints > 0 || PERK_TIERS.some((t, i) => p.level >= t.lvl && !p.perks[i])); } // 메뉴 버튼에 반짝이는 점
-    if (PERK_TIERS.some((t, i) => p.level >= t.lvl && !p.perks[i])) buffs.push(`<b style="color:#ffd76a">${ICON('tip')}특성 선택${IS_TOUCH ? '' : ' 가능 (C)'}</b>`); // v1.98.18 폰엔 C 키가 없어 줄이 넘침
+    if (PERK_TIERS.some((t, i) => p.level >= t.lvl && !p.perks[i])) buffs.push(`<b class="c-accent">${ICON('tip')}특성 선택${IS_TOUCH ? '' : ' 가능 (C)'}</b>`); // v1.98.18 폰엔 C 키가 없어 줄이 넘침
     if (World.inSafe(p.x, p.y)) buffs.push(`${ICON('shield')} 안전 지대${IS_TOUCH ? '' : ' (체력 회복)'}`);
     UI.html('hud-buffs', buffs.map(b => `<span class="bf">${b}</span>`).join(' &nbsp;'));
     const z = ZONES[G.zone];
@@ -257,11 +264,11 @@ const UI = {
 
   trackerHtml(p) {
     const c = Story.chapter(p);
-    if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천). 출격 지도에서 고른다</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span style="color:#ff8a8a">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
+    if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천). 출격 지도에서 고른다</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span class="c-danger">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
     if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한 대장에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
     let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
-    if (mapId && World.map !== mapId) h += `<br><span style="color:#8cf">${ICON('map')} ${World.map === 'camp' ? '윤 중위에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
+    if (mapId && World.map !== mapId) h += `<br><span class="c-info">${ICON('map')} ${World.map === 'camp' ? '윤 중위에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
     if (st.type === 'kill' || st.type === 'collect') h += ` <b>${p.quest.progress} / ${st.count}</b>`;
     if (tg) h += `<br><span class="muted">${Math.round(dist(p, tg) / TILE * 2)}m</span>`;
     return h;
@@ -331,7 +338,7 @@ const UI = {
       const it = p.equip[el.dataset.slot];
       el.classList.toggle('active', el.dataset.slot === p.active);
       el.className = el.className.replace(/ ?bc\d/g, '') + (it ? ' bc' + it.rarity : '');
-      el.querySelector('div').innerHTML = it ? `${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>` + (it.affixes && it.affixes.length ? `<br><span class="affix">◆ 옵션 ${it.affixes.length}개${it.legend ? ' ★' : ''}</span>` : '') : '<span class="muted">비어 있음</span>';
+      el.querySelector('div').innerHTML = it ? `${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>` + (it.affixes && it.affixes.length ? `<br><span class="affix"><i class="af-dot"></i>옵션 ${it.affixes.length}개${it.legend ? ' + 고유 효과' : ''}</span>` : '') : '<span class="muted">비어 있음</span>';
     });
     if (UI.isOpen('inventory')) { // 장비창 인물 · 요약
       drawPlayerInto($('doll'), 5.2, 290, 0.75);
@@ -396,7 +403,7 @@ const UI = {
     const cmp = UI.cmpHtml(it, equippedSlot); // v1.92 PC 마우스 설명에도 같이
     const req = itemReqLevel(it);
     box.innerHTML = `<b class="r${it.rarity || 0}">${itemIcon(it)} ${itemName(it)}</b> ${it.ilvl ? `<span class="muted">(아이템 Lv${it.ilvl})</span>` : ''}`
-      + (req > p.level ? ` <span style="color:#f66">요구 Lv${req}</span>` : '') + (isSealed(it) ? ` <span class="seal-tag">${ICON('lock')} 봉인 · 탈출하면 착용 가능</span>` : '') + `<br>${itemHtml(it, true)}${cmp}<div class="btns"></div>`; // v1.50 부품은 아래 부품 칸에서
+      + (req > p.level ? ` <span class="c-danger">요구 Lv${req}</span>` : '') + (isSealed(it) ? ` <span class="seal-tag">${ICON('lock')} 봉인 · 탈출하면 착용 가능</span>` : '') + `<br>${itemHtml(it, true)}${cmp}<div class="btns"></div>`; // v1.50 부품은 아래 부품 칸에서
     const btns = box.querySelector('.btns');
     if (it.kind === 'weapon' && !WEAPONS[it.key].melee) Attach.panel(box, it); // v1.50 부품 칸
     if (IS_TOUCH) box.prepend(btns); // v2.0.37 폰: 장착·판매 버튼을 맨 위 (옵션이 길어도 스크롤 없이)
@@ -495,7 +502,7 @@ const UI = {
     const pv = dsum ? { ...real, str: real.str + dr.str, dex: real.dex + dr.dex, vit: real.vit + dr.vit, agi: real.agi + dr.agi } : real;
     const st = pv, up = k => Math.max(0, st[k] - 5);
     const pc = v => Math.round(v * 100) + '%';
-    const arrow = (a, b, f = v => v) => (dsum && Math.abs(a - b) > 1e-9) ? `${f(a)} <span style="color:#ffd76a">→ ${f(b)}</span>` : f(a);
+    const arrow = (a, b, f = v => v) => (dsum && Math.abs(a - b) > 1e-9) ? `${f(a)} <span class="c-accent">→ ${f(b)}</span>` : f(a);
     const rows = {
       str: ['근력', '근접형', `근접 피해 +${pc(up('str') * 0.06)} · 방어력 +${up('str')}`, '포인트당 근접 피해 +6%, 방어력 +1'],
       dex: ['사격', '총잡이', `총기 피해 +${pc(up('dex') * 0.04)} · 재장전 +${pc(up('dex') * 0.015)}`, '포인트당 총기 피해 +4%, 재장전 +1.5%'],
@@ -504,11 +511,11 @@ const UI = {
     };
     // v1.48 두 칸 배치 (스크롤 없이): 왼쪽 = 포인트 · 능력치 4 · 요약 수치 / 오른쪽 = 특성 한 줄씩 · 스킬 · 세트
     const w1k = p.equip.w1 && WEAPONS[p.equip.w1.key], hintStat = w1k && w1k.melee ? '근력(근접 피해 · 방어력)' : '사격(총 피해 · 재장전)'; // v2.1.44 처음 보는 사람을 위한 추천
-    let L = `<div class="stat-row"><span>남은 포인트</span><b style="color:#ffd76a">${remain}</b></div>${remain > 0 ? `<div class="muted" style="font-size:11px;margin:-2px 0 4px">${ICON('tip')} 어디에 찍을지 모르겠다면 <b>${hintStat}</b> 먼저 · 자주 죽으면 체력</div>` : ''}`;
+    let L = `<div class="stat-row"><span>남은 포인트</span><b class="c-accent">${remain}</b></div>${remain > 0 ? `<div class="muted" style="font-size:11px;margin:-2px 0 4px">${ICON('tip')} 어디에 찍을지 모르겠다면 <b>${hintStat}</b> 먼저 · 자주 죽으면 체력</div>` : ''}`;
     for (const k of Object.keys(rows)) {
       const [n, role, eff, tip] = rows[k];
       const sk = SKILLS.find(s2 => s2.stat === k);
-      L += `<div class="stat-row" title="${tip}"><span>${n} <span class="tag">${role}</span></span><span><b>${real[k]}</b>${dr[k] ? ` <b style="color:#ffd76a">+${dr[k]}</b>` : ''} <button data-statdec="${k}" ${dr[k] ? '' : 'disabled'}>−</button> <button data-stat="${k}" ${remain > 0 ? '' : 'disabled'}>+</button></span></div>
+      L += `<div class="stat-row" title="${tip}"><span>${n} <span class="tag">${role}</span></span><span><b>${real[k]}</b>${dr[k] ? ` <b class="c-accent">+${dr[k]}</b>` : ''} <button data-statdec="${k}" ${dr[k] ? '' : 'disabled'}>−</button> <button data-stat="${k}" ${remain > 0 ? '' : 'disabled'}>+</button></span></div>
         <div class="stat-eff">${eff}${sk ? ` · <span class="sk-link">${ICON(sk.icon)} ${sk.name}</span>` : ''}</div>`;
     }
     L += dsum ? `<div class="stat-apply"><button id="btn-stat-apply" class="smod">적용 (${dsum})</button> <button id="btn-stat-cancel" class="smod">취소</button></div><div class="muted" style="font-size:11px">오른쪽 수치가 바뀐 모습이에요. 마음에 들면 「적용」</div>` : p.statPoints ? '<div class="muted" style="font-size:11px">+ 로 올려 보고, 바뀌는 수치를 확인한 뒤 「적용」을 눌러 확정해요</div>' : '';
@@ -773,7 +780,7 @@ const UI = {
     h += `<br>성공 확률 <b style="color:${rate >= 0.7 ? '#6f6' : rate >= 0.4 ? '#fc6' : '#f66'}">${Math.round(rate * 100)}%</b>`;
     if (it.fails) h += ` <span class="muted">(실패 보정 +${Math.round(it.fails * ENHANCE.failBonus * 100)}%)</span>`;
     const pc = enhanceProtectCost(it), protect = pc > 0 && UI.enhProtect && p.mats.chip >= pc;
-    h += `<br><span class="muted">실패 시: ${it.plus >= ENHANCE.dropFrom ? (protect ? '<span style="color:#8fe08a">단계 유지 (보호 부품)</span>' : '<span style="color:#f88">강화 단계 -1</span>') : '단계 유지'} · 장비는 파괴되지 않음</span>`;
+    h += `<br><span class="muted">실패 시: ${it.plus >= ENHANCE.dropFrom ? (protect ? '<span class="c-ok">단계 유지 (보호 부품)</span>' : '<span class="c-danger">강화 단계 -1</span>') : '단계 유지'} · 장비는 파괴되지 않음</span>`;
     if (pc > 0) h += `<br><label style="cursor:pointer"><input type="checkbox" id="enh-protect" ${UI.enhProtect ? 'checked' : ''} ${p.mats.chip < pc ? 'disabled' : ''}> 보호 부품 사용 <span class="muted">(${ICON('chip')}${pc}개 · 보유 ${p.mats.chip} · 실패해도 단계가 내려가지 않음)</span></label>`; // v2.1.4
     box.innerHTML = h + `<div class="btns"><button id="btn-enhance" ${p.credits < cost ? 'disabled' : ''}>강화 (${fmt(cost)}₵${protect ? ` + ${ICON('chip')}${pc}` : ''})</button></div>`
       + (p.credits < cost ? '<span style="color:#f88;font-size:12px">크레딧이 모자란다.</span>' : '');
@@ -806,7 +813,7 @@ const UI = {
     Bounty.on('enhance');
     if (Math.random() < enhanceRate(it)) {
       it.plus++; it.fails = 0;
-      log(`강화 성공! ${itemName(it)}`, '#ffd76a');
+      log(`강화 성공: ${itemName(it)}`, '#ffd76a');
       floatText(p.x, p.y - 40, `+${it.plus} 강화 성공!`, '#ffd76a', 20);
       G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.8, color: '#ffd76a', r: 70 + it.plus * 6 });
       UI.enhFx('ok', it.plus);
@@ -989,8 +996,8 @@ const UI = {
     const k = (pc, m) => IS_TOUCH ? m : pc;
     UI.dialog('생존 수칙', `<div class="welcome">`
       + `<b>1. 나가기</b> 캠프의 <b>윤 중위</b>한테 말을 걸면 나갈 맵을 고른다.<br>`
-      + `<b>2. 뒤지고 싸우기</b> 노란 반짝임은 뒤질 수 있는 곳이다 ${k('[E]', '(E 버튼)')}. 바닥에 붉은 원이나 부채꼴이 차오르면 곧 맞는다. ${k('Space', '회피 버튼')}로 빠져라. 미니맵의 노란 ◆는 사건이 터진 자리.<br>`
-      + `<b>3. 탈출해야 내 것</b> 주운 건 맵 끝 초록 ◎에서 5초 버텨야 챙긴다. 죽으면 그 자리에 시체 가방이 남는다.<br>`
+      + `<b>2. 뒤지고 싸우기</b> 노란 반짝임은 뒤질 수 있는 곳이다 ${k('[E]', '(E 버튼)')}. 바닥에 붉은 원이나 부채꼴이 차오르면 곧 맞는다. ${k('Space', '회피 버튼')}로 빠져라. 미니맵의 노란 표시는 사건이 터진 자리.<br>`
+      + `<b>3. 탈출해야 내 것</b> 주운 건 맵 끝 초록 원에서 5초 버텨야 챙긴다. 죽으면 그 자리에 시체 가방이 남는다.<br>`
       + `<b>4. 캠프에서 키우기</b> 레벨이 오르면 능력치 ${k('(C)', '(능력치 버튼)')}. 고물상 최씨는 장비를 강화하고, 한 대장은 캠프 시설을 맡고, 정 반장 창고엔 귀한 걸 맡겨 둔다.<br><br>`
       + `<span class="muted">${k('WASD 이동 · 마우스 조준·클릭 공격 · R 재장전 · Q 무기 교체 · 1~8 벨트 칸 (스킬·구급상자·소모품, B로 등록) · K 스킬 · I 가방 · J 임무', '왼쪽 끌기 이동 · 오른쪽 끌기 조준·공격 · 아래 칸 스킬·소모품')}</span></div>`,
       [['출발하자', () => UI.close('dialog')]]);
@@ -1002,11 +1009,11 @@ const UI = {
       UI.dialog(npc.name, '"자네 덕분에 서울에 다시 사람이 살 수 있게 됐어. 고맙네, 영웅."', [fac, comp, ppl, bye]);
     } else if (p.quest.active) {
       const st = c.steps[p.quest.step];
-      UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${st.text}"<br><span class="muted">끝나면 무전으로 연락하지. 캠프로 돌아올 필요 없네.</span>`, [fac, comp, ppl, bye]);
+      UI.dialog(npc.name, `<b class="c-accent">[${c.title}]</b><br>"${st.text}"<br><span class="muted">끝나면 무전으로 연락하지. 캠프로 돌아올 필요 없네.</span>`, [fac, comp, ppl, bye]);
     } else if (p.level < c.minLevel) {
       UI.dialog(npc.name, `"아직은 위험해. 좀 더 강해져서 오게."<br><span class="muted">${c.title}: Lv${c.minLevel}부터. 앞 장 보스를 잡고 오게</span>`, [fac, comp, ppl, bye]);
     } else {
-      UI.dialog(npc.name, `<b style="color:#e0b23a">[${c.title}]</b><br>"${c.intro}"<br><br><span class="muted">${c.steps.map((st, i) => `${i + 1}. ${Story.objective(st)}`).join('<br>')}</span>`, [
+      UI.dialog(npc.name, `<b class="c-accent">[${c.title}]</b><br>"${c.intro}"<br><br><span class="muted">${c.steps.map((st, i) => `${i + 1}. ${Story.objective(st)}`).join('<br>')}</span>`, [
         ['수락', () => { UI.close('dialog'); Story.start(p); }],
         fac, comp, ppl, ['나중에', () => UI.close('dialog')]]);
     }
@@ -1049,7 +1056,7 @@ const UI = {
     }
     for (const it of G.shopStock) {
       const req = itemReqLevel(it);
-      row(`${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>` + (req > p.level ? ` <span style="color:#f66">(Lv${req} 필요)</span>` : '') + `<br>${itemHtml(it)}`,
+      row(`${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>` + (req > p.level ? ` <span class="c-danger">(Lv${req} 필요)</span>` : '') + `<br>${itemHtml(it)}`,
         it.value, () => {
           // 진열품과 같은 옵션 그대로 구매
           const copy = JSON.parse(JSON.stringify(it));
@@ -1109,7 +1116,7 @@ const ItemTip = {
   show(it, anchor) {
     if (!this.el) { this.el = document.createElement('div'); this.el.id = 'item-tip'; document.body.appendChild(this.el); }
     const p = G.player, req = itemReqLevel(it);
-    this.el.innerHTML = `<b class="r${it.rarity || 0}">${itemIcon(it)} ${itemName(it)}</b>${req > p.level ? ` <span style="color:#f66">요구 Lv${req}</span>` : ''}<br>${itemHtml(it)}${UI.cmpHtml(it, Object.keys(p.equip).find(k => p.equip[k] === it))}<div class="tip-cell">${Bag.shape(it).join('×')}칸 · 판매 ₵${fmt(itemSellPrice(it))} · <b>칸당 ₵${fmt(BagSwap.perCell(it))}</b></div>`; // v1.88 칸당 값
+    this.el.innerHTML = `<b class="r${it.rarity || 0}">${itemIcon(it)} ${itemName(it)}</b>${req > p.level ? ` <span class="c-danger">요구 Lv${req}</span>` : ''}<br>${itemHtml(it)}${UI.cmpHtml(it, Object.keys(p.equip).find(k => p.equip[k] === it))}<div class="tip-cell">${Bag.shape(it).join('×')}칸 · 판매 ₵${fmt(itemSellPrice(it))} · <b>칸당 ₵${fmt(BagSwap.perCell(it))}</b></div>`; // v1.88 칸당 값
     this.el.style.display = 'block';
     const r = anchor.getBoundingClientRect(), w = this.el.offsetWidth, h = this.el.offsetHeight;
     let x = r.right + 6, y = r.top; if (x + w > innerWidth - 4) x = r.left - w - 6; if (x < 4) x = 4; if (y + h > innerHeight - 4) y = innerHeight - h - 4;

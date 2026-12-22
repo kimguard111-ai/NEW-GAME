@@ -861,9 +861,9 @@ function drawHoldFade(f) {
   if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); }
   ctx.globalAlpha = a; ctx.textAlign = 'center';
   if (f.text) { ctx.font = '26px GameHead, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
-  if (f.tip) { ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(f.tip, VW / 2, VH - 96); ctx.shadowBlur = 0; }
+  if (f.tip) { ctx.font = '8.5px GameSans, sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(f.tip, VW / 2, VH - 96); ctx.shadowBlur = 0; }
   if (f.wait) { if (f.t >= hold && !f.go) { ctx.textAlign = 'center'; ctx.font = '10px GameSans, sans-serif'; ctx.fillStyle = `rgba(255,255,255,${0.55 + Math.sin(G.time * 4) * 0.3})`; ctx.fillText(IS_TOUCH ? '화면을 눌러 출발' : '클릭해서 출발', VW / 2, VH - 30); } }
-  else if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
+  else if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px GameSans, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
 }
 (() => { const skip = () => { const f = G.fade; if (!f || !f.hold) return; if (f.wait) { if (f.t >= f.hold) f.go = true; return; } if (f.t > 0.7 && f.t < f.hold) f.t = f.hold; }; /* v2.1.68 출격 그림은 5초가 지난 뒤 눌러야 넘어감 */ window.addEventListener('pointerdown', skip); window.addEventListener('keydown', skip); })();
@@ -1120,7 +1120,7 @@ function drawHuman(sx, sy, o) {
   if (!back) weapon();
 }
 
-function nameTag(sx, y, text, color, font = '11px sans-serif', icon = null) {
+function nameTag(sx, y, text, color, font = '11px GameSans, sans-serif', icon = null) {
   ctx.font = font; ctx.textAlign = 'center';
   if (icon) { const w = ctx.measureText(text).width; Icons.draw(icon, sx - w / 2 - 2, y - 4, 14); sx += 8; } // v1.5.1 캔버스 아이콘
   const small = (parseInt(ctx.font.match(/(\d+)px/)?.[1]) || 12) < 14; // v1.40.1 작은 글씨는 외곽선을 얇게 (두꺼우면 글자가 뭉개짐)
@@ -1292,7 +1292,7 @@ function drawPlayerStatus() {
   if (B.shield > 0) tags.push(['방어', B.shield, '#8fc6ff']);
   if (B.regen > 0) tags.push(['회복', B.regen, '#9fe08a']);
   if (tags.length) {
-    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 9px GameSans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const tw = 30, gap = 2, x0 = sx - (tags.length * (tw + gap) - gap) / 2, y = top - (S.aHp > 0.05 ? 11 : 4);
     tags.forEach(([n, t, c], i) => { const x = x0 + i * (tw + gap); ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x, y - 5, tw, 10); ctx.fillStyle = c; ctx.fillText(`${n} ${Math.ceil(t)}`, x + tw / 2, y + 0.5); });
   }
@@ -1313,7 +1313,7 @@ function drawPlayerStatus() {
   if (b && !b.melee && !b.infinite && p.reloadT <= 0) {
     const cap = magSize(w), n = w.loaded || 0;
     if (n <= Math.max(1, Math.floor(cap * 0.25))) {
-      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 11px GameSans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       const none = n <= 0, txt = none ? (IS_TOUCH && !Pad.on ? '탄 없음 · 장전' : `탄 없음 · ${keyLabel(keyOf('reload'))}`) : `${n}/${cap}`;
       const x = sx + 16, y = sy - 22; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(txt, x, y);
       ctx.fillStyle = none ? (Math.sin(G.time * 8) > 0 ? '#ff5a4a' : '#ffb0a0') : '#ffd76a'; ctx.fillText(txt, x, y); ctx.lineWidth = 1;
@@ -1545,7 +1545,7 @@ function drawHitDirs(psx, psy) {
     if (Math.abs(dx) < VW * 0.38 && Math.abs(dy) < VH * 0.38) continue; // 화면 안에서 보이는 적이면 표시 안 함
     const a = Math.atan2(dy, dx), k = 1 - (G.time - h.t) / 0.9, r = Math.min(VW, VH) * 0.42;
     ctx.save(); ctx.translate(psx, psy - 20); ctx.rotate(a);
-    ctx.fillStyle = `rgba(255,50,40,${0.55 * k})`;
+    ctx.fillStyle = `rgba(217,85,58,${0.6 * k})`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6; // v2.1.100 원색 빨강 → --danger
     ctx.beginPath(); ctx.moveTo(r + 26, 0); ctx.lineTo(r, -16); ctx.lineTo(r + 6, 0); ctx.lineTo(r, 16); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
@@ -2112,13 +2112,19 @@ function render() {
   }
   if (G.assault) { // 어설트 봉쇄선
     const l = G.assault.l;
-    ctx.strokeStyle = `rgba(255,90,60,${0.45 + Math.sin(G.time * 5) * 0.2})`; ctx.lineWidth = 4; ctx.setLineDash([18, 12]);
-    ctx.beginPath(); ctx.arc(l.x, l.y, ASSAULT_R, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    // v2.1.100 굵은 빨강 점선 깜빡임 → 폭격 예고와 같은 전술 투영 (얇은 테 + 눈금 12개)
+    const ak = 0.5 + Math.sin(G.time * 2) * 0.15, R = ASSAULT_R;
+    ctx.strokeStyle = `rgba(230,120,70,${0.25 + ak * 0.3})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(l.x, l.y, R, 0, TAU); ctx.stroke();
+    ctx.beginPath(); for (let q = 0; q < 12; q++) { const a = q * TAU / 12 + G.time * 0.05, c = Math.cos(a), d = Math.sin(a); ctx.moveTo(l.x + c * R * 0.95, l.y + d * R * 0.95); ctx.lineTo(l.x + c * R * 1.04, l.y + d * R * 1.04); } ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 1;
   }
   if (World.bossTile) {
     const bx = World.bossTile.x * TILE + 16, by = World.bossTile.y * TILE + 16;
-    ctx.strokeStyle = 'rgba(255,70,50,0.35)'; ctx.lineWidth = 3; ctx.setLineDash([16, 10]); // v1.64 보스 아레나 초록 → 빨강 점선
-    ctx.beginPath(); ctx.arc(bx, by, 7.5 * TILE, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+    // v2.1.100 빨강 점선 → 가장자리로 번지는 옅은 붉은 빛 + 얇은 테
+    const R = 7.5 * TILE, gg = ctx.createRadialGradient(bx, by, R * 0.7, bx, by, R);
+    gg.addColorStop(0, 'rgba(150,40,28,0)'); gg.addColorStop(1, 'rgba(150,40,28,0.16)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(bx, by, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,80,55,0.3)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
   }
   for (const e of G.exits || []) { // v1.3 탈출 지점: 초록 원 + 맥박
     const k = (G.time * 0.8) % 1;

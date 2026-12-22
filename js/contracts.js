@@ -27,7 +27,7 @@ const Contracts = {
   html() {
     const p = G.player, cur = p.contract;
     let h = `<div class="sum-head">${ICON('bounty')} 계약 게시판 <span class="muted">하나만 받을 수 있다. 끝내고 살아 돌아와야 돈을 준다.</span></div>`; // v1.39
-    if (cur) h += `<div class="map-row cx" data-cx="cancel"><b style="color:#e0a060">받은 계약: ${this.title(cur)}</b> <span class="muted">${MAPS[cur.map].name}, ₵${fmt(cur.cr)}</span></div>`;
+    if (cur) h += `<div class="map-row cx" data-cx="cancel"><b class="c-accent">받은 계약: ${this.title(cur)}</b> <span class="muted">${MAPS[cur.map].name}, ₵${fmt(cur.cr)}</span></div>`;
     else this.board().forEach((c, i) => {
       h += `<div class="map-row cx" data-cx="${i}"><b>${ICON(CONTRACT_TYPES[c.type].icon)} ${this.title(c)}</b> <span class="muted">${MAPS[c.map].name}. ${CONTRACT_TYPES[c.type].desc}. ₵${fmt(c.cr)}과 ${c.rare >= 2 ? '희귀' : '쓸 만한'} 장비.</span></div>`;
     });
@@ -121,7 +121,7 @@ const Contracts = {
   trackerLine() {
     const p = G.player, r = p.raid, c = p.contract;
     if (!r || !r.contract || !c) return '';
-    return r.contract.done ? `<br><span style="color:#ffd76a">${ICON('bounty')} 계약 완료. 탈출하면 보상 (₵${fmt(c.cr)})</span>` : '';
+    return r.contract.done ? `<br><span class="c-accent">${ICON('bounty')} 계약 완료. 탈출하면 보상 (₵${fmt(c.cr)})</span>` : '';
   },
 };
 
@@ -137,14 +137,14 @@ const Heli = {
     for (const ex of G.exits) {
       if (ex.special !== 'heli' || ex.gone) continue;
       const t = p.raid.t;
-      if (ex.locked && t >= ex.t0 && t < ex.t1) { ex.locked = false; UI.toast('헬기 도착', '90초 동안만 열린다. 미니맵 초록 ◎'); log(`${ICON('radio')} 무전: "헬기 착륙했다. 90초 기다린다!"`, '#7fe08a'); SFX.play('quest'); }
+      if (ex.locked && t >= ex.t0 && t < ex.t1) { ex.locked = false; UI.toast('헬기 도착', '90초 동안만 열린다. 미니맵 초록 원'); log(`${ICON('radio')} 무전: "헬기 착륙했다. 90초 기다린다!"`, '#7fe08a'); SFX.play('quest'); }
       if (!ex.locked && t >= ex.t1) { ex.locked = true; ex.gone = true; ex.label = '헬기 떠남'; log('헬기가 떠났다.', '#aaa'); }
       if (!ex.locked && t >= ex.t1 - 15 && !ex.warned) { ex.warned = true; log('무전: "15초 뒤 이륙한다!"', '#ffb060'); }
     }
   },
   line() {
     const p = G.player, ex = (G.exits || []).find(e => e.special === 'heli' && !e.gone); if (!ex || !p.raid) return '';
-    return ex.locked ? ` · 헬기 ${this.mmss(Math.max(0, ex.t0 - p.raid.t))} 뒤 도착` : ` · <b style="color:#7fe08a">헬기 이륙까지 ${Math.ceil(ex.t1 - p.raid.t)}초</b>`;
+    return ex.locked ? ` · 헬기 ${this.mmss(Math.max(0, ex.t0 - p.raid.t))} 뒤 도착` : ` · <b class="c-ok">헬기 이륙까지 ${Math.ceil(ex.t1 - p.raid.t)}초</b>`;
   },
 };
 
@@ -168,7 +168,7 @@ const MapEvents = {
     const done = (e, title, sub) => { e.done = true; UI.toast(title, sub); SFX.play('item', 3); burst(e.x, e.y, '#ffd76a', 16, 150, 0.5); Weekly.on('events'); Journal.onEvent(); Bounty.on('crate'); };
     let e;
     if (id === 'myeongdong') e = { ...base, hint: '[E] 지하상가 셔터 뜯기 (6초 · 시끄러움)', dur: 6,
-      onStart: e => { if (!e.loud) { e.loud = true; for (const o of G.enemies) if (FACTION[o.type] === 'infected' && dist(o, e) < 900) { o.state = 'chase'; o.heard = true; } RaidEvents.squad(e.x, e.y, 5, { r0: 320, r1: 440, chase: true }); log('셔터가 끼익거린다. 감염자 떼가 몰려온다!', '#ff8a5a'); } return true; },
+      onStart: e => { if (!e.loud) { e.loud = true; for (const o of G.enemies) if (FACTION[o.type] === 'infected' && dist(o, e) < 900) { o.state = 'chase'; o.heard = true; } RaidEvents.squad(e.x, e.y, 5, { r0: 320, r1: 440, chase: true }); log('셔터 소음. 감염자 떼 접근.', '#ff8a5a'); } return true; },
       onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.4) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
     else if (id === 'jongno') { const guards = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, g = makeEnemy('raider', s.x + Math.cos(a) * 90, s.y + Math.sin(a) * 90, lvl); if (World.circleBlocked(g.x, g.y, 14)) { g.x = s.x + rand(-30, 30); g.y = s.y + rand(-30, 30); } g.evGuard = true; G.enemies.push(g); guards.push(g); }
       e = { ...base, guards, hint: '[E] 검문소 보급함 열기 (2초)', dur: 2,
@@ -183,14 +183,14 @@ const MapEvents = {
         track: e => e.carrier.hp > 0 ? '잠긴 무기고: 순찰 드론 격추' : '무기고 열기' }; }
     else if (id === 'yeouido' || id === 'gangnam') { const yeo = id === 'yeouido';
       e = { ...base, hint: yeo ? '[E] 정화 장치 가동 (8초)' : '[E] 서버 내려받기 (10초)', dur: yeo ? 8 : 10,
-        onStart: e => { if (!e.waves) { e.waves = 1; RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); e.wave2 = 4; log(yeo ? '정화 장치가 웅웅거린다. 실험체가 몰려온다!' : '서버 경보가 울린다. 블랙선 용병이 출동했다!', '#ff8a5a'); } return true; },
+        onStart: e => { if (!e.waves) { e.waves = 1; RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); e.wave2 = 4; log(yeo ? '정화 장치 가동. 소음에 실험체 접근.' : '서버 경보 작동. 블랙선 용병 출동.', '#ff8a5a'); } return true; },
         tick: (e, dt) => { if (e.wave2 > 0 && (e.wave2 -= dt) <= 0) RaidEvents.squad(e.x, e.y, yeo ? 3 : 4, { r0: 320, r1: 440, chase: true }); },
         onFinish: e => { if (yeo) { gainExp(Math.round(PlayerStats.expNext(p.level) * 0.1)); Workshop.gain(2, 2, '정화 장치'); drop(e, 'credits', { amount: lvl * 50 }); done(e, '정화 장치 가동', '경험치 · 부품 · 크레딧'); }
           else { Workshop.gain(1, 3, '서버'); if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'credits', { amount: lvl * 80 }); done(e, '서버 탈취', '전자 부품 · 크레딧 (장비는 운)'); } } };
       if (!yeo) for (const k of [0, 1]) { const m = makeEnemy('merc', s.x + rand(-80, 80), s.y + rand(-80, 80), lvl); if (!World.circleBlocked(m.x, m.y, 14)) { m.evGuard = true; G.enemies.push(m); } } }
     else if (id === 'hangang') { // v2.0 가라앉은 구조선: 9초 뒤지기 · 시작하면 물귀신 두 무리 · 보상 희귀 이상 장비 + 구급 · 부품
       e = { ...base, hint: '[E] 구조선 뒤지기 (9초)', dur: 9,
-        onStart: e => { if (!e.waves) { e.waves = 1; for (let k = 0; k < 3; k++) { const a = rand(0, TAU), m = makeEnemy('drowned', e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260, lvl); if (World.groundOk(m.x, m.y) && !World.circleBlocked(m.x, m.y, 14)) { m.state = 'chase'; m.heard = true; G.enemies.push(m); } } e.wave2 = 4.5; log('구조선이 삐걱거린다. 물소리에 물귀신이 몰려온다!', '#7ab8d8'); } return true; },
+        onStart: e => { if (!e.waves) { e.waves = 1; for (let k = 0; k < 3; k++) { const a = rand(0, TAU), m = makeEnemy('drowned', e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260, lvl); if (World.groundOk(m.x, m.y) && !World.circleBlocked(m.x, m.y, 14)) { m.state = 'chase'; m.heard = true; G.enemies.push(m); } } e.wave2 = 4.5; log('구조선 정박. 물소리에 물귀신 접근.', '#7ab8d8'); } return true; },
         tick: (e, dt) => { if (e.wave2 > 0 && (e.wave2 -= dt) <= 0) RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); },
         onFinish: e => { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'credits', { amount: lvl * 70 }); Workshop.gain(2, 2, '구조선'); done(e, '구조선 인양', '구급상자 · 부품 · 크레딧 (장비는 운)'); } }; }
     else if (id === 'jamsil') { const eggs = [];
@@ -200,13 +200,13 @@ const MapEvents = {
       e = { ...base, eggs, state: 'idle', t: 60,
         tick: (e, dt) => { if (e.done) return; const alive = e.eggs.filter(g => g.hp > 0);
           if (!alive.length) { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.3, 2, bias) }); drop(e, 'credits', { amount: lvl * 60 }); Workshop.gain(2, 1, '변이 알'); done(e, '변이 알 제거', '부화 전에 모두 깼다'); return; }
-          if (e.state === 'idle' && dist(p, e) < 520) { e.state = 'count'; UI.toast('변이 알 무더기', `60초 안에 알 ${e.eggs.length}개를 깨라. 못 깨면 부화한다`); log('알이 꿈틀거린다… 60초 뒤 부화한다!', '#ff8a5a'); }
-          if (e.state === 'count' && (e.t -= dt) <= 0) { e.done = true; e.failed = true; for (const g of alive) { for (let k = 0; k < 3; k++) { const n = makeEnemy(Math.random() < 0.5 ? 'stalker' : 'subject', g.x + rand(-20, 20), g.y + rand(-20, 20), lvl); n.state = 'chase'; n.heard = true; G.enemies.push(n); } g.hp = 0; burst(g.x, g.y, '#6a1a2a', 14, 140, 0.5); } UI.toast('부화', '알에서 변이체가 쏟아져 나왔다!'); } },
-        track: e => e.state === 'count' ? `변이 알: ${Math.ceil(e.t)}초 · ${e.eggs.filter(g => g.hp > 0).length}개 남음` : '변이 알 무더기 (미니맵 주황 ◆)' }; }
+          if (e.state === 'idle' && dist(p, e) < 520) { e.state = 'count'; UI.toast('변이 알 무더기', `60초 안에 알 ${e.eggs.length}개를 깨라. 못 깨면 부화한다`); log('알 움직임 확인. 60초 뒤 부화.', '#ff8a5a'); }
+          if (e.state === 'count' && (e.t -= dt) <= 0) { e.done = true; e.failed = true; for (const g of alive) { for (let k = 0; k < 3; k++) { const n = makeEnemy(Math.random() < 0.5 ? 'stalker' : 'subject', g.x + rand(-20, 20), g.y + rand(-20, 20), lvl); n.state = 'chase'; n.heard = true; G.enemies.push(n); } g.hp = 0; burst(g.x, g.y, '#6a1a2a', 14, 140, 0.5); } UI.toast('부화', '변이체 부화. 주변 경계.'); } },
+        track: e => e.state === 'count' ? `변이 알: ${Math.ceil(e.t)}초 · ${e.eggs.filter(g => g.hp > 0).length}개 남음` : '변이 알 무더기 (미니맵 주황 표시)' }; }
     if (!e) return;
-    e.track = e.track || (e => `${D.name} (미니맵 주황 ◆)`);
+    e.track = e.track || (e => `${D.name} (미니맵 주황 표시)`);
     RaidEvents.list.push(e);
-    log(`${ICON('radio')} 무전: "${D.name} 쪽에 뭔가 있다. ${D.desc}." (미니맵 주황 ◆)`, '#ff9a3a'); // v1.39 말투
+    log(`${ICON('radio')} 무전: "${D.name} 쪽에 뭔가 있다. ${D.desc}." (미니맵 주황 표시)`, '#ff9a3a'); // v1.39 말투
   },
 };
 

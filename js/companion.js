@@ -84,7 +84,7 @@ const Companion = {
   pickGun() {
     const p = G.player, id = p.comp, d = this.def(), cd = this.data(); if (!d) return;
     const guns = p.inventory.filter(it => this.canGive(it) && !it.locked), now = Math.round(this.dps(id, cd.gun));
-    let h = `"${d.name}에게 줄 총을 고르게. 탄은 걱정 말고." <br><span class="muted">동료는 총 피해의 70%로 쏘고 탄은 무한. 지금 화력 <b style="color:#e6dfcc">${now}</b>/초 (${cd.gun ? itemName(cd.gun) : '기본 총'})</span><br>`;
+    let h = `"${d.name}에게 줄 총을 고르게. 탄은 걱정 말고." <br><span class="muted">동료는 총 피해의 70%로 쏘고 탄은 무한. 지금 화력 <b class="c-text">${now}</b>/초 (${cd.gun ? itemName(cd.gun) : '기본 총'})</span><br>`;
     if (!guns.length) h += '<div class="muted" style="margin-top:6px">가방에 줄 수 있는 총이 없다 (근접 무기 · 잠긴 장비는 안 됨).</div>';
     const btns = guns.slice(0, 8).map(it => { const v = Math.round(this.dps(id, it)), diff = v - now;
       return [`${itemName(it)} · ${v}/초 ${diff >= 0 ? '▲' + diff : '▼' + (-diff)}`, () => { this.give(it); this.open(); }]; });
@@ -101,13 +101,13 @@ const Companion = {
       const hired = p.compHired.includes(id), on = p.comp === id, lock = p.level < d.lvl, cd = hired ? this.data(id) : null;
       let info = '';
       if (cd) { // v1.44 레벨 · 쥔 총 · 개인 부탁
-        info = `<br><span style="color:#9fd0ff">Lv${cd.lv}</span>${cd.lv < COMP_MAX_LV ? ` <span class="muted">(${cd.xp}/${cd.lv * 12})</span>` : ' <span class="muted">(최고)</span>'}`
+        info = `<br><span class="c-info">Lv${cd.lv}</span>${cd.lv < COMP_MAX_LV ? ` <span class="muted">(${cd.xp}/${cd.lv * 12})</span>` : ' <span class="muted">(최고)</span>'}`
           + ` · <span class="muted">총:</span> ${cd.gun ? `<b class="r${cd.gun.rarity || 0}">${itemName(cd.gun)}</b>` : '<span class="muted">기본 총</span>'} <span class="muted">(화력 ${Math.round(this.dps(id, cd.gun))}/초)</span>`;
-        if (cd.quest === 'done') info += `<br><span style="color:#9fbf6a">전용 능력 「${d.quest.perk}」</span> <span class="muted">${d.quest.perkDesc}</span>`;
-        else if (cd.quest === 'active') info += `<br><span style="color:#ffd76a">부탁: 「${MAPS[d.quest.map].name}」에서 ${d.quest.what} 찾아오기 (함께 출격)</span>`;
+        if (cd.quest === 'done') info += `<br><span class="c-ok">전용 능력 「${d.quest.perk}」</span> <span class="muted">${d.quest.perkDesc}</span>`;
+        else if (cd.quest === 'active') info += `<br><span class="c-accent">부탁: 「${MAPS[d.quest.map].name}」에서 ${d.quest.what} 찾아오기 (함께 출격)</span>`;
         else info += `<br><span class="muted">${cd.lv >= 3 ? '할 얘기가 있는 눈치다.' : 'Lv3이 되면 개인 부탁을 꺼낸다.'}</span>`;
       }
-      h += `<div class="map-row" style="padding:4px 6px;border:1px solid #2f2b22;margin:4px 0"><b style="color:${on ? '#9fbf6a' : '#e6dfcc'}">${d.name}</b> <span class="muted">${d.role}</span>${on ? ' <span style="color:#9fbf6a">· 함께 가는 중</span>' : ''}<br><span class="muted">${d.desc}${hired ? '' : ` 고용 ₵${fmt(d.price)}`}${lock ? ` (Lv${d.lvl}부터)` : ''}</span>${info}</div>`;
+      h += `<div class="map-row" style="padding:4px 6px;border:1px solid #2f2b22;margin:4px 0"><b style="color:${on ? '#9fbf6a' : '#e6dfcc'}">${d.name}</b> <span class="muted">${d.role}</span>${on ? ' <span class="c-ok">· 함께 가는 중</span>' : ''}<br><span class="muted">${d.desc}${hired ? '' : ` 고용 ₵${fmt(d.price)}`}${lock ? ` (Lv${d.lvl}부터)` : ''}</span>${info}</div>`;
       if (lock) continue;
       if (!hired) btns.push([`${d.name} 고용 (₵${fmt(d.price)})`, () => {
         if (p.credits < d.price) return log('크레딧이 모자란다.', '#f88');

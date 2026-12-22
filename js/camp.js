@@ -70,7 +70,7 @@ const Camp = {
       const F = FACILITIES[id], l = this.lv(id), c = FAC_COST[l];
       h += `<div class="fac-row"><b>${ICON(F.icon)} ${F.name}</b> <span class="fac-lv">${'■'.repeat(l)}${'□'.repeat(3 - l)}</span>`
         + `<br><span class="stat-eff">${l ? F.fx[l - 1] : '<span class="muted">아직 없음</span>'}</span>`
-        + (c ? `<br><span class="muted">다음 단계: ${F.fx[l]} (${Workshop.costText(c)})${p.level < c.lvl ? ` <span style="color:#f66">Lv${c.lvl} 필요</span>` : ''}</span>` : '<br><span class="muted">최고 단계</span>') + '</div>';
+        + (c ? `<br><span class="muted">다음 단계: ${F.fx[l]} (${Workshop.costText(c)})${p.level < c.lvl ? ` <span class="c-danger">Lv${c.lvl} 필요</span>` : ''}</span>` : '<br><span class="muted">최고 단계</span>') + '</div>';
       if (c) btns.push([`${F.name} ${l + 1}단계`, () => this.upgrade(id)]);
     }
     btns.push(['닫기', () => UI.close('dialog')]);
@@ -194,5 +194,5 @@ function drawFacility(o) {
     }
   }
   const F = FACILITIES[o.fac];
-  if (l) nameTag(sx, sy - (o.fac === 'radio' ? 96 : 66), `${F.name} Lv${l}`, '#c9b07a', '10px sans-serif');
+  if (l) nameTag(sx, sy - (o.fac === 'radio' ? 96 : 66), `${F.name} Lv${l}`, '#c9b07a', '10px GameSans, sans-serif');
 }

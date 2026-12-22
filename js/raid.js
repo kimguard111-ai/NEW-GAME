@@ -29,7 +29,7 @@ const Raid = {
   openMap() {
     const p = G.player, btns = [], med = (p.inventory.find(i => i.key === 'medkit') || { count: 0 }).count;
     let h = '<div class="mc-intro">"어디로 나갈 건가? 뭘 줍든 살아서 돌아와야 네 거야." <span class="muted">카드를 누르면 바로 나간다</span></div>'
-      + `<div class="prep">출격 준비: 체력 <b style="color:${p.hp < PlayerStats.maxHp(p) * 0.7 ? '#ff8a8a' : 'inherit'}">${Math.round(p.hp)}/${PlayerStats.maxHp(p)}</b>${p.hp < PlayerStats.maxHp(p) * 0.7 ? ' <span style="color:#ff8a8a">(의무관 서진에게 치료부터)</span>' : ''} · ${ICON('medkit')} 구급상자 <b>${med}</b> · 탄약 ${Object.entries(AMMO).map(([k, a]) => `<span title="${a.name}">${ICON('ammo_' + k)} <b>${fmt(p.ammo[k] || 0)}</b></span>`).join(' ')} · 가방 <b>${Bag.used()}/${Bag.cells()}칸</b> · ₵${fmt(p.credits)}</div>`;
+      + `<div class="prep">출격 준비: 체력 <b style="color:${p.hp < PlayerStats.maxHp(p) * 0.7 ? '#ff8a8a' : 'inherit'}">${Math.round(p.hp)}/${PlayerStats.maxHp(p)}</b>${p.hp < PlayerStats.maxHp(p) * 0.7 ? ' <span class="c-danger">(의무관 서진에게 치료부터)</span>' : ''} · ${ICON('medkit')} 구급상자 <b>${med}</b> · 탄약 ${Object.entries(AMMO).map(([k, a]) => `<span title="${a.name}">${ICON('ammo_' + k)} <b>${fmt(p.ammo[k] || 0)}</b></span>`).join(' ')} · 가방 <b>${Bag.used()}/${Bag.cells()}칸</b> · ₵${fmt(p.credits)}</div>`;
     const mn = Math.min(3, medRoom()), m3 = medPrice(p.level) * mn; if (mn > 0) btns.push([`${ICON('medkit')} +${mn} (${fmt(m3)}₵)`, () => { if (p.credits < m3) return log('크레딧이 모자란다.', '#f88'); if (!addItem(makeConsumable('medkit', mn))) return log('가방이 꽉 찼다.', '#f88'); p.credits -= m3; SFX.play('coin'); this.openMap(); }]);
     for (const [k, a] of Object.entries(AMMO)) btns.push([`${ICON('ammo_' + k)} ${a.name} +${a.pack} (${a.price}₵)`, () => { if ((p.ammo[k] || 0) >= ammoCap(p, k)) return log(`${josa(a.name, '은는')} 더 들 수 없다 (최대 ${ammoCap(p, k)})`, '#f88'); if (p.credits < a.price) return log('크레딧이 모자란다.', '#f88'); addAmmo(p, k, a.pack); p.credits -= a.price; SFX.play('ammo'); this.openMap(); }]); // v1.33 탄약 4종
     const TAB = Ops.on() ? (this.mapTab || 'go') : 'go', opList = Ops.on() ? Ops.list(p) : [], opNew = opList.some(id => !(p.opSeen || []).includes(id)); // v2.0.5 새 작전을 발견하면 탭에 「!」 // v2.0.4 출격 · 작전 · 도전 탭
@@ -131,8 +131,8 @@ const Raid = {
       }
       if (best) [G.grave.x, G.grave.y] = best;
     }
-    if (G.grave) log(`${ICON('skull')} 지난번에 쓰러진 자리에 시체 가방이 남아 있다. (미니맵 붉은 ✚)`, '#ff8a8a');
-    { const D = DIFFS[p.raid.diff]; UI.toast(MAPS[id].name + (p.raid.diff ? ` · ${D.name}` : ''), p.raid.diff ? `적 Lv+${diffLv(D, id)} · 체력 ×${D.hp} · 피해 ×${D.dmg} · 경험치 ×${D.exp} · 신화 ×${D.myth} · 바벨이 스카이타워에 나타남` : `탈출구 ${G.exits.length}곳, 미니맵 초록 ◎`); } // v1.39 · v1.66 난이도
+    if (G.grave) log(`${ICON('skull')} 지난번에 쓰러진 자리에 시체 가방이 남아 있다. (미니맵 붉은 십자)`, '#ff8a8a');
+    { const D = DIFFS[p.raid.diff]; UI.toast(MAPS[id].name + (p.raid.diff ? ` · ${D.name}` : ''), p.raid.diff ? `적 Lv+${diffLv(D, id)} · 체력 ×${D.hp} · 피해 ×${D.dmg} · 경험치 ×${D.exp} · 신화 ×${D.myth} · 바벨이 스카이타워에 나타남` : `탈출구 ${G.exits.length}곳, 미니맵 초록 원`); } // v1.39 · v1.66 난이도
     UI.smsQ = []; if (MAP_SMS[id]) UI.sms(MAP_SMS[id], 2.5); // v1.56 출격 시작 재난문자
     log(`${MAPS[id].name}. 나갈 길은 ${G.exits.filter(e => e.side).map(e => ({ N: '북', E: '동', S: '남', W: '서' })[e.side]).join(', ')}쪽 ${World.def.lab ? "비상구" : "끝"}.`, '#8cf'); // v1.39
     RaidEvents.generate(); // v1.10 돌발 사건 · 특수 탈출
@@ -140,7 +140,7 @@ const Raid = {
     Pop.generate(start); Bosses.echo(); // v1.16 맵 인구 (무한 스폰 없음) · v1.98.11 던전 첫 층 메아리 보스
     Hangang.reset(); // v2.0
     G.fade = { bg: 'bg_load1.webp', tip: loadTip(), t: 0, hold: 5.0, life: 5.9, wait: true, text: MAPS[id].name + (p.raid.diff ? ' · ' + DIFFS[p.raid.diff].name : '') + (p.raid.floor ? ' ' + DUNGEONS[id].label(p.raid.floor) : ''), sub: `Lv${ZONES[MAPS[id].zone].lvl[0]}~${ZONES[MAPS[id].zone].lvl[1]} · 적 약 ${Pop.total || '?'} · 탈출 지점 ${G.exits.length}곳` }; // v1.17
-    if (World.def.lab) log(World.def.tower ? `스카이타워 20층. 바벨의 뿌리가 벽을 타고 올라간다. 가운데 방의 위층 계단(미니맵 ▲)으로 오를수록 적이 강해진다. 옥상에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.` : `비상 전원만 남은 연구소 B1. 가운데 방의 승강기(미니맵 하늘색)로 내려갈수록 적이 강해진다. B${LAB_FLOORS} 격리실에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.`, '#ff8a8a'); // v1.77 · v1.78
+    if (World.def.lab) log(World.def.tower ? `스카이타워 20층. 바벨의 뿌리가 벽을 타고 올라간다. 가운데 방의 위층 계단(미니맵 계단 표시)으로 오를수록 적이 강해진다. 옥상에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.` : `비상 전원만 남은 연구소 B1. 가운데 방의 승강기(미니맵 하늘색)로 내려갈수록 적이 강해진다. B${LAB_FLOORS} 격리실에 무언가 있다. 층마다 비상구(초록 원)가 한 곳 있다.`, '#ff8a8a'); // v1.77 · v1.78
     saveGame();
   },
 
@@ -153,7 +153,7 @@ const Raid = {
     const P = World.labLiftSpot; // v1.80 뒷벽 자리 (없으면 방 가운데)
     RaidEvents.list.push({ ext: true, kind: 'lab_lift', x: P ? (P.x + P.fx) / 2 : (L.cx + 0.5) * TILE, y: P ? (P.y + P.fy) / 2 : (L.cy + 0.5) * TILE, ax: P ? P.x : null, ay: P ? P.y : null, face: P && P.face, /* [E] 는 벽 앞에서 · 그림은 벽에 */ get hint() { return G.echoBoss && G.echoBoss.hp > 0 ? `${D.lift} 잠김. 이 층 보스부터 잡아야 한다 (미니맵 붉은 점)` : `[E] ${D.lift}: ${D.label(f + 1)}로 ${D.verb} (3초 · 적 Lv${D.lv(f + 1)})`; }, dur: 3, open: true, onStart: () => { if (G.echoBoss && G.echoBoss.hp > 0) { log(`${ICON('warn')} ${josa(D.lift, '이가')} 잠겨 있다. 이 층의 보스 「${G.echoBoss.bossName}」를 먼저 처치해야 한다 (미니맵 붉은 점).`, '#ff8a5a'); SFX.play('empty'); return false; } return true; }, // v2.1.28 보스를 잡아야 다음 층
       onFinish: e => { e.done = true; this.descend(); },
-      track: () => G.echoBoss && G.echoBoss.hp > 0 ? `${D.label(f)} · 보스 「${G.echoBoss.bossName}」 처치 → ${D.lift}(미니맵 ${D.arrow}) 열림 · 또는 비상구(초록 원)로 탈출` : `${D.label(f)} · ${D.lift}(미니맵 ${D.arrow})로 ${D.label(f + 1)} · 또는 비상구(초록 원)로 탈출`,
+      track: () => G.echoBoss && G.echoBoss.hp > 0 ? `${D.label(f)} · 보스 「${G.echoBoss.bossName}」 처치하면 ${D.lift} 열림. 또는 비상구(초록 원)로 탈출` : `${D.label(f)} · ${D.lift}(미니맵 ${D.arrow})로 ${D.label(f + 1)} · 또는 비상구(초록 원)로 탈출`,
       mini: (g, e, b) => { g.fillStyle = b ? D.col : '#555'; g.fillRect(e.x / TILE - 3, e.y / TILE - 3, 6, 6); },
       draw: drawLabLift });
   },
@@ -169,7 +169,7 @@ const Raid = {
     const pts = World.edgePts, start = pts[Math.floor(Math.random() * pts.length)];
     G.exits = [dunExitPick(pts.filter(q => q !== start), start)]; p.x = start.x; p.y = start.y; // v1.81 탈출구 하나
     G.grave = p.graves[id] && (p.graves[id].floor || 1) === r.floor ? p.graves[id] : null; // 이 층에서 쓰러졌던 가방
-    if (G.grave) { let best = null, bd = 1e9; for (let ty = 1; ty < World.H - 1; ty++) for (let tx = 1; tx < World.W - 1; tx++) { if (World.tiles[ty * World.W + tx] !== T.LFLOOR) continue; const d = Math.hypot(tx * TILE + 16 - G.grave.x, ty * TILE + 16 - G.grave.y); if (d < bd) { bd = d; best = [tx * TILE + 16, ty * TILE + 16]; } } if (best) [G.grave.x, G.grave.y] = best; log(`${ICON('skull')} 이 층에 지난번 시체 가방이 있다. (미니맵 붉은 ✚)`, '#ff8a8a'); }
+    if (G.grave) { let best = null, bd = 1e9; for (let ty = 1; ty < World.H - 1; ty++) for (let tx = 1; tx < World.W - 1; tx++) { if (World.tiles[ty * World.W + tx] !== T.LFLOOR) continue; const d = Math.hypot(tx * TILE + 16 - G.grave.x, ty * TILE + 16 - G.grave.y); if (d < bd) { bd = d; best = [tx * TILE + 16, ty * TILE + 16]; } } if (best) [G.grave.x, G.grave.y] = best; log(`${ICON('skull')} 이 층에 지난번 시체 가방이 있다. (미니맵 붉은 십자)`, '#ff8a8a'); }
     if (G.comp && G.comp.state !== 'gone' && G.comp.state !== 'down') { G.comp.x = p.x + 30; G.comp.y = p.y + 20; }
     Scavenge.generate(); RaidEvents.generate(); this.labLiftEvent(); Pop.generate(start); Bosses.echo(); // v1.98.11 층마다 메아리 보스
     const bossName = id === 'tower' ? '바벨 원형체' : '키메라';
@@ -224,7 +224,7 @@ const Raid = {
     if (firstExtract) { p.smgGift = true; const g = gift = makeGear('smg', Math.max(p.level, WEAPONS.smg.lvl || 3), 0); g.isNew = true; if (!addItem(g)) { p.stash = p.stash || []; p.stash.push(g); } log(`정찰조가 남긴 장비를 받았다: ${g.name}`, '#ffd76a'); }
     this.summary(true, r, items, gift); // v2.1.96 첫 탈출이면 보상 칸을 결과 화면 맨 위에 (예전엔 화면이 닫힌 뒤 기록창 한 줄)
     Journal.onMythSecured(items); // v1.63 신화 확보 (캠프로 돌아온 뒤 — 출격 중이면 알림이 밀림)
-    log(`탈출 성공! 이번 출격: 장비 ${items.length}개, 크레딧 ${fmt(r.credits)} 확보.`, '#7fe08a');
+    log(`탈출 성공. 이번 출격: 장비 ${items.length}개, 크레딧 ${fmt(r.credits)} 확보.`, '#7fe08a');
     SFX.play('quest'); Music.sting('sting_extract'); // v1.76 탈출 음악
     UI.flashFx('rgba(150,255,190,.85)', 900); // v2.1.15 탈출 성공 번쩍임
     Bounty.on('extract');
@@ -275,13 +275,13 @@ const Raid = {
     $('summary-title').textContent = gift ? '첫 탈출 성공' : ok ? '탈출 성공' : '사망';
     $('summary-title').className = ok ? (gift ? 'ok first' : 'ok') : 'bad';
     const myth = ok ? items.filter(it => it.rarity === 5) : (this.lastDeath && this.lastDeath.kept) || [], mc = RARITIES[5].color; // v1.63 신화 확보는 결과 카드 맨 위에
-    $('summary-body').innerHTML = myth.map(it => `<div class="sum-row" style="border:1px solid ${mc};padding:4px 6px;margin-bottom:6px"><span style="color:${mc}">◆ 신화 무기 ${ok ? '확보' : '지킴 (장착 중)'}</span><b style="color:${mc}">${itemName(it)}</b></div>`).join('') + `<div class="sum-row"><span>맵</span><b>${MAPS[r.map].name}${(D => D ? ` · ${D.label(r.floor || 1)}${G.player[D.best] ? ` <span class="muted" style="font-weight:normal">(최고 ${D.label(G.player[D.best])})</span>` : ''}` : '')(DUNGEONS[r.map])}</b></div>`
-      + (ok ? '' : (dc => dc.length ? `<div class="sum-row"><span>쓰러뜨린 것</span><b style="color:#ff8a6a">${dc.map(([n, d], i) => i ? `<span class="muted" style="font-weight:normal">${n} ${fmt(Math.round(d))}</span>` : `${n} ${fmt(Math.round(d))}`).join(' · ')}</b></div>` : '')(deathCause())) // v1.70 사망 원인 (마지막 6초 피해)
+    $('summary-body').innerHTML = myth.map(it => `<div class="sum-row" style="border:1px solid ${mc};padding:4px 6px;margin-bottom:6px"><span style="color:${mc}">신화 무기 ${ok ? '확보' : '지킴 (장착 중)'}</span><b style="color:${mc}">${itemName(it)}</b></div>`).join('') + `<div class="sum-row"><span>맵</span><b>${MAPS[r.map].name}${(D => D ? ` · ${D.label(r.floor || 1)}${G.player[D.best] ? ` <span class="muted" style="font-weight:normal">(최고 ${D.label(G.player[D.best])})</span>` : ''}` : '')(DUNGEONS[r.map])}</b></div>`
+      + (ok ? '' : (dc => dc.length ? `<div class="sum-row"><span>쓰러뜨린 것</span><b class="c-danger">${dc.map(([n, d], i) => i ? `<span class="muted" style="font-weight:normal">${n} ${fmt(Math.round(d))}</span>` : `${n} ${fmt(Math.round(d))}`).join(' · ')}</b></div>` : '')(deathCause())) // v1.70 사망 원인 (마지막 6초 피해)
       + `<div class="sum-row"><span>시간</span><b>${Math.floor(r.t / 60)}분 ${Math.floor(r.t % 60)}초</b></div>`
       + `<div class="sum-row"><span>처치</span><b>${r.kills || 0}</b></div>`
       + `<div class="sum-row"><span>${ok ? '확보한 크레딧' : '잃은 크레딧 (회수 불가)'}</span><b>₵${fmt(ok ? r.credits : this.lastDeath.credits)}</b></div>`
       + `<div class="sum-head">${ok ? '가져온 장비' : '시체 가방에 남은 장비'} (${items.length})</div><div class="sum-items">${li}</div>`
-      + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>${ICON('unlock')} 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">「${MAPS[r.map].name}」에 다시 나가면 쓰러진 자리(미니맵 붉은 ✚)에서 장비를 찾을 수 있다. 크레딧은 못 찾는다. 또 죽으면 그 가방은 새것으로 바뀐다.</div>`);
+      + (ok ? ((this.lastUnsealed || []).length ? `<div class="sum-row"><span>${ICON('unlock')} 봉인 해제</span><b>${this.lastUnsealed.length}개</b></div>` : '') : `<div class="muted">「${MAPS[r.map].name}」에 다시 나가면 쓰러진 자리(미니맵 붉은 십자)에서 장비를 찾을 수 있다. 크레딧은 못 찾는다. 또 죽으면 그 가방은 새것으로 바뀐다.</div>`);
     if (gift) { // v2.1.96 첫 탈출 보상 칸: 정찰조 기관단총 · 업적 ₵ · 영구 보너스 — 도장 찍히듯 나타나고 한 줄씩 (결과 화면 맨 위)
       const A = typeof ACHIEVEMENTS !== 'undefined' && ACHIEVEMENTS.find(a => a.id === 'ext1'), J = Journal.JB;
       $('summary-body').insertAdjacentHTML('afterbegin', `<div class="sum-first"><div class="sf-head">첫 탈출 보상</div>`
@@ -300,8 +300,8 @@ const Raid = {
   trackerLine() {
     const p = G.player;
     if (!p.raid) return '';
-    const loot = this.allItems().filter(it => it.raid), n = loot.length, val = loot.reduce((v, it) => v + itemSellPrice(it), 0), ex = G.extractT > 0 ? ` · <b style="color:#7fe08a">탈출 ${Math.ceil((G.extractNeed || EXTRACT_TIME) - G.extractT)}초</b>` : '';
-    return `<br><span class="muted">${ICON('box')} 미확정 장비 ${n}개 (₵${fmt(val)}) · 크레딧 ₵${fmt(p.raid.credits)} · 탈출 지점 ◎${ex}</span>`
+    const loot = this.allItems().filter(it => it.raid), n = loot.length, val = loot.reduce((v, it) => v + itemSellPrice(it), 0), ex = G.extractT > 0 ? ` · <b class="c-ok">탈출 ${Math.ceil((G.extractNeed || EXTRACT_TIME) - G.extractT)}초</b>` : '';
+    return `<br><span class="muted">${ICON('box')} 미확정 장비 ${n}개 (₵${fmt(val)}) · 크레딧 ₵${fmt(p.raid.credits)}${ex}</span>`
       + (Pop.total ? `<br><span class="muted">${ICON('skull')} 남은 적 약 ${Pop.remaining()} / ${Pop.total}</span>` : ''); // v1.16
   },
 };

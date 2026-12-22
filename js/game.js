@@ -75,7 +75,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G.r
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---------------- 공용 ----------------
-function log(msg, color = '#ddd') { UI.log(msg, color); if (color === '#f88' && typeof SFX !== 'undefined') SFX.play('error'); } // v1.35 안 되는 일: 낮은 삐-삐
+function log(msg, color = '#ddd') { UI.log(msg, logTone(color)); if (color === '#f88' && typeof SFX !== 'undefined') SFX.play('error'); } // v1.35 안 되는 일: 낮은 삐-삐
+// v2.1.100 기록창 글자색 40여 가지 → 경고 · 보상 · 무전 · 정보 · 흐림 다섯 갈래 (등급 색은 그대로)
+const LOG_TONE = { warn: '#e07a5f', reward: '#e0b860', radio: '#a3c98a', info: '#8fb8d4', dim: '#9a9284', text: '#e6dfcc' }, _logToneMemo = {};
+function logTone(c) {
+  if (typeof c !== 'string' || c[0] !== '#') return c;
+  const k = c.toLowerCase(); if (_logToneMemo[k]) return _logToneMemo[k];
+  if (RARITIES.some(r => r.color.toLowerCase() === k)) return (_logToneMemo[k] = c);
+  let h = k.slice(1); if (h.length === 3) h = h.replace(/./g, x => x + x); if (h.length !== 6) return c;
+  const r = parseInt(h.slice(0, 2), 16) / 255, g = parseInt(h.slice(2, 4), 16) / 255, b = parseInt(h.slice(4, 6), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = (mx + mn) / 2, d = mx - mn, S = d === 0 ? 0 : d / (1 - Math.abs(2 * L - 1));
+  let H = 0; if (d) H = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); if (H < 0) H += 360;
+  const t = S < 0.2 ? (L > 0.8 ? 'text' : 'dim') : (H >= 330 || H < 30) ? 'warn' : H < 65 ? 'reward' : H < 175 ? 'radio' : H < 260 ? 'info' : 'warn';
+  return (_logToneMemo[k] = LOG_TONE[t]);
+}
 function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0.53 icon: 글자 왼쪽에 아이콘 (탄약 획득)
   // v1.47.1 글씨가 겹쳐 난잡하던 것: 0.35초 안에 근처(28px)에 뜬 같은 색 피해 숫자는 하나로 합침 · 한 화면 최대 18개
   const n = typeof text === 'number' ? text : /^-?\d+$/.test(text) ? +text : null;
@@ -596,7 +609,7 @@ function fireGL() {
   G.grenades.push({ sx: p.x, sy: p.y, x: p.x, y: p.y, tx: p.x + Math.cos(a) * d, ty: p.y + Math.sin(a) * d, t: 0, dur: 0.16 + d / 1500, tdmg: weaponDmg(w) * playerDamageMul(false) * L.mul, tr: L.r });
   p.aim = a; p.lastAtk = G.time; p.recoilT = 0.09; SFX.play('shotgun', 0.7); G.shake = Math.max(G.shake, 5);
   Juice.shot(p, w, gunMuzzle(p, w).x, gunMuzzle(p, w).y, a);
-  if (!p.glTold2) { p.glTold2 = true; log(`유탄 발사! ${L.cd}초마다 한 발씩 쏠 수 있다.`, '#ffd76a'); }
+  if (!p.glTold2) { p.glTold2 = true; log(`유탄 발사. ${L.cd}초마다 한 발.`, '#ffd76a'); }
 }
 function glRecharge(p, dt) { // 들고 있지 않은 총도 쿨타임이 돎
   for (const s of ['w1', 'w2']) { const w = p.equip[s]; if (glOf(w) && w.glCd > 0) w.glCd = Math.max(0, w.glCd - dt); }
@@ -750,7 +763,7 @@ function gainExp(n) {
     p.statPoints += 3;
     p.hp = PlayerStats.maxHp(p);
     p.sp = (p.sp || 0) + 1; // v1.25 스킬 포인트
-    log(`레벨 업! Lv${p.level}. 능력치 포인트 +3, 스킬 포인트 +1 (C)`, '#ffd76a');
+    log(`Lv${p.level} 달성. 능력치 포인트 +3, 스킬 포인트 +1 (C)`, '#ffd76a');
     SFX.play('levelup');
     const sk = SKILLS.find(s => s.lvl === p.level);
     if (sk) log(`새 스킬을 배울 수 있다: ${sk.name} (스킬 창 K, ${SKILL_SP.root} SP)`, '#7fd');
@@ -969,7 +982,7 @@ function killEnemy(e) {
     G.combo = G.time - (G.comboT || -9) < 3 ? (G.combo || 0) + 1 : 1; G.comboT = G.time;
     if (G.combo >= 3) SFX.play('combo', G.combo);
     if (G.combo > p.bestCombo) p.bestCombo = G.combo;
-    if (G.combo === 10 || G.combo === 25 || G.combo === 50) { UI.toast(`${G.combo} 연속 처치!`, `보너스 +${Math.round(G.combo * p.level * ECON.cr)}₵`); p.credits += Math.round(G.combo * p.level * ECON.cr); } // v1.25
+    if (G.combo === 10 || G.combo === 25 || G.combo === 50) { UI.toast(`${G.combo} 연속 처치`, `보너스 +${Math.round(G.combo * p.level * ECON.cr)}₵`); p.credits += Math.round(G.combo * p.level * ECON.cr); } // v1.25
   }
   { // v1.12 세트 · 고유 처치 효과
     const h = e.lastHit || {}, cw = curWeapon();
@@ -1022,7 +1035,7 @@ function killEnemy(e) {
   if (e.def.boss) {
     p.bossKills++;
     G.boss = null; G.bossT = p.raid ? 1e9 : 240; // v1.16 출격당 한 번
-    log('방사능 군주 타이탄을 쓰러뜨렸다! 서울에 희망이 비친다.', '#ffa53a');
+    log('방사능 군주 타이탄 사살 확인. 도심 방사능 수치 하락 중.', '#ffa53a');
     G.shake = 20;
     dropAt('credits', { amount: 3000 + randInt(0, 2000) });
     for (let i = 0; i < 3; i++) if (i === 0 || Math.random() < 0.4) dropAt('item', { item: randomGear(20, 2.5) }); // v2.1.14 첫 1개만 확정 (타이탄 = 출격당 한 번 나오는 거대 보스) · 나머지 40%
@@ -1043,7 +1056,7 @@ function killEnemy(e) {
   Pop.onKill(e, dropAt); // v1.17 소탕
   if (e.elite) { // 네임드: 장비 확정 + 크레딧
     G.elite = null;
-    log(`${ELITES[e.elite].name} 처치!`, '#ffa53a');
+    log(`${ELITES[e.elite].name} 처치.`, '#ffa53a');
     if (Math.random() < 0.12) dropAt('item', { item: randomGear(e.level, 1.8, 2, ZONES[World.zoneIndex(e.x, e.y)].gear) }); // v2.0.117 15% → 12% · 등급 보정 1.5 → 1.8 // v1.25 확정 → 50% · v2.0.21 30% · v2.0.22 15%
     dropAt('credits', { amount: e.level * 40 });
     rollUnique(e.elite, e.level, dropAt); // v1.12 레이븐 · 바벨
@@ -1251,8 +1264,8 @@ function updateBossSpawn(dt) {
   if (!G.boss && G.bossT <= 0 && Math.hypot(p.x - bx, p.y - by) < 1000) {
     G.boss = makeEnemy('boss', bx, by, 20);
     G.enemies.push(G.boss);
-    log('대지가 흔들린다... 방사능 군주 타이탄이 모습을 드러냈다!', '#c7f');
-    UI.bossIntro('방사능 군주 타이탄', '대지가 흔들린다', '#b86bff'); // v2.1.12
+    log('진동 감지. 방사능 군주 타이탄 출현.', '#c7f');
+    UI.bossIntro('방사능 군주 타이탄', '진동 감지', '#b86bff'); // v2.1.12
     UI.sms('[서울특별시] 영등포구 초대형 변이체 출현. 지진동 감지. 즉시 실내 대피 바랍니다.'); // v1.56
   }
   if (G.boss && G.boss.hp <= 0) G.boss = null;
@@ -1265,7 +1278,7 @@ function updateLandmarks() {
     if (p.found.includes(l.id) || dist(p, l) > l.size * TILE / 2 + 170) continue;
     p.found.push(l.id);
     p.credits += l.credits;
-    log(`랜드마크 발견: ${l.name}! (EXP +${fmt(l.exp)}, +${fmt(l.credits)}₵)`, '#ffd76a');
+    log(`랜드마크 발견: ${l.name} (EXP +${fmt(l.exp)}, +${fmt(l.credits)}₵)`, '#ffd76a');
     floatText(p.x, p.y - 44, `★ ${l.name} 발견`, '#ffd76a', 18);
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 1, color: '#ffd76a', r: 120 });
     gainExp(l.exp);
@@ -1438,7 +1451,7 @@ function pickupItem(d) {
   if (it.kind === 'att') { p.rec = p.rec || {}; p.rec.parts = p.rec.parts || {}; p.rec.parts[it.key] = 1; } // v2.1.0 부품 수집 (업적)
   const r = it.rarity || 0, up = isUpgrade(p, it);
   SFX.play('item', Math.min(4, r)); Juice.loot(it, d.x, d.y); // v1.29 알림 카드 · 가방으로 날아가는 아이콘
-  log(`획득: ${itemName(it)}${it.count > 1 ? ' x' + it.count : ''}${up ? '  ▲ 장착 장비보다 좋음!' : ''}`, RARITIES[r].color);
+  log(`획득: ${itemName(it)}${it.count > 1 ? ' x' + it.count : ''}${up ? ' (장착 장비보다 좋음)' : ''}`, RARITIES[r].color);
   if (r >= 2) {
     floatText(p.x, p.y - 30, `${RARITIES[r].name} 장비!`, RARITIES[r].color, 16 + r * 2);
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.7, color: RARITIES[r].color, r: 60 + r * 15 });
@@ -1457,7 +1470,7 @@ function dropReveal(d, r) {
     const mc = RARITIES[5].color;
     SFX.play('legend', 4); burst(d.x, d.y, mc, 70, 320, 1.1, 4); burst(d.x, d.y, '#ffe08a', 40, 220, 0.8, 3);
     G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.4, color: mc, r: 260 }); G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 0.9, color: '#ffe08a', r: 150 });
-    floatText(d.x, d.y - 56, `◆ ${RARITIES[5].name} ◆`, mc, 26);
+    floatText(d.x, d.y - 56, RARITIES[5].name, mc, 26);
     hitstop(0.3); G.shake = Math.max(G.shake, 16); G.flash = { color: mc, t: 0, life: 1.2, a: 0.55 };
     UI.toast(`${RARITIES[5].name} 무기`, `${itemName(d.item)} — ${WEAPONS[d.item.key].role}`);
     log(`${RARITIES[5].name} 무기가 떨어졌다: ${itemName(d.item)}`, mc);
@@ -1484,7 +1497,7 @@ function dropReveal(d, r) {
     G.flash = { color: c, t: 0, life: r >= 4 ? 1.0 : 0.5, a: r >= 4 ? 0.55 : 0.3 };
     if (r >= 4) { burst(d.x, d.y, '#fff2c0', 40, 260, 0.9, 3); G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.0, color: '#fff2c0', r: 170 }); }
     else burst(d.x, d.y, c, 18, 190, 0.7, 3);
-    UI.toast(r >= 4 ? '전설 장비' : `${RARITIES[r].name} 장비`, itemName(d.item) + (isUpgrade(p, d.item) ? '  ▲ 지금 장비보다 좋음' : ''));
+    UI.toast(r >= 4 ? '전설 장비' : `${RARITIES[r].name} 장비`, itemName(d.item) + (isUpgrade(p, d.item) ? ' (지금 장비보다 좋음)' : ''));
     log(`${RARITIES[r].name} 장비가 떨어졌다: ${itemName(d.item)}`, c);
   }
 }
@@ -1781,7 +1794,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
         localStorage.setItem('seoul2049-season', String(SEASON)); localStorage.setItem('seoul2049-news', NEWS_V2.ver); } catch (e) { /* 막힘 */ }
       if (had) { const b = document.getElementById('season-body'), sc = document.getElementById('season-screen'), h = document.getElementById('season-head'); // v1.98.39 타이틀 위에 안내 (대화창은 타이틀에선 안 보였음)
         if (h) h.textContent = '새 시즌 · 처음부터';
-        b.innerHTML = `<p style="line-height:1.7">게임이 많이 바뀌어서 <b style="color:#ffd76a">모든 진행을 처음부터</b> 다시 시작한다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 처음으로 돌아간다. 설정은 그대로다. 그동안 테스트해 줘서 고맙다.</span></p><div class="cr-head">이번 시즌에 달라진 것</div><ul class="news">${SEASON3_NEWS.map(t => `<li>${t}</li>`).join('')}</ul>`;
+        b.innerHTML = `<p style="line-height:1.7">게임이 많이 바뀌어서 <b class="c-accent">모든 진행을 처음부터</b> 다시 시작한다.<br><span class="muted">레벨 · 장비 · 창고 · 크레딧 · 이야기 · 업적 · 도감이 처음으로 돌아간다. 설정은 그대로다. 그동안 테스트해 줘서 고맙다.</span></p><div class="cr-head">이번 시즌에 달라진 것</div><ul class="news">${SEASON3_NEWS.map(t => `<li>${t}</li>`).join('')}</ul>`;
         sc.classList.remove('hidden'); document.getElementById('btn-season-close').onclick = () => sc.classList.add('hidden'); } }
   }
   if (!window.desktop && !IS_TOUCH && Feedback.gpu().soft) { const gw = document.getElementById('gpu-warn'); if (gw) { gw.innerHTML = ICON('warn') + ' 브라우저 <b>그래픽 가속</b>이 꺼져 있어 화면이 뚝뚝 끊길 수 있다.<br>크롬 · 엣지: 설정 → 시스템 → 「<b>가능한 경우 그래픽 가속 사용</b>」을 켜고 브라우저를 다시 켜자.'; gw.classList.remove('hidden'); } } // v2.1.77
@@ -1851,7 +1864,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   { const th = document.getElementById('title-thanks'); if (th && TESTERS.length) { th.innerHTML = `<span class="tt-h">테스트에 도움 주신 분들</span><span class="tt-n">${TESTERS.join(' · ')}</span><span class="tt-s">고맙습니다</span>`; th.classList.remove('hidden'); } } // v1.98.38 타이틀에도 (크레딧 링크가 작아 잘 안 보였음)
   document.getElementById('btn-credits').onclick = () => {
     const row = (k, v) => `<div class="cr-row"><span>${k}</span><b>${v}</b></div>`;
-    document.getElementById('credits-body').innerHTML = row('제작 · 기획 · 아트 디렉션', 'GuardK111') + row('프로그래밍', 'Claude Code') + row('그림 · 배경 음악', 'Gemini (AI 생성 · 가공)') + row('코드 점검', 'ChatGPT')
+    document.getElementById('credits-body').innerHTML = row('제작 · 기획 · 아트 디렉션', 'GuardK111') + row('프로그래밍', 'Claude Code') + row('그림 · 배경 음악', 'Gemini (AI 생성 · 가공)') + row('효과음', 'Kenney · OpenGameArt 기여자 (artisticdude · StarNinjas · qubodup · Zane Little Music · bart) — CC0') + row('코드 점검', 'ChatGPT')
       + (TESTERS.length ? `<div class="cr-head">테스트에 도움 주신 분</div><div class="cr-names">${TESTERS.join(' · ')}</div><div class="muted">고맙습니다</div>` : '')
       + `<div class="muted cr-ver">${GAME_VERSION} · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>`;
     document.getElementById('credits-screen').classList.remove('hidden');

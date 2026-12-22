@@ -180,7 +180,7 @@ body.touch .roster { padding: 28px 12px 8px; } body.touch #slot-row .slot .who {
 #keyhint.out { animation: khOut .45s ease-in forwards; }
 #keyhint .kh-text { font-family: 'GameHead', "Malgun Gothic", sans-serif; font-size: 15px; letter-spacing: .5px; }
 #keyhint .kh-text b { color: #ffd76a; font-weight: normal; }
-#keyhint .kh-ring { color: #6ef082; font-size: 22px; line-height: 1; }
+#keyhint .kh-ring { display: inline-block; width: 18px; height: 18px; border: 3px solid #6ef082; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(0,0,0,.5), inset 0 0 0 6px rgba(110,240,130,.35); vertical-align: middle; } /* v2.1.100 ◎ 글자 대신 */
 kbd.kc { display: inline-block; min-width: 26px; height: 26px; line-height: 23px; padding: 0 5px; margin: 1px; text-align: center; box-sizing: border-box;
   font-family: 'GameSans', "Malgun Gothic", monospace; font-size: 13px; font-weight: bold; color: var(--ink);
   background: linear-gradient(#ece2c6, var(--paper2)); border: 2px solid #0c0b08; border-bottom-width: 4px; }
@@ -198,12 +198,12 @@ body.touch #keyhint .kh-text { font-size: 13px; }
 .rules3 .r3 { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 6px; border: 1px solid var(--edge); background: rgba(0,0,0,.25); font-size: 12px; line-height: 1.5; }
 .rules3 .r3 > .ico { width: 30px; height: 30px; }
 .rules3 .r3 b { font-family: 'GameHead', "Malgun Gothic", sans-serif; font-weight: normal; font-size: 15px; color: #e6dfcc; }
-.rules3 .r3-ring { color: #6ef082; font-size: 26px; line-height: 30px; }
-.rules3 .r3-arrow { align-self: center; color: var(--acc); font-size: 20px; }
+.rules3 .r3-ring { display: block; width: 24px; height: 24px; margin: 3px auto; border: 3px solid #6ef082; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(0,0,0,.5), inset 0 0 0 7px rgba(110,240,130,.35); }
+.rules3 .r3-arrow { align-self: center; flex: none; width: 9px; height: 9px; margin: 0 4px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: rotate(45deg); } /* v2.1.100 → 글자 대신 */
 .tag-raid, .inv-cell .mark.raid { font-style: normal; color: #1c1a14; background: #ffd76a; padding: 0 3px; font-size: 10px; font-weight: bold; }
 .inv-cell .mark.raid { left: 2px; top: auto; bottom: 1px; font-size: 9px; line-height: 12px; }
-@media (max-width: 640px) { .rules3 { flex-direction: column; } .rules3 .r3-arrow { transform: rotate(90deg); } }
-#keyhint .kh-ring.red { color: #ff8a8a; }
+@media (max-width: 640px) { .rules3 { flex-direction: column; } .rules3 .r3-arrow { transform: rotate(135deg); margin: 2px auto; } }
+#keyhint .kh-ring.red { border-color: #ff8a8a; box-shadow: inset 0 0 0 3px rgba(0,0,0,.5), inset 0 0 0 6px rgba(255,138,138,.35); }
 .rules3 .r3 > span { color: #cfc6b0 !important; }
 .rules3 .r3 > span b { font-family: inherit; font-size: inherit; white-space: nowrap; }
 @media (max-height: 520px) { .rules3 { margin: 6px 0; } .rules3 .r3 { padding: 4px; font-size: 11px; line-height: 1.35; } .rules3 .r3 > .ico, .rules3 .r3-ring { display: none; } .rules3 .r3 b { font-size: 13px; } }
@@ -437,7 +437,7 @@ body.touch #keyhint, body.touch #tip { top: 46px !important; max-width: 40vw !im
 body.touch #keyhint .kh-text { font-family: GameSans, "Malgun Gothic", sans-serif !important; font-weight: bold; font-size: 11px !important; letter-spacing: 0; line-height: 1.35; }
 body.touch #tip { font-size: 10.5px !important; line-height: 1.35; }
 body.touch kbd.kc { min-width: 20px; height: 20px; line-height: 17px; font-size: 11px; border-bottom-width: 3px; }
-body.touch #keyhint .kh-ring { font-size: 16px; }
+body.touch #keyhint .kh-ring { width: 14px; height: 14px; }
 /* v1.48.1 모바일 왼쪽 위 프로필 · 목표 창 더 작게 (시야 확보) */
 body.touch #hud-top-left { width: 138px !important; padding: 2px 3px !important; gap: 3px !important; opacity: .92; }
 body.touch #portrait-box { display: none !important; }
@@ -1074,7 +1074,7 @@ body:not(.touch).shop-open #panel-inventory.panel { width: min(812px, calc(100vw
    - 이모지 · 유니코드 기호 대신 CSS 선 / 픽셀 아이콘 */
 :root {
   --hud-bg: rgba(20,19,15,.90); --hud-bg2: rgba(26,24,19,.94); --hud-line: #4a4436;
-  --hud-text: #e6dfcc; --hud-dim: #8f877a; --accent: #e0a040; --danger: #d9553a; --ok: #8fbf6a; --r: 2px;
+  --hud-text: #e6dfcc; --hud-dim: #8f877a; --accent: #e0a040; --danger: #d9553a; --ok: #8fbf6a; --info: #8fb8d4; --r: 2px;
   --acc: var(--accent);
 }
 
@@ -1240,3 +1240,17 @@ body.touch .sum-first .sf-head { font-size: 12px; margin-bottom: 1px; }
 body.touch .sum-first .sf-row { padding: 0; font-size: 12px; gap: 6px; }
 body.touch .sum-first .sf-row .ico { width: 18px; height: 18px; }
 body.touch .sum-first .sf-row:nth-child(4), body.touch .sum-first .sf-note { display: none; } /* 폰: 영구 보너스 줄 · 안내 문장 생략 (화면이 낮아 확인 버튼과 겹치던 것) */
+
+/* v2.1.100 옵션 줄 앞 작은 마름모 (◆ 글자 대신) */
+.af-dot { display: inline-block; width: 5px; height: 5px; margin: 0 6px 2px 1px; background: currentColor; transform: rotate(45deg); opacity: .8; }
+/* v2.1.100 글자색 토큰 클래스 (JS 가 만드는 HTML 의 style="color:#…" 대신) */
+.c-accent { color: var(--accent); } .c-danger { color: var(--danger); filter: brightness(1.25); } .c-ok { color: var(--ok); } .c-info { color: var(--info); } .c-text { color: var(--hud-text); } .c-dim { color: var(--hud-dim); }
+/* v2.1.100 일시정지: 노란 큰 제목 + 기본 버튼 → 어두운 판 · 작은 머리글 · 상황 한 줄 */
+#pause-screen .pause-box { background: var(--hud-bg); border: 1px solid var(--hud-line); border-radius: var(--r); padding: 18px 26px 14px; min-width: 340px; max-width: min(560px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.6); text-align: center; }
+#pause-screen .pause-head { font-family: GameHead, GameSans, sans-serif; font-size: 22px; letter-spacing: 6px; color: var(--hud-text); padding-bottom: 8px; border-bottom: 1px solid var(--hud-line); }
+#pause-sitrep { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--hud-text); }
+#pause-screen .pause-buttons { margin: 14px 0 10px; gap: 6px; }
+#pause-screen .pause-buttons button { width: 260px; font-size: 15px; padding: 9px; background: var(--hud-bg2); border: 1px solid var(--hud-line); color: var(--hud-text); border-radius: var(--r); }
+#pause-screen .pause-buttons button:hover { border-color: var(--accent); color: var(--accent); }
+#pause-screen #btn-resume { border-color: var(--accent); color: var(--accent); }
+#pause-stats { font-size: 11px; color: var(--hud-dim); }

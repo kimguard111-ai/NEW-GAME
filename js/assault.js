@@ -78,7 +78,7 @@ const Assault = {
     for (let t = 1; t <= top; t++) btns.push([`위협 ${t} (적 Lv${aLvl(a, t)})${t > 5 ? ' ' + tierMutators(t).map(m => MUTATORS[m].name).join('·') : ''}`, () => { UI.close('dialog'); this.start(l, t); }]);
     btns.push(['취소', () => UI.close('dialog')]);
     UI.dialog(a.name, `위협 등급이 하나 오를 때마다 적 레벨 +2 · 체력 +20% · 제한 시간 +15초. 대신 장비 등급, 전자 부품, 경험치 보상도 커진다.<br><span class="muted">위협 N을 깨면 N+1이 열린다 (최대 ${TIER_MAX})</span>`
-      + `<br><b style="color:#ff8a5a">위협 6~10: 이번 주 변형 규칙</b> <span class="muted">(매주 월요일 바뀜, 단계마다 하나씩 추가)</span><br>${weekMutators().map((m, i) => `<span class="muted">${i + 6}:</span> ${MUTATORS[m].name} — ${MUTATORS[m].desc}`).join('<br>')}`, btns);
+      + `<br><b class="c-danger">위협 6~10: 이번 주 변형 규칙</b> <span class="muted">(매주 월요일 바뀜, 단계마다 하나씩 추가)</span><br>${weekMutators().map((m, i) => `<span class="muted">${i + 6}:</span> ${MUTATORS[m].name} — ${MUTATORS[m].desc}`).join('<br>')}`, btns);
   },
 
   start(l, tier = 1) {
@@ -89,7 +89,7 @@ const Assault = {
     G.assault = { id: l.id, l, wave: -1, phase: 'ready', t: 0, wait: 3, boss: null, tier, muts: tierMutators(tier) };
     if (G.assault.muts.length) log(`변형 규칙: ${G.assault.muts.map(m => `${MUTATORS[m].name}(${MUTATORS[m].desc})`).join(' · ')}`, '#ff8a5a');
     UI.toast(`어설트: ${a.name}${tier > 1 ? ` · 위협 ${tier}` : ''}`, `웨이브 ${a.waves.length}개 + 거점 보스 · 제한 시간 ${tierLimit(a, tier)}초 · 봉쇄선 밖으로 나갈 수 없음`);
-    log(`어설트 개시: ${a.name}. 3초 후 첫 웨이브!`, '#ff9a5a');
+    log(`어설트 개시: ${a.name}. 첫 웨이브 3초 전.`, '#ff9a5a');
     G.effects.push({ type: 'ring', x: l.x, y: l.y, t: 0, life: 1, color: '#ff6a4a', r: ASSAULT_R });
   },
 
@@ -244,7 +244,7 @@ const Assault = {
     const s = G.assault, a = ASSAULTS[s.id];
     const left = G.enemies.filter(e => e.assault && e.hp > 0).length, rem = Math.max(0, Math.ceil(tierLimit(a, s.tier) - s.t));
     const stage = s.wave >= a.waves.length ? '거점 보스' : s.wave < 0 ? '준비' : `웨이브 ${s.wave + 1} / ${a.waves.length}`;
-    return `<b style="color:#ff9a5a">${ICON('swords')} ${a.name}${s.tier > 1 ? ` · 위협 ${s.tier}` : ''}</b><br>${stage}${s.phase === 'fight' ? ` · 남은 적 <b>${left}</b>` : ''}`
+    return `<b class="c-danger">${ICON('swords')} ${a.name}${s.tier > 1 ? ` · 위협 ${s.tier}` : ''}</b><br>${stage}${s.phase === 'fight' ? ` · 남은 적 <b>${left}</b>` : ''}`
       + `<br><span class="muted">${Math.floor(s.t)}초 · 예상 등급 ${this.rank(s.t, a, s.tier)} · 남은 시간 ${rem}초</span>`;
   },
 
@@ -324,6 +324,6 @@ const Ops = {
       const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 꽉 찼다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
       p.medals -= o.cost; Journal.onItem(it); SFX.play('coin'); log(`훈장 교환: ${itemName(it)}`, it.rarity >= 3 ? RARITIES[it.rarity].color : '#8cf'); saveGame(); this.shop(); }]);
     btns.push(['돌아가기', () => Raid.openMap()]);
-    UI.dialog('훈장 교환 · 윤 중위', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b style="color:#ffd76a">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1 · 이번 주 작전 ×2)</span>`, btns);
+    UI.dialog('훈장 교환 · 윤 중위', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b class="c-accent">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1 · 이번 주 작전 ×2)</span>`, btns);
   },
 };
