@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.104' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.105' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -274,7 +274,7 @@ function gearTier(defs, level) { const ks = Object.keys(defs).filter(k => defs[k
 function tierOK(k, level) { const d = ARMORS[k] ? ARMORS : HELMETS[k] ? HELMETS : null; if (!V2_OPEN || !d || d[k].special) return true; const top = gearTier(d, level)[0]; return !top || d[k].lvl >= d[top].lvl - 10; }
 
 // v1.98.26 구급상자 값은 레벨 따라 (Lv1 50 · Lv10 290 · Lv20 700 · Lv30 1,220 · Lv40 1,820) — 너무 잘 나오고 싸서 긴장감이 떨어짐 · 팔 때 값은 그대로(40 기준)
-const medPrice = lvl => Math.round((60 + 25 * Math.pow(Math.max(1, lvl), 1.45)) / 10) * 10; // v2.1.104 레벨 따라 훨씬 비싸게 (Lv1 90 · Lv5 320 · Lv10 760 · Lv20 1990 · Lv30 3530) — 예전 40 + 10·Lv^1.4
+const medPrice = lvl => Math.round((80 + 35 * Math.pow(Math.max(1, lvl), 1.6)) / 10) * 10; // v2.1.105 더 가파르게 (Lv1 120 · Lv5 540 · Lv10 1470 · Lv20 4300 · Lv30 8160) · v2.1.104 60 + 25·Lv^1.45 — 예전 40 + 10·Lv^1.4
 const consPrice = k => k === 'medkit' && typeof G !== 'undefined' && G.player ? medPrice(G.player.level) : CONSUMABLES[k].price;
 const DUN_NEAR = 110; // v1.98.27 도전 던전 시야: 이 거리 안은 벽 너머라도 보임 (발소리 · 숨소리)
 const CONSUMABLES = {

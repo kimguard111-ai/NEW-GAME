@@ -200,7 +200,7 @@ const Assault = {
     const s = G.assault, p = G.player, a = ASSAULTS[s.id], l = s.l;
     const tier = s.tier || 1, t = Math.round(s.t), rk = this.rank(t, a, tier), R = RANKS[rk];
     const rec = p.assaults[s.id], first = !rec, lvl = aLvl(a, tier), tm = 1 + 0.5 * (tier - 1);
-    const exp = Math.round(lvl * lvl * 54 /* v2.1.104 18 → 54 */ * R.mul * tm), credits = Math.round(lvl * 70 * R.mul * tm);
+    const exp = Math.round(lvl * lvl * 81 /* v2.1.105 54 → 81 (Lv10 S 등급 = 한 레벨의 약 30%) · v2.1.104 18 → 54 */ * R.mul * tm), credits = Math.round(lvl * 70 * R.mul * tm);
     gainExp(exp); p.credits += credits;
     const zone = ZONES[l.zone].gear;
     const drop = it => G.drops.push({ x: p.x + rand(-40, 40), y: p.y + rand(-40, 40), kind: 'item', t: 0, item: it });
