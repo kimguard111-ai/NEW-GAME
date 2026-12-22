@@ -1864,7 +1864,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   { const th = document.getElementById('title-thanks'); if (th && TESTERS.length) { th.innerHTML = `<span class="tt-h">테스트에 도움 주신 분들</span><span class="tt-n">${TESTERS.join(' · ')}</span><span class="tt-s">고맙습니다</span>`; th.classList.remove('hidden'); } } // v1.98.38 타이틀에도 (크레딧 링크가 작아 잘 안 보였음)
   document.getElementById('btn-credits').onclick = () => {
     const row = (k, v) => `<div class="cr-row"><span>${k}</span><b>${v}</b></div>`;
-    document.getElementById('credits-body').innerHTML = row('제작 · 기획 · 아트 디렉션', 'GuardK111') + row('프로그래밍', 'Claude Code') + row('그림 · 배경 음악', 'Gemini (AI 생성 · 가공)') + row('효과음', 'Kenney · OpenGameArt 기여자 (artisticdude · StarNinjas · qubodup · Zane Little Music · bart) — CC0') + row('코드 점검', 'ChatGPT')
+    document.getElementById('credits-body').innerHTML = row('제작 · 기획 · 아트 디렉션', 'GuardK111') + row('프로그래밍', 'Claude Code') + row('그림 · 배경 음악', 'Gemini (AI 생성 · 가공)') + row('효과음', 'Kenney · OpenGameArt 기여자 (artisticdude · StarNinjas · qubodup · Zane Little Music · bart · Tabasco · yd · BMacZero · AntumDeluge · Kresiek) — CC0') + row('코드 점검', 'ChatGPT')
       + (TESTERS.length ? `<div class="cr-head">테스트에 도움 주신 분</div><div class="cr-names">${TESTERS.join(' · ')}</div><div class="muted">고맙습니다</div>` : '')
       + `<div class="muted cr-ver">${GAME_VERSION} · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>`;
     document.getElementById('credits-screen').classList.remove('hidden');

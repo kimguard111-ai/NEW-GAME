@@ -19,3 +19,12 @@ growl / roar / kill / impactCrit / crit / headshot / swing* / heart / boom / imp
     swing*       — "Swishes Sound Pack" by artisticdude (pitched per weapon)
     heart        — "Heartbeat Sounds" by bart (one beat)
   - Kenney (CC0): impact = Impact Sounds soft_medium · boom = Sci-Fi Sounds explosionCrunch (low-passed)
+
+sniper / lmg / eshot / empty / ammo / step_water / heal / warn  (v2.1.101)
+  - OpenGameArt, CC0 entries:
+    sniper (Mosin) · lmg (SKS) · eshot (CZ · SKS, filtered for distance) — "Gunshot Sounds" by Tabasco
+    empty        — "War on Water sndfx" by yd (gunempty)
+    ammo         — "Gun Reload Sound Effects" by BMacZero
+    step_water   — "6 short water splashes" by qubodup
+    heal         — "Zipper" by AntumDeluge
+    warn         — "Radio Noise 1" by Kresiek The Furry (two static bursts)

@@ -44,7 +44,7 @@
 | S05 | 발소리 · 콘크리트 | `step_concrete.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S06 | 발소리 · 자갈 · 잔해 | `step_gravel.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S07 | 발소리 · 풀 · 흙 | `step_grass.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
-| S08 | 발소리 · 물웅덩이 | `step_water.wav` | ⏳ |
+| S08 | 발소리 · 물웅덩이 | `step_water.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
 | S09 | 발소리 · 나무 바닥 | `step_wood.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S10 | 발소리 · 카펫 | `step_carpet.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S11 | 발소리 · 철판 (연구소) | `step_metal.wav` | ⏳ |
@@ -54,7 +54,7 @@
 | S15 | 헤드샷 | `headshot.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S16 | 돈 줍기 | `coin.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S17 | 물건 줍기 | `item.wav` | ⏳ |
-| S18 | 탄약 줍기 | `ammo.wav` | ⏳ |
+| S18 | 탄약 줍기 | `ammo.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
 | S19 | 장비 착용 | `equip.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S20 | 상점 구매 | `buy.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | **2차** | | | |
@@ -62,11 +62,11 @@
 | S22 | 거구 · 보스 포효 | `roar.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S23 | 약탈자 외침 (말 없이 기합) | `shout.wav` | ⏳ |
 | S24 | 드론 · 기계 경보 | `beep.wav` | ⏳ |
-| S25 | 저격총 | `sniper.wav` | ⏳ |
-| S26 | 기관총 (LMG) | `lmg.wav` | ⏳ |
-| S27 | 적 총소리 (멀리서) | `eshot.wav` | ⏳ |
+| S25 | 저격총 | `sniper.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
+| S26 | 기관총 (LMG) | `lmg.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
+| S27 | 적 총소리 (멀리서) | `eshot.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
 | S28 | 폭발 | `boom.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
-| S29 | 빈 탄창 딸깍 | `empty.wav` | ⏳ |
+| S29 | 빈 탄창 딸깍 | `empty.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
 | S30 | 탄피 떨어짐 | `casing.wav` | ⏳ |
 | S31 | 근접 휘두름 · 도끼 | `swing_axe.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S32 | 근접 휘두름 · 카타나 | `swing_katana.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
@@ -81,11 +81,11 @@
 | S40 | 창 열기 | `open.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S41 | 창 닫기 | `close.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S42 | 안 됨 (오류) | `error.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
-| S43 | 경고 | `warn.wav` | ⏳ |
+| S43 | 경고 | `warn.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
 | S44 | 레벨 업 | `levelup.wav` | ⏳ |
 | S45 | 의뢰 완료 | `quest.wav` | ⏳ |
 | S46 | 전설 장비 드랍 | `legend.wav` | ⏳ |
-| S47 | 회복 (붕대 · 주사) | `heal.wav` | ⏳ |
+| S47 | 회복 (붕대 · 주사) | `heal.wav` | ✅ v2.1.101 무료 녹음 (OpenGameArt CC0) |
 | S48 | 스킬 사용 | `skill.wav` | ⏳ |
 | S49 | 회피 구르기 | `dodge.wav` | ⏳ |
 | S50 | 저체력 심장 박동 | `heart.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
