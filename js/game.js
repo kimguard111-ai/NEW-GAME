@@ -91,6 +91,7 @@ function logTone(c) {
   const t = S < 0.2 ? (L > 0.8 ? 'text' : 'dim') : (H >= 330 || H < 30) ? 'warn' : H < 65 ? 'reward' : H < 175 ? 'radio' : H < 260 ? 'info' : 'warn';
   return (_logToneMemo[k] = LOG_TONE[t]);
 }
+const DMG_COL = { normal: '#ffffff', crit: '#ffd84a', head: '#ff4b38' }; // v2.1.111 준 피해 숫자 색
 function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0.53 icon: 글자 왼쪽에 아이콘 (탄약 획득)
   // v1.47.1 글씨가 겹쳐 난잡하던 것: 0.35초 안에 근처(28px)에 뜬 같은 색 피해 숫자는 하나로 합침 · 한 화면 최대 18개
   const n = typeof text === 'number' ? text : /^-?\d+$/.test(text) ? +text : null;
@@ -102,7 +103,7 @@ function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0
     if (!numLike) size = Math.min(size, 15);
   }
   if (G.texts.length >= 24) G.texts.shift();
-  G.texts.push({ x: x + rand(-6, 6), y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n, icon });
+  const t = { x: x + rand(-6, 6), y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n, icon }; G.texts.push(t); return t;
 }
 // v2.1.86 적의 외침: 머리 위 작은 말풍선 (1.4초) · 화면 전체에서 1.2초에 하나만 (무리가 한꺼번에 외치면 글자가 쌓이던 것)
 function barkText(x, y, text, color = '#e6dfcc') {
@@ -849,7 +850,7 @@ function damagePlayer(dmg, srcX, srcY, by) { // v1.70 by = 때린 적(또는 이
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 0.5, color: '#ffd76a', r: 120 });
     return;
   }
-  floatText(p.x, p.y - 20, '-' + d, '#ff5050', 14);
+  floatText(p.x, p.y - 20, '-' + d, '#ff9a4a', 14); // v2.1.111 받은 피해 빨강 → 주황 (빨강은 헤드샷)
   G.shake = Math.max(G.shake, 4);
   Haptic.hit(d / PlayerStats.maxHp(p)); // v1.90
   if (p.hp <= 0) playerDie();
@@ -930,7 +931,10 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
   if (e.hp > 0) Monsters.react(e, dmg, angle, hit); // v1.32 휘청 · 넘어짐
   const big = dmg >= e.maxHp * 0.25 || crit;
   SFX.play(crit ? 'crit' : FACTION[e.type] === 'machine' ? 'metal' : 'hit', 0.8);
-  if (Settings.dmgNum) floatText(e.x, e.y - e.r - 6, crit ? dmg + '!' : '' + dmg, crit ? '#ffe14a' : e.def.boss ? '#ffb0ff' : '#fff', crit ? 16 : big ? 14 : 13); // v2.1.93 치명타 19 → 16 (화면 배율 2.6 에서 50px 넘던 것) · v1.49.7 「치명타 123」 → 「123!」
+  if (Settings.dmgNum) { // v2.1.111 일반 = 흰색 · 치명타 = 노랑 · 헤드샷 = 빨강 (크게 튀어나옴 + 「헤드샷」)
+    const t = floatText(e.x, e.y - e.r - 6, crit ? dmg + '!' : '' + dmg, hit.head ? DMG_COL.head : crit ? DMG_COL.crit : DMG_COL.normal, hit.head ? 20 : crit ? 17 : big ? 14 : 13);
+    if (hit.head) { t.pop = 0.8; t.head = true; t.life = 1.1; t.z = Math.max(34, enemyScreenH(e)); if (hit.headTag) t.tag = '헤드샷'; } else if (crit) t.pop = 0.4;
+  } // v2.1.93 치명타 19 → 16 (화면 배율 2.6 에서 50px 넘던 것) · v1.49.7 「치명타 123」 → 「123!」
   hitFx(e, angle, crit, big); // v2.1.11
   if (crit) burst(e.x, e.y, '#fff3a0', 4, 180, 0.15, 2);
   if (e.def.boss && (crit || (hit.stagger || 0) >= 0.5)) { G.shake = Math.max(G.shake, 5); hitstop(0.035); }
@@ -1344,8 +1348,8 @@ function updateBullets(dt) {
             // v1.9 산탄총 코앞 사격: 크게 밀치고 경직
             const pb = wb && wb.pellets && b.maxLife - b.life < 0.1;
             Juice.impact(e, b, Math.atan2(b.vy, b.vx), b.crit); // v1.40 타격감
-            let hs = 1; if (b.headOf === e) { if (b.from !== 'e' && G.player) { G.player.rec = G.player.rec || {}; G.player.rec.headshots = (G.player.rec.headshots || 0) + 1; } hs = (e.def.boss || e.elite || e.fieldBoss || e.labBoss) ? 1.25 : 1.5; if (perk('deadeye')) hs *= 1.3; /* v2.x 명사수 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; /* v1.98.30 권총 */ if (G.time - (e.hsTxt || -9) > 0.35) { e.hsTxt = G.time; floatText(e.x, e.y - (ART.height[e.art || e.type] || 44) - 8, '헤드샷!', '#ff5a4a', 15); SFX.play('headshot'); } if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; } // v1.66 헤드샷 (보스 ×1.25) · v1.68 F-20 ×2
-            damageEnemy(e, b.dmg * fall * hs, b.crit, Math.atan2(b.vy, b.vx), { knock: wb ? wb.knock * (pb ? 2.2 : 1) : 3, stagger: wb ? wb.stagger + (pb ? 0.2 : 0) : 0, w: b.w, blastKill: pb, ally: b.ally });
+            let hs = 1, hsTag = false; if (b.headOf === e) { if (b.from !== 'e' && G.player) { G.player.rec = G.player.rec || {}; G.player.rec.headshots = (G.player.rec.headshots || 0) + 1; } hs = (e.def.boss || e.elite || e.fieldBoss || e.labBoss) ? 1.25 : 1.5; if (perk('deadeye')) hs *= 1.3; /* v2.x 명사수 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; /* v1.98.30 권총 */ const first = G.time - (e.hsTxt || -9) > 0.35; if (first) { e.hsTxt = G.time; if (!Settings.dmgNum) floatText(e.x, e.y - (ART.height[e.art || e.type] || 44) - 8, '헤드샷!', DMG_COL.head, 15); } hsTag = first; SFX.head(first ? 1 : 0.7); /* v2.1.111 낱말 따로 → 빨간 피해 숫자에 붙임 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; } // v1.66 헤드샷 (보스 ×1.25) · v1.68 F-20 ×2
+            damageEnemy(e, b.dmg * fall * hs, b.crit, Math.atan2(b.vy, b.vx), { knock: wb ? wb.knock * (pb ? 2.2 : 1) : 3, stagger: wb ? wb.stagger + (pb ? 0.2 : 0) : 0, w: b.w, blastKill: pb, ally: b.ally, head: b.headOf === e, headTag: hsTag });
             if (b.mark) e.markT = G.time + 5; // v1.44 윤 저격수 전용: 표적 지정
             if (wb && wbase(wb.key) === 'sniper') hitstop(0.045);
             if (b.frag) explode(e.x, e.y, b.dmg * 0.6, 50, { small: true, knock: 8, stagger: 0.1 }); // v1.12 레이븐 파편

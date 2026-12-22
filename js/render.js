@@ -2407,6 +2407,13 @@ function render() {
       const w = ctx.measureText(t.text).width + 12; ctx.fillStyle = 'rgba(12,11,8,0.78)'; ctx.fillRect(sx - w / 2, sy - 12, w, 16);
       ctx.fillStyle = t.color; ctx.fillRect(sx - w / 2, sy - 12, 2, 16); ctx.fillStyle = '#e6dfcc'; ctx.fillText(t.text, sx + 1, sy); continue;
     }
+    if (t.pop) { // v2.1.111 치명타 · 헤드샷 숫자: 크게 튀어나왔다가 제 크기로
+      const k = Math.max(0, 1 - t.t / 0.14), s = 1 + t.pop * k * k; ctx.globalAlpha = Math.min(1, (t.life - t.t) / (t.life * 0.45));
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.font = `${t.size}px GameHead, sans-serif`; ctx.lineWidth = t.head ? 4 : 3; ctx.strokeStyle = t.head ? '#240705' : '#0c0b08';
+      ctx.strokeText(t.text, 0, 0); ctx.fillStyle = t.color; ctx.fillText(t.text, 0, 0);
+      if (t.tag) { ctx.font = 'bold 10px GameSans, "Malgun Gothic", sans-serif'; ctx.lineWidth = 2.5; ctx.strokeText(t.tag, 0, -t.size + 1); ctx.fillText(t.tag, 0, -t.size + 1); }
+      ctx.restore(); continue;
+    }
     ctx.font = t.size >= 14 ? `${t.size}px GameHead, sans-serif` : `bold ${t.size}px GameSans, "Malgun Gothic", sans-serif`; ctx.lineJoin = 'round'; // v1.39 포스터 글꼴 + 외곽선 (v1.40.1 작은 글씨는 일반 굵은 글꼴)
     ctx.lineWidth = t.size >= 14 ? 3 : 2; ctx.strokeStyle = '#0c0b08'; ctx.strokeText(t.text, sx, sy); ctx.lineWidth = 1;
     ctx.fillStyle = t.color; ctx.fillText(t.text, sx, sy);

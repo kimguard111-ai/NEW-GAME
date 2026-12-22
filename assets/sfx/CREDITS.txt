@@ -16,7 +16,7 @@ growl / roar / kill / impactCrit / crit / headshot / swing* / heart / boom / imp
     kill         — "12 wet towel hitting/falling/punching floor sounds" by qubodup
     impactCrit   — "Fleshy Bone Break/Snap SFX" by Zane Little Music (trimmed)
     crit — "Deep Bone Crack/Break SFX" by Zane Little Music (trimmed)
-    headshot (v2.1.104) — Kenney Impact Sounds plate_light + bell_heavy (pitched up) + 70ms of Deep Break (Zane Little Music)
+    headshot (v2.1.111) — Kenney Impact Sounds punch_heavy + wood_heavy + metal_light + bell_heavy (pitched) + Deep Break (Zane Little Music) + synthesized low thump
     swing*       — "Swishes Sound Pack" by artisticdude (pitched per weapon)
     heart        — "Heartbeat Sounds" by bart (one beat)
   - Kenney (CC0): impact = Impact Sounds soft_medium · boom = Sci-Fi Sounds explosionCrunch (low-passed)
