@@ -1317,7 +1317,7 @@ function drawPlayerStatus() {
     const cap = magSize(w), n = w.loaded || 0;
     if (n <= Math.max(1, Math.floor(cap * 0.25))) {
       ctx.font = 'bold 11px GameSans, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const none = n <= 0, txt = none ? (IS_TOUCH && !Pad.on ? '탄 없음 · 장전' : `탄 없음 · ${keyLabel(keyOf('reload'))}`) : `${n}/${cap}`;
+      const none = n <= 0, txt = none ? (IS_TOUCH && !Pad.on ? '탄 없음 · 장전' : `탄 없음 · ${keyLabel(keyOf('reload'))}`) : '탄 부족'; // v2.1.109 「8/100」 숫자 → 짧은 낱말 (머리 옆 숫자 겹침 금지)
       const x = sx + 16, y = sy - 22; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(txt, x, y);
       ctx.fillStyle = none ? (Math.sin(G.time * 8) > 0 ? '#ff5a4a' : '#ffb0a0') : '#ffd76a'; ctx.fillText(txt, x, y); ctx.lineWidth = 1;
     }
