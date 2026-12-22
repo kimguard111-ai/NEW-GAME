@@ -1,0 +1,10 @@
+Sound effects
+
+pistol / smg / rifle / shotgun / reload_any
+  - original recordings (sound_raw/done)
+
+hit / ehit / heavy / metal / step_* / estep / coin / buy / equip / open / close / ui / click / error
+  - Kenney (www.kenney.nl) — Impact Sounds, RPG Audio, Interface Sounds
+  - License: CC0 1.0 Universal (public domain, no attribution required)
+  - Trimmed, converted to mono mp3, peak-normalized. step_asphalt = concrete pitched down;
+    step_gravel = snow; estep = RPG footstep low-passed; error = two light wood knocks.

@@ -1,7 +1,9 @@
 # 효과음 프롬프트 · 새로 만들 것 (프롬프트 준비됨 · 올려 주시면 등록)
 
 지금 녹음 파일은 총소리 4종 + 재장전 1개뿐이고, 나머지 약 50개는 코드가 즉석에서 만든 「삐 · 틱」 소리입니다 (`docs/AUDIT_AI_SLOP_2.md` A절).
-이 문서의 회색 상자를 통째로 복사해 Gemini 에 붙여넣으면 됩니다. **프롬프트 1개 = 소리 파일 1개.**
+> **주의 (v2.1.98)**: Gemini 의 소리 생성은 배경음악용이라 효과음이 잘 안 나오고 총 · 피 표현은 막힙니다. 이 프롬프트는 효과음 전용 도구(ElevenLabs Sound Effects 등)용입니다. ✅ 표시는 무료 녹음(Kenney CC0)으로 이미 바꾼 것.
+
+이 문서의 회색 상자를 통째로 복사해 효과음 생성 도구에 붙여넣으면 됩니다. **프롬프트 1개 = 소리 파일 1개.**
 
 ---
 
@@ -35,26 +37,26 @@
 | 절 | 무엇 | 파일 이름 | 상태 |
 |---|---|---|---|
 | **1차** | | | |
-| S01 | 총알이 적에게 박힘 | `hit.wav` | ⏳ |
+| S01 | 총알이 적에게 박힘 | `hit.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S02 | 명중 확인음 | `hitmark.wav` | ⏳ |
-| S03 | 내가 맞음 | `ehit.wav` | ⏳ |
-| S04 | 발소리 · 아스팔트 | `step_asphalt.wav` | ⏳ |
-| S05 | 발소리 · 콘크리트 | `step_concrete.wav` | ⏳ |
-| S06 | 발소리 · 자갈 · 잔해 | `step_gravel.wav` | ⏳ |
-| S07 | 발소리 · 풀 · 흙 | `step_grass.wav` | ⏳ |
+| S03 | 내가 맞음 | `ehit.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S04 | 발소리 · 아스팔트 | `step_asphalt.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S05 | 발소리 · 콘크리트 | `step_concrete.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S06 | 발소리 · 자갈 · 잔해 | `step_gravel.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S07 | 발소리 · 풀 · 흙 | `step_grass.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S08 | 발소리 · 물웅덩이 | `step_water.wav` | ⏳ |
-| S09 | 발소리 · 나무 바닥 | `step_wood.wav` | ⏳ |
-| S10 | 발소리 · 카펫 | `step_carpet.wav` | ⏳ |
+| S09 | 발소리 · 나무 바닥 | `step_wood.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S10 | 발소리 · 카펫 | `step_carpet.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S11 | 발소리 · 철판 (연구소) | `step_metal.wav` | ⏳ |
-| S12 | 적 발소리 | `estep.wav` | ⏳ |
+| S12 | 적 발소리 | `estep.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S13 | 처치 (쓰러짐) | `kill.wav` | ⏳ |
 | S14 | 치명타 | `crit.wav` | ⏳ |
 | S15 | 헤드샷 | `headshot.wav` | ⏳ |
-| S16 | 돈 줍기 | `coin.wav` | ⏳ |
+| S16 | 돈 줍기 | `coin.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S17 | 물건 줍기 | `item.wav` | ⏳ |
 | S18 | 탄약 줍기 | `ammo.wav` | ⏳ |
-| S19 | 장비 착용 | `equip.wav` | ⏳ |
-| S20 | 상점 구매 | `buy.wav` | ⏳ |
+| S19 | 장비 착용 | `equip.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S20 | 상점 구매 | `buy.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | **2차** | | | |
 | S21 | 감염체 으르렁 | `growl.wav` | ⏳ |
 | S22 | 거구 · 보스 포효 | `roar.wav` | ⏳ |
@@ -69,16 +71,16 @@
 | S31 | 근접 휘두름 · 도끼 | `swing_axe.wav` | ⏳ |
 | S32 | 근접 휘두름 · 카타나 | `swing_katana.wav` | ⏳ |
 | S33 | 근접 휘두름 · 쇠파이프 | `swing_pipe.wav` | ⏳ |
-| S34 | 근접 마무리 타격 | `heavy.wav` | ⏳ |
-| S35 | 총알이 차 · 철판에 맞음 | `metal.wav` | ⏳ |
+| S34 | 근접 마무리 타격 | `heavy.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S35 | 총알이 차 · 철판에 맞음 | `metal.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S36 | 도탄 (피융) | `ricochet.wav` | ⏳ |
 | S37 | 묵직한 피격 (근접 · 산탄) | `impact.wav` | ⏳ |
 | **3차 (창 · 연출)** | | | |
-| S38 | 버튼 누름 | `ui.wav` | ⏳ |
-| S39 | 탭 · 작은 클릭 | `click.wav` | ⏳ |
-| S40 | 창 열기 | `open.wav` | ⏳ |
-| S41 | 창 닫기 | `close.wav` | ⏳ |
-| S42 | 안 됨 (오류) | `error.wav` | ⏳ |
+| S38 | 버튼 누름 | `ui.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S39 | 탭 · 작은 클릭 | `click.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S40 | 창 열기 | `open.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S41 | 창 닫기 | `close.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
+| S42 | 안 됨 (오류) | `error.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S43 | 경고 | `warn.wav` | ⏳ |
 | S44 | 레벨 업 | `levelup.wav` | ⏳ |
 | S45 | 의뢰 완료 | `quest.wav` | ⏳ |

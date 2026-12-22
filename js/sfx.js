@@ -7,7 +7,13 @@ const SOUND_FILES = { // v1.73 첫 녹음 소리 (sound_raw/done · 자르고 �
   pistol: ['pistol_1.mp3'], smg: ['smg_1.mp3'], rifle: ['rifle_1.mp3'], shotgun: ['shotgun_1.mp3', 'shotgun_2.mp3'],
   reload_any: ['reload_any.mp3'], // 탄창 끼우는 소리 — 산탄총 말고 모든 총 재장전 끝에
 };
+// v2.1.98 맞는 소리 · 발소리 · 줍기 · 창 소리 — Kenney 효과음 묶음 (CC0 · 표기 의무 없음 · assets/sfx/CREDITS.txt)
+for (const [n, c] of Object.entries({ hit: 5, ehit: 5, heavy: 5, metal: 5, step_concrete: 5, step_asphalt: 5, step_grass: 5, step_gravel: 5, step_wood: 5, step_carpet: 5, estep: 10, coin: 2, buy: 2, equip: 4, open: 3, close: 3, ui: 3, click: 5, error: 2 }))
+  SOUND_FILES[n] = Array.from({ length: c }, (_, i) => `${n}_${i + 1}.mp3`);
 const SOUND_GAIN = { pistol: 0.7, smg: 0.55, rifle: 0.6, shotgun: 0.7, reload_any: 0.8 }; // 파일이 합성음보다 커서 맞춤
+// v2.1.98 Kenney 소리 크기: 예전 합성음과 같은 세기(50ms 최대 RMS 측정)에 맞추고 맞는 소리만 조금 올림
+Object.assign(SOUND_GAIN, { hit: 0.035, ehit: 0.2, heavy: 0.26, metal: 0.16, estep: 0.015, coin: 0.25, buy: 0.2, equip: 0.08, open: 0.1, close: 0.035, ui: 0.05, click: 0.18, error: 0.19,
+  step_concrete: 0.055, step_asphalt: 0.05, step_grass: 0.15, step_gravel: 0.032, step_wood: 0.065, step_carpet: 0.015 });
 const SFX = {
   ctx: null, master: null, bus: null, dst: null, noiseBuf: null, last: {}, sends: null, bufs: {},
 
