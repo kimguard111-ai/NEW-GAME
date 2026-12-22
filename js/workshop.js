@@ -61,12 +61,15 @@ const Workshop = {
     }
     $('ws-hint').innerHTML = (this.mode === 'enhance' ? '최씨: "한 단계마다 무기 피해·방어력이 8%씩 오른다. +10까지. 실패해도 부서지진 않아."'
       : this.mode === 'salvage' ? '최씨: "안 쓰는 건 뜯어서 고철·부품으로. 몸에 걸친 건 못 뜯는다."'
+      : this.mode === 'craft' ? '최씨: "고철하고 부품만 있으면 만들어 주지. 작업대를 키울수록 만들 게 는다."'
       : '최씨: "옵션 하나만 골라서 다시 맞춰 주지. 나머지는 그대로 둔다."') + `<br><b>${this.matsText()}</b>`;
   },
   render() {
     this.tabs();
+    $('panel-enhance').classList.toggle('ws-wide', this.mode === 'craft'); // v2.1.90 제작 탭: 목록 없이 넓게
     if (this.mode === 'enhance') return UI.renderEnhance();
     const p = G.player, list = $('enh-list'), box = $('enh-detail');
+    if (this.mode === 'craft') { list.innerHTML = ''; return this.renderCraft(box); }
     const items = this.mode === 'salvage' ? p.inventory.filter(i => i.kind !== 'cons')
       : [...UI.enhanceList(), p.equip.belt, ...p.inventory.filter(i => i.kind === 'belt')].filter(i => i && i.affixes && i.affixes.length); // v1.96.3 벨트도 옵션 조정 (강화는 그대로 없음)
     if (!items.includes(this.sel)) this.sel = items[0] || null;
@@ -74,7 +77,7 @@ const Workshop = {
     for (const it of items) {
       const slot = Object.keys(p.equip).find(k => p.equip[k] === it), y = this.salvageYield(it);
       const d = document.createElement('div');
-      d.className = 'shop-item' + (it === this.sel ? ' sel' : '');
+      d.className = `shop-item bc${it.rarity || 0}` + (it === this.sel ? ' sel' : ''); if (!IS_TOUCH) ItemTip.attach(d, it); // v2.1.90 PC: 아이콘 칸 + 마우스 설명
       d.innerHTML = `<span>${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>${slot ? ' <span class="tag">장착</span>' : ''}${isUpgrade(p, it) ? ' <span class="mark up">▲</span>' : ''}</span>`
         + (this.mode === 'salvage' ? `<span class="muted">${ICON('scrap')}${y.scrap}${y.chip ? ' ' + ICON('chip') + y.chip : ''}</span>` : `<span class="muted">옵션 ${it.affixes.length}</span>`);
       d.onclick = () => { this.sel = it; this.render(); };
@@ -91,13 +94,21 @@ const Workshop = {
       h += `<b class="r${it.rarity}">${itemIcon(it)} ${itemName(it)}</b><br>${itemHtml(it)}<br>분해 시 ${ICON('scrap')} 고철 ${y.scrap}${y.chip ? `, ${ICON('chip')} 전자 부품 ${y.chip}` : ''}`
         + `<div class="btns"><button id="ws-salvage">분해</button></div>`;
     } else h += '<span class="muted">분해할 장비가 없다.</span>';
-    h += `<div class="btns"><button id="ws-bulk">일반·고급 일괄 분해</button><button id="ws-bulkall" title="잠금하지 않은 장비를 전부 (장착한 것 · 소모품 · 총기 부품 제외)">잠금 안 한 장비 전부 분해</button></div><hr style="border-color:#333">소모품 제작`;
+    h += `<div class="btns"><button id="ws-bulk">일반·고급 일괄 분해</button><button id="ws-bulkall" title="잠금하지 않은 장비를 전부 (장착한 것 · 소모품 · 총기 부품 제외)">잠금 안 한 장비 전부 분해</button></div>`;
+    box.innerHTML = h;
+    if (it) $('ws-salvage').onclick = () => this.salvage(it);
+    $('ws-bulk').onclick = () => this.bulkSalvage();
+    $('ws-bulkall').onclick = () => this.bulkSalvageAll();
+  },
+  // v2.1.90 제작은 분해와 다른 탭 (한 칸에 다 들어 있어 길게 스크롤되던 것)
+  renderCraft(box) {
+    let h = `<div class="ws-sec">소모품 제작</div><div class="ws-craft">`;
     for (const k of Object.keys(CRAFTS)) {
       const need = CRAFTS[k].bench || 0;
       if (need > Camp.lv('bench')) { h += `<div class="btns"><button disabled>${ICON(CONSUMABLES[k].icon)} ${CONSUMABLES[k].name} <span class="muted">작업대 ${need}단계 필요</span></button></div>`; continue; }
       h += `<div class="btns"><button data-craft="${k}" ${this.canPay(CRAFTS[k]) ? '' : 'disabled'}>${ICON(CONSUMABLES[k].icon)} ${CONSUMABLES[k].name} 제작 (${this.costText(CRAFTS[k])})</button></div>`;
     }
-    h += `<hr style="border-color:#333">총기 부품 제작 <span class="muted">(가방에서 총을 골라 끼움)</span><div class="att-craft">`;
+    h += `</div><div class="ws-sec">총기 부품 제작 <span class="muted">(가방에서 총을 골라 끼움)</span></div><div class="att-craft">`;
     for (const k of Object.keys(ATTACHMENTS)) {
       const A = ATTACHMENTS[k], c = this.attCost(k), lock = c.bench > Camp.lv('bench');
       h += `<button data-att="${k}" ${lock || !this.canPay(c) ? 'disabled' : ''} title="${A.desc} · ${A.guns.map(g => GUN_NAMES[g]).join('·')}">${ICON('att_' + k)} ${A.name} <span class="muted">${lock ? `작업대 ${c.bench}단계` : this.costText(c)}</span></button>`;
@@ -105,9 +116,6 @@ const Workshop = {
     h += '</div>';
     box.innerHTML = h;
     box.querySelectorAll('button[data-att]').forEach(b => { b.onclick = () => this.craftAtt(b.dataset.att); });
-    if (it) $('ws-salvage').onclick = () => this.salvage(it);
-    $('ws-bulk').onclick = () => this.bulkSalvage();
-    $('ws-bulkall').onclick = () => this.bulkSalvageAll();
     box.querySelectorAll('button[data-craft]').forEach(b => { b.onclick = () => this.craft(b.dataset.craft); });
   },
   salvage(it) {

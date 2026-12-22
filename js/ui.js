@@ -1,4 +1,6 @@
 // DOM 기반 UI (HUD, 패널, 상점, 대화)
+// v2.1.90 PC: 가방 창 물건 설명을 가방 밑 → 오른쪽 세로 칸으로 (스크롤 없이 다 보이게) · 폰은 그대로
+if (!IS_TOUCH) { const d = document.getElementById('item-detail'), ib = document.querySelector('#panel-inventory .inv-body'); if (d && ib) ib.appendChild(d); }
 const $ = id => document.getElementById(id);
 
 // 일시정지 · 엔딩 (v1.0)
@@ -51,7 +53,7 @@ const UI = {
     if (sp) { UI.pin(p, sp.l, sp.t, z); return; }
     ['left', 'top', 'right', 'bottom', 'transform', 'margin'].forEach(k => { p.style[k] = ''; });
     const n = UI.panelOrder.filter(q => q !== p && !q.classList.contains('hidden') && q.id !== 'panel-dialog').length;
-    if (n) { const r = p.getBoundingClientRect(); UI.pin(p, Math.min(r.left + 34 * n, innerWidth - 120), Math.min(r.top + 26 * n, innerHeight - 60), z); } // 겹쳐 열리면 제목줄이 보이게 비껴 놓음
+    if (n && !(UI.shopOpen && (name === 'inventory' || name === 'shop'))) { const r = p.getBoundingClientRect(); UI.pin(p, Math.min(r.left + 34 * n, innerWidth - 120), Math.min(r.top + 26 * n, innerHeight - 60), z); } // 겹쳐 열리면 제목줄이 보이게 비껴 놓음 · v2.1.90 상점 + 가방은 나란히 놓이는 짝이라 비끼지 않음 (가방이 화면 밖으로 밀리던 것)
   },
   initDrag() {
     document.querySelectorAll('.panel').forEach(p => {
@@ -670,6 +672,7 @@ const UI = {
   refreshQuest() {
     if (!G.player) return;
     const p = G.player;
+    $('quest-body').dataset.jt = Journal.tab || 'quest'; // v2.1.90 PC: 탭마다 배치 (임무 · 업적은 두 단)
     const jb = Journal.bodyHtml(); // v1.15 도감 · 업적 · 기록 탭
     if (jb !== null) { $('quest-body').innerHTML = Journal.tabsHtml() + jb; Journal.bind($('quest-body')); return; }
     let h = Journal.tabsHtml();
@@ -727,7 +730,7 @@ const UI = {
     else if (npc.id === 'mechanic') {
       UI.dialog(npc.name, '"총이든 조끼든 가져와. 손보면 훨씬 쓸만해지지. 못 쓰는 건 뜯어서 부품으로 쓰고, 옵션이 마음에 안 들면 다시 손봐 주지."', [
         ['장비 강화', () => { UI.close('dialog'); Workshop.open('enhance'); }],
-        ['분해 · 제작', () => { UI.close('dialog'); Workshop.open('salvage'); }],
+        ['분해', () => { UI.close('dialog'); Workshop.open('salvage'); }], ['제작', () => { UI.close('dialog'); Workshop.open('craft'); }], // v2.1.90 제작 탭 분리
         ['옵션 재조정', () => { UI.close('dialog'); Workshop.open('reroll'); }], bye]);
     }
   },
@@ -751,7 +754,7 @@ const UI = {
     for (const it of UI.enhanceList()) {
       const slot = Object.keys(p.equip).find(k => p.equip[k] === it);
       const d = document.createElement('div');
-      d.className = 'shop-item' + (it === UI.enhSel ? ' sel' : '');
+      d.className = `shop-item bc${it.rarity || 0}` + (it === UI.enhSel ? ' sel' : ''); if (!IS_TOUCH) ItemTip.attach(d, it); // v2.1.90 PC: 아이콘 칸 + 마우스 설명
       d.innerHTML = `<span>${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>${slot ? ' <span class="tag">장착</span>' : ''}</span>`
         + `<span class="plus">${it.plus >= ENHANCE.max ? 'MAX' : '+' + it.plus}</span>`;
       d.onclick = () => { UI.enhSel = it; UI.renderEnhance(); };
@@ -1032,6 +1035,7 @@ const UI = {
   renderShop() {
     const list = $('shop-list'), p = G.player;
     list.innerHTML = '';
+    if (!IS_TOUCH) return UI.renderShopGrid(list, p); // v2.1.90 PC: 긴 줄 목록(스크롤) → 아이콘 칸 격자 · 자세한 건 마우스를 올리면
     const row = (html, price, fn) => {
       const d = document.createElement('div');
       d.className = 'shop-item';
@@ -1053,6 +1057,28 @@ const UI = {
           UI.buy(copy, it.value);
         });
     }
+  },
+
+  // v2.1.90 PC 상점 격자: 칸 = 아이콘 · 이름 · 값 (설명은 ItemTip) — 소모품 · 장비 두 묶음
+  renderShopGrid(list, p) {
+    list.classList.add('shop-grid');
+    const head = t => { const h = document.createElement('div'); h.className = 'sg-head'; h.textContent = t; list.appendChild(h); };
+    const tile = (it, name, price, buy) => {
+      const req = itemReqLevel(it), d = document.createElement('div');
+      d.className = `sg-tile bc${it.rarity || 0}` + (p.credits < price ? ' poor' : '');
+      d.innerHTML = `<div class="sg-ico">${itemIcon(it)}</div><div class="sg-nm r${it.rarity || 0}">${name}</div><div class="sg-pr">${fmt(price)}₵</div>` + (req > p.level ? `<i class="sg-req">Lv${req}</i>` : '');
+      d.onclick = () => { buy(); ItemTip.hide(); UI.renderShop(); };
+      ItemTip.attach(d, it); list.appendChild(d);
+    };
+    head('소모품');
+    for (const k of Object.keys(CONSUMABLES)) {
+      const c = CONSUMABLES[k]; if (c.noShop) continue;
+      const pr = consPrice(k); tile(makeConsumable(k, 1), c.name, pr, () => UI.buy(makeConsumable(k, 1), pr));
+    }
+    head('장비');
+    for (const it of G.shopStock) tile(it, WEAPONS[it.key] ? WEAPONS[it.key].name : ARMORS[it.key] ? ARMORS[it.key].name : HELMETS[it.key] ? HELMETS[it.key].name : itemName(it), it.value, () => {
+      const copy = JSON.parse(JSON.stringify(it)); copy.id = nextItemId++; copy.isNew = true; UI.buy(copy, it.value);
+    });
   },
 
   // 일반·고급 장비 일괄 판매 (파밍 중 인벤토리 정리)

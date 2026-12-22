@@ -180,7 +180,8 @@ const Journal = {
       const head = (name, got, all, col, note = '') => `<div class="cxh"><b style="color:${col}">${name}</b> <span class="muted">${got} / ${all}${note ? ' · ' + note : ''}</span>${got >= all ? ' <span class="cxdone">완성</span>' : ''}</div><div class="cxbar"><i style="width:${Math.round(got / all * 100)}%;background:${col}"></i></div>`;
       const gk = this.gearKeys(), cnt = t => gk.filter(k => (p.codex.items[k] ?? -1) >= t).length;
       const fs = this.foeList(), fGot = fs.filter(f => p.codex.kills[f.name]).length;
-      let h = this.bonusLine(p) + `<div class="jtabs cxsubs">${st('gear', `장비 ${gk.reduce((a, k) => a + Math.max(0, (p.codex.items[k] ?? -1) + 1), 0)}/${gk.length * 5}`)}${st('foe', `적 ${fGot}/${fs.length}`)}</div>`;
+      const uk0 = Object.keys(UNIQUES), mk0 = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth);
+      let h = this.bonusLine(p) + `<div class="jtabs cxsubs">${st('gear', `장비 ${gk.reduce((a, k) => a + Math.max(0, (p.codex.items[k] ?? -1) + 1), 0)}/${gk.length * 5}`)}${st('rare', `고유 · 신화 ${uk0.filter(k => p.codex.uniq[k]).length + mk0.filter(k => p.codex.myth[k]).length}/${uk0.length + mk0.length}`)}${st('foe', `적 ${fGot}/${fs.length}`)}</div>`; // v2.1.90 고유 · 신화 · 세트는 따로 (한 탭에 다 있어 길게 스크롤되던 것)
       if (sub === 'foe') { h += `<div class="muted cxnote" id="cx-tip">${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 처치 수 · 힌트.</div>`;
         for (const [g, gname, col] of [[0, '일반 적', '#cfcfcf'], [1, '정예', '#ffd76a'], [2, '필드 보스', '#ff9a4a'], [3, '어설트 보스', '#ff6a5a'], [4, '최종 보스', RARITIES[5].color]]) {
           const L = fs.filter(f => f.g === g); if (!L.length) continue;
@@ -190,12 +191,15 @@ const Journal = {
         }
         return h;
       }
-      h += `<div class="muted cxnote" id="cx-tip">같은 장비라도 더 높은 등급을 손에 넣어야 칸이 밝혀진다. ${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 힌트.</div>`;
-      for (let t = 0; t < 5; t++) {
-        const R = RARITIES[t]; h += head(R.name, cnt(t), gk.length, R.color) + '<div class="cxg">';
-        for (const k of gk) { const D = GEAR_DEFS(k), on = (p.codex.items[k] ?? -1) >= t; h += tile(on, ICON(D.icon || k), D.name, R.color, on ? `${R.name} ${D.name}` : `??? · Lv${D.lvl || 1}+ 장비`); }
-        h += '</div>';
+      if (sub === 'gear') { // v2.1.90 등급은 한 번에 하나 (다섯 등급 110칸이 한 줄로 이어져 스크롤되던 것)
+        const cr = this.cxR ?? 0;
+        h += `<div class="jtabs cxsubs cxr">${[0, 1, 2, 3, 4].map(t => `<button class="jtab${cr === t ? ' on' : ''}" data-cxr="${t}" style="color:${RARITIES[t].color}">${RARITIES[t].name} ${cnt(t)}/${gk.length}</button>`).join('')}</div>`;
+        h += `<div class="muted cxnote" id="cx-tip">같은 장비라도 더 높은 등급을 손에 넣어야 칸이 밝혀진다. ${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 힌트.</div>`;
+        const R = RARITIES[cr]; h += head(R.name, cnt(cr), gk.length, R.color) + '<div class="cxg">';
+        for (const k of gk) { const D = GEAR_DEFS(k), on = (p.codex.items[k] ?? -1) >= cr; h += tile(on, ICON(D.icon || k), D.name, R.color, on ? `${R.name} ${D.name}` : `??? · Lv${D.lvl || 1}+ 장비`); }
+        return h + '</div>';
       }
+      h += `<div class="muted cxnote" id="cx-tip">${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 힌트.</div>`;
       const uk = Object.keys(UNIQUES), ug = uk.filter(k => p.codex.uniq[k]).length;
       h += head('고유', ug, uk.length, '#ff5aa0', '필드·지역 보스 전용') + '<div class="cxg">';
       for (const k of uk) { const U = UNIQUES[k], on = p.codex.uniq[k]; h += tile(on, ICON(WEAPONS[U.key] ? WEAPONS[U.key].icon || U.key : U.key), U.name, '#ff5aa0', on ? `${U.name} — ${U.desc}` : `??? · ${U.boss}에게서`); }
@@ -232,5 +236,6 @@ const Journal = {
     root.querySelectorAll('[data-jtab]').forEach(b => { b.onclick = () => { this.tab = b.dataset.jtab; SFX.play('ui'); UI.refreshQuest(); }; });
     root.querySelectorAll('.cxt[title]').forEach(t => { t.onclick = () => { const tip = root.querySelector('#cx-tip'); if (tip) { tip.textContent = t.title; tip.classList.remove('muted'); } }; }); // v1.70 폰은 마우스 힌트가 없어서 누르면 위에 표시
     root.querySelectorAll('[data-cxtab]').forEach(b => { b.onclick = () => { this.cxTab = b.dataset.cxtab; SFX.play('ui'); UI.refreshQuest(); }; }); // v1.68 도감 장비 / 적
+    root.querySelectorAll('[data-cxr]').forEach(b => { b.onclick = () => { this.cxR = +b.dataset.cxr; SFX.play('ui'); UI.refreshQuest(); }; }); // v2.1.90 도감 장비 등급
   },
 };
