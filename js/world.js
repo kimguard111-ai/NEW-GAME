@@ -568,6 +568,12 @@ const World = {
       for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) { if (this.tiles[y * W + x] !== T.FLOOR) continue; const dd = Math.hypot(x - q0[0], y - q0[1]); if (dd > bd && !crates.some(c => Math.abs(c.tx - x) + Math.abs(c.ty - y) < 2)) { bd = dd; best = [x, y]; } }
       if (best) crates.push({ tx: best[0], ty: best[1], x: best[0] * TILE + 16, y: best[1] * TILE + 16, openT: -1e9, big: true });
     }
+    // v2.1.106 문 틈을 내다 홀로 남은 칸막이 한 칸 → 그림 없는 네모 기둥으로 보여서 바닥으로 (캠프는 위에서 이미 지움)
+    for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) {
+      const i = y * W + x; if (!this.part.has(i)) continue;
+      if ([i - 1, i + 1, i - W, i + W].some(k => this.tiles[k] === T.WALL && this.bid[k] === id)) continue;
+      this.part.delete(i); this.partKind.delete(i); this.glass.delete(i); this.tiles[i] = T.FLOOR; this.height[i] = h;
+    }
     this.decorate(id, x0, y0, x1, y1, door, rng, name, dg, crates); // v2.1.29 바닥 잡동사니 · 벽 장식
     this.buildings.push({ id, x0, y0, x1, y1, h, south, door, crates, name, style, dg, hall: this.hallTmp,
       doorX: (door[0][0] + door[1][0] + 1) / 2 * TILE, doorY: (door[0][1] + door[1][1] + 1) / 2 * TILE, spawnT: -1e9,
