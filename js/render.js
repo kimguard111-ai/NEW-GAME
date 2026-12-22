@@ -1801,12 +1801,14 @@ function drawEnemyTags(e, sx, sy, topY) {
   }
 }
 
+const NPC_TAG_R = 160; // v2.1.91 캠프 NPC 이름이 보이는 거리 (px · 대화 거리 75 보다 넓게)
 function drawNpcTags() {
   for (const [n, sx, sy] of drawNpc.tags || []) {
     // v2.1.86 이름표 다이어트: 평소엔 머리 위 작은 역할 아이콘만 · 가까이 가거나(대화 거리) 마우스를 올리면 이름 + [키] 대화 · 튜토리얼 차례인 사람은 이름 + 작은 ▼
     const foc = Tut.focusNpc(), near = !G.player.dead && nearestNpc() === n, headY = sy - 50 * (ART.charScale || 1) - 4,
-      hov = !IS_TOUCH && Math.hypot(input.mx - sx, (input.my - (sy - 28)) * 1.25) < 32, show = foc === n.id || near || hov, F = 'GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
-    if (foc && foc !== n.id) ctx.globalAlpha = 0.35;
+      hov = !IS_TOUCH && Math.hypot(input.mx - sx, (input.my - (sy - 28)) * 1.25) < 32, F = 'GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif',
+      inR = !G.player.dead && dist(G.player, n) < NPC_TAG_R, show = foc === n.id || near || hov || inR; // v2.1.91 일정 거리(NPC_TAG_R) 안이면 누구든 이름이 또렷하게
+    if (foc && foc !== n.id && !inR && !hov) ctx.globalAlpha = 0.35; // 튜토리얼 차례가 아닌 사람은 멀리 있을 때만 흐리게 (가까이 가도 흐리던 것)
     let markY = headY - 4;
     if (show) {
       nameTag(sx, headY - (near ? 13 : 0), n.name, '#ffd76a', `bold 11px ${F}`);
