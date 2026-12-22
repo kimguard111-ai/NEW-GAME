@@ -97,7 +97,7 @@ const Raid = {
     return pool[Math.floor(Math.random() * pool.length)];
   },
   deploy(id, diff = 0) {
-    const p = G.player; G.hurtLog = []; Needs.reset(p); // v2.1.23 허기 · 목마름 가득 · v1.70 사망 원인 기록 초기화
+    const p = G.player; G.hurtLog = []; Needs.ready(p); // v2.1.103 허기 · 목마름 이어짐 (30% 아래만 배급) · v1.70 사망 원인 기록 초기화
     // v1.7 비상 보급: 구급상자도 돈도 없으면 2개, 예비 탄약이 바닥이면 120발 (죽음의 악순환 방지 — 봇 측정에서 발견)
     const med = p.inventory.find(i => i.key === 'medkit');
     if (!med && p.credits < medPrice(p.level) && addItem(makeConsumable('medkit', 1))) log('윤 중위: "빈손으로 보낼 순 없지." (비상 구급상자 1개)', '#8cf'); // v1.98.26 2 → 1
@@ -257,13 +257,13 @@ const Raid = {
     return lostItems.length || lost ? `${lostItems.length ? `이번에 주운 장비 ${lostItems.length}개는 시체 가방에 남았다. 「${MAPS[r.map].name}」에 다시 나가면 찾을 수 있다.` : ''}${lost ? ` 이번에 번 ₵${fmt(lost)}는 날아갔다.` : ''}` : '캠프로 돌아왔다.';
   },
 
-  toCamp() {
+  toCamp(died) {
     const p = G.player;
     World.generate('camp');
     this.resetWorld();
     Object.assign(p, World.campCenter()); clearInput(); p.rollT = 0; p.kbx = p.kby = 0; // v1.98.33
     G.fade = { bg: Math.random() < 0.6 ? 'bg_load2.webp' : 'bg_load3.webp', tip: loadTip(), t: 0, hold: 2.6, life: 3.5, text: '시청역 생존자 캠프', sub: '' }; // v1.17 · v2.1.30 배경 그림
-    Needs.reset(p); // v2.1.23
+    Needs.back(p, died); // v2.1.103 탈출하면 그대로 · 죽으면 최소 50%
     p.dead = false; p.hp = Math.max(1, Math.min(p.hp, PlayerStats.maxHp(p))); p.stam = 100; // v1.57 돌아와도 체력 그대로 → 의무관 서진(무료 · 바로) 또는 캠프에서 천천히 회복
     if (p.hp < PlayerStats.maxHp(p) * 0.7) log('의무관 서진한테 가면 바로 고쳐 준다. 캠프에 가만히 있어도 조금씩 낫는다.', '#8f8');
     UI.refreshAll();

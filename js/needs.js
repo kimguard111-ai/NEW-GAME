@@ -1,5 +1,6 @@
 // v2.1.23 허기 · 목마름 (가벼운 버전)
-// - 출격 중에만 줄어듦 (허기 약 18분 · 목마름 약 13분에 바닥) · 캠프로 오거나 출격하면 가득
+// - 출격 중에만 줄어듦 (허기 약 18분 · 목마름 약 13분에 바닥)
+// - v2.1.103 탈출해도 그대로 이어짐 (파밍할 이유) · 죽으면 50% 까지 채워 줌 · 출격 때 30% 아래면 캠프 배급으로 30% (굶은 채 악순환 방지) · 캠프에서도 먹고 마실 수 있음
 // - 0 이 돼도 죽지 않음: 허기 0 → 체력 재생 멈춤 · 주는 피해 -10% / 목마름 0 → 이동 -10% · 회피 재사용 +30%
 // - V (먹고 마시기) · 가방에서 누르기 · 벨트 칸 · 화면 왼쪽 위 허기/목마름 막대 누르기
 const Needs = {
@@ -13,6 +14,20 @@ const Needs = {
     const r = Math.random(); if (r < 0.2) return pick(['snack', 'choco', 'hotbar', 'milk', 'coffee', 'bento', 'ion']); return r < 0.44 ? 'water' : r < 0.62 ? 'gimbap' : r < 0.76 ? 'ramen' : r < 0.9 ? 'can' : 'energy'; // v2.1.24 식사 효과 음식 20%
   },
   reset(p) { p.hunger = 100; p.thirst = 100; p.needW = 0; p.meal = null; },
+  // v2.1.103 캠프로 돌아옴: 탈출이면 그대로 · 죽었으면 최소 50%
+  back(p, died) {
+    if (p.hunger === undefined) return this.reset(p);
+    p.meal = null; p.needW = 0;
+    if (died) { p.hunger = Math.max(p.hunger, 50); p.thirst = Math.max(p.thirst, 50); }
+  },
+  // v2.1.103 출격: 30% 아래면 캠프 배급으로 30% 까지
+  ready(p) {
+    if (p.hunger === undefined) return this.reset(p);
+    p.needW = 0;
+    const lo = p.hunger < 30 || p.thirst < 30;
+    p.hunger = Math.max(p.hunger, 30); p.thirst = Math.max(p.thirst, 30);
+    if (lo) log(`${ICON('can')} 캠프 배급으로 허기 · 목마름 30% 까지만 채웠다. 나머지는 현장에서 구할 것.`, '#e0b860');
+  },
   tick(p, dt) {
     if (!Raid.inRaid() || World.inSafe(p.x, p.y)) return;
     if (p.hunger === undefined) this.reset(p);
@@ -30,7 +45,6 @@ const Needs = {
   // 먹기 (가방 · 벨트에서 하나 쓰기 전에 부름) — 못 먹으면 false
   eat(k) {
     const p = G.player, f = CONSUMABLES[k].food;
-    if (!Raid.inRaid()) { log('캠프에서는 배고프지 않다. 출격해서 먹자.', '#aaa'); return false; }
     const h = p.hunger ?? 100, t = p.thirst ?? 100;
     if (!f.buff && (!(f.h > 0) || h >= 97) && (!(f.t > 0) || t >= 97)) { log(f.h > 0 ? '배가 부르다.' : '목마르지 않다.', '#aaa'); return false; }
     p.hunger = clamp(h + (f.h || 0), 0, 100); p.thirst = clamp(t + (f.t || 0), 0, 100);
@@ -44,7 +58,6 @@ const Needs = {
   // V: 더 급한 쪽(낮은 쪽)부터 · 모자란 만큼에 가장 가까운 것
   quick(want) {
     const p = G.player;
-    if (!Raid.inRaid()) { log('캠프에서는 배고프지 않다.', '#aaa'); return; }
     const h = p.hunger ?? 100, t = p.thirst ?? 100, inv = p.inventory;
     const tryKind = kind => {
       const need = 100 - (kind === 'h' ? h : t);
@@ -61,7 +74,7 @@ const Needs = {
   },
   // HUD 막대 (출격 중에만)
   hud(p) {
-    if (!Raid.inRaid() || p.hunger === undefined) return '';
+    if (p.hunger === undefined) return ''; // v2.1.103 캠프에서도 보임 (이어지므로)
     const bar = (kind, v, ico, col, low) => `<span class="need${v <= HUNGER.warn ? ' low' : ''}${v <= 0 ? ' zero' : ''}" data-need="${kind}" title="${kind === 'h' ? '허기' : '목마름'} ${Math.ceil(v)}% · 눌러서 ${kind === 'h' ? '먹기' : '마시기'}">${ICON(ico)}<i><b style="width:${Math.ceil(v)}%;background:${v <= HUNGER.warn ? low : col}"></b></i></span>`;
     return bar('h', p.hunger, 'can', '#e0a55a', '#ff6a3a') + bar('t', p.thirst, 'water', '#5ab4e8', '#ff6a3a') + (p.meal && p.meal.end > G.time ? `<span class="need-buzz" title="식사 효과: ${MEAL_BUFFS[p.meal.id].name}">${ICON(CONSUMABLES[p.meal.id].icon)}${Math.ceil(p.meal.end - G.time)}</span>` : '');
   },

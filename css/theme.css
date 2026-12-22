@@ -1254,3 +1254,5 @@ body.touch .sum-first .sf-row:nth-child(4), body.touch .sum-first .sf-note { dis
 #pause-screen .pause-buttons button:hover { border-color: var(--accent); color: var(--accent); }
 #pause-screen #btn-resume { border-color: var(--accent); color: var(--accent); }
 #pause-stats { font-size: 11px; color: var(--hud-dim); }
+/* v2.1.103 PC 대화창: 아래쪽(벨트 · 스킬 칸을 가림) → 화면 가운데 */
+body:not(.touch) #panel-dialog { top: 50%; bottom: auto; transform: translate(-50%, -50%); max-height: calc((100vh - 40px) / var(--tsp)); }

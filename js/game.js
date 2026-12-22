@@ -867,7 +867,7 @@ function playerDie() {
 
 function respawn() {
   clearInput(); G.flash = null; G.slowT = 0; const pp = G.player; pp.rollT = 0; pp.kbx = pp.kby = 0; // v1.98.33
-  if (World.map !== 'camp') { Raid.toCamp(); document.getElementById('death-screen').classList.add('hidden'); saveGame(); return; } // 출격 맵에서 죽으면 캠프로
+  if (World.map !== 'camp') { Raid.toCamp(true); document.getElementById('death-screen').classList.add('hidden'); saveGame(); return; } // 출격 맵에서 죽으면 캠프로
   const p = G.player, c = World.campCenter();
   p.x = c.x; p.y = c.y; p.dead = false; p.hp = PlayerStats.maxHp(p); p.reloadT = 0; p.hurtT = 0;
   p.buffs.rapid = 0; p.buffs.adren = 0; p.buffs.regen = 0; p.buffs.shield = 0; p.buffs.stim = 0; p.buffs.perfect = 0; p.plate = 0;

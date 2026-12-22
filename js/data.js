@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.102' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.103' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -286,7 +286,7 @@ const CONSUMABLES = {
   mine:    { name: '지뢰', icon: 'mine', desc: '발밑에 설치. 적이 밟으면 크게 터진다 (최대 4개)', price: 110, stack: 10, slot: 'throw' },
   stim:    { name: '전투 자극제', icon: 'stim', desc: '12초 동안 이동 +20% · 공격 속도 +15% · 받는 피해 -10%', price: 120, stack: 10, slot: 'util' },
   plate:   { name: '방탄판', icon: 'plate', desc: '최대 체력 25%만큼 피해를 막는 보호막 (최대 50%까지 쌓임)', price: 100, stack: 10, slot: 'util' },
-  // v2.1.23 먹을거리 · 마실거리 (허기 · 목마름 — 출격 중에만 줄어듦 · 캠프에 오면 가득) · V 로 먹기 (가장 급한 쪽부터)
+  // v2.1.23 먹을거리 · 마실거리 (허기 · 목마름 — 출격 중에만 줄어듦 · v2.1.103 탈출해도 이어짐) · V 로 먹기 (가장 급한 쪽부터)
   can:    { name: '통조림', icon: 'can', desc: '허기 +45', price: 35, stack: 6, food: { h: 45 } },
   ramen:  { name: '컵라면', icon: 'ramen', desc: '허기 +35 · 목마름 -5', price: 25, stack: 6, food: { h: 35, t: -5 } },
   gimbap: { name: '삼각김밥', icon: 'gimbap', desc: '허기 +25', price: 18, stack: 8, food: { h: 25 } },
