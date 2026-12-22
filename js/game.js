@@ -388,8 +388,9 @@ function rollCdMax(p) { return Math.max(ROLL.minCd, ROLL.cd * (parched(p) ? 1.3 
 // 총알은 높이 22에서 그려지므로, 화면상 총구 위치에 맞는 바닥 좌표를 역산
 function gunMuzzle(p, w) {
   const def = { x: p.x + Math.cos(p.aim) * 22, y: p.y + Math.sin(p.aim) * 22, a: p.aim };
-  const grp = ART.weaponGroup[w.key], m = ART.muzzle && ART.muzzle[grp];
+  const grp = ART.weaponGroup[w.key]; let m = ART.muzzle && ART.muzzle[grp];
   if (!m || typeof Sprites === 'undefined') return def;
+  { const hk = typeof heldBody === 'function' ? heldBody(p, w, true) : null; if (hk && ART.muzzleOf && ART.muzzleOf[hk]) m = ART.muzzleOf[hk]; } // v2.1.110 그림마다 측정한 총구
   const base = p.equip.armor && Sprites.get('player_' + p.equip.armor.key) ? 'player_' + p.equip.armor.key : 'player';
   if (!Sprites.get(base + '_' + grp) || p.backBody || (grp !== 'blade' && grp !== 'heavy' && Sprites.get(base + '_back') && (p.backBody = upAim(p)))) return def; // v2.1.27 쏘는 순간 위를 겨누면 그 프레임부터 등 모습 // 총을 든 몸 그림이 없거나 등 모습으로 위를 겨누면 예전 방식
   const H = (ART.height.player || 44) * (ART.charScale || 1), f = p.faceX || (Iso.dir(p.aim).x < 0 ? -1 : 1); // v1.50.6 몸과 같은 좌우 // v1.21 실제 스케일
