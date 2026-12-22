@@ -157,6 +157,25 @@ const Juice = {
     else if (k > 0) { ctx.strokeStyle = '#ffb27a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke(); }
     ctx.restore();
   },
+  // v2.1.112 조준경 부품마다 다른 조준선 (벌어짐 = 퍼짐은 똑같이 보여 줌 · 모양만)
+  reticle(kind, x, y, gap, col, reload) {
+    const line = pts => { for (const [x0, y0, x1, y1] of pts) { ctx.moveTo(x + x0, y + y0); ctx.lineTo(x + x1, y + y1); } };
+    const both = (w, f) => { for (const [c, lw] of [['rgba(0,0,0,0.55)', w + 1.6], [col, w]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); f(); ctx.stroke(); } };
+    if (kind === 'reddot') { // 고리 + 붉은 점
+      const r = gap + 4, p2 = G.player.aimHead && !reload;
+      const h = Math.min(Math.PI / 4 - 0.16, 8 / r); // 벌어지면 고리가 네 조각의 짧은 호로
+      both(p2 ? 2 : 1.3, () => { for (let i = 0; i < 4; i++) { const a = (i + 0.5) * Math.PI / 2 - h; ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); ctx.arc(x, y, r, a, a + h * 2); } line([[r + 1.5, 0, r + 4, 0], [-r - 1.5, 0, -r - 4, 0], [0, r + 1.5, 0, r + 4], [0, -r - 1.5, 0, -r - 4]]); });
+      if (!reload) { const g = ctx.createRadialGradient(x, y, 0, x, y, 6); g.addColorStop(0, 'rgba(255,75,56,0.55)'); g.addColorStop(1, 'rgba(255,75,56,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = reload ? '#8a8a8a' : '#ff4b38'; ctx.beginPath(); ctx.arc(x, y, 1.7, 0, TAU); ctx.fill();
+    } else if (kind === 'scope2') { // 꺾쇠 + 양옆 선 + 아래 눈금
+      both(1.5, () => line([[-gap, 0, -gap - 9, 0], [gap, 0, gap + 9, 0], [0, gap + 4, 0, gap + 12], [-2.5, gap + 8, 2.5, gap + 8]]));
+      both(1.5, () => { ctx.moveTo(x - 3.4, y + 3.6); ctx.lineTo(x, y); ctx.lineTo(x + 3.4, y + 3.6); });
+    } else { // 4배: 가는 긴 십자 + 눈금 + 굵은 바깥 끝
+      both(0.9, () => { const T = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.push([dx * gap, dy * gap, dx * (gap + 15), dy * (gap + 15)]); for (const d of [4, 9]) { const q = gap + d, k = d === 4 ? 1.6 : 2.4; T.push([dx * q - dy * k, dy * q - dx * k, dx * q + dy * k, dy * q + dx * k]); } } line(T); });
+      both(2.4, () => line([[gap + 15, 0, gap + 20, 0], [-gap - 15, 0, -gap - 20, 0], [0, gap + 15, 0, gap + 20]]));
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 1, 0, TAU); ctx.fill();
+    }
+  },
   drawHUD() { // 조준선 · 명중 표시 (화면 좌표 = 마우스)
     this.drawFlies(1 / 60);
     if (IS_TOUCH && G.player && !G.player.dead && !G.paused) this.drawTouchLock(G.player); // v1.69
@@ -172,14 +191,17 @@ const Juice = {
       ctx.strokeStyle = '#e8e2d0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6, 0, TAU); ctx.stroke();
     } else {
       const reload = p.reloadT > 0, gap = (5 + (b.spread || 0) * 70 * (1 - gearBonus(p, 'accuracy', w)) + this.spread * 10) * adsSpreadMul(w) * attMul(w, 'spread'), len = 6 - ADS.k * 2; // v1.49.9 조준하면 좁아짐
-      for (const pass of [0, 1]) {
-        ctx.strokeStyle = pass ? (reload ? '#8a8a8a' : p.aimHead ? '#ff4a3a' : p.aimTarget ? '#ffb27a' : '#f2ecd8') : 'rgba(0,0,0,0.55)'; ctx.lineWidth = pass ? 1.6 : 3.4; // v1.66 적 위 = 주황 · 머리 위 = 빨강
-        ctx.beginPath();
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(x + dx * gap, y + dy * gap); ctx.lineTo(x + dx * (gap + len), y + dy * (gap + len)); }
-        ctx.stroke();
+      const sight = sightOf(w), col = reload ? '#8a8a8a' : p.aimHead ? '#ff4a3a' : p.aimTarget ? '#ffb27a' : '#f2ecd8'; // v1.66 적 위 = 주황 · 머리 위 = 빨강
+      if (sight) this.reticle(sight, x, y, gap, col, reload); else {
+        for (const pass of [0, 1]) {
+          ctx.strokeStyle = pass ? col : 'rgba(0,0,0,0.55)'; ctx.lineWidth = pass ? 1.6 : 3.4;
+          ctx.beginPath();
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(x + dx * gap, y + dy * gap); ctx.lineTo(x + dx * (gap + len), y + dy * (gap + len)); }
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#f2ecd8'; ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
       }
-      ctx.fillStyle = '#f2ecd8'; ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
-      if (p.aimHead && !reload) { ctx.strokeStyle = 'rgba(255,74,58,0.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, gap + len + 3, 0, TAU); ctx.stroke(); } // v1.66 헤드샷 조준 고리
+      if (p.aimHead && !reload && sight !== 'reddot') { ctx.strokeStyle = 'rgba(255,74,58,0.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, gap + len + 3, 0, TAU); ctx.stroke(); } // v1.66 헤드샷 조준 고리
       if (reload) { const k = 1 - p.reloadT / (p.reloadMax || 1); ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, gap + len + 4, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(k, 0, 1)); ctx.stroke(); }
     }
     if (this.hm) { // 명중 X

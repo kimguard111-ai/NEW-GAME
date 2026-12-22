@@ -37,6 +37,8 @@ function attMul(w, prop) {
   for (const s in w.att) { const it = w.att[s], A = it && ATTACHMENTS[it.key]; if (A && A[prop] !== undefined) m *= A[prop]; }
   return m;
 }
+// v2.1.112 끼운 조준경 (조준선 모양용) — 일체형 2배 조준경 총도 포함
+function sightOf(w) { const s = w && w.att && w.att.scope; if (s) return s.key; const B = w && WEAPONS[w.key] && WEAPONS[w.key].built; return B && B.adsLead ? 'scope2' : null; }
 function attFits(w, part) { return !!(w && w.kind === 'weapon' && part && part.kind === 'att' && !WEAPONS[w.key].melee && ATTACHMENTS[part.key].guns.includes(wbase(w.key)) && !(WEAPONS[w.key].fixed || []).includes(ATTACHMENTS[part.key].slot)); }
 function attSlotsOf(w) { return Object.keys(ATT_SLOTS).filter(s => !(WEAPONS[w.key].fixed || []).includes(s) && Object.values(ATTACHMENTS).some(A => A.slot === s && A.guns.includes(wbase(w.key)))); }
 
