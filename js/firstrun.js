@@ -40,7 +40,7 @@ const Tut = {
   update() {
     const p = G.player; if (!this.on()) return;
     const i = this.step();
-    if (i !== this.last && this.last !== undefined && i > this.last) { SFX.play('click', 0.7); floatText(p.x, p.y - 46, '✓ ' + TUT[this.last].text, '#7fe08a', 13); }
+    if (i !== this.last && this.last !== undefined && i > this.last) { SFX.play('click', 0.7); floatText(p.x, p.y - 46, TUT[this.last].text, '#7fe08a', 13); }
     this.last = i;
     if (i < 0) { p.tutDone = true; UI.toast('기본 훈련 끝', '이제 한 대장이 맡긴 일을 따라가 보자'); SFX.play('levelup'); }
     this.guide(p);
@@ -94,7 +94,7 @@ const FirstRun = {
     el.classList.remove('hidden', 'out'); this.paint(); SFX.play('ui', 0.6);
     $('tip').classList.add('hidden'); // v1.47.1 한 번에 한 가지 말만
   },
-  paint() { const c = this.cur, s = cbText(this.html(c.h)); if (s !== c.last) { $('keyhint').innerHTML = s + '<span class="kh-x" title="닫기">✕</span>'; c.last = s; } }, // v1.48.1 눌러서 바로 닫기
+  paint() { const c = this.cur, s = cbText(this.html(c.h)); if (s !== c.last) { $('keyhint').innerHTML = s + '<span class="kh-x" title="닫기"></span>'; c.last = s; } }, // v1.48.1 눌러서 바로 닫기
   finish(ok) {
     const p = G.player, c = this.cur; if (!c) return;
     if (!p.hints.includes(c.h.id)) p.hints.push(c.h.id);

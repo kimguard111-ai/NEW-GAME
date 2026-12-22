@@ -1279,7 +1279,7 @@ function updateLandmarks() {
     p.found.push(l.id);
     p.credits += l.credits;
     log(`랜드마크 발견: ${l.name} (EXP +${fmt(l.exp)}, +${fmt(l.credits)}₵)`, '#ffd76a');
-    floatText(p.x, p.y - 44, `★ ${l.name} 발견`, '#ffd76a', 18);
+    floatText(p.x, p.y - 44, `${l.name} 발견`, '#ffd76a', 18);
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 1, color: '#ffd76a', r: 120 });
     gainExp(l.exp);
     if (ASSAULTS[l.id]) log(`  여기서 [E]를 누르면 어설트 「${ASSAULTS[l.id].name}」을 시작한다.`, '#ff9a5a');
@@ -1480,7 +1480,7 @@ function dropReveal(d, r) {
     const uc = '#ff5aa0';
     SFX.play('legend', 4); burst(d.x, d.y, uc, 50, 260, 0.9, 4); burst(d.x, d.y, '#ffd76a', 20, 180, 0.6, 3);
     G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 1.1, color: uc, r: 200 });
-    floatText(d.x, d.y - 52, '◈ 고유 장비 ◈', uc, 22);
+    floatText(d.x, d.y - 52, '고유 장비', uc, 22);
     hitstop(0.2); G.shake = Math.max(G.shake, 12); G.flash = { color: uc, t: 0, life: 0.9, a: 0.5 };
     UI.toast('고유 장비', `${itemName(d.item)}: ${UNIQUES[d.item.unique].desc}`);
     log(`고유 장비가 떨어졌다: ${itemName(d.item)}`, uc);
@@ -1490,7 +1490,7 @@ function dropReveal(d, r) {
   SFX.play(r >= 4 ? 'legend' : 'item', r);
   burst(d.x, d.y, c, 10 + r * 8, 120 + r * 40, 0.6, 3);
   G.effects.push({ type: 'ring', x: d.x, y: d.y, t: 0, life: 0.6 + r * 0.1, color: c, r: 50 + r * 25 });
-  if (d.kind === 'item' && d.item.set) { const S = SETS[d.item.set]; floatText(d.x, d.y - 46, `▣ ${S.name} 세트`, S.color, 17 + r * 2); log(`세트 장비가 떨어졌다: ${itemName(d.item)}`, S.color); } // v1.12
+  if (d.kind === 'item' && d.item.set) { const S = SETS[d.item.set]; floatText(d.x, d.y - 46, `${S.name} 세트`, S.color, 17 + r * 2); log(`세트 장비가 떨어졌다: ${itemName(d.item)}`, S.color); } // v1.12
   else floatText(d.x, d.y - 46, RARITIES[r].name, c, 15 + r * 3);
   if (r >= 3) { // 영웅 이상: 화면이 잠깐 멈추고 번쩍
     hitstop(r >= 4 ? 0.22 : 0.1); G.shake = Math.max(G.shake, r >= 4 ? 13 : 6); // v2.0.117 멈춤 · 번쩍을 더 길고 세게 (드랍이 귀해진 만큼 떨어지는 순간이 이벤트)

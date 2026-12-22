@@ -11,7 +11,7 @@ const StoryCard = {
   open(html, img, alts, onClose, opts = {}) {
     this.close(true);
     const el = this.el = document.createElement('div'); el.id = 'ch-cover'; el.className = opts.cls || '';
-    el.innerHTML = `<img alt=""><div class="chc-txt">${html}</div><div class="chc-skip">${opts.skipText || (IS_TOUCH ? '화면을 눌러 계속' : '클릭해서 계속')}</div>${opts.skipAll ? `<button class="chc-all">건너뛰기 ▶▶</button>` : ''}`;
+    el.innerHTML = `<img alt=""><div class="chc-txt">${html}</div><div class="chc-skip">${opts.skipText || (IS_TOUCH ? '화면을 눌러 계속' : '클릭해서 계속')}</div>${opts.skipAll ? `<button class="chc-all">전부 건너뛰기</button>` : ''}`;
     const im = el.querySelector('img'), list = [img, ...(alts || [])].filter(Boolean); let k = 0;
     im.onerror = () => { k++; if (k < list.length) im.src = artURL(list[k]); else im.style.visibility = 'hidden'; };
     im.src = artURL(list[0]);

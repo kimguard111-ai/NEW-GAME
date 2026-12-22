@@ -543,7 +543,7 @@ const UI = {
     R += `<div class="st2-head">스킬 <button id="btn-stree" class="smod">스킬 창${IS_TOUCH ? '' : ' (K)'}${p.sp ? ` <b class="r2">SP ${p.sp}</b>` : ''}</button></div>`
       + `<div class="stat-eff">${learned.length ? learned.map(s2 => `${ICON(s2.icon)} ${s2.name} ${srank(s2.id)}등급`).join(' · ') : '<span class="muted">아직 배운 스킬 없음</span>'}</div>`;
     const sets = Object.keys(SETS).filter(k => setCount(p, k) > 0); // v1.12 착용 중인 세트
-    if (sets.length) R += sets.map(k => { const S = SETS[k], n = setCount(p, k); return `<div class="setname" style="color:${S.color}">▣ ${S.name} ${n}/3</div><div class="setb${n >= 2 ? ' on' : ''}">(2) ${S.b2}</div><div class="setb${n >= 3 ? ' on' : ''}">(3) ${S.b3}</div>`; }).join('');
+    if (sets.length) R += sets.map(k => { const S = SETS[k], n = setCount(p, k); return `<div class="setname" style="color:${S.color}"><i class="af-dot"></i>${S.name} ${n}/3</div><div class="setb${n >= 2 ? ' on' : ''}">(2) ${S.b2}</div><div class="setb${n >= 3 ? ' on' : ''}">(3) ${S.b3}</div>`; }).join('');
     R += `<div class="muted" style="margin-top:6px">능력치 초기화: 의무관 서진 (${respecCost(p) ? fmt(respecCost(p)) + '₵' : '첫 1회 무료'})</div>`;
     const h = `<div class="st2"><div class="st2-a">${L}</div><div class="st2-m">${M}</div><div class="st2-r">${R}</div></div>`;
     $('stats-body').innerHTML = h;

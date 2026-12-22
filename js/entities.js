@@ -224,10 +224,10 @@ function itemHtml(it, noAtt) {
   if (it.kind === 'weapon' && it.att && !noAtt) for (const s in it.att) if (it.att[s]) h += `<br><span class="attline">${ICON('settings')} ${it.att[s].name}: ${ATTACHMENTS[it.att[s].key].desc}</span>`; // v1.50 부품
   for (const a of it.affixes || []) h += `<br><span class="affix"><i class="af-dot"></i>${affixText(a)}</span>`;
   if (it.legend) h += `<br><span class="legend">${ICON('star')} ${LEGENDARY[it.legend].name}: ${LEGENDARY[it.legend].desc}</span>`;
-  if (it.unique) h += `<br><span class="unique">◈ 고유 (${UNIQUES[it.unique].boss}): ${UNIQUES[it.unique].desc}</span>`;
+  if (it.unique) h += `<br><span class="unique"><i class="af-dot"></i>고유 (${UNIQUES[it.unique].boss}): ${UNIQUES[it.unique].desc}</span>`;
   if (it.set) { // 세트 효과 (장착 수에 따라 켜짐)
     const S = SETS[it.set], n = setCount(G.player, it.set);
-    h += `<br><span class="setname" style="color:${S.color}">▣ ${S.name} 세트 (${n}/3)</span>`
+    h += `<br><span class="setname" style="color:${S.color}"><i class="af-dot"></i>${S.name} 세트 (${n}/3)</span>`
       + `<br><span class="setb${n >= 2 ? ' on' : ''}">(2) ${S.b2}</span><br><span class="setb${n >= 3 ? ' on' : ''}">(3) ${S.b3}</span>`;
   }
   return h;
