@@ -2,7 +2,7 @@
 
 // v2.0.92 70절 전투 이펙트 그림 (vfx_2 · vfx_3): 원점(ox · oy = 그림 안 비율)을 화면 점에 맞춰 회전해 그림 — 없으면 false (예전 코드 그림)
 function drawFx(key, sx, sy, w, rot, alpha, ox = 0.5, oy = 0.5, flip = false) {
-  const a = ART.vfx && ART.vfx[key]; if (!a || !a.ready || alpha <= 0) return false;
+  const a = NO_GORE && /blood/.test(key) ? vfxTint(key, GORE_GRAY) : ART.vfx && ART.vfx[key]; // v2.1.95 마이작 모드: 피 튐 → 회색 먼지 if (!a || !a.ready || alpha <= 0) return false;
   const [rx, ry, rw, rh] = a.rect, h = rh * w / rw;
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot); if (flip) ctx.scale(1, -1); ctx.globalAlpha = Math.min(1, alpha);
   ctx.drawImage(a.img, rx, ry, rw, rh, -w * ox, -h * oy, w, h); ctx.restore(); ctx.globalAlpha = 1; return true;

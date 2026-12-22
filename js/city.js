@@ -297,7 +297,7 @@ const City = {
     // v2.0.88 공통 길거리 소품(66절) · 바닥 데칼(67절): 어느 지역에나 드문드문 섞음 — 길가에는 표지판 · 펜스 · 변압기 · 장벽 …, 건물 옆 보도에는 유모차 · 팔레트 · 천막 …, 바닥에는 균열 · 얼룩 · 유리 파편
     { const STREET = [['cm_sign', 0], ['cm_barricade', 0], ['cm_fence', 0], ['cm_barrier', 1], ['cm_trafo', 1], ['cm_trash', 0], ['cm_pole', 0], ['cm_timetable', 0]],
         SIDE = [['cm_stroller', 0], ['cm_wheelchair', 0], ['cm_pallet', 0], ['cm_crates', 1], ['cm_cart', 0], ['cm_planter', 0], ['cm_tent', 0], ['cm_carpet', 0], ['cm_tv', 0]],
-        DECAL = ['dc_crack', 'dc_crack', 'dc_blood', 'dc_oil', 'dc_glass', 'dc_ash', 'dc_drain', 'dc_moss', 'dc_moss', 'dc_paint'];
+        DECAL = ['dc_crack', 'dc_crack', NO_GORE ? 'dc_ash' : 'dc_blood', 'dc_oil', 'dc_glass', 'dc_ash', 'dc_drain', 'dc_moss', 'dc_moss', 'dc_paint'];
       const bldNear = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) === T.BUILDING);
       for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
         const t0 = at(x, y), h = hash2(x * 23 + 9, y * 29 + 4), lx = x % B, ly = y % B, curb = lx === RW || ly === RW, side = lx === RW ? 'x' : 'y';

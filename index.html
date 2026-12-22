@@ -2,14 +2,20 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script>/* v2.1.95 마이작(myzak.ai): 마이작 화면 안이거나 마이작용 주소(?myzak)로 열렸을 때만 — 피 효과를 회색 먼지로(전체이용가) · 마이작 SDK 를 head 맨 위에서 불러옴. PC 앱 · 설치한 앱 · 일반 웹에서는 아무것도 안 함 */
+(function () { try {
+  var q = /[?&]myzak(=|&|$)/.test(location.search), inFrame = window.self !== window.top, ao = location.ancestorOrigins, fromMz = /(^|\.)myzak\.ai/i.test(document.referrer) || !!(ao && Array.prototype.some.call(ao, function (o) { return /(^|\.)myzak\.ai$/i.test(o.replace(/^https?:\/\//, '')); }));
+  window.MYZAK = q || (inFrame && fromMz);
+  if (window.MYZAK) document.write('<script src="https://myzak.ai/sdk.js"><\/script>');
+} catch (e) { window.MYZAK = false; } })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>폐허의 도시 · CITY OF RUINS: Extraction</title>
 <meta name="description" content="붕괴 20년 후 서울. 출격하고, 파밍하고, 살아서 탈출하라. 쿼터뷰 익스트랙션 액션 RPG">
-<link rel="stylesheet" href="css/style.css?v=v2.1.94">
-<link rel="stylesheet" href="css/theme.css?v=v2.1.94"> <!-- v1.38 UI 다시 입히기 -->
-<link rel="stylesheet" href="css/skin.css?v=v2.1.94"> <!-- v2.1.35 UI 그림 틀 -->
+<link rel="stylesheet" href="css/style.css?v=v2.1.95">
+<link rel="stylesheet" href="css/theme.css?v=v2.1.95"> <!-- v1.38 UI 다시 입히기 -->
+<link rel="stylesheet" href="css/skin.css?v=v2.1.95"> <!-- v2.1.35 UI 그림 틀 -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/app/icon192.png">
 <meta name="theme-color" content="#0b0c0e">
@@ -41,6 +47,7 @@
     <div class="title-buttons">
       <button id="btn-new">새로 시작</button>
       <button id="btn-continue">이어서</button>
+      <button id="btn-steam" class="hidden">스팀 상점 페이지</button>
       <button id="btn-tester" class="hidden"><span data-ico="flask"></span> 만렙 테스트 계정</button>
     </div>
     <div id="title-thanks" class="hidden"></div>
@@ -117,6 +124,7 @@
     <div id="ending-stats"></div>
     <p id="ending-thanks" class="muted"></p>
     <p class="muted">제작 · 기획 · 아트 디렉션: GuardK111 · 프로그래밍: Claude Code<br><span id="ending-note">서울은 아직 끝나지 않았다. 어설트, 일일 의뢰, 다시 깨어나는 타이탄, 지하 연구소의 키메라.</span></p>
+    <button id="btn-ending-steam" class="hidden">스팀 상점 페이지</button>
     <button id="btn-ending-continue">계속 플레이</button>
   </div>
 </div>
@@ -245,57 +253,57 @@
   <div id="dialog-buttons"></div>
 </div>
 
-<script src="js/desktop.js?v=v2.1.94"></script>
-<script src="js/util.js?v=v2.1.94"></script>
-<script src="js/icons.js?v=v2.1.94"></script>
-<script src="js/settings.js?v=v2.1.94"></script>
-<script src="js/sfx.js?v=v2.1.94"></script>
-<script src="js/data.js?v=v2.1.94"></script>
-<script src="js/world.js?v=v2.1.94"></script>
-<script src="js/city.js?v=v2.1.94"></script>
-<script src="js/entities.js?v=v2.1.94"></script>
-  <script src="js/attach.js?v=v2.1.94"></script>
-<script src="js/quests.js?v=v2.1.94"></script>
-<script src="js/story.js?v=v2.1.94"></script>
-<script src="js/monsters.js?v=v2.1.94"></script>
-<script src="js/assault.js?v=v2.1.94"></script>
-<script src="js/raid.js?v=v2.1.94"></script>
-<script src="js/bag.js?v=v2.1.94"></script>
-<script src="js/scavenge.js?v=v2.1.94"></script>
-<script src="js/needs.js?v=v2.1.94"></script>
-<script src="js/events.js?v=v2.1.94"></script>
-<script src="js/hangang.js?v=v2.1.94"></script>
-<script src="js/contracts.js?v=v2.1.94"></script>
-<script src="js/companion.js?v=v2.1.94"></script>
-<script src="js/settlement.js?v=v2.1.94"></script>
-<script src="js/camp.js?v=v2.1.94"></script>
-<script src="js/gadgets.js?v=v2.1.94"></script>
-<script src="js/journal.js?v=v2.1.94"></script>
-<script src="js/pop.js?v=v2.1.94"></script>
-<script src="js/music.js?v=v2.1.94"></script>
-<script src="js/ambience.js?v=v2.1.94"></script>
-<script src="js/bosses.js?v=v2.1.94"></script>
-<script src="js/assets.js?v=v2.1.94"></script>
-<script src="js/props_config.js?v=v2.1.94"></script>
-<script src="js/render.js?v=v2.1.94"></script>
-<script src="js/ui.js?v=v2.1.94"></script>
-<script src="js/workshop.js?v=v2.1.94"></script>
-<script src="js/interiors.js?v=v2.1.94"></script>
-<script src="js/endgame.js?v=v2.1.94"></script>
-<script src="js/tips.js?v=v2.1.94"></script>
-<script src="js/monetize.js?v=v2.1.94"></script>
-<script src="js/looks.js?v=v2.1.94"></script>
-<script src="js/inapp.js?v=v2.1.94"></script>
-<script src="js/firstrun.js?v=v2.1.94"></script>
-<script src="js/touch.js?v=v2.1.94"></script>
-<script src="js/title.js?v=v2.1.94"></script>
-<script src="js/turrets.js?v=v2.1.94"></script>
-<script src="js/skills3.js?v=v2.1.94"></script>
-<script src="js/juice.js?v=v2.1.94"></script>
-<script src="js/feedback.js?v=v2.1.94"></script>
-<script src="js/pad.js?v=v2.1.94"></script>
-<script src="js/game.js?v=v2.1.94"></script>
-<script src="js/lang.js?v=v2.1.94"></script>
-<script src="js/lang_en.js?v=v2.1.94"></script>
+<script src="js/desktop.js?v=v2.1.95"></script>
+<script src="js/util.js?v=v2.1.95"></script>
+<script src="js/icons.js?v=v2.1.95"></script>
+<script src="js/settings.js?v=v2.1.95"></script>
+<script src="js/sfx.js?v=v2.1.95"></script>
+<script src="js/data.js?v=v2.1.95"></script>
+<script src="js/world.js?v=v2.1.95"></script>
+<script src="js/city.js?v=v2.1.95"></script>
+<script src="js/entities.js?v=v2.1.95"></script>
+  <script src="js/attach.js?v=v2.1.95"></script>
+<script src="js/quests.js?v=v2.1.95"></script>
+<script src="js/story.js?v=v2.1.95"></script>
+<script src="js/monsters.js?v=v2.1.95"></script>
+<script src="js/assault.js?v=v2.1.95"></script>
+<script src="js/raid.js?v=v2.1.95"></script>
+<script src="js/bag.js?v=v2.1.95"></script>
+<script src="js/scavenge.js?v=v2.1.95"></script>
+<script src="js/needs.js?v=v2.1.95"></script>
+<script src="js/events.js?v=v2.1.95"></script>
+<script src="js/hangang.js?v=v2.1.95"></script>
+<script src="js/contracts.js?v=v2.1.95"></script>
+<script src="js/companion.js?v=v2.1.95"></script>
+<script src="js/settlement.js?v=v2.1.95"></script>
+<script src="js/camp.js?v=v2.1.95"></script>
+<script src="js/gadgets.js?v=v2.1.95"></script>
+<script src="js/journal.js?v=v2.1.95"></script>
+<script src="js/pop.js?v=v2.1.95"></script>
+<script src="js/music.js?v=v2.1.95"></script>
+<script src="js/ambience.js?v=v2.1.95"></script>
+<script src="js/bosses.js?v=v2.1.95"></script>
+<script src="js/assets.js?v=v2.1.95"></script>
+<script src="js/props_config.js?v=v2.1.95"></script>
+<script src="js/render.js?v=v2.1.95"></script>
+<script src="js/ui.js?v=v2.1.95"></script>
+<script src="js/workshop.js?v=v2.1.95"></script>
+<script src="js/interiors.js?v=v2.1.95"></script>
+<script src="js/endgame.js?v=v2.1.95"></script>
+<script src="js/tips.js?v=v2.1.95"></script>
+<script src="js/monetize.js?v=v2.1.95"></script>
+<script src="js/looks.js?v=v2.1.95"></script>
+<script src="js/inapp.js?v=v2.1.95"></script>
+<script src="js/firstrun.js?v=v2.1.95"></script>
+<script src="js/touch.js?v=v2.1.95"></script>
+<script src="js/title.js?v=v2.1.95"></script>
+<script src="js/turrets.js?v=v2.1.95"></script>
+<script src="js/skills3.js?v=v2.1.95"></script>
+<script src="js/juice.js?v=v2.1.95"></script>
+<script src="js/feedback.js?v=v2.1.95"></script>
+<script src="js/pad.js?v=v2.1.95"></script>
+<script src="js/game.js?v=v2.1.95"></script>
+<script src="js/lang.js?v=v2.1.95"></script>
+<script src="js/lang_en.js?v=v2.1.95"></script>
 </body>
 </html>

@@ -208,7 +208,7 @@ function drawGroundTile(tx, ty, t) {
     ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
     ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(x + 2, y + 2, TILE - 4, 2);
     if (h < 0.08) { ctx.fillStyle = 'rgba(20,22,26,0.8)'; for (let i = 6; i < TILE - 4; i += 5) ctx.fillRect(x + 6, y + i, TILE - 12, 2); } // 배수 격자
-    else if (h < 0.13) { ctx.fillStyle = 'rgba(90,10,10,0.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 6 + h * 60, 4 + h * 30, h * 20, 0, TAU); ctx.fill(); } // 핏자국
+    else if (h < 0.13) { ctx.fillStyle = NO_GORE ? 'rgba(70,66,60,0.45)' : 'rgba(90,10,10,0.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 6 + h * 60, 4 + h * 30, h * 20, 0, TAU); ctx.fill(); } // 핏자국
     else if (h > 0.96) { ctx.fillStyle = 'rgba(200,170,40,0.35)'; for (let i = 0; i < 4; i++) ctx.fillRect(x + i * 8, y + 13, 4, 6); } // 경고 줄무늬
   }
 }
@@ -879,12 +879,13 @@ function vfxTint(key, color) { // v1.84 같은 그림을 색만 바꿔 (독가�
 }
 // v2.1.19 공중에 뜬 이펙트 (높이 z · 화면 각도 rot 로 돌림) — 피 튐 · 불꽃 · 전기
 function drawVfxZ(key, wx, wy, z, w, alpha, rot = 0, flip = false) {
-  const s = ART.vfx && ART.vfx[key]; if (!s || !s.ready || alpha <= 0) return false;
+  const s = NO_GORE && /blood/.test(key) ? vfxTint(key, GORE_GRAY) : ART.vfx && ART.vfx[key]; // v2.1.95 if (!s || !s.ready || alpha <= 0) return false;
   const [rx, ry, rw, rh] = s.rect, h = w * rh / rw, sx = Iso.sx(wx, wy), sy = Iso.sy(wx, wy, z);
   ctx.save(); Iso.reset(); ctx.globalAlpha = Math.min(1, alpha); ctx.translate(sx, sy); if (rot) ctx.rotate(rot); if (flip) ctx.scale(1, -1);
   ctx.drawImage(s.img, rx, ry, rw, rh, -w / 2, -h / 2, w, h); ctx.restore(); return true;
 }
 function drawVfx(key, wx, wy, w, alpha, ay = 0.5, flip = false, tint = null) {
+  if (NO_GORE && /blood/.test(key)) tint = GORE_GRAY; // v2.1.95 마이작 모드: 피 그림 → 회색 먼지
   const s = tint ? vfxTint(key, tint) : ART.vfx && ART.vfx[key]; if (!s || !s.ready || alpha <= 0) return false;
   const [rx, ry, rw, rh] = s.rect, h = w * rh / rw, sx = Iso.sx(wx, wy), sy = Iso.sy(wx, wy);
   ctx.save(); Iso.reset(); ctx.globalAlpha = Math.min(1, alpha);
@@ -976,6 +977,7 @@ const Sprites = {
     if (ol && !flash) { const o = this.outline(s); if (o) { ctx.globalAlpha = ol; const ok = s.olK || 1; Mip.draw(o, f * cw * ok, row * s.cell * ok, cw * ok, s.cell * ok, -cw * sc / 2, -size, cw * sc, size); ctx.globalAlpha = 1; } } // v1.46 적 윤곽
     // v1.40 맞은 순간은 하얗게 · v2.0 같은 그림을 색만 바꿔 다른 적으로 · v2.1.41 this.grade = 맵 분위기에 맞춘 색 보정(플레이어) · v2.1.78 필터는 미리 입힌 그림으로 (부른 쪽이 건 ctx.filter 도 여기서 굳힘)
     let F = flash ? (flash === 2 ? 'brightness(4) saturate(0.15)' : 'brightness(2.6)') : ((s.filter || '') + ' ' + (this.grade || '')).trim();
+    if (NO_GORE && !flash && anim === 'death') F = (F + ' saturate(0.3)').trim(); // v2.1.95 마이작 모드: 쓰러지는 동작 · 시체 그림 속 피를 회색으로 (채도를 낮춤)
     if ('filter' in ctx) { if (!F && ctx.filter && ctx.filter !== 'none') F = ctx.filter; ctx.filter = 'none'; }
     tintDraw(s.legX && !ol ? legWarp(s) : s.img, f * cw, row * s.cell, cw, s.cell, -cw * sc / 2, -size, cw * sc, size, F, !flash && s.keepGlow); // v2.1.71 다리 굵기는 미리 늘려 둔 그림으로 (띠로 나눠 그리던 v2.1.70 은 바지에 가로줄이 생김)
     if (s.filter && !flash && !ol && fr.head && 'filter' in ctx) { // v2.1.40 몸 색만 바꾸는 filter 가 얼굴까지 물들이지 않게 — 머리 둘레는 원래 색으로 다시 그림
@@ -2075,7 +2077,7 @@ function render() {
   for (const d of G.decals) {
     if (d.scorch) { drawVfx('scorch', d.x, d.y, d.r * 2.9 * ISO_K, 0.85, 0.5, d.a > Math.PI); continue; } // v1.83 폭발 그을음
     if (!d.drop && d.r > 9 && drawVfx(d.v || 'blood', d.x, d.y, d.r * (d.v === 'vblood_streak' ? 3.6 : d.v ? 3 : 3.2) * ISO_K, d.v === 'vacid' ? 0.7 : 0.8, 0.5, d.a > Math.PI, d.v === 'vacid' ? null : 'rgba(40,6,6,0.6)')) continue; // v2.1.93 쓰러진 자리 피: 쨍한 빨강 → 마른 암적색 (아스팔트와 섞이게) // v1.83 쓰러진 자리 피 웅덩이 그림 · v2.1.19 웅덩이 · 자국 변형 (d.v)
-    ctx.fillStyle = d.drop ? 'rgba(110,12,12,0.6)' : 'rgba(90,10,10,0.45)';
+    ctx.fillStyle = NO_GORE ? (d.drop ? 'rgba(96,92,84,0.5)' : 'rgba(84,80,72,0.4)') : d.drop ? 'rgba(110,12,12,0.6)' : 'rgba(90,10,10,0.45)'; // v2.1.95 마이작 모드: 회색 얼룩
     ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r, d.r * 0.6, d.a, 0, TAU); ctx.fill();
   }
   for (const h of World.hazards) { // 방사능 웅덩이 · v3.0 오염수(초록) · 갯벌(갈색)

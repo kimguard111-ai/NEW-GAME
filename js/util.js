@@ -45,3 +45,15 @@ function josa(w, p) {
   const P = { 이가: ['이', '가'], 을를: ['을', '를'], 은는: ['은', '는'], 와과: ['과', '와'] }[p] || ['', ''];
   return w + (b ? P[0] : P[1]);
 }
+
+// v2.1.95 마이작(전체이용가) 모드: 피 · 핏안개 · 핏자국을 회색 먼지로 (index.html 이 window.MYZAK 을 정함)
+const NO_GORE = typeof window !== 'undefined' && !!window.MYZAK;
+const GORE_GRAY = 'rgba(116,110,100,0.95)'; // 피 그림을 이 색으로 덮어 칠함 (vfxTint)
+function goreCol(c) { // 붉은 계열 색 → 회색 먼지 색 (마이작 모드에서만)
+  if (!NO_GORE || typeof c !== 'string') return c;
+  const m = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i), rgb = m ? (m[1].length === 3 ? m[1].split('').map(h => parseInt(h + h, 16)) : [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16))) : (c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/) || []).slice(1, 4).map(Number);
+  if (rgb.length < 3 || !(rgb[0] > rgb[1] * 2 && rgb[0] > rgb[2] * 2)) return c;
+  const v = Math.round(70 + (rgb[0] / 255) * 60), a = (c.match(/rgba\([^)]*,\s*([\d.]+)\)/) || [])[1];
+  const hx = n => n.toString(16).padStart(2, '0');
+  return a ? `rgba(${v},${v - 4},${v - 10},${a})` : `#${hx(v)}${hx(v - 4)}${hx(v - 10)}`; // # 형식으로 (핏안개 등은 # 색을 쪼개 rgba 로 만듦)
+}

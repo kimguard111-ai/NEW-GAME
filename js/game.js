@@ -95,7 +95,7 @@ function barkText(x, y, text, color = '#e6dfcc') {
   if (G.texts.length >= 24) G.texts.shift();
   G.texts.push({ x, y, z: 30, text: String(text), color, size: 11, t: 0, life: 1.4, bark: true });
 }
-function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) {
+function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) { color = goreCol(color); // v2.1.95 마이작 모드: 붉은 색 → 회색
   for (let i = 0; i < n; i++) {
     const a = rand(0, TAU), s = rand(speed * 0.3, speed);
     G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: rand(life * 0.5, life), color, size });
@@ -104,7 +104,7 @@ function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) {
 // v2.1.11 피격 · 사망 이펙트: 네모 점 대신 핏방울(포물선으로 튀어 바닥에 얼룩) · 불꽃 줄(기계) · 연기/핏안개(퍼지며 사라짐)
 // 입자 k: 'blob' 둥근 방울 · 'streak' 속도 방향으로 늘어난 불꽃 줄(밝게 겹침) · 'puff' 점점 커지며 옅어지는 연기/안개. gz = 중력 · blood = 바닥에 닿으면 얼룩
 function fxRoom(n) { return G.particles.length + n < partCap() + 60; }
-function dropSpray(x, y, a, n, spread, spd, colors, o = {}) {
+function dropSpray(x, y, a, n, spread, spd, colors, o = {}) { if (NO_GORE) colors = colors.map(goreCol); // v2.1.95
   if (!fxRoom(n)) n = Math.max(2, n >> 1);
   for (let i = 0; i < n; i++) {
     const aa = a + rand(-spread, spread), s = rand(spd * 0.4, spd);
@@ -118,7 +118,7 @@ function sparkSpray(x, y, a, n, spread, spd) {
     G.particles.push({ x, y, vx: Math.cos(aa) * s, vy: Math.sin(aa) * s, z: rand(12, 24), vz: rand(20, 90), gz: 320, drag: 0.94, t: 0, life: rand(0.18, 0.38), color: pick(['#fff3b0', '#ffd25a', '#ff9a3a']), size: rand(1.4, 2.4), k: 'streak' });
   }
 }
-function puffAt(x, y, color, size, grow, life, alpha, rise = 14) {
+function puffAt(x, y, color, size, grow, life, alpha, rise = 14) { color = goreCol(color); // v2.1.95 마이작 모드: 붉은 색 → 회색
   if (!fxRoom(1)) return;
   G.particles.push({ x: x + rand(-4, 4), y: y + rand(-4, 4), vx: rand(-12, 12), vy: rand(-12, 12), z: rand(12, 22), vz: rand(rise * 0.5, rise), drag: 0.96, t: 0, life: life * rand(0.8, 1.1), color, size, grow, alpha, k: 'puff' });
 }
@@ -1863,6 +1863,11 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
     startGame(null, name);
   };
   btnC.onclick = () => save && startGame(save);
+  { // v2.1.95 스팀 상점 링크: 주소가 있을 때만 · 타이틀은 마이작(무료 체험판)에서만 · PC 앱(스팀판)에서는 안 보임
+    const go = () => { try { window.open(STEAM_URL, '_blank', 'noopener'); } catch (e) { location.href = STEAM_URL; } };
+    const bs = document.getElementById('btn-steam'), be = document.getElementById('btn-ending-steam');
+    if (STEAM_URL && !window.desktop) { if (bs && window.MYZAK) { bs.classList.remove('hidden'); bs.onclick = go; } if (be) { be.classList.remove('hidden'); be.onclick = go; } }
+  }
   const btnT = document.getElementById('btn-tester'); // v2.0.9 시험판 전용
   if (TEST_BUILD && btnT) {
     btnT.classList.remove('hidden');
