@@ -588,6 +588,8 @@ ART.sprites.player_military_back_axe = { file: 'player_military_back_melee.png',
 ART.sprites.player_military_back_blade = { file: 'player_military_back_melee.png', cell: 128, w: 192, anims: { idle: [2, 4], walk: [3, 6] }, headW: 19, heads: { idle: [[-1,-96],[-1,-96],[-1,-96],[-1,-100]], walk: [[-3,-98],[2,-95],[-1,-98],[3,-99],[-2,-98],[2,-95]] } };
 ART.sprites.player_exo_back_axe = { file: 'player_exo_back_melee.png', cell: 128, w: 192, anims: { idle: [0, 4], walk: [1, 6] }, headW: 19, heads: { idle: [[-3,-99],[-3,-99],[-3,-99],[-3,-99]], walk: [[-2,-99],[-1,-96],[1,-96],[-1,-98],[1,-95],[1,-95]] } };
 ART.sprites.player_exo_back_blade = { file: 'player_exo_back_melee.png', cell: 128, w: 192, anims: { idle: [2, 4], walk: [3, 6] }, headW: 19, heads: { idle: [[-3,-99],[-3,-99],[-3,-99],[-3,-99]], walk: [[-2,-99],[-1,-96],[1,-96],[-1,-98],[1,-95],[1,-95]] } };
+// v2.1.108 방어구 없는 근접 뒷모습(player_back_melee.png)만 머리가 크고 몸이 넓게 그려져 앞모습 · 총 든 뒷모습보다 확 커 보임 → 가로 ×0.8 · 전체 ×0.94 (가로 합계 ×0.75) · 헬멧 폭도 맞춤
+for (const k of ['player_back_axe', 'player_back_blade']) Object.assign(ART.sprites[k], { fit: 0.94, fitX: 0.8, headW: 16 });
 for (const nk of ['hazmat', 'bsuit', 'eod'])
   for (const k of Object.keys(ART.sprites)) if (k === 'player_military' || k.startsWith('player_military_')) { const n = k.replace('military', nk); if (!ART.sprites[n]) ART.sprites[n] = { ...ART.sprites[k], file: ART.sprites[k].file.replace('military', nk) }; }
 // v2.1.52 세력 표식(벽 장식) · 세력 구역 소품 — tools/art/cut_faction.py
@@ -617,7 +619,7 @@ Object.assign(ART.propFit, { fp_rd_barricade: { w: 37.4, y: 8 }, fp_rd_lookout: 
 // v2.1.40 방어구 단계 구분: 외골격 · 블랙선 · 처리반이 비슷한 회색이라 헷갈림 → 색만 코드로 바꿈 (그림은 그대로 · 같은 몸에 filter)
 for (const key of Object.keys(ART.sprites)) {
   if (/^player_bsuit(_|$)/.test(key)) { ART.sprites[key].filter = 'brightness(0.62) contrast(1.2) saturate(0.6)'; ART.sprites[key].keepGlow = true; } // 블랙선 전투복 = 검정 · v2.1.80 블레이드 날 같은 청록 빛은 원래 색 (render.js Tint.keepGlow)
-  else if (/^player(_(back|blade|blaster|f20|heavy|lmg|long|ox20|pistol|shotgun|smg))?$/.test(key)) ART.sprites[key].filter = 'sepia(0.22) hue-rotate(26deg) saturate(1.15) brightness(0.92)'; // v2.1.45 방어구 없는 기본 차림: 후드티 · 가방을 일러스트 속 주인공처럼 어두운 올리브 야전복 톤으로 (얼굴은 원래 색)
+  else if (/^player(_(back|back_axe|back_blade|blade|blaster|f20|heavy|lmg|long|ox20|pistol|shotgun|smg))?$/.test(key)) ART.sprites[key].filter = 'sepia(0.22) hue-rotate(26deg) saturate(1.15) brightness(0.92)'; // v2.1.45 방어구 없는 기본 차림: 후드티 · 가방을 일러스트 속 주인공처럼 어두운 올리브 야전복 톤으로 (얼굴은 원래 색)
   else if (/^player_vest(_|$)/.test(key)) ART.sprites[key].filter = 'contrast(1.15) saturate(1.3) brightness(1.08)'; // v2.1.46 1단계 방탄 조끼: 가슴의 얼룩무늬 판이 작아 기본 차림과 구분이 어려움 → 대비 · 채도를 올려 조끼가 또렷이
   if (key === 'player_exo_shotgun') ART.sprites[key].filter = 'brightness(0.93)'; // v2.1.80 외골격 산탄총 그림만 조금 밝아 다른 외골격 그림에 맞춤
   // v2.1.47 처리반 강화복은 색 보정을 뺌: 푸른 색조가 몸에 박힌 무기까지 물들여 도끼 머리가 청록색이 되던 것 (원래 은빛이라 외골격(갈색) · 블랙선(검정)과 구분됨)
