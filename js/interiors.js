@@ -18,15 +18,16 @@ const Interiors = {
     const ready = b.crates.filter(c => G.time - c.openT > CRATE_RESTOCK).length;
     if (!b.spawned && zone.spawns.length) { // 실내 적 (출입문에서 먼 곳) · v1.16 출격당 한 번 (재등장 없음)
       b.spawned = true; b.spawnT = G.time;
-      const n = b.inst && b.dg ? 19 + Math.floor(Math.random() * 4) : b.inst ? 5 + Math.floor(Math.random() * 4) : b.dg ? 7 + Math.floor(Math.random() * 3) : 2 + Math.floor(Math.random() * 3); // v2.0.78 던전 건물은 적이 많음 · v2.1.22 위험 건물 14~17 → 19~22 · 큰 건물(일반) 5~8
+      const jn = World.zoneIndex() === 2 ? 2 : 0, n = b.inst && b.dg ? 19 + Math.floor(Math.random() * 4) : b.inst ? 7 + jn + Math.floor(Math.random() * 4) : b.dg ? 9 + jn + Math.floor(Math.random() * 3) : 4 + jn + Math.floor(Math.random() * 3); // v2.1.104 들어가는 가게 · 건물 적 늘림: 가게 2~4 → 4~6 · 큰 건물 5~8 → 7~10 · 위험 7~9 → 9~11 (종로 +2) // v2.0.78 던전 건물은 적이 많음 · v2.1.22 위험 건물 14~17 → 19~22 · 큰 건물(일반) 5~8
       for (let i = 0, tries = 0; i < n && tries < (b.inst ? 300 : b.dg ? 160 : 40); tries++) {
         const tx = b.x0 + 1 + Math.floor(Math.random() * (b.x1 - b.x0 - 1)), ty = b.y0 + 1 + Math.floor(Math.random() * (b.y1 - b.y0 - 1));
         const x = tx * TILE + 16, y = ty * TILE + 16;
         if (World.tileAt(tx, ty) !== T.FLOOR || Math.hypot(x - p.x, y - p.y) < 200) continue;
         const type = weighted(zone.spawns.filter(s => s[0] !== 'drone')) || 'zombie';
-        const lvl = zone.lvl[0] + Math.floor(Math.random() * (zone.lvl[1] - zone.lvl[0] + 1)) + (b.inst && b.dg ? 2 : b.dg ? 1 : 0); // v2.1.22 위험 건물 내부 Lv+2
+        const lvl = zone.lvl[0] + Math.floor(Math.random() * (zone.lvl[1] - zone.lvl[0] + 1)) + (b.inst && b.dg ? 2 : b.dg ? 2 : 1); // v2.1.22 위험 건물 내부 Lv+2 · v2.1.104 모든 건물 안 Lv+1 · 위험 건물 Lv+2
         const e = makeEnemy(type, x, y, lvl);
         if (World.circleBlocked(x, y, e.r)) continue;
+        if (!b.dg && !b.inst && i === 0 && Math.random() < (jn ? 0.5 : 0.25)) Monsters.makeElite(e, Monsters.rollAffix(type)); // v2.1.104 가게에도 가끔 엘리트 (종로 50%)
         G.enemies.push(e); i++;
       }
     }
@@ -137,7 +138,7 @@ const Interiors = {
     drop('credits', { amount: Math.round(zone.lvl[1] * rand(8, 16) * tm) * (big ? 4 : 1) });
     if (big) { if (Math.random() < 0.22) drop('item', { item: randomGear(lvl + 1, 1.2, 2, zone.gear) }); /* v2.1.14 확정 2개 → 22% 1개 (큰 상자 8~9개 = 장비 16개가 가방을 채움) */ if (Math.random() < 0.35) drop('item', { item: randomAttach(lvl) }); drop('item', { item: makeConsumable('medkit', 1) }); drop('ammo', { amount: randInt(60, 100) }); }
     if (Math.random() < 0.6) drop('ammo', { amount: randInt(20, 45) });
-    if (Math.random() < 0.1) drop('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 30% → 10%
+    if (Math.random() < 0.03) drop('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 30% → 10% · v2.1.104 → 3% (파밍으로 거의 안 나옴)
     { const fs = Needs.SHOP[b.name], fr = Math.random(), n = fs ? (fr < 0.35 ? 0 : fr < 0.8 ? 1 : 2) : fr < 0.18 ? 1 : 0; /* v2.1.34 먹을거리는 건물 상자에서만 · v2.1.49 너무 흔해 줍는 맛이 없음 → 가게 1~3개(평균 2) → 0~2개(평균 0.85) · 그 밖 건물 55% → 18% */ for (let i = 0; i < n; i++) drop('item', { item: makeConsumable(Needs.roll(fs), 1) }); } // v2.1.23 먹을거리 (편의점 · 마트 · 분식집은 1~3개)
     if (Math.random() < 0.07 * ECON.gear * tm) drop('item', { item: randomGear(lvl, 0.9, 0, zone.gear) }); // v1.7.1 0.12 → 0.07
     { const bg = rollBagDrop(big ? [0.08, 0.03, 0.01] : [0.012 * tm, 0.003 * tm, 0], p.level); if (bg) drop('item', { item: bg }); } // v2.1.50 가방: 건물 상자에서 아주 가끔 (큰 상자는 더 자주)

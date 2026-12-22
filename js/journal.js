@@ -2,11 +2,11 @@
 // 도감: 처치한 적(이름 기준) · 손에 넣은 장비 종류(최고 등급) · 고유 장비 · 세트 조각
 // 업적: 조건을 채우면 알림 + 작은 보상 (2초마다 확인)
 
-const ACHIEVEMENTS = [
-  { id: 'k100',   name: '첫 소탕',        desc: '적 100마리 처치',       ok: p => p.totalKills >= 100, r: { credits: 300 } },
+const ACHIEVEMENTS = [ // v2.1.104 초반 업적 크레딧 줄임: 적 100 300→150 · 연속 25 1000→300 · 1장 500→200
+  { id: 'k100',   name: '첫 소탕',        desc: '적 100마리 처치',       ok: p => p.totalKills >= 100, r: { credits: 150 } },
   { id: 'k1000',  name: '도시의 청소부',   desc: '적 1,000마리 처치',     ok: p => p.totalKills >= 1000, r: { credits: 2000, chip: 3 } },
   { id: 'k5000',  name: '전설의 생존자',   desc: '적 5,000마리 처치',     ok: p => p.totalKills >= 5000, r: { credits: 10000, chip: 10 } },
-  { id: 'combo25', name: '연쇄 반응',      desc: '연속 처치 25',          ok: p => (p.bestCombo || 0) >= 25, r: { credits: 1000 } },
+  { id: 'combo25', name: '연쇄 반응',      desc: '연속 처치 25',          ok: p => (p.bestCombo || 0) >= 25, r: { credits: 300 } },
   { id: 'combo50', name: '멈추지 않는 손', desc: '연속 처치 50',          ok: p => (p.bestCombo || 0) >= 50, r: { credits: 3000, chip: 3 } },
   { id: 'ext1',   name: '살아 돌아오다',   desc: '첫 탈출 성공',          ok: p => (p.rec.extracts || 0) >= 1, r: { credits: 200 } },
   { id: 'ext50',  name: '베테랑 수색대',   desc: '탈출 50회',             ok: p => (p.rec.extracts || 0) >= 50, r: { credits: 5000, chip: 5 } },
@@ -38,7 +38,7 @@ const ACHIEVEMENTS = [
   { id: 'ev20',   name: '현장 대응',       desc: '출격 사건 20개 완료',   ok: p => (p.rec.events || 0) >= 20, r: { credits: 3000, chip: 3 } },
   { id: 'clear1', name: '완전 소탕',       desc: '출격 맵의 적을 모두 처치', ok: p => (p.rec.clears || 0) >= 1, r: { credits: 3000, chip: 4 } },
   // v2.1.0 Steam 업적용 새 업적 6개 (나머지 12개는 위의 기존 업적에 연결 — STEAM_ACH)
-  { id: 'ch1',    name: '첫 발걸음',       desc: '이야기 1장 완료',       ok: p => p.quest && p.quest.ch >= 1, r: { credits: 500 } },
+  { id: 'ch1',    name: '첫 발걸음',       desc: '이야기 1장 완료',       ok: p => p.quest && p.quest.ch >= 1, r: { credits: 200 } },
   { id: 'myth1',  name: '신의 무기',       desc: '신화 무기 손에 넣기',   ok: p => Object.keys(p.codex.myth || {}).length >= 1 || Object.values(p.codex.items).some(r => r >= 5), r: { chip: 10 } },
   { id: 'dgKey',  name: '열쇠의 주인',     desc: '위험 건물의 큰 보급 상자 열기', ok: p => (p.rec.dgBig || 0) >= 1, r: { credits: 3000, chip: 3 } },
   { id: 'asl1',   name: '작전 개시',       desc: '어설트 처음 클리어',    ok: p => Object.keys(p.assaults || {}).length >= 1, r: { credits: 1500 } },

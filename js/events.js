@@ -154,7 +154,7 @@ const RaidEvents = {
       Workshop.gain(randInt(2, 4), 1, '보급 상자');
       UI.toast('보급 상자 확보', got ? '희귀 이상 장비. 탈출해야 내 것' : '보급품을 확보했다');
     } else if (e.kind === 'survivor') {
-      drop('credits', { amount: lvl * 45 }); if (Math.random() < 0.5) drop('item', { item: makeConsumable('medkit', 1) });
+      drop('credits', { amount: lvl * 45 }); if (Math.random() < 0.2) drop('item', { item: makeConsumable('medkit', 1) }); /* v2.1.104 50% → 20% */
       if (Math.random() < 0.6 * ECON.gear) drop('item', { item: randomGear(lvl, 1.0, 1, bias) });
       gainExp(Math.round(PlayerStats.expNext(p.level) * 0.06));
       // 보답: 근처 뒤질 곳 3곳을 미니맵에 표시

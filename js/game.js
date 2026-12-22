@@ -73,6 +73,8 @@ window.addEventListener('mouseup', e => { if (e.button === 0) input.down = false
 window.addEventListener('blur', () => { input.keys = {}; input.down = false; input.aim = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.running && !G.paused && !G.player.dead) Pause.toggle(); }); // 탭을 떠나면 자동 일시정지
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+// v2.1.104 웹: 결과 창 · 메뉴 위에서 우클릭해도 브라우저 메뉴가 뜨지 않게 (글 입력 칸만 허용)
+document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input, textarea, [contenteditable]'))) e.preventDefault(); });
 
 // ---------------- 공용 ----------------
 function log(msg, color = '#ddd') { UI.log(msg, logTone(color)); if (color === '#f88' && typeof SFX !== 'undefined') SFX.play('error'); } // v1.35 안 되는 일: 낮은 삐-삐
@@ -1042,7 +1044,7 @@ function killEnemy(e) {
     rollUnique('titan', 20, dropAt); // v1.12
     { const bg = rollBagDrop([0.3, 0.2, 0.06], p.level); if (bg) dropAt('item', { item: bg }); } // v2.1.50
     rollMyth('titan', e.level, dropAt); // v1.53 신화
-    dropAt('item', { item: makeConsumable('medkit', 2) }); // v1.98.26 5 → 2
+    dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.98.26 5 → 2 · v2.1.104 → 1
     Workshop.gain(30, 8, '타이탄 잔해 회수');
     // 보스 소환수 정리
     for (const o of G.enemies) if (o.minion) o.hp = 0;
@@ -1073,7 +1075,7 @@ function killEnemy(e) {
   }
   if (Math.random() < 0.75) dropAt('credits', { amount: Math.round(e.level * rand(2, 5) * (e.type === 'brute' ? 3 : 1)) });
   if (Math.random() < 0.34) dropAt('ammo', { amount: randInt(15, 35) }); // v1.33 0.28 → 0.34 (탄약이 4종으로 나뉘어 권총도 탄이 필요)
-  if (Math.random() < 0.008) dropAt('item', { item: makeConsumable('medkit', 1) }); // v1.96.1 5% → 2.5% (구급상자가 너무 많이 쌓임) · v1.98.26 → 0.8%
+  if (Math.random() < 0.003) dropAt('item', { item: makeConsumable('medkit', 1) }); /* v2.1.104 0.8% → 0.3% */ // v1.96.1 5% → 2.5% (구급상자가 너무 많이 쌓임) · v1.98.26 → 0.8%
   if (Math.random() < (e.affix ? 0.025 : e.type === 'brute' ? 0.008 : 0.002)) dropAt('item', { item: randomAttach(e.level) }); // v1.50 부품 · v1.51 낮춤 (엘리트 6→2.5% · 거구 2→0.8% · 보통 0.6→0.2%)
   // 장비 드랍: 일반은 흔하게, 희귀 이상은 가끔. 깊은 지역일수록 좋은 등급 확률 증가
   const gearChance = e.assault || e.fieldBoss || e.labBoss ? 0 : e.type === 'brute' ? 0.04 : 0.015; // v0.10 드랍률 하향 (어설트 적은 보상 상자로 대체) · v1.5.1 (0.05/0.11 → 0.03/0.07) · v1.7.1 (→ 0.015/0.04, 대신 등급 상향)

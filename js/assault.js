@@ -28,7 +28,8 @@ if (V2_OPEN) ASSAULTS.pump = { name: '배수 펌프장 탈환전', level: 34, mi
   waves: [{ drowned: 6, dog: 3 }, { drowned: 5, merc: 3, spitter: 2 }, { drowned: 6, brute: 2, merc: 3, elites: 3 }],
   boss: { name: '물귀신 어미 「흑수」', art: 'heuksu', base: 'brute', hpMul: 11, dmgMul: 1.35, scale: 1.6, speedMul: 1.1, patterns: ['brood', 'dash', 'quake'] } };
 // v2.1.28 어설트 · 작전이 보상에 비해 너무 쉬움 (사람들): 적 체력 ×1.7 · 피해 ×1.15 · 수 ×1.5 · 2웨이브부터 엘리트 +1 · 보스 체력 ×1.5
-const ASSAULT_HARD = { hp: 1.7, dmg: 1.15, count: 1.5, elite: 1, boss: 1.2, time: 1.3 }; // 보스는 add() 의 ×1.7 도 받음 (합계 약 ×2) · 적이 많아진 만큼 S 기준 · 제한 시간 ×1.3
+const ASSAULT_HARD = { hp: 2.1, dmg: 1.3, count: 1.8, elite: 1, boss: 1.6, time: 1.5 }; // v2.1.104 상향 (예전 hp 1.7 · dmg 1.15 · count 1.5 · boss 1.2 · time 1.3) · 경험치 ×3 — 봇 측정: hp 2.2 · dmg 1.4 · 적 ×2 는 성당 사망 86% 라 이 값 (14%)
+// (예전 주석)  // 보스는 add() 의 ×1.7 도 받음 (합계 약 ×2) · 적이 많아진 만큼 S 기준 · 제한 시간 ×1.3
 const ASSAULT_R = 13 * TILE; // 봉쇄 구역 반지름
 // 위협 등급 (v0.14 엔드게임): 등급마다 적 레벨 +2 · 체력 +20% (v1.63) · 보상 증가. 등급 N을 깨면 N+1 개방
 const TIER_MAX = 10; // v1.15: 6~10은 적 레벨 대신 이번 주 변형 규칙이 단계마다 하나씩 붙음
@@ -36,7 +37,7 @@ const TIER_MAX = 10; // v1.15: 6~10은 적 레벨 대신 이번 주 변형 규�
 const tierLvl = t => 2 * (Math.min(t, 5) - 1) + Math.max(0, t - 5),
   aLvl = (a, t) => { const l = a.level + tierLvl(t); return t >= 6 && G.player ? Math.max(l, G.player.level - 2) : l; }, // v1.98.11 위협 6+ = 적 · 보상 레벨이 내 레벨에 맞춰짐 (낮은 지역 어설트도 끝까지 돌 이유 — 하누라님 피드백)
   tierHp = t => 1 + 0.2 * (Math.min(t, 5) - 1) + 0.15 * Math.max(0, t - 5);
-const tierLimit = (a, t = 1) => Math.round(a.limit * 1.3) + 15 * (Math.min(t, 5) - 1); // v2.1.28 ×1.3 // v1.63 제한 시간도 등급마다 +15초
+const tierLimit = (a, t = 1) => Math.round(a.limit * 1.6 /* v2.1.104 적이 늘어난 만큼 1.3 → 1.6 */) + 15 * (Math.min(t, 5) - 1); // v2.1.28 ×1.3 // v1.63 제한 시간도 등급마다 +15초
 // v1.15 변형 규칙 (주마다 순서가 바뀜): 위협 6 = 1개 · 7 = 2개 … 10 = 5개
 const MUTATORS = {
   swift:    { name: '질주', desc: '적 이동 속도 +25%' },
@@ -199,7 +200,7 @@ const Assault = {
     const s = G.assault, p = G.player, a = ASSAULTS[s.id], l = s.l;
     const tier = s.tier || 1, t = Math.round(s.t), rk = this.rank(t, a, tier), R = RANKS[rk];
     const rec = p.assaults[s.id], first = !rec, lvl = aLvl(a, tier), tm = 1 + 0.5 * (tier - 1);
-    const exp = Math.round(lvl * lvl * 18 * R.mul * tm), credits = Math.round(lvl * 70 * R.mul * tm);
+    const exp = Math.round(lvl * lvl * 54 /* v2.1.104 18 → 54 */ * R.mul * tm), credits = Math.round(lvl * 70 * R.mul * tm);
     gainExp(exp); p.credits += credits;
     const zone = ZONES[l.zone].gear;
     const drop = it => G.drops.push({ x: p.x + rand(-40, 40), y: p.y + rand(-40, 40), kind: 'item', t: 0, item: it });

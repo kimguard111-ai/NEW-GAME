@@ -169,7 +169,7 @@ const MapEvents = {
     let e;
     if (id === 'myeongdong') e = { ...base, hint: '[E] 지하상가 셔터 뜯기 (6초 · 시끄러움)', dur: 6,
       onStart: e => { if (!e.loud) { e.loud = true; for (const o of G.enemies) if (FACTION[o.type] === 'infected' && dist(o, e) < 900) { o.state = 'chase'; o.heard = true; } RaidEvents.squad(e.x, e.y, 5, { r0: 320, r1: 440, chase: true }); log('셔터 소음. 감염자 떼 접근.', '#ff8a5a'); } return true; },
-      onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.4) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
+      onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 1) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.4) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
     else if (id === 'jongno') { const guards = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, g = makeEnemy('raider', s.x + Math.cos(a) * 90, s.y + Math.sin(a) * 90, lvl); if (World.circleBlocked(g.x, g.y, 14)) { g.x = s.x + rand(-30, 30); g.y = s.y + rand(-30, 30); } g.evGuard = true; G.enemies.push(g); guards.push(g); }
       e = { ...base, guards, hint: '[E] 검문소 보급함 열기 (2초)', dur: 2,
         onStart: e => { const n = e.guards.filter(g => g.hp > 0).length; if (n) { log(`경비가 ${n}명 남아 있다. 모두 쓰러뜨려야 열 수 있다.`, '#aaa'); SFX.play('empty'); return false; } return true; },
@@ -192,7 +192,7 @@ const MapEvents = {
       e = { ...base, hint: '[E] 구조선 뒤지기 (9초)', dur: 9,
         onStart: e => { if (!e.waves) { e.waves = 1; for (let k = 0; k < 3; k++) { const a = rand(0, TAU), m = makeEnemy('drowned', e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260, lvl); if (World.groundOk(m.x, m.y) && !World.circleBlocked(m.x, m.y, 14)) { m.state = 'chase'; m.heard = true; G.enemies.push(m); } } e.wave2 = 4.5; log('구조선 정박. 물소리에 물귀신 접근.', '#7ab8d8'); } return true; },
         tick: (e, dt) => { if (e.wave2 > 0 && (e.wave2 -= dt) <= 0) RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); },
-        onFinish: e => { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'item', { item: makeConsumable('medkit', 2) }); drop(e, 'credits', { amount: lvl * 70 }); Workshop.gain(2, 2, '구조선'); done(e, '구조선 인양', '구급상자 · 부품 · 크레딧 (장비는 운)'); } }; }
+        onFinish: e => { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'item', { item: makeConsumable('medkit', 1) }); drop(e, 'credits', { amount: lvl * 70 }); Workshop.gain(2, 2, '구조선'); done(e, '구조선 인양', '구급상자 · 부품 · 크레딧 (장비는 운)'); } }; }
     else if (id === 'jamsil') { const eggs = [];
       for (let i = 0; i < 3; i++) { let x = 0, y = 0, okp = false; for (let k = 0; k < 10 && !okp; k++) { const a = i / 3 * TAU + k * 0.6, rr = 70 + (k >> 1) * 22; x = s.x + Math.cos(a) * rr; y = s.y + Math.sin(a) * rr; okp = !World.circleBlocked(x, y, 20); } if (!okp) continue; /* v1.84.4 외부 점검: 막힌 자리면 각도·거리를 바꿔 다시 (알이 3개보다 적게 생기던 것) */
         const g = makeEnemy('brute', x, y, lvl); g.type = 'nest'; g.nest = true; g.egg = true; g.evGuard = true; g.weight = 0; g.r = 20; g.def = { ...ENEMIES.brute, name: '변이 알', speed: 0, aggro: 0, weight: 0, exp: ENEMIES.brute.exp }; g.hp = g.maxHp = Math.round(g.maxHp * 1.2); G.enemies.push(g); eggs.push(g); }
