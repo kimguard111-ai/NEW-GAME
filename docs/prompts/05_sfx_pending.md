@@ -49,32 +49,32 @@
 | S10 | 발소리 · 카펫 | `step_carpet.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S11 | 발소리 · 철판 (연구소) | `step_metal.wav` | ⏳ |
 | S12 | 적 발소리 | `estep.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
-| S13 | 처치 (쓰러짐) | `kill.wav` | ⏳ |
-| S14 | 치명타 | `crit.wav` | ⏳ |
-| S15 | 헤드샷 | `headshot.wav` | ⏳ |
+| S13 | 처치 (쓰러짐) | `kill.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
+| S14 | 치명타 | `crit.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
+| S15 | 헤드샷 | `headshot.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S16 | 돈 줍기 | `coin.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S17 | 물건 줍기 | `item.wav` | ⏳ |
 | S18 | 탄약 줍기 | `ammo.wav` | ⏳ |
 | S19 | 장비 착용 | `equip.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S20 | 상점 구매 | `buy.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | **2차** | | | |
-| S21 | 감염체 으르렁 | `growl.wav` | ⏳ |
-| S22 | 거구 · 보스 포효 | `roar.wav` | ⏳ |
+| S21 | 감염체 으르렁 | `growl.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
+| S22 | 거구 · 보스 포효 | `roar.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S23 | 약탈자 외침 (말 없이 기합) | `shout.wav` | ⏳ |
 | S24 | 드론 · 기계 경보 | `beep.wav` | ⏳ |
 | S25 | 저격총 | `sniper.wav` | ⏳ |
 | S26 | 기관총 (LMG) | `lmg.wav` | ⏳ |
 | S27 | 적 총소리 (멀리서) | `eshot.wav` | ⏳ |
-| S28 | 폭발 | `boom.wav` | ⏳ |
+| S28 | 폭발 | `boom.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S29 | 빈 탄창 딸깍 | `empty.wav` | ⏳ |
 | S30 | 탄피 떨어짐 | `casing.wav` | ⏳ |
-| S31 | 근접 휘두름 · 도끼 | `swing_axe.wav` | ⏳ |
-| S32 | 근접 휘두름 · 카타나 | `swing_katana.wav` | ⏳ |
-| S33 | 근접 휘두름 · 쇠파이프 | `swing_pipe.wav` | ⏳ |
+| S31 | 근접 휘두름 · 도끼 | `swing_axe.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
+| S32 | 근접 휘두름 · 카타나 | `swing_katana.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
+| S33 | 근접 휘두름 · 쇠파이프 | `swing_pipe.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | S34 | 근접 마무리 타격 | `heavy.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S35 | 총알이 차 · 철판에 맞음 | `metal.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S36 | 도탄 (피융) | `ricochet.wav` | ⏳ |
-| S37 | 묵직한 피격 (근접 · 산탄) | `impact.wav` | ⏳ |
+| S37 | 묵직한 피격 (근접 · 산탄) | `impact.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 | **3차 (창 · 연출)** | | | |
 | S38 | 버튼 누름 | `ui.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
 | S39 | 탭 · 작은 클릭 | `click.wav` | ✅ v2.1.98 무료 녹음 (Kenney CC0) |
@@ -88,7 +88,7 @@
 | S47 | 회복 (붕대 · 주사) | `heal.wav` | ⏳ |
 | S48 | 스킬 사용 | `skill.wav` | ⏳ |
 | S49 | 회피 구르기 | `dodge.wav` | ⏳ |
-| S50 | 저체력 심장 박동 | `heart.wav` | ⏳ |
+| S50 | 저체력 심장 박동 | `heart.wav` | ✅ v2.1.99 무료 녹음 (OpenGameArt CC0) |
 
 > 「연출」 소리(S44~S46)는 음악처럼 들리기 쉬워 일부러 **실제 물건 소리**(무전기 · 금속 · 케이스)로 만들게 썼습니다. 밝은 게임 효과음 「띠링」이 되면 다시 만들어 주세요.
 

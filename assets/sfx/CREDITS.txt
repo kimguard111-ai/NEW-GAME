@@ -8,3 +8,14 @@ hit / ehit / heavy / metal / step_* / estep / coin / buy / equip / open / close 
   - License: CC0 1.0 Universal (public domain, no attribution required)
   - Trimmed, converted to mono mp3, peak-normalized. step_asphalt = concrete pitched down;
     step_gravel = snow; estep = RPG footstep low-passed; error = two light wood knocks.
+
+growl / roar / kill / impactCrit / crit / headshot / swing* / heart / boom / impact  (v2.1.99)
+  - OpenGameArt, CC0 entries (no attribution required; credited anyway):
+    growl        — "Zombies Sound Pack" by artisticdude
+    roar         — "16 Monster Growls" by StarNinjas (pitched down)
+    kill         — "12 wet towel hitting/falling/punching floor sounds" by qubodup
+    impactCrit   — "Fleshy Bone Break/Snap SFX" by Zane Little Music (trimmed)
+    crit / headshot — "Deep Bone Crack/Break SFX" by Zane Little Music (trimmed)
+    swing*       — "Swishes Sound Pack" by artisticdude (pitched per weapon)
+    heart        — "Heartbeat Sounds" by bart (one beat)
+  - Kenney (CC0): impact = Impact Sounds soft_medium · boom = Sci-Fi Sounds explosionCrunch (low-passed)
