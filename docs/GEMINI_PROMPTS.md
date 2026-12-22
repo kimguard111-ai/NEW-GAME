@@ -81,6 +81,7 @@
 | [`prompts/02_world.md`](prompts/02_world.md) | 소품 · 건물 · 바닥 · 칸막이 · 지역 특색 · 던전 · 절 8,10,12~19,25~32,35~51,54,55,63~67 |
 | [`prompts/03_incheon_deferred.md`](prompts/03_incheon_deferred.md) | 인천 편 (출시 후 천천히 · 파트2 잠금 중) · 절 58~62 |
 | [`prompts/04_new_pending.md`](prompts/04_new_pending.md) | 새로 만들 것 (프롬프트 준비됨 · 올려 주시면 등록) · 절 68~72 |
+| [`prompts/05_sfx_pending.md`](prompts/05_sfx_pending.md) | **효과음** 50종 (맞는 소리 · 발소리 · 줍기 · 적 · 창) · 절 S01~S50 · 올릴 곳 `sound_raw/new/` |
 
 | 절 | 내용 | 상태 | 파일 |
 |---|---|---|---|
@@ -193,6 +194,7 @@
 | 122 | 122. 프롤로그 일러스트 5장 · `prol_1~5.png` | ✅ v2.1.67 | [`02_world.md`](prompts/02_world.md) |
 | 123 | 123. 근접 타격 이펙트 8종 (도끼 · 블레이드) (2×4) · `melee_vfx8.png` | ✅ v2.1.82 | [`02_world.md`](prompts/02_world.md) |
 | 124 | 124. 착용 모습 빈칸: 조끼+산탄총 · 전술+도끼 · 근접 뒷모습 5종 · `player_*` | ✅ v2.1.82 · 124-3 v2.1.83 | [`02_world.md`](prompts/02_world.md) |
+| S01~S50 | 효과음 50종 (1차 S01~S20 먼저) · `*.wav` | ⏳ 대기 | [`05_sfx_pending.md`](prompts/05_sfx_pending.md) |
 
 ## 결과가 이상할 때
 
