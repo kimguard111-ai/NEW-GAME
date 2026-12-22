@@ -1036,6 +1036,7 @@ function navMarker(wx, wy, col, d) {
   const F = 'bold 9.5px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', lab = d > 200 ? `${Math.round(d / TILE * 2)}m` : '';
   ctx.save(); ctx.lineJoin = 'round'; ctx.fillStyle = col; ctx.strokeStyle = 'rgba(10,9,7,0.85)'; ctx.lineWidth = 2;
   if (tx > mL && tx < VW - mR && ty > mT && ty < VH - mB) {
+    if (G.npcs && G.player && dist(G.player, { x: wx, y: wy }) < NPC_TAG_R && G.npcs.some(n => n.x === wx && n.y === wy)) { ctx.restore(); return; } // v2.1.107 가까운 NPC 는 이름표 · 튜토리얼 ▼ 가 이미 있음 — 머리 위 꺾쇠가 「[E] 대화」 글자를 덮던 것
     ctx.translate(tx, ty + bob); ctx.beginPath(); ctx.moveTo(-6, -5); ctx.lineTo(6, -5); ctx.lineTo(0, 3); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
     if (lab && d > 420) nameTag(tx, ty - 9 + bob, lab, col, F);
     return;
