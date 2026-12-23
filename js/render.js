@@ -1805,7 +1805,7 @@ function drawEnemyTags(e, sx, sy, topY) {
     ctx.fillStyle = FACTION[e.type] === 'machine' ? '#7fd8ff' : '#ffb040'; ctx.strokeStyle = 'rgba(12,11,8,0.9)'; ctx.lineWidth = 2.5; ctx.font = '13px GameHead, sans-serif'; // v2.1.86 크고 새빨간 ! → 작은 호박색 (조준 · 공격 예고의 빨강과 구분) ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeText('!', 0, 0); ctx.fillText('!', 0, 0); ctx.restore();
   }
-  if (e.elite || e.bossName) {
+  if ((e.elite || e.bossName) && !(e === G.fieldBoss && !$('boss-bar').classList.contains('hidden'))) { // v2.1.120 위쪽 보스 막대에 이름이 나올 땐 머리 위 이름 생략
     nameTag(sx, topY - 2, `${e.bossName || ELITES[e.elite].name}`, '#ffa53a', 'bold 9.5px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); // v2.0.111 몬스터 이름표 글씨 줄임 (화면 배율 2.6에서 너무 커 가시성이 떨어짐)
   } else if (e.affix) {
     const A = ELITE_AFFIXES[e.affix];

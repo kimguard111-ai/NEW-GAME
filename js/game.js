@@ -105,7 +105,19 @@ function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0
     if (!numLike) size = Math.min(size, 15);
   }
   if (G.texts.length >= 24) G.texts.shift();
-  const t = { x: x + rand(-6, 6), y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n, icon }; G.texts.push(t); return t;
+  { // v2.1.120 방금 뜬 글자와 겹치면 옆 칸으로 비켜 놓음 (전투 중 숫자가 한곳에 쌓이던 것)
+    const w = s => String(s.text).length * s.size * 0.55 + 6, me = { text, size }, sx = Iso.sx(x, y), sy = Iso.sy(x, y, 34);
+    const hit = d => G.texts.some(q => !q.bark && q.t < 0.5 && Math.abs(Iso.sx(q.x, q.y) - sx - d) < (w(q) + w(me)) / 2 && Math.abs(Iso.sy(q.x, q.y, q.z) - sy) < (q.size + size) * 0.5);
+    let d = rand(-4, 4); if (hit(d)) for (const c of [22, -22, 40, -40, 58, -58]) if (!hit(c)) { d = c; break; }
+    x += d / 1.8; y -= d / 1.8; // 화면 가로로 d 만큼
+  }
+  const t = { x, y, z: 34, text, color, size, t: 0, life: 0.9, num: n === null ? undefined : n, icon }; G.texts.push(t); return t;
+}
+// v2.1.120 주운 돈: 0.8초 안에 이어 주우면 한 줄로 더함 (치명타와 같은 노랑이 겹쳐 쌓이던 것 → 흐린 금색)
+function creditText(p, n) {
+  const o = G.texts.find(t => t.cr !== undefined && t.t < 0.8);
+  if (o) { o.cr += n; o.text = `+${o.cr}₵`; o.t = Math.min(o.t, 0.25); o.x = p.x; o.y = p.y - 26; return; }
+  const t = floatText(p.x, p.y - 26, `+${n}₵`, '#c2ad78', 11); if (t) t.cr = n;
 }
 // v2.1.86 적의 외침: 머리 위 작은 말풍선 (1.4초) · 화면 전체에서 1.2초에 하나만 (무리가 한꺼번에 외치면 글자가 쌓이던 것)
 function barkText(x, y, text, color = '#e6dfcc') {
@@ -896,7 +908,7 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
   if ((e.tagT || 0) > G.time) dmg *= 1.15; // v1.98.32 포탑 표적 지정: 맞은 적은 3초 동안 모든 피해 +15% · 둔화 (하누라님: 딜보다 버프·디버프로)
   if (e.affix === 'armored' && hit.blast) dmg *= 2; // v1.98.32 중장갑은 폭발(수류탄 · 유탄 · 박격)에 약함
   if (e.armorMut) dmg *= 0.8; // v1.15 변형 규칙: 장갑
-  if (!hit.noProc && ((e.windT || 0) > 0 || (e.aimT || 0) > 0)) { dmg *= 1.5; if (G.time - (e.gapTxt || -9) > 0.6) { e.gapTxt = G.time; floatText(e.x, e.y - e.r - 14, '빈틈!', '#ffd76a', 13); } } // v1.65 공격 준비 중(조준선·휘두르기 예고)인 적은 피해 +50%
+  if (!hit.noProc && ((e.windT || 0) > 0 || (e.aimT || 0) > 0)) { dmg *= 1.5; if (G.time - (e.gapTxt || -9) > 0.6) { e.gapTxt = G.time; floatText(e.x, e.y - e.r - 14, '빈틈!', '#d8d0bc', 11); } } // v1.65 공격 준비 중(조준선·휘두르기 예고)인 적은 피해 +50%
   if (w && w.unique === 'hawk') e.markT = G.time + 5;
   if (w && w.unique === 'viper') e.slowT = G.time + 2;
   dmg = Math.max(1, Math.round(dmg));
@@ -1542,7 +1554,7 @@ function updateDrops(dt) {
     if (d.noPick && dd > 40) d.noPick = false; // v1.88 내려놓은 것: 한 번 떨어졌다 와야 다시 주움
     if (dd < 24 && !d.noPick) {
       if (d.kind === 'credits' && p.raid) p.raid.credits += d.amount; // 탈출해야 확정
-      if (d.kind === 'credits') { p.credits += d.amount; floatText(p.x, p.y - 26, `+${d.amount}₵`, '#ffd76a', 12); d.gone = true; SFX.play('coin'); }
+      if (d.kind === 'credits') { p.credits += d.amount; creditText(p, d.amount); d.gone = true; SFX.play('coin'); }
       else if (d.kind === 'ammo') { const t = d.ammo || ammoPick(p), n = addAmmo(p, t, d.amount * AMMO[t].k); floatText(p.x, p.y - 26, n ? `+${n}` : '가득', n ? AMMO[t].color : '#999', 12, 'ammo_' + t); /* v2.1.93 「가득 (1030)」 → 「가득」 */ d.gone = true; SFX.play('ammo'); }
       else if (d.kind === 'item' && (G.stackFull = null, !pickupItem(d))) { if (G.stackFull) { if (!d.warned) { d.warned = true; floatText(p.x, p.y - 30, `${CONSUMABLES[G.stackFull].name} 최대 ${consCap(G.stackFull)}개`, '#aaa', 12); } } else BagSwap.offer(d); } // v1.88 꽉 찼으면 「바꾸기」 카드 (예전: 「인벤토리가 가득 찼습니다」 한 줄)
     }

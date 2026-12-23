@@ -1302,3 +1302,13 @@ body.touch .bm-box { width: 96vw; height: 96vh; } body.touch .bm-head { padding:
 body.touch #mm-key { font-size: 8.5px; padding: 0 4px; left: 3px; bottom: 3px; }
 body:not(.touch) #mm-wrap, body:not(.touch) #minimap { width: 204px; height: 204px; } body:not(.touch) #quest-tracker { top: 226px; } /* PC 미니맵 180 → 204 */
 @media (min-width: 1500px) { .bm-foot { font-size: 14px; } #bm-name { font-size: 23px; } #bm-info { font-size: 14px; } }
+/* v2.1.120 폰 전투 화면: 보스 막대를 목표 창과 미니맵 사이에 들어가게 · 알림은 왼쪽(스킬 버튼에 가리던 것) · 재장전 막대는 탄 수 자리에(무기 창이 늘어나 E 버튼이 밀리던 것) */
+body.touch #boss-bar { top: 52px; left: 52%; width: min(38vw, 320px); } body.touch #boss-name { font-size: 10.5px; line-height: 1.2; white-space: nowrap; }
+body.touch #boss-bar .bar.boss { height: 10px; } body.touch #boss-bar .bw { margin: 9px 0; } body.touch .boss-badge { width: 14px; height: 14px; }
+body.touch #hud:has(#boss-bar:not(.hidden)) :is(#tip, #keyhint) { top: 100px !important; }
+body.touch #loot-feed { right: auto !important; left: 6px; bottom: auto !important; top: 156px !important; flex-direction: column; align-items: flex-start; margin: 0 0 0 env(safe-area-inset-left, 0px); max-width: 46vw; }
+body.touch .loot-card { font-size: 10.5px; padding: 2px 8px 2px 5px; } body.touch .loot-card.note { font-size: 10.5px; padding: 3px 8px; } body.touch .loot-card .ico { width: 17px; height: 17px; }
+body.touch #reload-gauge { position: absolute; left: 6px; right: 6px; bottom: 5px; margin: 0; height: 14px; } body.touch #reload-gauge span { font-size: 9.5px; line-height: 14px; }
+body.touch #hud-weapon:has(#reload-gauge:not(.hidden)) #weapon-ammo { visibility: hidden; }
+/* v2.1.120 PC 결과 창: 탈출 · 사망 창 폭이 내용에 따라 달라지던 것 → 같은 폭 */
+@media (min-width: 900px) and (min-height: 561px) { #raid-summary .summary-box { width: 620px; min-width: 0; max-width: 94vw; } #summary-body .sum-row { font-size: 15px; } }

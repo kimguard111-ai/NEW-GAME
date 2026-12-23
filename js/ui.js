@@ -269,9 +269,10 @@ const UI = {
     if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천). 출격 지도에서 고른다</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span class="c-danger">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
     if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한 대장에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
-    let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${Story.objective(st)}`;
+    const cnt = st.type === 'kill' || st.type === 'collect';
+    let h = `<b>${c.title} (${p.quest.step + 1}/${c.steps.length})</b><br>${cnt && IS_TOUCH ? `<b>${p.quest.progress}/${st.count}</b> ` : ''}${Story.objective(st)}`; // v2.1.120 폰: 접은 창에서 개수가 잘리지 않게 앞에
     if (mapId && World.map !== mapId) h += `<br><span class="c-info">${ICON('map')} ${World.map === 'camp' ? '윤 중위에게서' : '탈출 후 캠프에서'} 「${MAPS[mapId].name}」 출격</span>`;
-    if (st.type === 'kill' || st.type === 'collect') h += ` <b>${p.quest.progress} / ${st.count}</b>`;
+    if (cnt && !IS_TOUCH) h += ` <b>${p.quest.progress} / ${st.count}</b>`;
     if (tg) h += `<br><span class="muted">${Math.round(dist(p, tg) / TILE * 2)}m</span>`;
     return h;
   },
