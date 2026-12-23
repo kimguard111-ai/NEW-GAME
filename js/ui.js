@@ -776,7 +776,7 @@ const UI = {
     if (it.plus >= ENHANCE.max) { box.innerHTML = h + '<span class="plus">최대 강화 단계다.</span>'; return; }
     const next = Object.assign({}, it, { plus: it.plus + 1 });
     if (it.kind === 'weapon') {
-      h += `피해 ${Math.round(it.dmg * dmgComp(it.key) * plusMul(it) * 10) / 10} → <b class="up">${Math.round(it.dmg * dmgComp(it.key) * plusMul(next) * 10) / 10}</b>`;
+      h += `피해 ${dmgRange(it.dmg * dmgComp(it.key) * plusMul(it))} → <b class="up">${dmgRange(it.dmg * dmgComp(it.key) * plusMul(next))}</b>`;
       h += `<br>DPS ${Math.round(weaponDps(p, it))} → <b class="up">${Math.round(weaponDps(p, next))}</b>`;
     } else h += `방어력 ${armorDef(it)} → <b class="up">${armorDef(next)}</b>`;
     const rate = enhanceRate(it), cost = enhanceCost(it);

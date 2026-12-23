@@ -911,6 +911,7 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
   if (!hit.noProc && ((e.windT || 0) > 0 || (e.aimT || 0) > 0)) { dmg *= 1.5; if (G.time - (e.gapTxt || -9) > 0.6) { e.gapTxt = G.time; floatText(e.x, e.y - e.r - 14, '빈틈!', '#d8d0bc', 11); } } // v1.65 공격 준비 중(조준선·휘두르기 예고)인 적은 피해 +50%
   if (w && w.unique === 'hawk') e.markT = G.time + 5;
   if (w && w.unique === 'viper') e.slowT = G.time + 2;
+  dmg *= 1 + rand(-DMG_VAR, DMG_VAR); // v2.1.121 한 발마다 ±12% (평균은 그대로)
   dmg = Math.max(1, Math.round(dmg));
   // v1.6 방패병: 정면(방패가 향한 쪽)에서 맞으면 피해 감소 (v1.7 80% → 65%). 폭발·경직 중·뒤/옆은 그대로
   if ((e.def.shield || e.def.front) && !e.shieldBroken && !hit.blast && angle !== undefined && e.stunT <= 0 && Math.abs(angDiff(angle, (e.face || 0) + Math.PI)) < 1.05) { // v1.83 경비 로봇 정면 장갑도 같은 규칙
