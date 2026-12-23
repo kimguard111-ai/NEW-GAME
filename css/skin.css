@@ -3,7 +3,7 @@
 :root { --ui: url(../assets/ui/); }
 
 /* ---------- 창: 금속 틀 ---------- */
-.panel, .summary-box {
+.panel, .summary-box, #pause-screen .pause-box, .bm-box {
   border: 12px solid transparent !important;
   border-image: url(../assets/ui/panel_metal.png) 13 / 12px stretch !important;
   background-clip: padding-box !important;

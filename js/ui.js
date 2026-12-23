@@ -205,7 +205,7 @@ const UI = {
     { // v2.1.85 지역 띠: 들어설 때 3.5초 보이고 사라짐 (지역 이름은 미니맵 위 작은 글자로 남음) · 레벨 · 특산은 글줄 대신 배지
       const zname = G.zone === 0 ? z.name : `${z.name}${World.def && World.def.lab && DUNGEONS[World.map] ? ' ' + DUNGEONS[World.map].label(World.labFloor || 1) : ''}`, now = performance.now();
       if (zname !== UI.zoneKey || G.fade || G.paused) { UI.zoneKey = zname; UI.zoneUntil = now + 3500; } // 로딩 · 정지 중엔 시간을 세지 않음
-      $('hud-zone').classList.toggle('zfade', now > UI.zoneUntil);
+      $('hud-zone').classList.toggle('zfade', G.zone === 0 || now > UI.zoneUntil); // v2.1.124 캠프에선 안 띄움 (NPC 이름과 겹침 · 이름은 미니맵 위에 있음)
     }
     UI.html('hud-zone', `<div class="zb">` + (G.zone === 0 ? `<b class="zn">${z.name}</b>` : `<b class="zn">${UI.zoneKey}</b><span class="zbadge">Lv${z.lvl[0]}~${z.lvl[1]}</span><div class="zone-sub">${z.desc}${World.def && World.def.lab ? '' : `<span class="zbadge">특산 ${z.gearText}</span>`}</div>`) + '</div>'
       + (p.inRad ? `<div class="zone-rad">${ICON('rad')} ${p.radKind === 'toxic' ? '오염수 중독 중' : '방사능 피폭 중'}! 웅덩이에서 나와라</div>` : ''));
@@ -341,19 +341,19 @@ const UI = {
       const it = p.equip[el.dataset.slot];
       el.classList.toggle('active', el.dataset.slot === p.active);
       el.className = el.className.replace(/ ?bc\d/g, '') + (it ? ' bc' + it.rarity : '');
-      el.querySelector('div').innerHTML = it ? `${itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>` + (it.affixes && it.affixes.length ? `<br><span class="affix"><i class="af-dot"></i>옵션 ${it.affixes.length}개${it.legend ? ' + 고유 효과' : ''}</span>` : '') : '<span class="muted">비어 있음</span>';
+      const fl = it && it.kind === 'weapon' && !IS_TOUCH && Icons.flatUrl(it.key); // v2.1.124 PC 무기 칸: 눕힌 총 그림을 크게
+      el.querySelector('div').innerHTML = it ? `${fl ? `<img class="eq-flat" src="${fl}" alt="">` : itemIcon(it)} <span class="r${it.rarity}">${itemName(it)}</span>` + (it.affixes && it.affixes.length ? `<br><span class="affix"><i class="af-dot"></i>옵션 ${it.affixes.length}개${it.legend ? ' + 고유 효과' : ''}</span>` : '') : '<span class="muted">비어 있음</span>';
     });
     if (UI.isOpen('inventory')) { // 장비창 인물 · 요약
-      drawPlayerInto($('doll'), 5.2, 290, 0.75);
+      drawPlayerInto($('doll'), 4.5, 276, 0.75);
       const w = p.equip[p.active];
-      $('doll-stats').innerHTML = `<b>Lv.${p.level}</b> ${p.name}<br><span class="muted">체력</span> ${Math.ceil(p.hp)} / ${PlayerStats.maxHp(p)}`
-        + `<br><span class="muted">방어</span> ${PlayerStats.def(p)} (-${Math.round(PlayerStats.dmgReduce(p) * 100)}%)<br><span class="muted">DPS</span> ${w ? Math.round(weaponDps(p, w)) : 0}`
-        + `<br><span class="muted">₵</span> ${fmt(p.credits)} · ${ICON('scrap')}${p.mats.scrap} ${ICON('chip')}${p.mats.chip}`;
-      const slv = Camp.lv('store'), nx = slv < 2 ? 2 : slv < 3 ? 3 : 0; // v1.97 가방 늘리는 법 안내 (테스터: 가방이 작게 느껴짐 — 창고 증축으로 늘어나는 걸 몰랐음)
-      $('bag-count').innerHTML = `${Bag.used()} / ${Bag.cells()}칸` + (nx ? ` <span class="bag-up" title="캠프 한 대장 → 캠프 시설 → 창고 증축">· 창고 증축 ${nx}단계 → 가방 +8칸 (한 대장)</span>` : '');
+      const st = (k, v, ic) => `<div class="ds"><span class="muted">${ic ? ICON(ic) : ''}${k}</span><b>${v}</b></div>`;
+      $('doll-stats').innerHTML = `<div class="ds-name"><b>Lv.${p.level}</b> ${p.name}</div>` + st('체력', `${Math.ceil(p.hp)} / ${PlayerStats.maxHp(p)}`) + st('방어', `${PlayerStats.def(p)} (-${Math.round(PlayerStats.dmgReduce(p) * 100)}%)`)
+        + st('DPS', w ? Math.round(weaponDps(p, w)) : 0) + st('크레딧', '₵' + fmt(p.credits)) + st('고철', fmt(p.mats.scrap), 'scrap') + st('전자 부품', fmt(p.mats.chip), 'chip');
+      $('bag-count').innerHTML = `${Bag.used()} / ${Bag.cells()}칸`;
       $('btn-sort').onclick = () => UI.sortBag(); // v1.15
     }
-    Bag.render($('inv-grid'), it => { UI.selected = it; it.isNew = false; UI.refreshInventory(); }, { drag: true, sel: UI.selected }); // v1.87 칸 격자 (PC: 끌어 놓기)
+    Bag.render($('inv-grid'), it => { UI.selected = it; it.isNew = false; UI.refreshInventory(); }, { drag: true, sel: UI.selected, grow: true }); // v1.87 칸 격자 (PC: 끌어 놓기)
     if (UI.selected && !p.inventory.includes(UI.selected) && !Object.values(p.equip).includes(UI.selected)) UI.selected = null;
     UI.renderDetail();
   },
@@ -399,8 +399,8 @@ const UI = {
   },
 
   renderDetail() {
-    const box = $('item-detail'), it = UI.selected, p = G.player;
-    if (!it) { box.innerHTML = '<span class="muted">물건을 눌러 보자. ▲ 붙은 건 지금 낀 것보다 좋다.</span>'; return; }
+    const box = $('item-detail'), p = G.player, it = UI.selected || (!UI.isOpen('shop') && p.equip[p.active]); // v2.1.124 고른 게 없으면 든 무기를 보여 줌 (빈 칸으로 두지 않게)
+    if (!it) { box.innerHTML = '<span class="muted">▲ 지금 장비보다 좋음</span>'; return; }
     const equippedSlot = Object.keys(p.equip).find(k => p.equip[k] === it);
     const sellPrice = itemSellPrice(it);
     const cmp = UI.cmpHtml(it, equippedSlot); // v1.92 PC 마우스 설명에도 같이
@@ -863,42 +863,35 @@ const UI = {
     const pre = k === 'r1' ? rk >= 2 : k === 'r2' ? stree(s.id, 'r1') && rk >= 4 : stree(s.id, 'r2') && (p.smodOwned[s.id + '_a'] || p.smodOwned[s.id + '_b']);
     return { name: n.name, desc: n.desc, sp: SKILL_SP[k], lvl: n.lvl, own, pre: !!pre, preTxt: k === 'r1' ? `${s.name} 2등급` : k === 'r2' ? `${T.r1.name} + ${s.name} 4등급` : `${T.r2.name} + 갈래 하나`, cap: k === 'cap' };
   },
-  treeSel: null,
+  skSel: null,
+  // v2.1.124 스킬 창: 40칸을 한꺼번에 늘어놓던 트리 → 왼쪽에서 스킬을 고르면 오른쪽에 그 스킬의 단계만
   renderSkills() {
-    const p = G.player, inCamp = World.map === 'camp';
-    let h = `<div class="st-head"><b class="r2">스킬 포인트 ${p.sp || 0}</b> <span class="muted">· 레벨 업마다 +1 · 장 완료마다 +1 · 칸을 눌러 설명 · 위에서부터 차례로 열림 · 전부 배울 수는 없음</span></div><div class="stree sk5">`;
-    for (const s of SKILLS) {
-      const node = k => {
-        const n = this.treeNode(s, k), up = k === 'root' && n.rank && !n.max && n.pre && p.level >= n.lvl;
-        const st = n.own ? 'own' : k === 'root' && n.rank ? (up ? 'own up' : 'own') : !n.pre ? 'lock' : p.level < n.lvl ? 'lvl' : 'avail', sel = this.treeSel === s.id + ':' + k;
-        const using = n.mod && p.skillMods[s.id] === k;
-        const lab = k === 'root' && n.rank ? n.label + (up ? ` · ＋${n.sp}SP` : n.max ? ' 최대' : ` · Lv${n.lvl}`) : n.own ? (using ? '사용 중' : '보유') : st === 'avail' ? n.sp + ' SP' : st === 'lvl' ? 'Lv' + n.lvl : ICON('lock');
-        return `<button class="tn ${st}${n.cap ? ' cap' : ''}${using ? ' use' : ''}${sel ? ' sel' : ''}" data-tn="${s.id}:${k}">${n.icon ? ICON(n.icon) + ' ' : ''}<b>${n.name}</b><span>${lab}</span></button>`;
-      };
-      const line = on => `<i class="tl${on ? ' on' : ''}"></i>`, own = k => k === 'root' ? srank(s.id) >= 2 : this.treeNode(s, k).own;
-      h += `<div class="st-col"><div class="st-title">${s.eng ? '엔지니어' : STAT_NAMES[s.stat]}</div>${node('root')}${line(own('root'))}${node('r1')}${line(own('r1'))}${node('r2')}${line(own('a') || own('b'))}<div class="st-pair">${node('a')}${node('b')}</div>${line(own('cap'))}${node('cap')}</div>`;
-    }
-    h += '</div>';
+    const p = G.player, inCamp = World.map === 'camp', sp = p.sp || 0;
+    const s = SKILLS.find(q => q.id === this.skSel) || SKILLS.find(q => srank(q.id)) || SKILLS[0]; this.skSel = s.id;
+    const pips = q => `<span class="sk-pips">${Array.from({ length: SKILL_RANKS }, (_, i) => `<i${i < srank(q.id) ? ' class="on"' : ''}></i>`).join('')}</span>`;
+    const list = SKILLS.map(q => {
+      const rk = srank(q.id), low = !rk && p.level < q.lvl;
+      return `<button class="sk-it${q === s ? ' sel' : ''}${rk ? ' own' : ''}${low ? ' low' : ''}" data-sk="${q.id}">${ICON(q.icon)}<b>${q.name}</b>${low ? `<span class="sk-lv">Lv${q.lvl}</span>` : pips(q)}</button>`;
+    }).join('');
+    const row = k => {
+      const n = this.treeNode(s, k), root = k === 'root', done = root ? n.max : n.own, using = n.mod && p.skillMods[s.id] === k;
+      const why = done ? '' : !n.pre ? n.preTxt : p.level < n.lvl ? `Lv${n.lvl}` : '';
+      const act = why ? `<span class="sk-why">${ICON('lock')}${why}</span>` : !done ? `<button data-buy="${k}"${sp < n.sp ? ' disabled' : ''}>${root && n.rank ? '올리기' : '배우기'} · ${n.sp}SP</button>`
+        : n.mod && inCamp ? `<button data-mod="${k}">${using ? '빼기' : '쓰기'}</button>` : `<span class="sk-have">${root ? '최대' : using ? '사용 중' : '보유'}</span>`;
+      const name = root ? `등급 ${n.rank} / ${SKILL_RANKS}` : n.name, desc = root ? `등급마다 위력 +${Math.round(RANK_BONUS * 100)}%${n.rank > 1 ? ` (지금 +${Math.round((rankMul(s.id) - 1) * 100)}%)` : ''}` : n.mod ? SKILL_MODS[s.id][k].desc : n.desc;
+      return `<div class="sk-row${done || (root && n.rank) ? ' own' : why ? ' lock' : ' avail'}${n.cap ? ' cap' : ''}${using ? ' use' : ''}"><div class="sk-tx"><b>${name}</b>${n.mod ? '<em>갈래</em>' : n.cap ? '<em>궁극</em>' : ''}<span>${desc}</span></div><div class="sk-act">${act}</div></div>`;
+    };
+    const body = $('skills-body');
+    body.innerHTML = `<div class="sk-side"><div class="sk-sp">스킬 포인트 <b>${sp}</b></div>${list}</div>`
+      + `<div class="sk-main"><div class="sk-head">${ICON(s.icon)}<div><b>${s.name}</b><small>재사용 ${s.cd}초 · ${STAT_NAMES[s.stat]}</small><p>${skillBaseDesc(s, p)}</p></div></div>${['root', 'r1', 'r2', 'a', 'b', 'cap'].map(row).join('')}</div>`;
     const btns = [];
-    if (this.treeSel) {
-      const [id, k] = this.treeSel.split(':'), s = SKILLS.find(q => q.id === id), n = this.treeNode(s, k);
-      const isRoot = k === 'root', done = isRoot ? n.max : n.own;
-      const why = done ? (isRoot ? '최대 등급' : '보유 중') : !n.pre ? `먼저 「${n.preTxt}」` : p.level < n.lvl ? `Lv${n.lvl}부터` : (p.sp || 0) < n.sp ? `스킬 포인트 부족 (${n.sp} SP 필요)` : '';
-      h += `<div class="st-detail"><b class="${n.cap ? 'r4' : 'r2'}">${n.name}</b> <span class="muted">${s.name}${isRoot ? ` · ${n.rank}/${SKILL_RANKS}등급` : ''} · Lv${n.lvl} · ${n.sp} SP</span><br>${n.desc}${why ? `<br><span class="muted">${why}</span>` : ''}</div>`;
-      if (!why) btns.push([isRoot && n.rank ? `${n.rank + 1}등급 올리기 (${n.sp} SP)` : `${n.name} 배우기 (${n.sp} SP)`, () => this.buyNode(s, k)]);
-      if (n.mod && n.own) { // 갈래 바꾸기 (캠프)
-        const on = p.skillMods[s.id] === k;
-        if (inCamp) btns.push([on ? '기본형으로 쓰기' : '이 갈래로 쓰기', () => { p.skillMods[s.id] = on ? null : k; SFX.play('ui'); UI.buildHotbar(); saveGame(); this.renderSkills(); }]);
-        else h += '<div class="muted">갈래는 캠프에서 바꿀 수 있다.</div>';
-      }
-    }
     if (inCamp && Object.keys(p.skills).length) btns.push([`스킬 초기화 (₵${fmt(skillResetCost(p))})`, () => this.resetSkills()]);
-    btns.push(['닫기', () => { this.treeSel = null; UI.close('skills'); }]);
-    const body = $('skills-body'), keep = body.scrollTop;
-    body.innerHTML = h; body.scrollTop = keep;
+    btns.push(['닫기', () => UI.close('skills')]);
     const box = $('skills-buttons'); box.innerHTML = '';
     for (const [label, fn] of btns) { const b = document.createElement('button'); b.innerHTML = label; b.onclick = fn; box.appendChild(b); }
-    body.querySelectorAll('[data-tn]').forEach(b => { b.onclick = () => { this.treeSel = b.dataset.tn; SFX.play('ui'); this.renderSkills(); }; });
+    body.querySelectorAll('[data-sk]').forEach(b => { b.onclick = () => { this.skSel = b.dataset.sk; SFX.play('ui'); this.renderSkills(); }; });
+    body.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => this.buyNode(s, b.dataset.buy); });
+    body.querySelectorAll('[data-mod]').forEach(b => { b.onclick = () => { const k = b.dataset.mod; p.skillMods[s.id] = p.skillMods[s.id] === k ? null : k; SFX.play('ui'); UI.buildHotbar(); saveGame(); this.renderSkills(); }; });
   },
   buyNode(s, k) {
     const p = G.player;

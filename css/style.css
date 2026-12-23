@@ -513,7 +513,6 @@ button.mini { font-size: 10px; padding: 1px 6px; margin-left: 6px; background: #
 #panel-skills { left: 50%; transform: translateX(-50%); top: 50px; width: 680px; max-width: calc(100vw - 12px); }
 #skills-body { padding: 10px 12px; max-height: calc(100vh - 190px); overflow-y: auto; font-size: 13px; line-height: 1.5; }
 #skills-buttons { padding: 0 12px 12px; display: flex; gap: 8px; flex-wrap: wrap; }
-.stree.sk5 { grid-template-columns: repeat(5, 1fr); }
 .tn.up { box-shadow: inset 0 0 0 1px #e0b23a; } .tn.up span { color: #ffd76a; }
 .tn.use { border-color: #5aa8ff; }
 @media (max-height: 520px) { #panel-skills { top: 4px; } #skills-body { max-height: calc(100vh - 90px); padding: 6px 8px; } }

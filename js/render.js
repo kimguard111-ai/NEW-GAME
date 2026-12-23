@@ -1844,8 +1844,8 @@ function drawNpcTags() {
     if (foc && foc !== n.id && !inR && !hov) ctx.globalAlpha = 0.35; // 튜토리얼 차례가 아닌 사람은 멀리 있을 때만 흐리게 (가까이 가도 흐리던 것)
     let markY = headY - 4;
     if (show) {
-      nameTag(sx, headY - (near ? 13 : 0), n.name, '#ffd76a', `bold 11px ${F}`);
-      if (near) nameTag(sx, headY, IS_TOUCH ? '눌러서 대화' : `[${keyLabel(keyOf('interact'))}] 대화`, '#cfc6b0', `10px ${F}`);
+      nameTag(sx, headY - (near ? 13 : 0), n.name, '#ffd76a', `bold 9px ${F}`);
+      if (near) nameTag(sx, headY, IS_TOUCH ? '눌러서 대화' : `[${keyLabel(keyOf('interact'))}] 대화`, '#cfc6b0', `8.5px ${F}`);
       markY = headY - (near ? 13 : 0) - 20;
     }
     if (foc === n.id) { const by = markY - Math.abs(Math.sin(G.time * 3)) * 5; ctx.fillStyle = '#e0a040'; ctx.beginPath(); ctx.moveTo(sx - 5, by - 6); ctx.lineTo(sx + 5, by - 6); ctx.lineTo(sx, by); ctx.closePath(); ctx.fill(); markY -= 12; } // 작은 ▼

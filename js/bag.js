@@ -8,6 +8,7 @@ const BAG_SHAPE = { // 무기는 계열(wbase)로 · 그림이 가로로 길어�
 };
 const Bag = {
   rows() { const b = G.player && G.player.equip && G.player.equip.bag; return b ? BAGS[b.rarity].rows + [0, 0, 1, 2][Camp.lv('store')] : POCKET_ROWS; }, // v2.1.50 가방 아이템의 줄 수 + 캠프 창고 증축 (가방 없음 = 주머니 1줄 8칸 · 증축 없음)
+  maxRows() { return Math.max(...BAGS.map(b => b.rows)) + 2; }, // v2.1.124 가장 큰 가방 + 창고 증축 끝
   cells() { return BAG_COLS * this.rows(); },
   shape(it) {
     if (!it) return [1, 1];
@@ -92,10 +93,14 @@ const Bag = {
   },
   // 격자 그리기 (가방 창 · 창고 창 공용) — opts.drag: PC 끌어 놓기
   render(el, onClick, opts = {}) {
-    const p = G.player, inv = p.inventory, R = this.rows();
+    const p = G.player, inv = p.inventory, R = this.rows(), RM = opts.grow && !IS_TOUCH ? Math.max(R, this.maxRows()) : R;
     this.normalize(true);
-    el.classList.add('bag-grid'); el.style.setProperty('--bag-rows', R); el.innerHTML = '';
+    el.classList.add('bag-grid'); el.style.setProperty('--bag-rows', RM); el._rows = RM; el.innerHTML = '';
     for (let i = 0; i < BAG_COLS * R; i++) { const c = document.createElement('div'); c.className = 'bag-slot'; c.style.gridColumn = (i % BAG_COLS) + 1; c.style.gridRow = Math.floor(i / BAG_COLS) + 1; el.appendChild(c); }
+    if (RM > R) { // v2.1.124 아직 못 쓰는 줄: 빈 배경 대신 잠긴 칸 + 늘리는 법 한 줄
+      const m = document.createElement('div'); m.className = 'bag-more'; m.style.gridRow = `${R + 1} / span ${RM - R}`;
+      m.innerHTML = `<span>${ICON('lock')} ${Camp.lv('store') < 3 ? '창고 증축이나 더 큰 가방으로 늘어남' : '더 큰 가방으로 늘어남'}</span>`; el.appendChild(m);
+    }
     for (const it of inv) {
       const [w, h] = this.shape(it), c = document.createElement('div');
       c.className = 'inv-cell bag-item bc' + (it.rarity || 0) + (opts.sel === it ? ' sel' : '') + (w >= 3 ? ' wide' : '') + (h >= 2 ? ' tall' : '') + (isSealed(it) ? ' sealed' : '');
@@ -113,7 +118,7 @@ const Bag = {
       const sx = e.clientX, sy = e.clientY, r0 = c.getBoundingClientRect(), offX = e.clientX - r0.left, offY = e.clientY - r0.top;
       let ghost = null, hint = null, tgt = null, out = false;
       const box = el.closest('.panel') || el, canDrop = Raid.inRaid() && !it.locked && !G.player.dead; // v1.88 출격 중엔 가방 창 밖으로 끌면 발밑에 내려놓기
-      const cellAt = (cx, cy) => { const g = el.getBoundingClientRect(), cw = g.width / BAG_COLS, ch = g.height / this.rows(); return { x: Math.round((cx - offX - g.left) / cw), y: Math.round((cy - offY - g.top) / ch), cw, ch, g }; };
+      const cellAt = (cx, cy) => { const g = el.getBoundingClientRect(), cw = g.width / BAG_COLS, ch = g.height / (el._rows || this.rows()); return { x: Math.round((cx - offX - g.left) / cw), y: Math.round((cy - offY - g.top) / ch), cw, ch, g }; };
       const move = ev => {
         if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
         if (!ghost) { ItemTip.hide(); ghost = c.cloneNode(true); ghost.classList.add('bag-ghost'); ghost.style.width = r0.width + 'px'; ghost.style.height = r0.height + 'px'; document.body.appendChild(ghost); c.classList.add('dragging'); hint = document.createElement('div'); hint.className = 'bag-hint'; el.appendChild(hint); }

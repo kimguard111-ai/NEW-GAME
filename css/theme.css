@@ -1312,3 +1312,53 @@ body.touch #reload-gauge { position: absolute; left: 6px; right: 6px; bottom: 5p
 body.touch #hud-weapon:has(#reload-gauge:not(.hidden)) #weapon-ammo { visibility: hidden; }
 /* v2.1.120 PC 결과 창: 탈출 · 사망 창 폭이 내용에 따라 달라지던 것 → 같은 폭 */
 @media (min-width: 900px) and (min-height: 561px) { #raid-summary .summary-box { width: 620px; min-width: 0; max-width: 94vw; } #summary-body .sum-row { font-size: 15px; } }
+
+/* v2.1.124 화면 정리 */
+body:has(.panel:not(.hidden)) #keyhint { visibility: hidden; } /* 창 뒤로 조작 안내가 삐져나오던 것 (창을 열면 게임이 멈춰 스스로 못 숨음) */
+/* 가방 창 (PC): 큰 인물 + 넓은 무기 칸 | 10줄 격자 (못 쓰는 줄은 잠긴 칸) | 설명 */
+body:not(.touch):not(.shop-open) #panel-inventory { width: min(1180px, calc((100vw - 16px) / var(--tsp))); }
+body:not(.touch) #inv-grid.bag-grid { --bag-cell: min(48px, calc((min(610px, (100vh - 24px) / var(--tsp) - 68px) - 66px) / 10)); }
+body:not(.touch).shop-open #inv-grid.bag-grid { --bag-cell: 37px; }
+body:not(.touch) .doll { align-items: stretch; grid-template-columns: 224px 188px; grid-template-rows: repeat(4, 1fr) 74px 74px auto; grid-template-areas: "fig hel" "fig arm" "fig bag" "fig blt" "w1 w1" "w2 w2" "st st"; }
+body:not(.touch) #doll { width: 224px; height: 280px; object-fit: contain; }
+body:not(.touch) .doll .equip-slot { margin: 0; min-height: 0; padding: 7px 10px; box-sizing: border-box; line-height: 1.35; overflow: hidden; }
+body:not(.touch) .doll .equip-slot label { display: block; margin-bottom: 2px; }
+body:not(.touch) .doll .eq-flat { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); max-width: 190px; max-height: 52px; image-rendering: pixelated; pointer-events: none; }
+body:not(.touch) #doll-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; padding: 8px 4px 0; line-height: 1.3; }
+#doll-stats .ds b { font-weight: bold; } body:not(.touch) #doll-stats .ds b { display: block; font-size: 15px; } body:not(.touch) .ds-name { grid-column: 1 / -1; font-size: 14px; }
+body.touch #doll-stats .ds { display: flex; gap: 5px; }
+.bag-more { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; color: var(--hud-dim); font-size: 12.5px; border: 1px solid rgba(255,255,255,.05);
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.022) 0 6px, transparent 6px 12px), rgba(0,0,0,.22); }
+.bag-more .ico { width: 14px; height: 14px; vertical-align: -2px; opacity: .7; }
+body:not(.touch).shop-open .bag-more span { font-size: 11px; }
+/* 스킬 창: 왼쪽 목록 | 고른 스킬의 단계 */
+#panel-skills { width: 780px; }
+#skills-body { display: flex; gap: 14px; }
+.sk-side { flex: 0 0 196px; display: flex; flex-direction: column; gap: 4px; } .sk-sp { color: var(--hud-dim); padding: 0 2px 4px; } .sk-sp b { color: var(--accent); font-size: 17px; margin-left: 4px; }
+.sk-it { position: relative; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: center; text-align: left; padding: 6px 10px; min-height: 46px; background: var(--hud-bg2); border: 1px solid var(--hud-line); border-radius: var(--r); color: var(--hud-dim); cursor: pointer; }
+.sk-it .ico { grid-row: 1 / 3; width: 28px; height: 28px; opacity: .55; } .sk-it.own .ico { opacity: 1; } .sk-it b { font-weight: bold; font-size: 13.5px; } .sk-it.own { color: var(--hud-text); } .sk-it.low { opacity: .6; }
+.sk-it.sel { border-color: var(--accent); color: var(--hud-text); box-shadow: inset 3px 0 0 var(--accent); opacity: 1; } .sk-it:hover { border-color: var(--accent); }
+.sk-lv { font-size: 11px; } .sk-pips { display: flex; gap: 3px; } .sk-pips i { width: 12px; height: 4px; background: var(--hud-line); } .sk-pips i.on { background: var(--accent); }
+.sk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .sk-head { display: flex; gap: 12px; min-height: 84px; } .sk-head > .ico { width: 46px; height: 46px; flex: none; }
+.sk-head b { font-family: GameHead, GameSans, sans-serif; font-weight: normal; font-size: 19px; color: var(--hud-text); } .sk-head small { margin-left: 10px; color: var(--hud-dim); font-size: 12px; } .sk-head p { margin: 3px 0 0; color: var(--hud-text); line-height: 1.45; word-break: keep-all; }
+.sk-row { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 3px 6px 3px 12px; background: var(--hud-bg2); border: 1px solid var(--hud-line); border-left: 3px solid var(--hud-line); border-radius: var(--r); }
+.sk-row.own { border-left-color: var(--ok); } .sk-row.avail { border-left-color: var(--accent); } .sk-row.use { border-color: var(--accent); } .sk-row.lock .sk-tx { opacity: .75; }
+.sk-tx { flex: 1; min-width: 0; line-height: 1.35; word-break: keep-all; } .sk-tx b { color: var(--hud-text); } .sk-tx em { font-style: normal; font-size: 10.5px; color: var(--hud-dim); border: 1px solid var(--hud-line); padding: 0 4px; margin-left: 6px; } .sk-tx span { display: block; font-size: 12px; color: var(--hud-dim); }
+.sk-row.cap em { color: var(--accent); } .sk-act { flex: 0 0 auto; max-width: 150px; text-align: right; font-size: 12px; color: var(--hud-dim); } .sk-act button { padding: 3px 8px; font-size: 12.5px; white-space: nowrap; } .sk-act button:disabled { opacity: .45; } .sk-why .ico { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; } .sk-have { color: var(--ok); padding-right: 6px; }
+body:not(.touch) #skills-body { height: min(478px, calc((100vh - 24px) / var(--tsp) - 130px)); box-sizing: border-box; overflow: hidden; }
+body:not(.touch) #panel-skills { top: calc(clamp(8px, calc(50vh - 400px), 60px) / var(--tsp)); max-height: calc((100vh - 16px) / var(--tsp)); }
+/* 폰: 스킬 · 일시정지가 스크롤 없이 한 화면에 */
+body.touch #skills-body { gap: 8px; padding: 4px 8px !important; font-size: 11px; line-height: 1.3; } body.touch #skills-buttons { padding: 2px 8px 4px; } body.touch #skills-buttons button { padding: 1px 10px; font-size: 11px; min-height: 0; }
+body.touch .sk-side { flex-basis: 150px; gap: 2px; } body.touch .sk-sp { padding: 0 2px 1px; font-size: 11px; } body.touch .sk-sp b { font-size: 13px; }
+body.touch .sk-it { flex: 1; grid-template-columns: 20px 1fr; column-gap: 7px; min-height: 0; padding: 1px 7px; } body.touch .sk-it .ico { width: 20px; height: 20px; } body.touch .sk-it b { font-size: 11px; line-height: 1.2; } body.touch .sk-lv { font-size: 9px; line-height: 1; } body.touch .sk-pips i { width: 10px; height: 3px; }
+body.touch .sk-main { gap: 2px; } body.touch .sk-head { gap: 8px; min-height: 44px; } body.touch .sk-head > .ico { width: 30px; height: 30px; } body.touch .sk-head b { font-size: 14px; } body.touch .sk-head small { font-size: 10px; } body.touch .sk-head p { margin: 0; font-size: 10.5px; line-height: 1.3; }
+body.touch .sk-row { min-height: 0; padding: 0 4px 0 8px; } body.touch .sk-tx { line-height: 1.2; } body.touch .sk-tx span { font-size: 10px; } body.touch .sk-tx em { font-size: 9px; } body.touch .sk-act { font-size: 10.5px; } body.touch .sk-act button { padding: 0 8px; font-size: 11px; line-height: 1.5; }
+body.touch #pause-screen .pause-box { padding: 6px 18px; } body.touch #pause-screen .pause-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } body.touch #pause-screen .pause-buttons button { width: 180px; margin: 0; }
+@media (max-height: 760px) { body:not(.touch) .doll { grid-template-rows: repeat(4, 1fr) 64px 64px auto; } body:not(.touch) #doll { height: 256px; } body:not(.touch) #doll-stats { gap: 4px 10px; padding-top: 4px; } }
+/* 창고 (PC): 가방 10줄 | 창고 10칸 × 10줄 — 끝까지 증축(96칸)해도 한 화면 */
+body:not(.touch) #panel-stash { --sc: min(46px, calc(((100vh - 24px) / var(--tsp) - 160px) / 10)); width: auto; top: calc(clamp(8px, calc(50vh - 420px), 60px) / var(--tsp)); max-height: calc((100vh - 16px) / var(--tsp)); overflow: hidden; }
+body:not(.touch) .stash-body { gap: 20px; } body:not(.touch) .stash-body > div { flex: none; }
+body:not(.touch) #stash-bag.bag-grid { --bag-cell: var(--sc); }
+body:not(.touch) #stash-grid { grid-template-columns: repeat(10, var(--sc)); grid-auto-rows: var(--sc); gap: 2px; }
+body:not(.touch) #stash-grid .inv-cell { height: auto; min-height: 0; padding: 2px 1px; font-size: 8.5px; overflow: hidden; } body:not(.touch) #stash-grid .inv-cell .icon { height: 100%; display: flex; align-items: center; justify-content: center; } body:not(.touch) #stash-grid .inv-cell .icon .ico { width: 36px; height: 36px; } body:not(.touch) #stash-grid .inv-cell .nm { display: none; }
+.stash-no { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.03); }
