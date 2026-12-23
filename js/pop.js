@@ -52,10 +52,10 @@ const Pop = {
     }
   },
   // 남은 적이 10 이하면 미니맵에 표시 (마지막 사냥)
-  minimap(g) {
+  minimap(g, z = 1) {
     if (!this.total || this.done || this.remaining() > 10 || Math.sin(G.time * 5) < -0.3) return;
     g.fillStyle = 'rgba(255,120,60,0.9)';
-    for (const e of G.enemies) if (e.popCell && e.hp > 0) g.fillRect(e.x / TILE - 2, e.y / TILE - 2, 4, 4);
+    for (const e of G.enemies) if (e.popCell && e.hp > 0) g.fillRect(e.x / TILE - 2 * z, e.y / TILE - 2 * z, 4 * z, 4 * z);
     g.strokeStyle = 'rgba(255,120,60,0.6)'; g.lineWidth = 0.8;
     for (const c of this.cells) if (c.n > 0) g.strokeRect(c.x / TILE - POP_CELL / 2, c.y / TILE - POP_CELL / 2, POP_CELL, POP_CELL);
   },

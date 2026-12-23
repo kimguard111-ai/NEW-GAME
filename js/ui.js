@@ -169,6 +169,7 @@ const UI = {
   updateHUD(dt) {
     UI.hudT -= dt; UI.mapT = (UI.mapT || 0) - dt;
     if (UI.mapT <= 0) { UI.mapT = 0.066; UI.drawMinimap(); }
+    BigMap.update(dt); // v2.1.119
     if (!IS_TOUCH && (UI.topT = (UI.topT || 0) - dt) <= 0) { UI.topT = 0.5; const z = $('hud-zone'), zv = z && z.offsetParent && (z.classList.contains('zfade') ? z.querySelector('.zone-rad') : z), zb = zv ? zv.getBoundingClientRect().bottom : 10, ts = parseFloat(getComputedStyle(document.body).getPropertyValue('--ts')) || 1, tt = Math.round(zb + 6) + 'px', bt = Math.round(zb + 6 + 52 * ts + 8) + 'px', T = $('toast'), B = $('boss-bar'); if (T.style.top !== tt) T.style.setProperty('--mtop', tt); if (B.style.top !== bt) B.style.top = bt; } // v1.84.9 PC: 업적 알림 · 보스 체력바를 지역 띠의 실제 아래 끝부터 차례로 (화면이 크면 띠가 커져 겹치던 것)
     if (IS_TOUCH && (UI.sideT = (UI.sideT || 0) - dt) <= 0) { UI.sideT = 0.5; const wp = $('hud-weapon'), sd = $('touch-side'); if (wp && sd && wp.offsetParent) { const W = wp.getBoundingClientRect(), sk = [...document.querySelectorAll('#touch-skills .tsk')].map(e => e.getBoundingClientRect().top).filter(t => t > 0), skTop = sk.length ? Math.min(...sk) : innerHeight, under = true; /* v2.0.37 항상 무기 창 아래 (옆으로 올라와 화면을 가리던 것) */ const t = Math.round(under ? W.bottom + 6 : W.bottom - 36) + 'px', r = under ? '' : Math.round(innerWidth - W.left + 6) + 'px'; if (sd.style.top !== t) sd.style.top = t; if (sd.style.right !== r) sd.style.right = r; } } // 아래 자리가 스킬과 겹치면 무기 창 왼쪽에 // v1.84.8 E·Q·R 은 무기 창 바로 아래 (글자 크기를 키우면 무기 창이 커져 겹치던 것) // v1.84.1 외부 점검: 미니맵은 초당 15번만 (매 프레임 다시 그리던 것)
     if (UI.hudT > 0) return;
@@ -179,6 +180,7 @@ const UI = {
     { const cd = Math.max(0, p.rollCd || 0), mx = p.rollCdMax || ROLL.cd; $('st-fill').style.width = (100 * (1 - cd / mx)) + '%'; $('st-text').textContent = cd > 0 ? `회피 ${cd.toFixed(1)}초` : '회피 준비'; } // v1.33 기력 막대 → 회피 재사용
     if ((UI.portT = (UI.portT || 0) - 0.08) <= 0) { UI.portT = 0.4; drawPlayerInto($('portrait'), 3.6, 210, 0.75); } // 초상화 (상반신)
     $('mm-label').textContent = ZONES[G.zone].name.split(' ')[0];
+    { const t = IS_TOUCH ? '지도' : `${keyLabel(keyOf('map'))} 지도`, e = $('mm-key'); if (e.textContent !== t) e.textContent = t; } // v2.1.119
     $('hp-fill').style.width = clamp(100 * p.hp / mh, 0, 100) + '%';
     $('hp-text').textContent = `${Math.ceil(Math.max(0, p.hp))} / ${mh}`;
     $('exp-fill').style.width = (100 * p.exp / next) + '%';

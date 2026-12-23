@@ -2688,7 +2688,7 @@ function drawDrop(d) { // v2.0.107 떨어진 것은 바닥에 놓인 느낌으�
 
 // 미니맵 (쿼터뷰 방향에 맞춰 회전)
 function drawMinimapIso(mm) {
-  const g = mm.getContext('2d'), p = G.player, k = 1.25;
+  const g = mm.getContext('2d'), p = G.player, k = mm.width / 200 * (World.map === 'camp' ? 3.4 : IS_TOUCH ? 2.7 : 2.2), z = 2.5 * mm.width / 400 / k * 1.35; // v2.1.119 지도 전체 → 내 주변을 2배 가까이 (전체는 M 큰 지도) · z = 표시 크기를 화면 기준으로
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#000'; g.fillRect(0, 0, mm.width, mm.height);
   const px = p.x / TILE, py = p.y / TILE;
@@ -2696,7 +2696,7 @@ function drawMinimapIso(mm) {
   g.imageSmoothingEnabled = false;
   const ib = G.inside && G.inside.inst ? G.inside : null; // v2.0.81 위험 건물 내부는 내부 지도
   g.drawImage(ib ? (ib.mm || (ib.mm = World.mmCanvas())) : World.minimapBase, 0, 0);
-  const dot = (x, y, c, r) => { g.fillStyle = c; g.fillRect(x / TILE - r / 2, y / TILE - r / 2, r, r); };
+  const dot = (x, y, c, r) => { r *= z; g.fillStyle = c; g.fillRect(x / TILE - r / 2, y / TILE - r / 2, r, r); };
   for (const n of G.npcs) dot(n.x, n.y, '#ffd76a', 3);
   for (const e of G.enemies) if (!enemyCloaked(e)) dot(e.x, e.y, e.def.boss ? '#d4f' : '#f44', e.def.boss ? 6 : 2.5); // 은신 중이면 미니맵에도 없음
   if (G.fieldBoss && Math.sin(G.time * 8) > -0.3) dot(G.fieldBoss.x, G.fieldBoss.y, '#ff3020', 8); // 필드 보스 깜빡임
@@ -2707,22 +2707,25 @@ function drawMinimapIso(mm) {
   if (G.labBoss && G.labBoss.hp > 0) dot(G.labBoss.x, G.labBoss.y, '#ff3020', 7);
   for (const d of G.drops) if (d.kind === 'item' && (d.item.rarity || 0) >= 3 && d.landed && Math.sin(G.time * 7) > -0.2) dot(d.x, d.y, RARITIES[d.item.rarity].color, 5); // 영웅 이상 드랍 위치
   if (G.grave && Math.sin(G.time * 5) > -0.3) { g.fillStyle = '#ff3030'; g.fillRect(G.grave.x / TILE - 0.6, G.grave.y / TILE - 2.5, 1.2, 5); g.fillRect(G.grave.x / TILE - 2.5, G.grave.y / TILE - 0.6, 5, 1.2); } // 시체 가방
-  RaidEvents.minimap(g); // v1.10 사건
-  Pop.minimap(g); // v1.17 마지막 적들
-  if (Math.sin(G.time * 4) > -0.5) for (const e of G.exits || []) { g.strokeStyle = e.locked ? '#ffaa3c' : Settings.cb ? '#50c8ff' : '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(e.x / TILE, e.y / TILE, 3, 0, TAU); g.stroke(); } // 탈출 지점
+  RaidEvents.minimap(g, z); // v1.10 사건
+  Pop.minimap(g, z); // v1.17 마지막 적들
+  if (Math.sin(G.time * 4) > -0.5) for (const e of G.exits || []) { g.strokeStyle = e.locked ? '#ffaa3c' : Settings.cb ? '#50c8ff' : '#6ef082'; g.lineWidth = 1.2 * z; g.beginPath(); g.arc(e.x / TILE, e.y / TILE, 3.4 * z, 0, TAU); g.stroke(); } // 탈출 지점
   for (const h of World.hazards) dot(h.x, h.y, h.kind === 'toxic' ? 'rgba(130,240,80,0.75)' : h.kind === 'mud' ? 'rgba(150,120,80,0.7)' : 'rgba(255,190,50,0.7)', 3); // v1.64 방사능 = 노랑
   for (const l of World.landmarks) dot(l.x, l.y, p.found.includes(l.id) ? '#ffd76a' : '#888', 5);
   if (ib) { // 내부: 입구(초록) · 안 연 보급 상자(노랑 · 큰 상자는 주황)
-    if (Math.sin(G.time * 4) > -0.5) { g.strokeStyle = '#6ef082'; g.lineWidth = 1; g.beginPath(); g.arc(ib.doorX / TILE, ib.doorY / TILE, 3, 0, TAU); g.stroke(); }
+    if (Math.sin(G.time * 4) > -0.5) { g.strokeStyle = '#6ef082'; g.lineWidth = 1.2 * z; g.beginPath(); g.arc(ib.doorX / TILE, ib.doorY / TILE, 3.4 * z, 0, TAU); g.stroke(); }
     for (const c of ib.crates) if (G.time - c.openT > CRATE_RESTOCK) dot(c.x, c.y, c.big ? (ib.keyGot ? '#ff9a3a' : '#996a40') : (c.tier >= 2 ? '#ffd76a' : '#e0c070'), c.big ? 5 : 3);
     for (const e of G.enemies) if (e.instBld === ib && e.hp > 0) dot(e.x, e.y, '#d4f', 6); // 열쇠를 든 엘리트
   }
   for (const b of World.buildings) if (b.big && !b.inst && b.found) { g.strokeStyle = 'rgba(224,192,112,0.7)'; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.1.22 큰 건물 (노랑)
   for (const b of World.buildings) if (b.dg && !b.inst && b.found) { g.strokeStyle = `rgba(255,140,60,${0.55 + Math.sin(G.time * 4) * 0.25})`; g.lineWidth = 1; g.strokeRect(b.x0, b.y0, b.x1 - b.x0 + 1, b.y1 - b.y0 + 1); } // v2.0.78 위험 건물 표시
   const tg = Story.target(p); // 현재 목표 (깜빡임)
-  if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = 0.8; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4, 0, TAU); g.stroke(); }
-  dot(p.x, p.y, '#fff', 4);
+  if (tg && Math.sin(G.time * 6) > -0.3) { g.strokeStyle = '#ffd76a'; g.lineWidth = z; g.beginPath(); g.arc(tg.x / TILE, tg.y / TILE, 4.4 * z, 0, TAU); g.stroke(); }
   g.setTransform(1, 0, 0, 1, 0, 0);
+  // v2.1.119 미니맵 밖의 탈출 지점 · 목표 · 시체 가방: 가장자리에 방향 표시 + 나는 조준 방향 화살촉
+  const Q = mm.width / 200, C = mm.width / 2, edge = (o, c) => { const dx = ((o.x - p.x) - (o.y - p.y)) / TILE * k, dy = ((o.x - p.x) + (o.y - p.y)) / TILE * k / 2, M = C - 11 * Q, f = M / Math.max(Math.abs(dx), Math.abs(dy)); if (f >= 1) return; g.save(); g.translate(C + dx * f, C + dy * f); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.moveTo(7 * Q, 0); g.lineTo(-4 * Q, -6 * Q); g.lineTo(-4 * Q, 6 * Q); g.closePath(); g.strokeStyle = '#0c0b08'; g.lineWidth = 2.5 * Q; g.stroke(); g.fillStyle = c; g.fill(); g.restore(); };
+  if (!ib) { for (const e of G.exits || []) edge(e, e.locked ? '#ffaa3c' : Settings.cb ? '#50c8ff' : '#6ef082'); if (G.grave) edge(G.grave, '#ff6a50'); if (tg) edge(tg, '#ffd76a'); }
+  { const a = p.aim || 0; g.save(); g.translate(C, C); g.rotate(Math.atan2((Math.cos(a) + Math.sin(a)) / 2, Math.cos(a) - Math.sin(a))); g.beginPath(); g.moveTo(7.5 * Q, 0); g.lineTo(-5 * Q, -5 * Q); g.lineTo(-2.5 * Q, 0); g.lineTo(-5 * Q, 5 * Q); g.closePath(); g.strokeStyle = '#0c0b08'; g.lineWidth = 3 * Q; g.stroke(); g.fillStyle = '#f4efe0'; g.fill(); g.restore(); }
 }
 
 // v2.0.33 적 그림 고르기: 보스 전용 그림 > 지역 감염자 외형 > 기본 그림

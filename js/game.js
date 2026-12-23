@@ -45,6 +45,7 @@ window.addEventListener('keydown', e => {
   if (!G.running || G.player.dead || G.paused) return;
   if (UI.keyCapture) return; // v1.37 설정에서 키 바꾸는 중
   if (k === ' ') e.preventDefault();
+  if (k === 'escape' && BigMap.on) { BigMap.close(); return; } // v2.1.119
   if (k === 'escape') { if (UI.anyOpen()) UI.closeAll(); else Pause.toggle(); return; }
   if (k >= '1' && k <= '4') { Hotbar.useSkill(+k - 1); return; } // v1.50 스킬 퀵바 1~4
   if (BELT_KEYS.includes(k)) { Hotbar.use(BELT_KEYS.indexOf(k)); return; } // 벨트(소모품) 5~0
@@ -63,6 +64,7 @@ window.addEventListener('keydown', e => {
   else if (act === 'eat') Needs.quick(); // v2.1.23
   else if (act === 'useMed') quickMedkit(); // v1.48 소모품은 벨트와 따로
   else if (act === 'gl') fireGL(); // v1.52 OX-20 유탄
+  else if (act === 'map') BigMap.toggle(); // v2.1.119
 });
 window.addEventListener('keyup', e => { input.keys[e.key.toLowerCase()] = false; const k0 = input.codeKey && input.codeKey[e.code]; if (k0) input.keys[k0] = false; });
 function clearInput() { input.keys = {}; input.down = false; input.aim = false; } // v1.98.33 죽거나 캠프로 돌아올 때 눌린 키 정리 (사망 뒤 한쪽으로 계속 걸어가던 것)

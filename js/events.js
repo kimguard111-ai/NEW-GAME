@@ -276,16 +276,16 @@ const RaidEvents = {
   },
 
   // 미니맵 표시
-  minimap(g) {
+  minimap(g, z = 1) { // z = 표시 크기 (v2.1.119)
     const blink = Math.sin(G.time * 5) > -0.3;
-    const dia = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x / TILE, y / TILE - 3); g.lineTo(x / TILE + 3, y / TILE); g.lineTo(x / TILE, y / TILE + 3); g.lineTo(x / TILE - 3, y / TILE); g.fill(); };
+    const dia = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x / TILE, y / TILE - 3 * z); g.lineTo(x / TILE + 3 * z, y / TILE); g.lineTo(x / TILE, y / TILE + 3 * z); g.lineTo(x / TILE - 3 * z, y / TILE); g.fill(); };
     for (const e of this.list) {
       if (e.ext) { if (e.mini && !e.done) e.mini(g, e, blink); continue; } // v1.34
       if (e.done || e.state === 'dead' || (e.kind === 'airdrop' && e.state === 'wait')) continue;
       if (blink) dia(e.x, e.y, '#ffd76a');
-      if (e.kind === 'safe' && e.state === 'locked' && e.carrier.hp > 0 && blink) { g.fillStyle = '#ffd76a'; g.fillRect(e.carrier.x / TILE - 2, e.carrier.y / TILE - 2, 4, 4); }
+      if (e.kind === 'safe' && e.state === 'locked' && e.carrier.hp > 0 && blink) { g.fillStyle = '#ffd76a'; g.fillRect(e.carrier.x / TILE - 2 * z, e.carrier.y / TILE - 2 * z, 4 * z, 4 * z); }
     }
-    for (const c of Scavenge.list) if (c.marked && !c.looted) { g.fillStyle = '#ffd76a'; g.fillRect(c.x / TILE - 1.5, c.y / TILE - 1.5, 3, 3); }
+    for (const c of Scavenge.list) if (c.marked && !c.looted) { g.fillStyle = '#ffd76a'; g.fillRect(c.x / TILE - 1.5 * z, c.y / TILE - 1.5 * z, 3 * z, 3 * z); }
   },
 
   // ---------- 그리기 ----------

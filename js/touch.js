@@ -29,6 +29,7 @@ const Touch = {
       parent.appendChild(b);
     };
     const zoom = document.createElement('div'); zoom.id = 'mm-zoom'; document.getElementById('mm-wrap').appendChild(zoom); // v1.45.1 확대·축소는 미니맵 아래 모서리로
+    { const mm = document.getElementById('minimap'); mm.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); BigMap.open(); }, { passive: false }); } // v2.1.119 미니맵을 누르면 큰 지도
     btn('－', () => setZoom(ZOOM - 0.1), 'small', zoom);
     btn('＋', () => setZoom(ZOOM + 0.1), 'small', zoom);
     // v1.50 오른손: 큰 회피 + 스킬 둥근 버튼(#touch-skills) · Q·R·E 는 작게 오른쪽 가장자리 (무기 창 아래)
