@@ -2266,18 +2266,18 @@ function render() {
 
   // 3) 투사체 / 파티클 (위에 그림)
   for (const b of G.bullets) {
-    const sx = Iso.sx(b.x, b.y), sy = Iso.sy(b.x, b.y, 22);
+    const bz = bulletZ(b), sp = Math.hypot(b.vx, b.vy), sx = Iso.sx(b.x, b.y), sy = Iso.sy(b.x, b.y, bz);
     if (b.from === 'p' && b.tr) { // v2.1.18 +8 이상 금빛 예광탄 / +10 하얀 금빛 · 신화는 붉은 → 보라로 번지는 긴 꼬리 + 불씨
-      const myth = b.tr === 'myth', L = myth ? 0.075 : b.tr === 'plus10' ? 0.058 : 0.048, tx = b.x - b.vx * L, ty = b.y - b.vy * L, ex = Iso.sx(tx, ty), ey = Iso.sy(tx, ty, 22);
+      const myth = b.tr === 'myth', L = myth ? 0.075 : b.tr === 'plus10' ? 0.058 : 0.048, tx = b.x - b.vx * L, ty = b.y - b.vy * L, ex = Iso.sx(tx, ty), ey = Iso.sy(tx, ty, bulletZ(b, sp * L));
       const g = ctx.createLinearGradient(sx, sy, ex, ey);
       if (myth) { g.addColorStop(0, 'rgba(255,90,70,0.95)'); g.addColorStop(0.5, 'rgba(210,60,160,0.6)'); g.addColorStop(1, 'rgba(120,60,255,0)'); }
       else { g.addColorStop(0, b.tr === 'plus10' ? 'rgba(255,250,225,0.95)' : 'rgba(255,215,100,0.95)'); g.addColorStop(1, 'rgba(255,170,40,0)'); }
       ctx.lineCap = 'round'; ctx.strokeStyle = g; ctx.globalAlpha = 0.45; ctx.lineWidth = myth ? 8 : 6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = myth ? 3.6 : 2.8; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.strokeStyle = myth ? '#ffe3d0' : '#fffbe6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo((sx + ex) / 2, (sy + ey) / 2); ctx.stroke(); ctx.lineCap = 'butt';
-      if (!G.paused && G.particles.length < partCap() && Math.random() < (myth ? 0.55 : b.tr === 'plus10' ? 0.4 : 0.25)) G.particles.push({ x: b.x - b.vx * 0.02 + rand(-3, 3), y: b.y - b.vy * 0.02 + rand(-3, 3), vx: rand(-14, 14), vy: rand(-14, 14), z: 22 + rand(-2, 2), vz: rand(8, 40), drag: 0.95, t: 0, life: rand(0.25, 0.5), color: myth ? pick(['#ff5a3a', '#d04aff', '#ff9a6a']) : pick(['#ffd76a', '#fff3b0']), size: rand(1.2, 2.2), k: 'streak' });
+      if (!G.paused && G.particles.length < partCap() && Math.random() < (myth ? 0.55 : b.tr === 'plus10' ? 0.4 : 0.25)) G.particles.push({ x: b.x - b.vx * 0.02 + rand(-3, 3), y: b.y - b.vy * 0.02 + rand(-3, 3), vx: rand(-14, 14), vy: rand(-14, 14), z: bz + rand(-2, 2), vz: rand(8, 40), drag: 0.95, t: 0, life: rand(0.25, 0.5), color: myth ? pick(['#ff5a3a', '#d04aff', '#ff9a6a']) : pick(['#ffd76a', '#fff3b0']), size: rand(1.2, 2.2), k: 'streak' });
     } else if (b.from === 'p') {
-      const tx = b.x - b.vx * 0.032, ty = b.y - b.vy * 0.032, ex = Iso.sx(tx, ty), ey = Iso.sy(tx, ty, 22), mx = (sx + ex) / 2, my = (sy + ey) / 2; // v1.40 더 길고 밝은 예광
+      const tx = b.x - b.vx * 0.032, ty = b.y - b.vy * 0.032, ex = Iso.sx(tx, ty), ey = Iso.sy(tx, ty, bulletZ(b, sp * 0.032)), mx = (sx + ex) / 2, my = (sy + ey) / 2; // v1.40 더 길고 밝은 예광
       // v2.1.92 굵은 색 막대(4~5px) → 얇은 예광: 꼬리는 옅게 · 앞쪽 반은 진하게 · 맨 앞 4분의 1은 하얀 심 (그라데이션 없이 세 토막 — 연사에도 가벼움)
       ctx.lineCap = 'round'; ctx.strokeStyle = b.color; ctx.lineWidth = b.crit ? 2.6 : 2;
       ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(ex, ey); ctx.stroke();
@@ -2291,7 +2291,7 @@ function render() {
   ctx.lineWidth = 1;
   for (const ef of G.effects) if (ef.type === 'tracer') {
     ctx.strokeStyle = ef.color; ctx.globalAlpha = 1 - ef.t / ef.life; ctx.lineWidth = ef.w || 1.5;
-    ctx.beginPath(); ctx.moveTo(Iso.sx(ef.x, ef.y), Iso.sy(ef.x, ef.y, 22)); ctx.lineTo(Iso.sx(ef.x2, ef.y2), Iso.sy(ef.x2, ef.y2, 18)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Iso.sx(ef.x, ef.y), Iso.sy(ef.x, ef.y, 22)); if (ef.mid) ctx.lineTo(Iso.sx(...ef.mid), Iso.sy(...ef.mid, ef.z2)); ctx.lineTo(Iso.sx(ef.x2, ef.y2), Iso.sy(ef.x2, ef.y2, ef.z2 ?? 18)); ctx.stroke();
     ctx.globalAlpha = 1; ctx.lineWidth = 1;
   }
   for (const ef of G.effects) if (ef.type === 'zap') { // 연쇄 타격 번개

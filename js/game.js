@@ -593,18 +593,19 @@ function playerAttack() {
     G.bullets.push({
       x: mx, y: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, from: 'p', life, maxLife: life, falloff: b.falloff,
       dmg: dmg * (crit ? critMul : 1), crit, pierce, hit: [], w, frag: frag && i === 0, sid, headOf: p.aimHead ? p.aimTarget : null, // v1.66 머리를 겨눈 탄
+      x0: mx, y0: my, z1: p.aimTarget ? p.aimZ : BULLET_Z, d1: p.aimTarget ? Math.max(20, Math.hypot(p.aimTarget.x - mx, p.aimTarget.y - my) - p.aimTarget.r) : 1, // v2.1.125 조준점 높이로
       color: crit ? '#ffef7a' : w.legend === 'boom' ? '#ff8a3a' : Looks.bulletColor(p, '#ffd27a'), tr: trKind, /* v2.0.30 외형: 총알 궤적 색 · v2.1.18 +8 이상 · 신화는 전용 예광탄(trKind) */
     });
   }
   p.recoilT = 0.07;
   if (Settings.shake) { const d = Iso.dir(aim0), k = b.pellets || wbase(w.key) === 'sniper' ? 9 : wbase(w.key) === 'lmg' || wbase(w.key) === 'smg' ? 2.2 : wbase(w.key) === 'rifle' ? 3.5 : 4.5; const kk = k * attMul(w, 'kick') * (b.pellets ? clamp(b.rate / 0.7, 0.35, 1) : 1); G.kick = G.kick || { x: 0, y: 0 }; G.kick.x -= d.x * kk; G.kick.y -= d.y * kk; } // v1.28 사격 반동이 화면에도 // v1.40 반동 조금 더 세게
   Juice.shot(p, w, mx, my, aim0); // v1.28 총구 섬광 · 탄피
+  { const B = G.bullets[G.bullets.length - 1], F = Juice.flashes[Juice.flashes.length - 1]; if (F && p.aimTarget) { const X = Math.cos(aim0) * B.d1, Y = Math.sin(aim0) * B.d1, dx = X - Y, dy = (X + Y) / 2 - (B.z1 - BULLET_Z), l = Math.hypot(dx, dy) || 1; F.d = { x: dx / l, y: dy / l }; } } // v2.1.125 불꽃도 총알이 가는 쪽으로
   if (wbase(w.key) === 'sniper') { // v1.9 저격: 탄도가 잠깐 남음
-    let ex = mx, ey = my; const c = Math.cos(aim0), sn = Math.sin(aim0);
+    let ex = mx, ey = my; const c = Math.cos(aim0), sn = Math.sin(aim0), B = G.bullets[G.bullets.length - 1];
     for (let d = 0; d < b.range; d += 16) { const nx = mx + c * d, ny = my + sn * d; if (World.solidAt(nx, ny)) break; ex = nx; ey = ny; }
-    G.effects.push({ type: 'tracer', x: mx, y: my, x2: ex, y2: ey, t: 0, life: 0.35, color: 'rgba(255,240,200,0.8)', w: 2.5 });
+    G.effects.push({ type: 'tracer', x: mx, y: my, x2: ex, y2: ey, mid: p.aimTarget && Math.hypot(ex - mx, ey - my) > B.d1 ? [mx + c * B.d1, my + sn * B.d1] : null, z2: B.z1, t: 0, life: 0.35, color: 'rgba(255,240,200,0.8)', w: 2.5 });
   }
-  G.particles.push({ x: mx, y: my, vx: 0, vy: 0, t: 0, life: 0.06, color: '#ffe9a0', size: b.pellets ? 14 : wbase(w.key) === 'sniper' ? 12 : 8, z: 22 });
   if (b.pellets || wbase(w.key) === 'sniper') Haptic.pulse(b.pellets && b.rate < 0.4 ? 10 : 22, 0.25); // v1.90 묵직한 총(산탄 · 저격)만 손에 한 번 — 연사 총은 안 떨림
   G.shake = Math.max(G.shake, b.pellets ? 6 * clamp(b.rate / 0.7, 0.35, 1) : wbase(w.key) === 'sniper' ? 7 : wbase(w.key) === 'lmg' ? 2.2 : 1.5); // v1.82.1 연사 산탄(래피드 블래스터)은 흔들림 · 반동을 발사 간격만큼 줄임 (6 → 2.1)
   if (w.loaded === 0) startReload();
@@ -950,7 +951,7 @@ function damageEnemy(e, dmg, crit, angle, hit = {}) {
     const t = floatText(e.x, e.y - e.r - 6, crit ? dmg + '!' : '' + dmg, hit.head ? DMG_COL.head : crit ? DMG_COL.crit : DMG_COL.normal, hit.head ? 20 : crit ? 17 : big ? 14 : 13);
     if (hit.head) { t.pop = 0.8; t.head = true; t.life = 1.1; t.z = Math.max(34, enemyScreenH(e)); if (hit.headTag) t.tag = '헤드샷'; } else if (crit) t.pop = 0.4;
   } // v2.1.93 치명타 19 → 16 (화면 배율 2.6 에서 50px 넘던 것) · v1.49.7 「치명타 123」 → 「123!」
-  hitFx(e, angle, crit, big); // v2.1.11
+  if (hit.z) liftFx(hit.z, () => hitFx(e, angle, crit, big || hit.head)); else hitFx(e, angle, crit, big); // v2.1.11 · v2.1.125 맞은 높이에서
   if (crit) burst(e.x, e.y, '#fff3a0', 4, 180, 0.15, 2);
   if (e.def.boss && (crit || (hit.stagger || 0) >= 0.5)) { G.shake = Math.max(G.shake, 5); hitstop(0.035); }
   if (w && !hit.noProc) {
@@ -1342,6 +1343,15 @@ function hoverEnemy(mx, my) {
   }
   return best;
 }
+// v2.1.125 총알 높이: 총구(22)에서 조준점 높이(b.z1)까지 비스듬히 올라감 · 닿은 뒤엔 그 높이로 (예전: 머리를 겨눠도 늘 허리 높이로 날아가고 피도 허리에서 튐). 그림만 · 판정은 그대로
+const BULLET_Z = 22;
+function bulletZ(b, back = 0) { return b.z1 === undefined ? BULLET_Z : BULLET_Z + (b.z1 - BULLET_Z) * clamp((Math.hypot(b.x - b.x0, b.y - b.y0) - back) / b.d1, 0, 1); }
+function liftFx(z, fn) { // fn 이 만든 피 · 불꽃을 맞은 높이로 옮김
+  const P = G.particles, E = G.effects, I = Juice.impacts, n = P.length, m = E.length, k = I.length, dz = z - 20; fn();
+  for (let i = n; i < P.length; i++) P[i].z = Math.max(2, (P[i].z || 0) + dz);
+  for (let i = m; i < E.length; i++) if (E[i].type === 'vfx') E[i].z = (E[i].z ?? 18) + dz;
+  for (let i = k; i < I.length; i++) I[i].z = z;
+}
 function updateBullets(dt) {
   const p = G.player;
   for (const b of G.bullets) {
@@ -1350,7 +1360,7 @@ function updateBullets(dt) {
     for (let s = 0; s < steps && b.life > 0; s++) {
       b.x += b.vx * dt / steps; b.y += b.vy * dt / steps;
       if (World.solidAt(b.x, b.y)) {
-        b.life = 0; if (b.from === 'p') Juice.wall(b.x, b.y, Math.atan2(b.vy, b.vx)); else burst(b.x, b.y, '#ccb', 3, 70, 0.2, 2); break; // v1.40 벽 맞음
+        b.life = 0; if (b.from === 'p') liftFx(bulletZ(b), () => Juice.wall(b.x, b.y, Math.atan2(b.vy, b.vx))); else burst(b.x, b.y, '#ccb', 3, 70, 0.2, 2); break; // v1.40 벽 맞음
       }
       if (b.from === 'p') {
         for (const e of G.enemies) {
@@ -1362,9 +1372,9 @@ function updateBullets(dt) {
             const wb = b.w && WEAPONS[b.w.key];
             // v1.9 산탄총 코앞 사격: 크게 밀치고 경직
             const pb = wb && wb.pellets && b.maxLife - b.life < 0.1;
-            Juice.impact(e, b, Math.atan2(b.vy, b.vx), b.crit); // v1.40 타격감
+            const hz = bulletZ(b); liftFx(hz, () => Juice.impact(e, b, Math.atan2(b.vy, b.vx), b.crit)); // v1.40 타격감
             let hs = 1, hsTag = false; if (b.headOf === e) { if (b.from !== 'e' && G.player) { G.player.rec = G.player.rec || {}; G.player.rec.headshots = (G.player.rec.headshots || 0) + 1; } hs = (e.def.boss || e.elite || e.fieldBoss || e.labBoss) ? 1.25 : 1.5; if (perk('deadeye')) hs *= 1.3; /* v2.x 명사수 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; /* v1.98.30 권총 */ const first = G.time - (e.hsTxt || -9) > 0.35; if (first) { e.hsTxt = G.time; if (!Settings.dmgNum) floatText(e.x, e.y - (ART.height[e.art || e.type] || 44) - 8, '헤드샷!', DMG_COL.head, 15); } hsTag = first; SFX.head(first ? 1 : 0.7); /* v2.1.111 낱말 따로 → 빨간 피해 숫자에 붙임 */ if (b.w && WEAPONS[b.w.key] && WEAPONS[b.w.key].hsMul) hs *= WEAPONS[b.w.key].hsMul; } // v1.66 헤드샷 (보스 ×1.25) · v1.68 F-20 ×2
-            damageEnemy(e, b.dmg * fall * hs, b.crit, Math.atan2(b.vy, b.vx), { knock: wb ? wb.knock * (pb ? 2.2 : 1) : 3, stagger: wb ? wb.stagger + (pb ? 0.2 : 0) : 0, w: b.w, blastKill: pb, ally: b.ally, head: b.headOf === e, headTag: hsTag });
+            damageEnemy(e, b.dmg * fall * hs, b.crit, Math.atan2(b.vy, b.vx), { knock: wb ? wb.knock * (pb ? 2.2 : 1) : 3, stagger: wb ? wb.stagger + (pb ? 0.2 : 0) : 0, w: b.w, blastKill: pb, ally: b.ally, head: b.headOf === e, headTag: hsTag, z: hz });
             if (b.mark) e.markT = G.time + 5; // v1.44 윤 저격수 전용: 표적 지정
             if (wb && wbase(wb.key) === 'sniper') hitstop(0.045);
             if (b.frag) explode(e.x, e.y, b.dmg * 0.6, 50, { small: true, knock: 8, stagger: 0.1 }); // v1.12 레이븐 파편
@@ -1610,6 +1620,7 @@ function update(dt) {
       if (L && L === p.mLock && !mv && !(p.rollT > 0)) p.mLockT = (p.mLockT || 0) + dt; else { p.mLock = L; p.mLockT = 0; }
       p.aimTarget = L; p.aimHead = !!L && p.mLockT >= MOBILE_HS_T && enemyScreenH(L) >= 30;
     }
+    if (p.aimTarget) { const T = p.aimTarget, H = enemyScreenH(T), hz = T.def.flying ? 40 : 0; p.aimZ = IS_TOUCH ? (p.aimHead ? H * 0.88 / ISO_K : hz ? hz + H * 0.4 / ISO_K : BULLET_Z) : clamp((Iso.sy(T.x, T.y) - input.my) / ISO_K, 6, hz + H * 0.95 / ISO_K); } // v2.1.125 겨눈 높이 (PC · 패드 = 조준점 · 폰 = 머리/몸)
     p.aim = Math.atan2(aimAt.y - p.y, aimAt.x - p.x); p.aimPt = aimAt; p.aimPtT = G.time;
     if (input.down && !(p.rollT > 0)) playerAttack();
     p.bloom = Math.max(0, (p.bloom || 0) - dt * 1.5);

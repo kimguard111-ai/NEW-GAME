@@ -118,11 +118,11 @@ const Juice = {
       ctx.restore();
     }
     for (const m of this.smokes) { const k = m.t / m.life; ctx.fillStyle = `rgba(170,160,145,${0.18 * (1 - k)})`; ctx.beginPath(); ctx.arc(Iso.sx(m.x, m.y), Iso.sy(m.x, m.y, 22 + k * 14), m.r * (0.8 + k * 1.3), 0, TAU); ctx.fill(); } // v1.40 총구 연기
-    for (const m of this.impacts) { const k = 1 - m.t / m.life, sx = Iso.sx(m.x, m.y), sy = Iso.sy(m.x, m.y, 20); // v1.40 맞은 자리 섬광 (별 모양)
+    for (const m of this.impacts) { const k = 1 - m.t / m.life, sx = Iso.sx(m.x, m.y), sy = Iso.sy(m.x, m.y, m.z ?? 20); // v1.40 맞은 자리 섬광 (별 모양)
       if (m.art && drawFx(m.art, sx, sy, m.art === 'acid_splash' ? Math.max(30, m.r * 2.4 * ISO_K) * (0.8 + (1 - k) * 0.3) : m.art === 'dust_puff' ? 26 + (1 - k) * 18 : m.art.startsWith('deb_') ? 22 + (1 - k) * 12 : m.art === 'blood_l' ? 34 : m.art === 'blood_s' ? 26 : 24 + m.r, 0, m.art === 'dust_puff' ? 0.5 * k : m.art === 'acid_splash' ? Math.min(1, k * 1.8) : Math.min(1, k * 2.4), 0.5, 0.5, false)) continue;
       ctx.fillStyle = m.col; ctx.globalAlpha = k; ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = (i % 2 ? 0.35 : 1) * m.r * (0.6 + 0.4 * k), aa = i / 8 * TAU + m.x; ctx.lineTo(sx + Math.cos(aa) * r, sy + Math.sin(aa) * r * 0.8); } ctx.fill(); ctx.globalAlpha = 1; }
     for (const f of this.flashes) {
-      const sx = Iso.sx(f.x, f.y), sy = Iso.sy(f.x, f.y, 22), d = Iso.dir(f.a), k = 1 - f.t / f.life, s = f.s * (0.7 + k * 0.5);
+      const sx = Iso.sx(f.x, f.y), sy = Iso.sy(f.x, f.y, 22), d = f.d || Iso.dir(f.a), k = 1 - f.t / f.life, s = f.s * (0.7 + k * 0.5);
       if (f.art && drawFx(f.art, sx + d.x * 2, sy + d.y * 2, ({ mz_pistol: 24, mz_smg: 24, mz_rifle: 38, mz_shotgun: 42 }[f.art] || 28) * (0.85 + k * 0.3), Math.atan2(d.y, d.x), Math.min(1, k * 3), 0.12, 0.5)) continue; // v2.0.97 그림 총구 화염: 밝은 심지(그림 왼쪽)가 총구에 · 불꽃과 연기가 앞으로 — 크기도 줄임 (예전: 심지가 총구에서 멀리 앞에 · 너무 큼)
       ctx.save(); ctx.translate(sx + d.x * s * 0.4, sy + d.y * s * 0.4); ctx.rotate(Math.atan2(d.y, d.x));
       ctx.globalAlpha = k; ctx.fillStyle = '#ffcf5a';
