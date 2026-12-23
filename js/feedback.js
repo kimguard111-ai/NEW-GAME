@@ -21,6 +21,13 @@ const Feedback = {
     } catch (e) { /* 모름 */ }
     return (this._gpu = { soft, name });
   },
+  // v2.1.115 폰 카메라 구멍 쪽 빈 띠 진단: 폰 화면 · 게임 화면 크기 차이 · 전체 화면 종류 · 안전 여백
+  cutout() {
+    const q = m => matchMedia(`(display-mode: ${m})`).matches, d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)'; document.body.appendChild(d);
+    const c = getComputedStyle(d), l = parseFloat(c.paddingLeft) || 0, r = parseFloat(c.paddingRight) || 0; d.remove();
+    const twa = /^android-app:/.test(document.referrer), W = Math.max(screen.width, screen.height), H = Math.min(screen.width, screen.height);
+    return `폰 ${W}×${H} · 게임 ${innerWidth}×${innerHeight} · 전체화면 ${document.fullscreenElement ? '켬' : '끔'} · 여는 방식 ${window.MYZAK ? '마이작' : twa ? '스토어 앱' : q('fullscreen') && !document.fullscreenElement ? '홈 화면 앱(전체)' : q('standalone') ? '홈 화면 앱' : window.self !== window.top ? '다른 사이트 안' : '브라우저'} · 구멍 여백 왼 ${Math.round(l)} 오른 ${Math.round(r)}`;
+  },
   device() {
     const ua = navigator.userAgent, m = s => (ua.match(s) || [])[1];
     const os = m(/Android ([\d.]+)/) ? 'Android ' + m(/Android ([\d.]+)/) : m(/OS (\d+[_\d]*) like Mac/) ? 'iOS ' + m(/OS (\d+[_\d]*) like Mac/).replace(/_/g, '.') : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '?';
@@ -38,6 +45,7 @@ const Feedback = {
     const prog = p ? `Lv${p.level} · ${Story.chapter(p) ? Story.chapter(p).title.split(' · ')[0] : '이야기 끝'} · 플레이 ${h ? h + '시간 ' : ''}${pt % 60}분 · 탈출 ${(p.rec && p.rec.extracts) || 0} · 사망 ${p.deaths || 0}${World.map && World.map !== 'camp' ? ` · 지금 ${(MAPS[World.map] && MAPS[World.map].name) || World.map}` : ''}` : '시작 전';
     return [
       `[폐허의 도시 피드백] ${GAME_VERSION}`,
+      ...(IS_TOUCH ? [`화면: ${this.cutout()}`] : []),
       `기기: ${this.device()}`,
       `프레임: ${fps}`,
       `설정: 조명 ${on(S.light)} · 세부 ${on(S.detail)} · 흔들림 ${Math.round(S.shakeAmt * 100)}% · 진동 ${on(S.vibrate)} · 글자 ${S.textScale || 1}${(() => { try { return localStorage.getItem('seoul2049-autolow') ? ' · 자동 저사양 켜진 적 있음' : ''; } catch (e) { return ''; } })()}`,

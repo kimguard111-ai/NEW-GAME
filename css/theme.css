@@ -1259,3 +1259,6 @@ body:not(.touch) #panel-dialog { top: 50%; bottom: auto; transform: translate(-5
 /* v2.1.114 카메라 구멍(노치) 쪽 여백: 게임 화면은 끝까지 채우고 HUD · 버튼만 안쪽으로 */
 body.touch :is(#hud-top-left, #quest-tracker, #log, #fps-meter) { margin-left: env(safe-area-inset-left, 0px); }
 body.touch :is(#mm-wrap, #hud-weapon, #menu-buttons, #touch-buttons, #touch-side, #touch-skills, #loot-feed) { margin-right: env(safe-area-inset-right, 0px); }
+/* v2.1.115 폰 벨트 칸: 액자에 잘리던 이름을 빼고 아이콘을 칸 가운데로 (수량은 그대로) */
+body.touch #hotbar .hot { font-size: 0 !important; display: grid; place-items: center; }
+body.touch #hotbar .hot .icon { font-size: 18px; line-height: 1; }
