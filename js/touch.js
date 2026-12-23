@@ -63,10 +63,17 @@ const Touch = {
     // 시작 시 전체 화면 + 가로 고정 시도 (지원하는 브라우저만)
     for (const id of ['btn-new', 'btn-continue', 'btn-respawn']) document.getElementById(id).addEventListener('click', () => this.fullscreen());
     // v1.45.2 처음 누르는 순간(제목 화면 포함) 전체 화면 · 알림창 등으로 빠져나가도 다음 터치에 다시 (브라우저는 터치 없이 전체 화면을 못 켬)
-    window.addEventListener('orientationchange', () => { this._rot = true; }); // v2.0.37 화면을 돌린 뒤 첫 터치에 바로 전체 화면 (빠져나갔던 것)
+    document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) setTimeout(() => this.coverCutout(), 350); });
+    window.addEventListener('orientationchange', () => { this._rot = true; if (document.fullscreenElement) setTimeout(() => this.coverCutout(), 350); }); // v2.0.37 화면을 돌린 뒤 첫 터치에 바로 전체 화면 (빠져나갔던 것)
     document.addEventListener('touchend', () => { if (Settings.fullscreen !== false && !document.fullscreenElement) this.fullscreen(); }, { passive: true });
   },
 
+  // v2.1.114 카메라 구멍 자리: 전체 화면이 된 순간 브라우저가 viewport-fit=cover 를 놓치면 그쪽에 빈 띠가 남음 → 전체 화면 · 회전 직후 껐다 켜서 다시 알림
+  coverCutout() {
+    const m = document.querySelector('meta[name=viewport]'); if (!m) return;
+    const on = m.dataset.fit || (m.dataset.fit = m.content), off = on.replace(/,?\s*viewport-fit=cover/, '');
+    clearTimeout(this._fitT); m.content = off; this._fitT = setTimeout(() => { m.content = on; this._fitT = setTimeout(() => window.dispatchEvent(new Event('resize')), 250); }, 80);
+  },
   fullscreen() {
     const d = document.documentElement;
     try {
