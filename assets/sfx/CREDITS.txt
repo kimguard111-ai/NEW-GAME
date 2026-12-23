@@ -29,3 +29,9 @@ sniper / lmg / eshot / empty / ammo / step_water / heal / warn  (v2.1.101)
     step_water   — "6 short water splashes" by qubodup
     heal         — "Zipper" by AntumDeluge
     warn         — "Radio Noise 1" by Kresiek The Furry (two static bursts)
+
+casing / ricochet / hitmark / dodge / beep / skill / shout / step_metal / step_tile  (v2.1.122)
+    CC0 recordings (github.com/zuujis-cc0 OpenGameArt CC0 mirror), trimmed / pitched / layered:
+    casing — "Coin drop" · ricochet — "Metal clang, explosions, zing" · shout — "Male grunt/yelling sounds"
+    step_metal — "Metal footsteps on concrete" + "Footsteps leather, cloth, armor" · beep — "50 CC0 sci-fi SFX"
+    hitmark / skill — Kenney "50 RPG sound effects" (metalLatch, metalClick, cloth) · dodge — Kenney cloth + concrete footsteps + leather steps · step_tile — Kenney concrete footsteps

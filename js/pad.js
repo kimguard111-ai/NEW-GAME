@@ -5,11 +5,11 @@
 // 마우스 · 키보드를 만지면 바로 그쪽으로 돌아감 (Pad.on = 패드를 마지막으로 쓴 중)
 const PAD_DEAD = 0.22;
 const PAD_LABEL = {
-  xbox: { dodge: 'A', interact: 'B', reload: 'X', swap: 'Y', useMed: 'LB', inventory: 'Back', settings: 'Start', compCmd: 'R3', gl: 'L3', belt: 'Back', fire: 'RT', aim: 'LT', throw: 'RB' },
-  ps: { dodge: '✕', interact: '○', reload: '□', swap: '△', useMed: 'L1', inventory: 'Share', settings: 'Options', compCmd: 'R3', gl: 'L3', belt: 'Share', fire: 'R2', aim: 'L2', throw: 'R1' },
+  xbox: { dodge: 'A', interact: 'B', reload: 'X', swap: 'Y', useMed: 'LB', inventory: 'Back', map: 'Back 길게', settings: 'Start', compCmd: 'R3', gl: 'L3', belt: 'Back', fire: 'RT', aim: 'LT', throw: 'RB' },
+  ps: { dodge: '✕', interact: '○', reload: '□', swap: '△', useMed: 'L1', inventory: 'Share', map: 'Share 길게', settings: 'Options', compCmd: 'R3', gl: 'L3', belt: 'Share', fire: 'R2', aim: 'L2', throw: 'R1' },
 };
 const Pad = {
-  on: false, kind: 'xbox', id: '', prev: [], move: null, aim: null, lastAim: { x: 1, y: 0 }, lock: null, rt: false, lt: false,
+  on: false, backT: -1, kind: 'xbox', id: '', prev: [], move: null, aim: null, lastAim: { x: 1, y: 0 }, lock: null, rt: false, lt: false,
   cur: { x: 0, y: 0, el: null, hover: [] },
   label(act) { return (PAD_LABEL[this.kind] || PAD_LABEL.xbox)[act]; },
   get() { try { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected && g.mapping === 'standard') return g; for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected) return g; } catch (e) { /* 막힘 */ } return null; },
@@ -37,7 +37,11 @@ const Pad = {
     this.rt = btn[7]; this.lt = btn[6];
     input.down = this.rt; input.aim = this.lt;
     if (hit(9)) return Pause.toggle(); // Start
-    if (hit(8)) return UI.toggle('inventory'); // Back
+    // v2.1.122 Back: 짧게 = 가방 · 길게(0.35초) = 큰 지도 · 지도가 열려 있으면 Back · B 로 닫기
+    if (BigMap.on && (hit(8) || hit(1))) { this.backT = -1; return BigMap.close(); }
+    if (hit(8)) this.backT = 0;
+    if (btn[8]) { if (this.backT >= 0 && (this.backT += dt) >= 0.35) { this.backT = -1; return BigMap.open(); } }
+    else if (this.backT >= 0) { this.backT = -1; return UI.toggle('inventory'); }
     if (p.dead) return;
     if (hit(0)) dodge();
     if (hit(1)) interact();
