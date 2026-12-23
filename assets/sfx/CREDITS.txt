@@ -35,3 +35,8 @@ casing / ricochet / hitmark / dodge / beep / skill / shout / step_metal / step_t
     casing — "Coin drop" · ricochet — "Metal clang, explosions, zing" · shout — "Male grunt/yelling sounds"
     step_metal — "Metal footsteps on concrete" + "Footsteps leather, cloth, armor" · beep — "50 CC0 sci-fi SFX"
     hitmark / skill — Kenney "50 RPG sound effects" (metalLatch, metalClick, cloth) · dodge — Kenney cloth + concrete footsteps + leather steps · step_tile — Kenney concrete footsteps
+impact / hit / ehit / heavy / swing / swing_pipe / swing_axe / step_wood / step_water / heart  (v2.1.126 — replaces the earlier versions listed above)
+    CC0 recordings (OpenGameArt), trimmed / pitched / layered so they stay audible on phone speakers:
+    impact, hit, ehit, heavy — "37 hits/punches" by Independent.nu + "12 wet towel hitting/falling/punching floor sounds" by qubodup (+ "Fleshy Bone Break/Snap SFX" by Zane Little Music · Kenney RPG cloth)
+    swing* — "Swishes Sound Pack" by artisticdude · step_wood — Kenney Impact Sounds (wood + concrete) + "Footsteps leather, cloth, armor"
+    step_water — "6 short water splashes" by qubodup · heart — "Heartbeat Sounds" by bart
