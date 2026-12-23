@@ -16,9 +16,9 @@ for (const [n, c] of Object.entries({ hit: 5, ehit: 5, heavy: 5, metal: 5, step_
 const SOUND_GAIN = { pistol: 0.7, smg: 0.55, rifle: 0.6, shotgun: 0.7, reload_any: 0.8 }; // 파일이 합성음보다 커서 맞춤
 // v2.1.98 Kenney 소리 크기: 예전 합성음과 같은 세기(50ms 최대 RMS 측정)에 맞추고 맞는 소리만 조금 올림
 Object.assign(SOUND_GAIN, { hit: 0.035, ehit: 0.2, heavy: 0.26, metal: 0.16, estep: 0.015, coin: 0.25, buy: 0.2, equip: 0.08, open: 0.1, close: 0.035, ui: 0.05, click: 0.18, error: 0.19,
-  step_concrete: 0.055, step_asphalt: 0.05, step_grass: 0.15, step_gravel: 0.032, step_wood: 0.065, step_carpet: 0.015,
+  step_concrete: 0.23, step_asphalt: 0.22, step_grass: 0.19, step_gravel: 0.083, step_wood: 0.23, step_carpet: 0.06, // v2.1.123 총소리보다 30~45dB 작아 안 들리던 것 → 약 27dB (바닥끼리도 비슷하게)
   growl: 0.27, roar: 0.55, kill: 0.29, impact: 0.14, impactCrit: 0.36, crit: 0.24, headshot: 1.1 /* v2.1.113 퍽 → 꽈직 → 철퍽 + 작은 팅 (소총 소리의 1.5배) */, swing: 0.05, swing_pipe: 0.045, swing_axe: 0.13, swing_katana: 0.11, heart: 0.2, boom: 0.8,
-  casing: 0.075, ricochet: 0.075, hitmark: 0.085, dodge: 0.25, beep: 0.12, skill: 0.23, shout: 0.14, step_metal: 0.056, step_tile: 0.05,
+  casing: 0.165, ricochet: 0.12, hitmark: 0.085, dodge: 0.25, beep: 0.12, skill: 0.23, shout: 0.14, step_metal: 0.1, step_tile: 0.14,
   sniper: 0.5, lmg: 0.26, eshot: 0.08, empty: 0.09, ammo: 0.045, heal: 0.12, warn: 0.4, step_water: 0.13 }); // v2.1.101 기관총은 소총 파일과 같은 세기로
 const SFX = {
   ctx: null, master: null, bus: null, dst: null, noiseBuf: null, last: {}, sends: null, bufs: {},

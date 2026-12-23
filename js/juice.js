@@ -61,7 +61,7 @@ const Juice = {
     const v = clamp(1.2 - d / 600, 0.25, 1), fac = FACTION[e.type];
     SFX.playAt(e.type === 'brute' || e.elite || e.fieldBoss ? 'roar' : fac === 'machine' ? 'beep' : fac === 'human' ? 'shout' : 'growl', e.x, e.y, Math.max(v, 0.6), 1100); // v1.35 좌우 위치
   },
-  step(e, d) { const v = clamp(1 - d / 520, 0.15, 1) * (e.type === 'brute' ? 2.2 : 1); SFX.step(Ambience.surface(e.x, e.y), v * 0.55, clamp((Iso.sx(e.x, e.y) - VW / 2) / (VW / 2), -1, 1) * 0.8); }, // v1.35 바닥별 · 좌우
+  step(e, d) { const v = clamp(1 - d / 520, 0.15, 1) * (e.type === 'brute' ? 2.2 : 1); SFX.step(Ambience.surface(e.x, e.y), v * 0.35, clamp((Iso.sx(e.x, e.y) - VW / 2) / (VW / 2), -1, 1) * 0.8); }, // v1.35 바닥별 · 좌우
   // v1.29 주운 물건: 오른쪽 알림 카드 + 아이콘이 가방 버튼으로 날아감 (장비만)
   flies: [],
   // v2.1.86 머리 위 긴 글자 대신: 오른쪽 알림 카드 한 줄 (글자만 · 왼쪽 색 띠)
