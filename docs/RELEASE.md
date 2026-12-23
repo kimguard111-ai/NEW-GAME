@@ -65,7 +65,7 @@
 2. **Package For Stores → Android** → 설정
    - Package ID: **`com.guardk111.cityofruins`** (확정 · 한 번 정하면 못 바꿈 — 이름 변경으로 seoul2049 에서 바꿈, 아직 업로드 전이라 괜찮음)
    - App name: `폐허의 도시: 익스트랙션` · Launcher name: `폐허의 도시`
-   - Display mode: `fullscreen` · Orientation: `landscape`
+   - Display mode: **`Standalone`** · Orientation: `landscape` (v2.1.116: `fullscreen` 으로 묶으면 카메라 구멍 쪽에 빈 띠가 남음 — 전체 화면은 첫 터치 때 게임이 직접 켬)
    - Signing key: **새로 만들기** (받은 zip 안의 키 파일 · 비밀번호는 **절대 잃어버리면 안 됨** — 업데이트를 못 올림)
 3. 받은 zip 안의 **`assetlinks.json`** 을 저에게 주세요 (모양은 아래와 같음 — 지문 값만 다름)
    ```json
