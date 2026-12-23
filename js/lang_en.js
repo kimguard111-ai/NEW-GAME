@@ -33,7 +33,7 @@ const EN_DICT = {
   '가방': 'Bag', '가방 ': 'Bag ', '미션': 'Missions', '능력치': 'Stats', '능력치 ': 'Stats ', '스킬': 'Skills', '스킬 ': 'Skills ', '강화': 'Enhance', '분해 · 제작': 'Salvage · Craft', '분해': 'Salvage', '제작': 'Craft', '옵션 재조정': 'Reroll Options', '방어구': 'Armor', '보조무기': 'Sidearm', '벨트 (핫바 칸)': 'Belt (Hotbar Slots)', '연속 처치': 'Kill Streak', '재장전': 'Reload', '상호작용': 'Interact',
   '장비 · 가방 ': 'Equipment · Bag ', '임무 ': 'Mission ', '암시장 상인 ': 'Black Market Dealer ', '일반·고급 장비 일괄 판매': 'Sell All Common/Uncommon Gear', '새 이름을 여기에…': 'Enter a new name…', '세이브 코드 붙여넣기': 'Paste save code', '설정 · 세이브 백업': 'Settings · Save Backup',
   '개인정보처리방침': 'Privacy Policy', '이용약관': 'Terms of Service', '긴급재난문자': 'Emergency Alert', '만렙 테스트 계정': 'Max-Level Test Account', '화면을 가로로 돌려 주세요': 'Please rotate your screen to landscape', '확대': 'Zoom',
-  '· 칸 위에 올리면(길게 누르면) 정보': '· Hover (long-press) a slot for info', '왼쪽을 끌어 이동 · 오른쪽을 끌어 조준·사격 · ': 'Drag left to move · drag right to aim & fire · ',
+  '· 칸 위에 올리면 정보': '· Hover a slot for info', '· 길게 누르면 정보': '· Long-press a slot for info', '왼쪽을 끌어 이동 · 오른쪽을 끌어 조준·사격 · ': 'Drag left to move · drag right to aim & fire · ',
   ' 가방 · ': ' Bag · ', ' 능력치 · ': ' Stats · ', ' 무기 교체 · ': ' Swap Weapon · ', ' 미션 · ': ' Missions · ', ' 설정 (키 바꾸기) · ': ' Settings (rebind keys) · ', ' 스킬 · ': ' Skills · ', ' 이동 · ': ' Move · ', ' 재장전 · ': ' Reload · ', ' 조준·사격 · ': ' Aim & Fire · ', ' 회피 · ': ' Dodge · ', ' 회피 · E 상호작용': ' Dodge · E Interact', ' 확대': ' Zoom',
   '서울, 붕괴 후 20년. 시청역 지하의 마지막 캠프에서 오늘도 누군가는 지상으로 나간다.': 'Seoul, twenty years after the collapse. In the last camp beneath City Hall station, someone still heads to the surface today.',
   '당신은 쓰러졌다... 크레딧 일부를 잃었다.': 'You collapsed... and lost some of your credits.',
