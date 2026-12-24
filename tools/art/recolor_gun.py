@@ -11,6 +11,7 @@ STL=(150,155,164);BRZ=(158,112,74);OLV=(104,122,78);ASH=(172,171,164)
 # 총: (몸 종류, [(총구에서 a~b px, 색)])
 GUNS={'revolver':('pistol',[(0,17,STL)]),'hpistol':('pistol',[(0,17,BRZ)]),'esmg':('smg',[(5,30,OLV)]),'erifle':('long',[(9,40,ASH)]),'eshot':('shotgun',[(20,42,STL)])}
 BAND={'pistol':(8,14),'smg':(6,13),'long':(9,13),'shotgun':(4,5)} # 총 축에서 위 · 아래로 몇 px 까지 총으로 볼지 (탄창은 아래로 길다)
+STOCK={'long':(39,59,ASH,3.2,3.4)} # (총구에서 a~b px, 색, 축 위 · 아래 px) — v2.1.132 전투소총 개머리판이 검은 채로 남던 것
 MX={'_exo':100,'_eod':110,'_hazmat':120}
 def mask(fr,mxl,w):
     a=np.asarray(fr).astype(int);h,wd,_=a.shape;op=a[...,3]>90
@@ -37,16 +38,22 @@ def mask(fr,mxl,w):
         if len(yy) and yy[-1]-yy[0]<11:cx.append(x);cy.append((yy[0]+yy[-1])/2)
     k,c=np.polyfit(cx,cy,1) if len(cx)>5 else (0,ym);k=float(np.clip(k,-.45,.45));c=float(np.mean(cy)-k*np.mean(cx)) if cx else ym
     Y,X=np.mgrid[0:h,0:fr.width];d=Y-(k*X+c);up,dn=BAND[w];m&=(d>=-up)&(d<=dn)
-    return m,xr
+    return m,xr,d
 def skin(fr,parts,mxl,w):
     r=mask(fr,mxl,w);o=np.zeros((fr.height,fr.width,4),'uint8')
     if not r:return Image.fromarray(o,'RGBA')
-    m,xr=r;a=np.asarray(fr).astype(float);lum=a[...,:3].max(2);x=np.arange(a.shape[1])[None,:].repeat(a.shape[0],0)
+    m,xr,d=r;a=np.asarray(fr).astype(float);lum=a[...,:3].max(2);x=np.arange(a.shape[1])[None,:].repeat(a.shape[0],0)
     for p,q,c in parts:
         S=m&(x<=xr-p)&(x>xr-q)&(lum>=26)
         if not S.any():continue
         top=max(45,np.percentile(lum[S],88));f=np.clip(0.06+0.94*lum/top,0,1.15)[...,None] # 그림마다 총 밝기가 달라 가장 밝은 부분을 기준으로 맞춤 (흰 총이 잿빛으로 죽던 것)
         o[S,:3]=np.clip(np.array(c)[None,None]*f,0,255)[S];o[S,3]=a[S,3]
+    if w in STOCK and STOCK[w][2] in [c for _,_,c in parts]: # 개머리판: 손 뒤 ~ 어깨까지 총열 높이의 띠 (옷과 이어진 회색이라 따로 · 살색 · 원색은 뺌)
+        p,q,c,up,dn=STOCK[w];sat=lum-a[...,:3].min(2);op=a[...,3]>90;skin=(a[...,0]-a[...,2]>45)
+        S=op&(x<=xr-p)&(x>xr-q)&(d>=-up)&(d<=dn)&(sat<42)&~skin&(lum>=20)&(o[...,3]==0)
+        if S.any():
+            top=max(40,np.percentile(lum[S],85));f=np.clip(0.10+0.80*lum/top,0,1.0)[...,None]
+            o[S,:3]=np.clip(np.array(c)[None,None]*f,0,255)[S];o[S,3]=a[S,3]
     return Image.fromarray(o,'RGBA')
 def body(arm,w):
     for n in (f'player{arm}_{w}.png',f'player{arm}_{w}.webp'):
