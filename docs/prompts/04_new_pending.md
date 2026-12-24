@@ -14,6 +14,34 @@
 # (아래는 패치 A · D 용 새 그림 프롬프트 112~116 — 스킬 · 무기 · 세력별 적 · 표식 · 소품)
 
 
+## 125. 새 총 6종 · 2×3 · 📐 **16:9** · `weapons_new6.png`
+
+손에 든 모습은 **지금 있는 몸 그림을 빌려 쓰고 총 부분만 코드로 색을 바꿉니다** (2026-12-24 사용자 제안 · 시험 통과). 그래서 아이콘도 지금 총과 거의 같은 모양에 색만 뚜렷이 다르게 받습니다. 113번(10종)의 총 6종은 모양이 많이 달라 이것으로 대신합니다.
+📎 같이 첨부할 그림: [`weapons_held_ref.png`](refs/weapons_held_ref.png) (위: 손에 든 모습 · 아래: 지금 총)
+
+| 새 총 | 빌려 쓰는 몸 | 손에 든 총 색 |
+|---|---|---|
+| 리볼버 | 권총 | 은색 |
+| 중형 권총 | 권총 | 모래색 |
+| 중형 기관단총 | 기관단총 | 올리브 |
+| 전투소총 | 돌격소총 | 앞 손잡이만 나무색 |
+| 지정사수소총 | 돌격소총 | 모래색 |
+| 쌍열 산탄총 | 산탄총 | 몸통 은색 |
+```
+Match the art style of the attached image exactly: same detailed dark pixel art, same thin black outlines, same level of detail, same worn-metal look. The attached image shows a character holding four guns (top) and the item art of those same four guns (bottom). Use it as the reference for style, scale and overall silhouette. Do not draw the character.
+
+Create ONE image showing exactly 6 separate guns in a neat grid of 2 rows by 3 columns with wide empty space between them. Each new gun must keep almost the same overall outline, length and proportions as the attached gun named for it, so that it still looks right in the character's hands. Only the details and the colors change. Order from left to right, top row first:
+1. REVOLVER, same size and outline as the attached pistol: a heavy double-action revolver, bare worn STEEL-SILVER metal, dark brown grip.
+2. HEAVY PISTOL, same outline as the attached pistol but slightly thicker: a large semi-automatic pistol with a SAND-TAN slide and frame, black grip.
+3. HEAVY SUBMACHINE GUN, same outline as the attached submachine gun: a chunky polymer submachine gun in dull OLIVE-GREEN with a black magazine.
+4. BATTLE RIFLE, same outline as the attached rifle: black metal receiver, WARM BROWN WOODEN handguard and stock, slightly curved black magazine.
+5. MARKSMAN RIFLE, same outline as the attached rifle with a slightly longer barrel: SAND-TAN body, black barrel, a short black scope on top.
+6. DOUBLE-BARREL SHOTGUN, same length and outline as the attached shotgun: two side-by-side black barrels, worn STEEL-SILVER receiver, brown wooden stock and forend.
+
+Every gun in pure side view, perfectly horizontal, stock or grip on the left and muzzle pointing to the RIGHT, centered in its own grid cell. Colors are muted, dusty and scratched, never bright. Chunky readable shapes that stay readable when small. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no brand marks, no character, no hands, no grid lines, no border, no shadow. Do not use pink or magenta on the guns.
+```
+(받으면 `art_raw/new/weapons_new6.png`)
+
 ## 113. 새 무기 10종 · 2×5 · 📐 **16:9** · `weapons_new10.png`
 
 무기 종류를 늘립니다. 지금 무기 그림은 옆모습 한 장이라, 그림이 오면 **무기 아이콘과 손에 쥐는 그림을 둘 다** 이 한 장에서 만듭니다 (캐릭터 작업과 무관하게 넣을 수 있음).
