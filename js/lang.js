@@ -3,6 +3,7 @@
 // 사전: js/lang_en.js (EN_DICT 정확히 같은 글 · EN_PATTERNS 숫자가 들어간 글). 사전에 없는 글은 한국어 그대로 → 사전을 늘리면 번역이 늘어남. 진행도: Lang.coverage()
 const Lang = {
   code: 'ko',
+  miss: new Set(),
   show: false, // 설정에 언어 칸을 보일지 (번역이 다 끝나기 전엔 시험판 · ?lang 주소에서만)
   init() {
     let c = 'ko';
@@ -12,18 +13,40 @@ const Lang = {
     if (this.code !== 'en' || typeof EN_DICT === 'undefined') return;
     document.documentElement.lang = 'en';
     this.walk(WEAPONS, 0); this.walk(ARMORS, 0); this.walk(HELMETS, 0); this.walk(ENEMIES, 0); this.walk(ZONES, 0); this.walk(MAPS, 0); this.walk(RARITIES, 0);
-    for (const k of ['CONSUMABLES', 'SKILLS', 'PERKS', 'PERK_TIERS', 'AFFIXES', 'AFFIX', 'STATS', 'SETS', 'UNIQUES', 'BELTS', 'AMMO', 'MODS', 'CHAPTERS', 'ELITES', 'ACHIEVEMENTS', 'TIPS']) { try { const o = (0, eval)(k); if (o) this.walk(o, 0); } catch (e) { /* 없는 이름은 건너뜀 */ } }
-    this.dom(document.body);
+    for (const k of ['CONSUMABLES', 'SKILLS', 'PERKS', 'PERK_TIERS', 'AFFIXES', 'AFFIX', 'STATS', 'SETS', 'UNIQUES', 'BELTS', 'AMMO', 'MODS', 'CHAPTERS', 'ELITES', 'ACHIEVEMENTS', 'TIPS', 'ATTACHMENTS', 'BAGS', 'DUNGEONS', 'LEGENDARY', 'DIFFS', 'PASSIVES', 'PASSIVE_BRANCHES', 'SKILL_MODS', 'COMPANIONS', 'MEAL_BUFFS', 'PARTS', 'MATS']) { try { const o = (0, eval)(k); if (o) this.walk(o, 0); } catch (e) { /* 없는 이름은 건너뜀 */ } }
+    this.canvas(); this.dom(document.body);
     new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') this.node(m.target); else for (const n of m.addedNodes) this.dom(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   },
   set(code) { try { localStorage.setItem('seoul_lang', code); } catch (e) { /* 무시 */ } location.reload(); },
   // 한국어 글 → 영어 (없으면 그대로)
-  tr(s) {
+  tr(s, d) {
     if (this.code !== 'en' || typeof s !== 'string' || !/[가-힣]/.test(s)) return s;
     const t = s.trim(); let r = EN_DICT[t];
-    if (r !== undefined) return s.replace(t, r);
+    if (r !== undefined) return s.replace(t, () => r);
+    r = this.tpl(t, d || 0); if (r !== null) return s.replace(t, () => r);
     for (const [re, f] of EN_PATTERNS) { const m = re.exec(t); if (m) return s.replace(t, typeof f === 'function' ? f(...m.slice(1)) : t.replace(re, f)); }
+    if (this.miss.size < 4000) this.miss.add(t); // 아직 번역이 없는 글 (EN=1 balance-bot 이 모아 봄)
     return s;
+  },
+  // v2.1.135 값이 끼는 문장: EN_TPL = { '장비 {}개를 {}에 맡겼다': 'Stored {1} gear in {2}' } — {} 는 차례대로, 옮긴 쪽은 {1} {2} 로 순서를 바꿀 수 있음. 낀 값도 사전을 거침
+  tpl(t, d) {
+    if (d > 3) return null;
+    if (!this.tpls) {
+      const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      this.tpls = Object.keys(typeof EN_TPL === 'undefined' ? {} : EN_TPL).map(k => { const p = k.split('{}'); return { re: new RegExp('^' + p.map(esc).join('([\\s\\S]*?)') + '$'), key: p.reduce((a, b) => b.length > a.length ? b : a, ''), n: p.join('').length, out: EN_TPL[k] }; }).sort((a, b) => b.n - a.n); // 고정 글이 긴 것부터 맞춰 봄
+    }
+    for (const q of this.tpls) {
+      if (!t.includes(q.key)) continue; const m = q.re.exec(t); if (!m) continue;
+      let i = 0; return q.out.replace(/\{(\d*)\}/g, (_, n) => this.tr(m[n ? +n : ++i] ?? '', d + 1));
+    }
+    return null;
+  },
+  // v2.1.135 캔버스에 그리는 글자(이름표 · 떠오르는 글 · 지도 · 이동 화면)도 사전을 거치게. 영어일 때만 끼우므로 한국어판은 그대로
+  canvas() {
+    const P = CanvasRenderingContext2D.prototype, memo = new Map();
+    const t = s => { if (typeof s !== 'string') return s; let r = memo.get(s); if (r === undefined) { if (memo.size > 3000) memo.clear(); memo.set(s, r = this.tr(s)); } return r; };
+    P.rawFillText = P.fillText;
+    for (const k of ['fillText', 'strokeText', 'measureText']) { const f = P[k]; P[k] = function (s, ...a) { return f.call(this, t(s), ...a); }; }
   },
   walk(o, d) {
     if (!o || d > 4) return;

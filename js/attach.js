@@ -54,7 +54,7 @@ const Attach = {
     if (old) { old.gx = part.gx; old.gy = part.gy; p.inventory.push(old); } // v1.87 부품은 1칸 — 빠진 부품 자리에
     w.att = w.att || {}; w.att[slot] = part; part.isNew = false;
     this.fixMag(w);
-    SFX.play('equip'); log(`${itemName(w)}에 ${josa(part.name, '을를')} 끼웠다.`, '#9fd0ff'); return true;
+    SFX.play('equip'); log(`${itemName(w)}에 ${josa(itemName(part), '을를')} 끼웠다.`, '#9fd0ff'); return true;
   },
   // 총에서 빼서 가방으로
   take(w, slot) {

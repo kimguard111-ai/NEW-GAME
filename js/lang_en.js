@@ -40,15 +40,20 @@ const EN_DICT = {
   // 설정 · 화면
   '화면': 'Display', '전투': 'Combat', '소리': 'Sound', '조작': 'Controls', '저장 · 기타': 'Save · Other', '글자 크기': 'Text Size', '화면 · 창 글씨': 'Screen & window text', '보통': 'Normal', '크게': 'Large', '아주 크게': 'Extra Large', '화면 확대': 'Zoom', '화면 해상도': 'Resolution', '자동': 'Auto', '높음': 'High', '낮음': 'Low', '화면 모드': 'Window Mode', '조명 효과': 'Lighting', '끄면 가벼움': 'Turn off for better performance', '언어': 'Language',
 };
+// v2.1.135 값이 끼는 문장 (쓰는 법은 lang.js 의 tpl). 숫자 형식처럼 까다로운 것만 아래 EN_PATTERNS 에
+const EN_TPL = {
+  '+{} 강화': '+{} Enhanced',
+  '획득: {}': 'Picked up: {}', '{} (장착 장비보다 좋음)': '{} (better than equipped)', '무기 교체: {}': 'Switched to {}',
+  '구매: {}': 'Bought: {}', '{} 판매: {}': 'Sold {1}: {2}', '보상 장비: {}': 'Reward: {}', '보상 장비: {}. 인벤토리(I)에서 장착': 'Reward: {}. Equip it from the inventory (I)',
+};
 const EN_PATTERNS = [
   [/^Lv ?(\d+)$/, 'Lv $1'],
   [/^(\d+(?:\.\d)?)배$/, '$1x'],
   [/^지금 (높음|보통|낮음)$/, (a) => 'Now: ' + ({ 높음: 'High', 보통: 'Normal', 낮음: 'Low' }[a])],
   [/^(\d+) \/ (\d+)칸$/, '$1 / $2 slots'],
-  [/^\+(\d+) 강화$/, '+$1 Enhanced'],
   [/^레벨 업! Lv(\d+)\. 능력치 포인트 \+3, 스킬 포인트 \+1 \(C\)$/, 'Level up! Lv$1. +3 stat points, +1 skill point (C)'],
   [/^강화 성공! (.+)$/, 'Enhancement success! $1'], [/^강화 실패\.\.\. (.+)$/, 'Enhancement failed... $1'],
   [/^탈출 성공! 이번 출격: 장비 (\d+)개, 크레딧 ([\d,]+) 확보\.$/, 'Extraction successful! This raid: $1 gear, $2 credits secured.'],
   [/^사망했습니다\. (.+)$/, 'You died. $1'],
 ];
-Lang.coverage = function () { return { dict: Object.keys(EN_DICT).length, patterns: EN_PATTERNS.length }; };
+Lang.coverage = function () { return { dict: Object.keys(EN_DICT).length, patterns: EN_PATTERNS.length + Object.keys(EN_TPL).length }; };

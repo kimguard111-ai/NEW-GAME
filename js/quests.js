@@ -239,7 +239,7 @@ const Story = {
     const give = it => { if (!addItem(it)) G.drops.push({ x: p.x, y: p.y + 20, kind: 'item', item: it, t: 0 }); return it; };
     if (r.items) for (const [k, n] of r.items) give(makeConsumable(k, n)); // v1.84.4 외부 점검: 가방이 차면 아이템 보상이 사라지던 것 → 발밑에
     G.shopLevel = -1; // v2.0.22 상점 목록 다시 (기관단총은 성당 도착 뒤부터 상점에 나옴)
-    if (r.equip) { const it = give(makeGear(r.equip, Math.max(p.level, 1), 0)); log(`보상 장비: ${it.name}. 인벤토리(I)에서 장착`, '#8cf'); }
+    if (r.equip) { const it = give(makeGear(r.equip, Math.max(p.level, 1), 0)); log(`보상 장비: ${itemName(it)}. 인벤토리(I)에서 장착`, '#8cf'); }
     if (r.gear) { let g = null; for (let k = 0; k < 8 && (!g || (g.kind === 'weapon' && WEAPONS[g.key].melee) || [...p.inventory, ...Object.values(p.equip)].some(o => o && o.key === g.key && o.rarity >= g.rarity)); k++) g = randomGear(Math.max(p.level, level), r.gear); // v1.57 이미 가진 것(도끼 등)·근접은 피해서
       const it = give(g); log(`보상 장비: ${itemName(it)}`, RARITIES[it.rarity].color); }
     const ex = this.expOf(r, level);

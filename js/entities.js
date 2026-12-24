@@ -172,7 +172,20 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null, elite =
 }
 
 // 강화 단계가 반영된 이름 / 수치
-function itemName(it) { return it.plus ? `+${it.plus} ${it.name}` : it.name; }
+// v2.1.135 이름은 저장된 글(it.name)이 아니라 종류 · 등급 · 세트로 그때그때 만든다 → 언어를 바꿔도 가방 속 장비 이름이 따라 바뀜. it.name 은 옛 버전 호환용으로만 저장
+function baseName(it) {
+  if (!it) return '';
+  const k = it.key, r = RARITIES[it.rarity], pre = it.rarity > 0 && r ? r.name + ' ' : '';
+  if (it.kind === 'cons') return CONSUMABLES[k] ? CONSUMABLES[k].name : it.name;
+  if (it.kind === 'att') return ATTACHMENTS[k] ? ATTACHMENTS[k].name : it.name;
+  if (it.kind === 'belt') return BELTS[it.rarity] ? BELTS[it.rarity].name : it.name;
+  if (it.kind === 'bag') return BAGS[it.rarity] ? BAGS[it.rarity].name : it.name;
+  if (it.unique && UNIQUES[it.unique]) return UNIQUES[it.unique].name;
+  const D = GEAR_DEFS(k); if (!D) return it.name;
+  if (D.myth) return D.name;
+  return pre + (it.set && SETS[it.set] ? SETS[it.set].name + ' ' : '') + D.name;
+}
+function itemName(it) { const n = baseName(it); return it.plus ? `+${it.plus} ${n}` : n; }
 // v2.0.69 총기 피해를 크게 낮추고(GUN_SCALE) 대신 강화 한 단계의 효과를 키움 — 강화가 성장의 중심 (총 +10 = 기본 ×2.4 → 예전 총보다 약 1.4배) · 방어구 · 근접은 예전 곡선에 가깝게
 const GUN_SCALE = 0.55, /* v2.0.117 0.6 → 0.55: 총을 약하게 (적이 한두 방에 녹지 않게 · 장비 한 칸 한 칸이 중요하게) */ ENH_STEP = { gun: 0.14, melee: 0.1, other: 0.08 };
 function plusMul(it) { const k = it.kind === 'weapon' && WEAPONS[it.key] ? (WEAPONS[it.key].melee ? 'melee' : 'gun') : 'other'; return 1 + (it.plus || 0) * ENH_STEP[k]; }

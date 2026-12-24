@@ -3,6 +3,7 @@
 // 실행: npm i playwright (최초 1회) 후  node tools/balance-bot.js <게임 분> [구르기 성공률 0~1] [시작 레벨] [고정 맵]
 //   예) node tools/balance-bot.js 300 0.5          → Lv1부터 300분
 //       node tools/balance-bot.js 60 0.5 22 gangnam → Lv22·상점 희귀+4 장비로 강남만 60분
+//       EN=1 node tools/balance-bot.js 20 0.5 → 영어로 플레이 · 저장에 영어가 새는 곳과 아직 번역 안 된 글을 출력 (v2.1.135)
 //       COMP=assault node tools/balance-bot.js 30 0.5 8 jongno → 동료(박 상병)와 함께 (v1.46)
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const MIN = +process.argv[2] || 60, DODGE = process.argv[3] !== undefined ? +process.argv[3] : 0.5;
@@ -10,7 +11,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); pg.setDefaultTimeout(300000); // v1.51 그림을 다 받을 때까지 시작 버튼이 막혀 있음
   const errs = []; pg.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); pg.on('dialog', d => d.accept());
-  await pg.goto('file://' + require('path').resolve(__dirname, '../index.html') + (FIXMAP === 'hangang' || process.env.V2 ? '?v2' : '')); /* v2.0 잠금 중엔 ?v2 로 열어서 측정 */ await pg.evaluate(() => localStorage.clear()); await pg.reload();
+  await pg.goto('file://' + require('path').resolve(__dirname, '../index.html') + (FIXMAP === 'hangang' || process.env.V2 ? '?v2' : '')); /* v2.0 잠금 중엔 ?v2 로 열어서 측정 */ await pg.evaluate(en => { localStorage.clear(); if (en) localStorage.setItem('seoul_lang', 'en'); }, !!process.env.EN); await pg.reload();
   if (process.env.DIFF) await pg.evaluate(d => { window.__DIFF = d; }, +process.env.DIFF); // v1.98.13 던전 하드
   if (process.env.WEAPON) await pg.evaluate(w => { window.__WEAPON = w; }, process.env.WEAPON); // v1.98.10 무기 비교
   if (process.env.FLOOR) await pg.evaluate(f => { window.__FLOOR = f; }, +process.env.FLOOR);
@@ -235,6 +236,10 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
   for (const k in by) { const o = by[k]; console.log(`${k.padEnd(10)} 출격 ${o.n} · 사망률 ${Math.round(100 * o.die / o.n)}% · 평균 ${(o.min / o.n).toFixed(1)}분 · 분당 처치 ${(o.kills / o.min).toFixed(1)}`); }
   for (const a of await pg.evaluate(() => B.as)) console.log('어설트', JSON.stringify(a));
   if (process.env.GEARDBG) console.log('장비 생성 출처:', JSON.stringify(await pg.evaluate(() => window.__gc), null, 1));
+  if (process.env.EN) { // 저장 데이터에 영어 글이 들어갔는지 (it.name 은 화면에 안 쓰므로 뺌) · 번역 안 된 글
+    const r = await pg.evaluate(() => { const en = new Set(Object.values(EN_DICT)), leak = new Set(); const go = (o, path) => { for (const k of Object.keys(o || {})) { const v = o[k]; if (typeof v === 'string') { if (/[A-Z]/.test(v) && (en.has(v) || / /.test(v)) && !(k === 'name' && o.kind)) leak.add(path + '.' + k + ' = ' + v.slice(0, 80)); } else if (v && typeof v === 'object') go(v, path + '.' + (/^\d+$/.test(k) ? '#' : k)); } }; go(JSON.parse(JSON.stringify(G.player)), 'p'); return { leak: [...leak], miss: [...Lang.miss] }; });
+    console.log('저장에 들어간 영어:', r.leak.length ? r.leak.join('\n  ') : '없음'); console.log('번역 안 된 글', r.miss.length + '개 (예)', r.miss.slice(0, +process.env.EN > 1 ? 9999 : 12).join(' | '));
+  }
   console.log(errs.length ? 'ERRORS:\n' + [...new Set(errs)].slice(0, 8).join('\n') : 'NO ERRORS');
   await b.close();
 })();

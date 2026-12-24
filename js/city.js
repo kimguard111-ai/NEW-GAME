@@ -448,14 +448,14 @@ const City = {
       this.faceTransform(tx, ty, s.face, s.z + h + 10); ctx.translate(TILE - w - 3, 0);
       ctx.fillStyle = '#0d0d10'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = on ? s.color : '#333'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
       ctx.fillStyle = on ? s.color : '#444'; ctx.font = 'bold 10px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      [...s.text].forEach((ch, i) => ctx.fillText(ch, w / 2, 4 + i * 12));
+      [...s.text].forEach((ch, i) => signText(ctx, ch, w / 2, 4 + i * 12));
     } else {
       const w = TILE - 2, h = 16;
       this.faceTransform(tx, ty, s.face, s.z + h);
       ctx.translate(1, 0);
       ctx.fillStyle = '#0d0d10'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = on ? s.color : '#333'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
       ctx.fillStyle = on ? s.color : '#444'; ctx.font = `bold ${s.text.length >= 4 ? 8 : s.text.length === 3 ? 10 : 12}px GameSans, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(s.text, w / 2, h / 2 + 0.5);
+      signText(ctx, s.text, w / 2, h / 2 + 0.5);
     }
     ctx.restore();
     if (on && Settings.light && Light.list.length < LIGHT_CAP) { const x = (tx + (s.face === 's' ? 0.5 : 1)) * TILE, y = (ty + (s.face === 's' ? 1 : 0.5)) * TILE; addLight(Iso.sx(x, y), Iso.sy(x, y, s.z + 8), 46, 0.45, hexA(s.color)); }
@@ -482,12 +482,12 @@ const City = {
       if (ba && ba.ready) {
         const [rx, ry, rw, rh] = ba.rect; ctx.drawImage(ba.img, rx, ry, rw, rh, -1, -2, w + 2, h + 5);
         ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5 : s.text.length >= 5 ? 6 : 7}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(s.text, w / 2, h / 2 + 0.8); ctx.restore(); return;
+        signText(ctx, s.text, w / 2, h / 2 + 0.8); ctx.restore(); return;
       }
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); if (s.torn) { ctx.lineTo(w * 0.6, h + 1); ctx.lineTo(w * 0.5, h - 3); } ctx.quadraticCurveTo(w / 2, h + s.sag * 0.2, 0, h); ctx.closePath(); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, h - 2, w, 2); // 때
       ctx.fillStyle = s.st[1]; ctx.font = `bold ${s.text.length >= 6 ? 5.5 : s.text.length >= 5 ? 6.5 : 7.5}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(s.text, w / 2, h / 2 + 0.5);
+      signText(ctx, s.text, w / 2, h / 2 + 0.5);
       ctx.fillStyle = '#222'; ctx.fillRect(-1, -1, 2, 2); ctx.fillRect(w - 1, -1, 2, 2); // 끈
     } else {
       this.faceTransform(tx, ty, s.face, 20);
@@ -515,7 +515,7 @@ const City = {
       this.draw3(art.img, r, 0, 0, w, h, true); ctx.globalAlpha = 1;
       ctx.fillStyle = ink; ctx.font = 'bold 9px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       if (on && glow) { ctx.shadowColor = glow; ctx.shadowBlur = 4; }
-      [...s.text].forEach((ch, i) => ctx.fillText(ch, w / 2, 6 + i * 12));
+      [...s.text].forEach((ch, i) => signText(ctx, ch, w / 2, 6 + i * 12));
     } else {
       const w = TILE - 2, h = 17;
       this.faceTransform(tx, ty, s.face, s.z + h); ctx.translate(1, 0);
@@ -524,7 +524,7 @@ const City = {
       ctx.globalAlpha = 1;
       ctx.fillStyle = ink; ctx.font = `bold ${s.text.length >= 4 ? 7 : s.text.length === 3 ? 8.5 : 10}px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (on && glow) { ctx.shadowColor = glow; ctx.shadowBlur = 4; }
-      ctx.fillText(s.text, w / 2, h / 2 + 0.5);
+      signText(ctx, s.text, w / 2, h / 2 + 0.5);
     }
     ctx.restore();
     if (on && glow && Settings.light && Light.list.length < LIGHT_CAP) { const x = (tx + (s.face === 's' ? 0.5 : 1)) * TILE, y = (ty + (s.face === 's' ? 1 : 0.5)) * TILE; addLight(Iso.sx(x, y), Iso.sy(x, y, s.z + 8), 46, 0.45, hexA(glow)); }
@@ -594,7 +594,7 @@ function subwaySign(o) { // v1.50.8 깨끗한 흰 판 → 폐허에 맞게: 어�
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-w / 2, ht / 2 - 4, w, 4);
   lines.forEach(([ln, col], i) => { const cx = -w / 2 + 6 + i * 8; ctx.fillStyle = '#16181b'; ctx.beginPath(); ctx.arc(cx, 2, 4.6, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.75; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, 2, 3.8, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
     ctx.fillStyle = '#e6e0d0'; ctx.font = 'bold 6px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ln, cx, 2.3); });
-  ctx.fillStyle = 'rgba(214,206,186,0.82)'; ctx.font = '7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.name, (o.line2 ? 7 : 4), 2.5);
+  ctx.fillStyle = 'rgba(214,206,186,0.82)'; ctx.font = '7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; signText(ctx, o.name, (o.line2 ? 7 : 4), 2.5);
   ctx.restore();
   if (h > 0.72 && Settings.light && Light.list.length < LIGHT_CAP && Math.sin(G.time * 13 + h * 50) > 0.2) addLight(px, py - 82, 34, 0.3, 'rgba(200,220,240,A)'); // 몇 곳만 깜빡이는 고장 난 불
 }
@@ -782,7 +782,7 @@ function drawCityProp(o) {
       drawBox(o.x - L - 3, o.y - Wd - 3, o.x + L + 3, o.y + Wd + 3, 54, '#2a6a4a', '#1a4a32', '#22583e', 50, 50, 0);
       const px = S(o.x + (o.side === 'x' ? L + 8 : -Wd), o.y + (o.side === 'x' ? -Wd : L + 8)), py = Y(o.x + (o.side === 'x' ? L + 8 : -Wd), o.y + (o.side === 'x' ? -Wd : L + 8));
       ctx.fillStyle = '#3a3e44'; ctx.fillRect(px - 1.5, py - 70, 3, 70);
-      ctx.fillStyle = '#1f6fbf'; ctx.fillRect(px - 9, py - 78, 18, 14); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('정류장', px, py - 74); ctx.fillText(String(o.n), px, py - 67);
+      ctx.fillStyle = '#1f6fbf'; ctx.fillRect(px - 9, py - 78, 18, 14); ctx.fillStyle = '#fff'; ctx.font = 'bold 7px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; signText(ctx, '정류장', px, py - 74); ctx.fillText(String(o.n), px, py - 67);
       break;
     }
     case 'pocha': { // v1.21 포장마차: 주황 천막 + 플라스틱 의자 (버려진)

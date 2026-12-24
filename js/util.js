@@ -46,6 +46,9 @@ function josa(w, p) {
   return w + (b ? P[0] : P[1]);
 }
 
+// v2.1.135 거리 간판 · 현수막 · 역 이름판은 영어판에서도 한글 그대로 (서울이니까) — 나머지 캔버스 글자는 Lang 이 번역
+function signText(c, t, x, y) { (c.rawFillText || c.fillText).call(c, t, x, y); }
+
 // v2.1.95 마이작(전체이용가) 모드: 피 · 핏안개 · 핏자국을 회색 먼지로 (index.html 이 window.MYZAK 을 정함)
 const NO_GORE = typeof window !== 'undefined' && !!window.MYZAK;
 const GORE_GRAY = 'rgba(116,110,100,0.95)'; // 피 그림을 이 색으로 덮어 칠함 (vfxTint)

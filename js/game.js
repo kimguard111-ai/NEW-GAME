@@ -99,9 +99,9 @@ function floatText(x, y, text, color = '#fff', size = 14, icon = null) { // v2.0
   const n = typeof text === 'number' ? text : /^-?\d+$/.test(text) ? +text : null;
   // v2.0.37 피해 숫자는 합치지 않고 하나씩 (한 화면 최대 24개)
   if (n === null && typeof text === 'string') { // v2.1.86 머리 위엔 숫자 · 짧은 낱말만. 긴 문장은 오른쪽 알림 카드로 (화면 가운데 글자 줄이기) · ◆★ 같은 기호는 뺌
-    text = text.replace(/[◆◈▣★▲✓✚]/g, '').trim(); if (!text) return;
+    text = Lang.tr(text.replace(/[◆◈▣★▲✓✚]/g, '').trim()); if (!text) return;
     const numLike = /^[+\-]?\d/.test(text), len = text.replace(/[\s!?.,·~]/g, '').length;
-    if (!numLike && len > 6 && G.player && x === G.player.x) { if (typeof Juice !== 'undefined' && Juice.note) Juice.note(text, color); return; }
+    if (!numLike && len > (Lang.code === 'en' ? 14 : 6) && G.player && x === G.player.x) { if (typeof Juice !== 'undefined' && Juice.note) Juice.note(text, color); return; }
     if (!numLike) size = Math.min(size, 15);
   }
   if (G.texts.length >= 24) G.texts.shift();
@@ -123,7 +123,7 @@ function creditText(p, n) {
 function barkText(x, y, text, color = '#e6dfcc') {
   if (G.time - (G.barkT ?? -9) < 1.2) return; G.barkT = G.time;
   if (G.texts.length >= 24) G.texts.shift();
-  G.texts.push({ x, y, z: 30, text: String(text), color, size: 11, t: 0, life: 1.4, bark: true });
+  G.texts.push({ x, y, z: 30, text: Lang.tr(String(text)), color, size: 11, t: 0, life: 1.4, bark: true });
 }
 function burst(x, y, color, n, speed = 120, life = 0.5, size = 3) { color = goreCol(color); // v2.1.95 마이작 모드: 붉은 색 → 회색
   for (let i = 0; i < n; i++) {
@@ -711,7 +711,7 @@ function useItem(it) {
     if (!Needs.eat(it.key)) return;
   } else if (CONSUMABLES[it.key].slot) { // v1.14 투척물·보조: 가방에서 누르면 그 칸에 선택
     const slot = CONSUMABLES[it.key].slot; p.gsel = p.gsel || {}; p.gsel[slot] = it.key;
-    const on = Hotbar.autoAdd(it.key); log(`${on ? josa(it.name, '을를') : it.name}${on ? ` 벨트 ${G.player.hotbar.indexOf(it.key) + 1}번 칸에 올렸다.` : '. 벨트 칸이 가득 (B로 바꾸기)'}`, '#cfe'); // v1.50 벨트 = 소모품
+    const on = Hotbar.autoAdd(it.key); log(`${on ? josa(itemName(it), '을를') : itemName(it)}${on ? ` 벨트 ${G.player.hotbar.indexOf(it.key) + 1}번 칸에 올렸다.` : '. 벨트 칸이 가득 (B로 바꾸기)'}`, '#cfe'); // v1.50 벨트 = 소모품
   } else return;
   if (!CONSUMABLES[it.key].food && Math.random() < gearBonus(p, 'gadSave')) { floatText(p.x, p.y - 44, '절약', '#9fe0ff', 12); UI.refreshInventory(); return; } // v1.25 벨트 옵션
   it.count--;

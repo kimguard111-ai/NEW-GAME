@@ -724,7 +724,7 @@ function drawDongNo(tx, ty, ht, ez, h) {
   if (World.tileAt(tx, ty - 1) !== T.BUILDING || World.height[(ty - 1) * World.W + tx] !== ht) return; // 넓은 벽에만
   ctx.save(); City.faceTransform(tx, ty, 'e', ht - 10);
   ctx.font = 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ctx.fillStyle = 'rgba(235,232,220,0.75)'; ctx.fillText(`${101 + Math.floor(h * 1000) % 12}동`, TILE / 2, 0);
+  ctx.fillStyle = 'rgba(235,232,220,0.75)'; signText(ctx, `${101 + Math.floor(h * 1000) % 12}동`, TILE / 2, 0);
   ctx.fillStyle = 'rgba(80,120,170,0.55)'; ctx.fillRect(3, 14, TILE - 6, 2); // 단지 띠
   ctx.restore();
 }
@@ -2627,7 +2627,7 @@ function drawShopSigns() {
     const [dx, dy] = b.door[0]; // 문 위 노란 간판에 상호
     ctx.save(); City.faceTransform(dx, dy, b.south ? 's' : 'e', 54 + 22); if (!b.south) ctx.translate(-TILE, 0);
     const da = City.signArt('door'); ctx.fillStyle = da ? da.ink[doorSignVar(b.name)] : '#2a1c08'; // v1.47 판 색에 맞는 글자색
-    ctx.font = 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.name, TILE, 8 + (da && da.bo ? da.bo[doorSignVar(b.name)] * 16 / da.bh[doorSignVar(b.name)] : 0)); ctx.restore(); // v2.0.99 판이 아래쪽에 있는 그림(나무 판 위 기와)은 글자도 내려줌
+    ctx.font = 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; signText(ctx, b.name, TILE, 8 + (da && da.bo ? da.bo[doorSignVar(b.name)] * 16 / da.bh[doorSignVar(b.name)] : 0)); ctx.restore(); // v2.0.99 판이 아래쪽에 있는 그림(나무 판 위 기와)은 글자도 내려줌
     nameTag(Iso.sx(b.doorX, b.doorY), Iso.sy(b.doorX, b.doorY, 92), `${b.name}${b.dg ? ' · 위험' : ''}${ready ? ' ·상자' : ''}`, b.dg ? '#ff8a5a' : '#e0c070', 'bold 12px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', b.dg ? 'warn' : 'door'); // v2.1.85 ⚠ 이모지 → 경고 아이콘
   }
 }
