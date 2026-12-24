@@ -2004,9 +2004,9 @@ function burnFx(tx, ty) {
   const x = tx * TILE + 16, y = ty * TILE + 16, fl = 0.85 + Math.sin(G.time * 13 + tx) * 0.08 + Math.sin(G.time * 7.3 + ty) * 0.07;
   addLight(Iso.sx(x, y), Iso.sy(x, y, 18), 170 * fl, 0.85, 'rgba(255,140,40,A)');
   drawFx('smoke_col', Iso.sx(x, y), Iso.sy(x, y, 30), 22 + Math.sin(G.time * 0.8 + tx) * 2, 0, 0.42 + Math.sin(G.time * 1.3 + ty * 2) * 0.1, 0.5, 1); // v2.0.92 불타는 차 위로 오르는 연기 기둥
+  propFlame(Iso.sx(x, y) - 7, Iso.sy(x, y, 13), 24, tx * 3 + ty); propFlame(Iso.sx(x, y) + 9, Iso.sy(x, y, 9), 17, tx + ty * 5); // v2.1.129 큰 네모 불티 → 불꽃 그림 + 작은 불티
   if (G.hitstop > 0 || G.particles.length > partCap()) return;
-  if (Math.random() < 0.5) G.particles.push({ x: x + rand(-8, 8), y: y + rand(-8, 8), vx: rand(-8, 8), vy: rand(-8, 8), z: 16, vz: rand(30, 60), t: 0, life: rand(0.35, 0.7), color: pick(['#ff9a30', '#ffcf5a', '#ff6a20']), size: rand(3, 6) });
-  if (Math.random() < 0.12) G.particles.push({ x: x + rand(-6, 6), y: y + rand(-6, 6), vx: rand(-5, 5), vy: rand(-5, 5), z: 30, vz: rand(20, 32), t: 0, life: rand(1.2, 2), color: 'rgba(55,55,60,0.55)', size: rand(8, 13) });
+  if (Math.random() < 0.12) G.particles.push({ x: x + rand(-8, 8), y: y + rand(-8, 8), vx: rand(-8, 8), vy: rand(-8, 8), z: 20, vz: rand(30, 55), t: 0, life: rand(0.4, 0.8), color: pick(['#ff9a30', '#ffb45a', '#ff6a20']), size: rand(1, 2) });
 }
 
 // ---------------- 메인 렌더 ----------------

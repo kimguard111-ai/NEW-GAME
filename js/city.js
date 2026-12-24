@@ -599,13 +599,25 @@ function subwaySign(o) { // v1.50.8 깨끗한 흰 판 → 폐허에 맞게: 어�
   if (h > 0.72 && Settings.light && Light.list.length < LIGHT_CAP && Math.sin(G.time * 13 + h * 50) > 0.2) addLight(px, py - 82, 34, 0.3, 'rgba(200,220,240,A)'); // 몇 곳만 깜빡이는 고장 난 불
 }
 
+// v2.1.129 모닥불 · 드럼통 · 불타는 차의 불꽃: 소이탄과 같은 불 그림을 두 겹(좌우 반전)으로 겹쳐 천천히 번갈아 일렁이게
+function propFlame(sx, by, w, seed) {
+  const s = ART.vfx && ART.vfx.fire; if (!s || !s.ready) return false;
+  const [rx, ry, rw, rh] = s.rect, t = G.time, k = 0.5 + 0.5 * Math.sin(t * 4.2 + seed);
+  ctx.save(); Iso.reset();
+  for (let i = 0; i < 2; i++) {
+    const ww = w * (1 + 0.05 * Math.sin(t * 5.3 + seed + i * 2)), h = w * rh / rw * (0.92 + 0.1 * Math.sin(t * 7.1 + seed * 1.3 + i * 1.9));
+    ctx.save(); ctx.translate(sx, by); if (i) ctx.scale(-1, 1); ctx.globalAlpha = i ? 0.25 + 0.6 * k : 0.95 - 0.35 * k; ctx.drawImage(s.img, rx, ry, rw, rh, -ww / 2, -h, ww, h); ctx.restore();
+  }
+  ctx.restore(); return true;
+}
+
 // 그림 위에 계속 코드로 얹는 것: 불빛 · 불꽃 · 경광등
 function cityArtExtras(o, sx, sy) {
   const K = ISO_K, L = Settings.light && Light.list.length < LIGHT_CAP;
   if (o.type === 'lamp') { const lit = !o.broken || Math.sin(G.time * 17 + o.x) > 0.7; if (lit && L) { const dx = (o.side === 'x' ? -1 : 1) * (propArt('lamp') ? 48 : 22); addLight(sx + dx, sy + 6, 140, 0.75, 'rgba(255,220,150,A)'); if (propArt('lamp')) addLight(sx + dx, sy - 78, 26, 0.9, 'rgba(255,230,170,A)'); } }
   else if (o.type === 'barrel' || o.type === 'campfire') {
     const top = o.type === 'barrel' ? sy - 20 * K : sy - 4;
-    for (let i = 0; i < 4; i++) { const k = (G.time * 2 + i / 4 + o.x * 0.01) % 1; ctx.fillStyle = `rgba(255,${110 + i * 35},40,${1 - k})`; ctx.beginPath(); ctx.arc(sx + Math.sin(G.time * 5 + i) * 3, top - k * 20, 4.5 * (1 - k) + 2, 0, TAU); ctx.fill(); }
+    propFlame(sx, o.type === 'barrel' ? top + 3 : sy + 3, o.type === 'campfire' ? 30 : 22, o.x * 0.7 + o.y); // v2.1.129 노란 동그라미 4개 → 불꽃 그림
     if (L) addLight(sx, top, o.type === 'campfire' ? 170 : 120, o.type === 'campfire' ? 1 : 0.9, 'rgba(255,140,60,A)');
   } else if (o.type === 'police') {
     const tx = Math.floor(o.x / TILE) * TILE + 16, ty = Math.floor(o.y / TILE) * TILE + 16, blink = Math.sin(G.time * 10 + o.x) > 0, lx = Iso.sx(tx, ty), ly = Iso.sy(tx, ty, 22);
@@ -699,7 +711,7 @@ function drawCityProp(o) {
       ctx.strokeStyle = '#2a1810'; ctx.lineWidth = 1.2; for (const k of [0.3, 0.7]) { ctx.beginPath(); ctx.ellipse(sx, top + hh * k, r, r / 2, 0, 0, Math.PI); ctx.stroke(); } ctx.lineWidth = 1;
       ctx.fillStyle = '#7a4a2a'; ctx.fillRect(sx - r + 2, top + hh * 0.45, 3, 4); // 녹
       ctx.fillStyle = '#1a0e08'; ctx.beginPath(); ctx.ellipse(sx, top, r, r / 2, 0, 0, TAU); ctx.fill();
-      for (let i = 0; i < 4; i++) { const k = (G.time * 2 + i / 4 + o.x * 0.01) % 1; ctx.fillStyle = `rgba(255,${110 + i * 35},40,${1 - k})`; ctx.beginPath(); ctx.arc(sx + Math.sin(G.time * 5 + i) * 3, top - k * 20, 4.5 * (1 - k) + 2, 0, TAU); ctx.fill(); }
+      propFlame(sx, o.type === 'barrel' ? top + 3 : sy + 3, o.type === 'campfire' ? 30 : 22, o.x * 0.7 + o.y); // v2.1.129 노란 동그라미 4개 → 불꽃 그림
       if (Settings.light && Light.list.length < LIGHT_CAP) addLight(sx, top, 120, 0.9, 'rgba(255,140,60,A)');
       break;
     }
