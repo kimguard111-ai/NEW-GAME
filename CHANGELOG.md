@@ -627,7 +627,7 @@
 - 브라우저로 연 웹판(`*.vercel.app`)에서만 켬. PC 앱(window.desktop) · 설치한 앱(TWA · 홈 화면 앱 = display-mode standalone/fullscreen · android-app 리퍼러)에서는 안 켬 → 구글 플레이 「수집하는 데이터 없음」 그대로
 - 서비스 워커가 `/_vercel/` 요청은 건드리지 않음
 - 개인정보처리방침 3절 개정 (2026-12-21): 웹판 방문자 통계 설명 추가
-- 버셀 프로젝트 → Analytics 탭에서 **Enable** 을 눌러야 숫자가 쌓임
+- 버셀 프로젝트 → Analytics 탭에서 **Enable** 을 눌러야 숫자가 쌓임 (2026-12-24 켬 · 이날부터 집계)
 - 확인: 가짜 vercel.app 주소에서 스크립트 1번 요청 · 게임 정상 / localhost · PC 앱에서는 요청 없음
 
 ## v2.1.75 — 전투 중 세력 다툼 · 방패 내구도 (테스터 피드백)
