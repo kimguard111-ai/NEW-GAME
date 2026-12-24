@@ -16,7 +16,7 @@
 
 ## 125. 새 총 6종 · 2×3 · 📐 **16:9** · `weapons_new6.png`
 
-손에 든 모습은 **지금 있는 몸 그림을 빌려 쓰고 총 부분만 코드로 색을 바꿉니다** (2026-12-24 사용자 제안 · 시험 통과). 그래서 아이콘도 지금 총과 거의 같은 모양에 색만 뚜렷이 다르게 받습니다. 113번(10종)의 총 6종은 모양이 많이 달라 이것으로 대신합니다.
+손에 든 모습은 **지금 있는 몸 그림을 빌려 쓰고 총 부분만 코드로 색을 바꿉니다** (2026-12-24 사용자 제안 · 시험 통과). 아이콘은 길이와 색만 손에 든 모습과 맞추고 **모양은 과감하게 다르게** 받습니다 (첫 시안은 지금 총과 너무 비슷해서 사용자가 다시 요청). 113번(10종)의 총 6종은 모양이 많이 달라 이것으로 대신합니다.
 📎 같이 첨부할 그림: [`weapons_held_ref.png`](refs/weapons_held_ref.png) (위: 손에 든 모습 · 아래: 지금 총)
 
 | 새 총 | 빌려 쓰는 몸 | 손에 든 총 색 |
@@ -28,17 +28,17 @@
 | 지정사수소총 | 돌격소총 | 모래색 |
 | 쌍열 산탄총 | 산탄총 | 몸통 은색 |
 ```
-Match the art style of the attached image exactly: same detailed dark pixel art, same thin black outlines, same level of detail, same worn-metal look. The attached image shows a character holding four guns (top) and the item art of those same four guns (bottom). Use it as the reference for style, scale and overall silhouette. Do not draw the character.
+Use the attached image ONLY as a reference for the art style: detailed dark pixel art, thin black outlines, worn metal, same level of detail. Do NOT copy the shapes of the attached guns. Do not draw the character.
 
-Create ONE image showing exactly 6 separate guns in a neat grid of 2 rows by 3 columns with wide empty space between them. Each new gun must keep almost the same overall outline, length and proportions as the attached gun named for it, so that it still looks right in the character's hands. Only the details and the colors change. Order from left to right, top row first:
-1. REVOLVER, same size and outline as the attached pistol: a heavy double-action revolver, bare worn STEEL-SILVER metal, dark brown grip.
-2. HEAVY PISTOL, same outline as the attached pistol but slightly thicker: a large semi-automatic pistol with a SAND-TAN slide and frame, black grip.
-3. HEAVY SUBMACHINE GUN, same outline as the attached submachine gun: a chunky polymer submachine gun in dull OLIVE-GREEN with a black magazine.
-4. BATTLE RIFLE, same outline as the attached rifle: black metal receiver, WARM BROWN WOODEN handguard and stock, slightly curved black magazine.
-5. MARKSMAN RIFLE, same outline as the attached rifle with a slightly longer barrel: SAND-TAN body, black barrel, a short black scope on top.
-6. DOUBLE-BARREL SHOTGUN, same length and outline as the attached shotgun: two side-by-side black barrels, worn STEEL-SILVER receiver, brown wooden stock and forend.
+Create ONE image showing exactly 6 separate guns in a neat grid of 2 rows by 3 columns. Every gun must have a clearly different, instantly recognizable silhouette, different from each other and different from the four guns in the attached image. These are guns kept alive for twenty years by survivors in the ruins of Seoul: repaired by hand, with cloth wraps, tape, welded plates and mismatched parts, but still believable and serious, not science fiction. Order from left to right, top row first:
+1. REVOLVER: oversized hunting revolver with a very long, thick, square-sided barrel, a big fat cylinder, bare worn STEEL-SILVER metal, grip wrapped in dark brown leather strips.
+2. HEAVY PISTOL: a big angular hand cannon with a tall wedge-shaped SAND-TAN slide, a chunky ported muzzle brake at the front, an extended magazine sticking out below the black grip.
+3. HEAVY SUBMACHINE GUN: a short blocky box-shaped body in dull OLIVE-GREEN, a fat perforated barrel shroud, a long straight stick magazine in front of the trigger, a thin folding wire stock, a cloth strap wrapped around the body.
+4. BATTLE RIFLE: a long old wooden rifle, WARM BROWN WOODEN full stock and thick wooden handguard, black metal, a strongly curved large magazine, a gas tube above the barrel, a tall front sight, no carry handle on top, tape around the stock.
+5. MARKSMAN RIFLE: a very long slim rifle, SAND-TAN skeleton stock with a cheek pad, a large long black scope, a long heavy barrel with a muzzle brake, a folded bipod under the front, a short straight magazine, a torn camouflage cloth wrapped around the middle.
+6. DOUBLE-BARREL SHOTGUN: two thick black barrels stacked one above the other so both are clearly visible from the side, a large engraved STEEL-SILVER receiver with two exposed hammers, a dark wooden stock with a row of red shells strapped to it. No pump handle.
 
-Every gun in pure side view, perfectly horizontal, stock or grip on the left and muzzle pointing to the RIGHT, centered in its own grid cell. Colors are muted, dusty and scratched, never bright. Chunky readable shapes that stay readable when small. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no brand marks, no character, no hands, no grid lines, no border, no shadow. Do not use pink or magenta on the guns.
+Every gun in pure side view, perfectly horizontal, stock or grip on the left and muzzle pointing to the RIGHT. Each gun is completely inside its own grid cell with a wide empty margin on all sides; nothing touches or is cut off by the edge of the image. Colors are muted, dusty and scratched, never bright. Chunky readable shapes that stay readable when small. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no brand marks, no character, no hands, no grid lines, no border, no shadow. Do not use pink or magenta on the guns.
 ```
 (받으면 `art_raw/new/weapons_new6.png`)
 

@@ -194,7 +194,7 @@
 | 122 | 122. 프롤로그 일러스트 5장 · `prol_1~5.png` | ✅ v2.1.67 | [`02_world.md`](prompts/02_world.md) |
 | 123 | 123. 근접 타격 이펙트 8종 (도끼 · 블레이드) (2×4) · `melee_vfx8.png` | ✅ v2.1.82 | [`02_world.md`](prompts/02_world.md) |
 | 124 | 124. 착용 모습 빈칸: 조끼+산탄총 · 전술+도끼 · 근접 뒷모습 5종 · `player_*` | ✅ v2.1.82 · 124-3 v2.1.83 | [`02_world.md`](prompts/02_world.md) |
-| 125 | 125. 새 총 6종 (2×3 · 지금 총과 비슷한 모양 + 다른 색) · `weapons_new6.png` | 기다림 | [`04_new_pending.md`](prompts/04_new_pending.md) |
+| 125 | 125. 새 총 6종 (2×3 · 길이 · 색만 맞추고 모양은 다르게) · `weapons_new6.png` | 기다림 | [`04_new_pending.md`](prompts/04_new_pending.md) |
 | S01~S50 | 효과음 50종 (1차 S01~S20 먼저) · `*.wav` | ⏳ 대기 | [`05_sfx_pending.md`](prompts/05_sfx_pending.md) |
 
 ## 결과가 이상할 때
