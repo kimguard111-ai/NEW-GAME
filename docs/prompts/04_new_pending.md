@@ -19,26 +19,28 @@
 손에 든 모습은 **지금 있는 몸 그림을 빌려 쓰고 총 부분만 코드로 색을 바꿉니다** (2026-12-24 사용자 제안 · 시험 통과). 아이콘은 길이와 색만 손에 든 모습과 맞추고 **모양은 과감하게 다르게** 받습니다 (첫 시안은 지금 총과 너무 비슷해서 사용자가 다시 요청). 113번(10종)의 총 6종은 모양이 많이 달라 이것으로 대신합니다.
 📎 같이 첨부할 그림: [`weapons_held_ref.png`](refs/weapons_held_ref.png) (위: 손에 든 모습 · 아래: 지금 총)
 
+**고렙 장비** (2026-12-24 사용자): 지금 일반 총은 Lv16 기관총이 마지막 · 신화는 Lv26~30 → 그 위아래 빈 구간용. 낡은 총이 아니라 특수부대 · 블랙선이 쓰던 최상급 총.
+
 | 새 총 | 빌려 쓰는 몸 | 손에 든 총 색 |
 |---|---|---|
 | 리볼버 | 권총 | 은색 |
-| 중형 권총 | 권총 | 모래색 |
-| 중형 기관단총 | 기관단총 | 올리브 |
-| 전투소총 | 돌격소총 | 앞 손잡이만 나무색 |
-| 지정사수소총 | 돌격소총 | 모래색 |
-| 쌍열 산탄총 | 산탄총 | 몸통 은색 |
+| 중형 권총 | 권총 | 청동색 |
+| 기관단총 | 기관단총 | 올리브 |
+| 전투소총 | 돌격소총 | 잿빛 흰색 |
+| 저격소총 | 돌격소총 | 모래색 |
+| 전투 산탄총 | 산탄총 | 몸통 은색 |
 ```
-Use the attached image ONLY as a reference for the art style: detailed dark pixel art, thin black outlines, worn metal, same level of detail. Do NOT copy the shapes of the attached guns. Do not draw the character.
+Use the attached image ONLY as a reference for the art style: detailed dark pixel art, thin black outlines, same level of detail. Do NOT copy the shapes of the attached guns. The attached guns are the ordinary starting weapons. Do not draw the character.
 
-Create ONE image showing exactly 6 separate guns in a neat grid of 2 rows by 3 columns. Every gun must have a clearly different, instantly recognizable silhouette, different from each other and different from the four guns in the attached image. These are guns kept alive for twenty years by survivors in the ruins of Seoul: repaired by hand, with cloth wraps, tape, welded plates and mismatched parts, but still believable and serious, not science fiction. Order from left to right, top row first:
-1. REVOLVER: oversized hunting revolver with a very long, thick, square-sided barrel, a big fat cylinder, bare worn STEEL-SILVER metal, grip wrapped in dark brown leather strips.
-2. HEAVY PISTOL: a big angular hand cannon with a tall wedge-shaped SAND-TAN slide, a chunky ported muzzle brake at the front, an extended magazine sticking out below the black grip.
-3. HEAVY SUBMACHINE GUN: a short blocky box-shaped body in dull OLIVE-GREEN, a fat perforated barrel shroud, a long straight stick magazine in front of the trigger, a thin folding wire stock, a cloth strap wrapped around the body.
-4. BATTLE RIFLE: a long old wooden rifle, WARM BROWN WOODEN full stock and thick wooden handguard, black metal, a strongly curved large magazine, a gas tube above the barrel, a tall front sight, no carry handle on top, tape around the stock.
-5. MARKSMAN RIFLE: a very long slim rifle, SAND-TAN skeleton stock with a cheek pad, a large long black scope, a long heavy barrel with a muzzle brake, a folded bipod under the front, a short straight magazine, a torn camouflage cloth wrapped around the middle.
-6. DOUBLE-BARREL SHOTGUN: two thick black barrels stacked one above the other so both are clearly visible from the side, a large engraved STEEL-SILVER receiver with two exposed hammers, a dark wooden stock with a row of red shells strapped to it. No pump handle.
+Create ONE image showing exactly 6 separate HIGH-TIER guns in a neat grid of 2 rows by 3 columns. These are the rare, expensive, late-game versions: elite special-forces and black-ops weapons carried by a private military company in a ruined near-future Seoul. They must look clearly more powerful, more advanced and more valuable than the attached guns: heavier and longer, precision-machined, angular armored plates, thick barrels, large optics, layered detail, crisp metal edge highlights. Professional and menacing, cared for, only light scratches. Realistic near-future military design, NOT science-fiction lasers, NOT homemade, NOT rusty. Every gun has a different, instantly recognizable silhouette and its own main color, plus one very small dull-orange detail shared by the whole set. Order from left to right, top row first:
+1. ELITE REVOLVER: massive angular hunting revolver, long thick octagonal barrel with cooling slots cut through it, heavy fluted cylinder, small reflex sight on top, polished STEEL-SILVER metal, black sculpted grip.
+2. ELITE HEAVY PISTOL: huge angular pistol, tall skeletonized slide with window cuts showing the barrel, big square compensator at the muzzle, compact weapon light under the barrel, extended magazine, dark BRONZE slide and black frame.
+3. ELITE SUBMACHINE GUN: compact armored body, thick integrated suppressor as wide as the handguard, angled foregrip, long translucent smoke-grey magazine, reflex sight, folding skeleton stock, matte OLIVE-GREEN with black parts.
+4. ELITE BATTLE RIFLE: big heavy rifle, long vented handguard with angular armor panels, thick fluted barrel with a large muzzle brake, wide twin-stack magazine, combat scope with a small second sight on top, ASH-WHITE panels over a black frame.
+5. ELITE SNIPER RIFLE: the longest gun, very long heavy fluted barrel with a huge muzzle brake, oversized scope with a wide front lens, skeleton chassis stock with adjustable cheek pad, folded bipod, SAND-TAN chassis with black barrel and scope.
+6. ELITE COMBAT SHOTGUN: heavy shotgun with a thick black barrel under a perforated heat shield, twin magazine tubes below it, a toothed breacher muzzle, a rack of shells on the side of the receiver, reflex sight, tactical stock, brushed STEEL receiver with black furniture.
 
-Every gun in pure side view, perfectly horizontal, stock or grip on the left and muzzle pointing to the RIGHT. Each gun is completely inside its own grid cell with a wide empty margin on all sides; nothing touches or is cut off by the edge of the image. Colors are muted, dusty and scratched, never bright. Chunky readable shapes that stay readable when small. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no brand marks, no character, no hands, no grid lines, no border, no shadow. Do not use pink or magenta on the guns.
+Every gun in pure side view, perfectly horizontal, stock or grip on the left and muzzle pointing to the RIGHT. Draw each gun large, but completely inside its own grid cell with an empty margin on all sides; nothing touches or is cut off by the edge of the image. Colors stay muted and serious, never bright, no glow. Shapes stay readable when small. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no brand marks, no character, no hands, no grid lines, no border, no shadow. Do not use pink or magenta on the guns.
 ```
 (받으면 `art_raw/new/weapons_new6.png`)
 
