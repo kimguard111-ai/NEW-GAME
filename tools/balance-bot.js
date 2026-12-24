@@ -95,7 +95,8 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
       if (World.map === 'camp') { if (B.cur) B.endRaid(true); return B.deploy(); }
       const c = B.cur, mh = PlayerStats.maxHp(p);
       const med = (p.inventory.find(i => i.key === 'medkit') || { count: 0 }).count;
-      let leave = G.time - c.t0 > c.plan || Bag.used() >= Bag.cells() - 4 || (med === 0 && p.hp < mh * 0.5);
+      const w0 = curWeapon(), W0 = WEAPONS[w0.key];
+      let leave = G.time - c.t0 > c.plan || Bag.used() >= Bag.cells() - 4 || (med === 0 && p.hp < mh * 0.5) || (!W0.melee && (w0.loaded || 0) <= 0 && (p.ammo[W0.ammo] || 0) <= 0); // v2.1.128 총알이 바닥나면 빈 총을 쏘며 서 있지 않고 탈출
       if (AS) leave = !G.assault && c.asDone; // v1.51 어설트 측정: 어설트 끝나면 바로 탈출
       if (G.assault) B.asMin = Math.min(B.asMin, p.hp / mh);
       if (G.assault && p.hp < mh * 0.45 && med > 0 && !(p.medT > 0)) quickMedkit();
@@ -114,11 +115,19 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
       // 이동 목표: 탈출 / 이야기(도착·네임드) / 전투 / 줍기 / 배회
       const st = Story.step(p), tg = Story.target(p);
       let goal = null;
+      // v2.1.128 제자리에 8초 넘게 묶이면(벽 너머 상자 · 적에게 직진) 다른 빈 자리로 길을 찾아 돌아감. 지형에 갇힌 게 아니라 봇 판단 문제 (전 맵 확인)
+      if (B.ankMap !== c || Math.hypot(p.x - B.ax, p.y - B.ay) > 70 || G.assault || G.search) { B.ankMap = c; B.ax = p.x; B.ay = p.y; B.at = G.time; }
+      else if (G.time - B.at > 8 && !(B.detT > G.time)) {
+        B.stuckN = (B.stuckN || 0) + 1; B.at = G.time; B.detT = G.time + 6;
+        for (const q of Scavenge.list) if (!q.looted && dist(q, p) < 500 && !World.lineOfSight(p, q)) q.botSkip = true;
+        for (let k = 0; k < 40; k++) { const a = rand(0, TAU), rr = rand(250, 600), x = p.x + Math.cos(a) * rr, y = p.y + Math.sin(a) * rr; if (!World.circleBlocked(x, y, 14) && !World.buildingAt(x, y)) { B.detF = B.makeField(x, y); if (B.detF[Math.floor(p.y / TILE) * World.W + Math.floor(p.x / TILE)] > 3) break; } }
+      }
       if (AS && !G.assault && !c.asDone) { const l = World.landmarks.find(x => x.id === AS); if (l) { if (dist(p, l) < l.size * TILE / 2 + 80) { if (!p.found.includes(AS)) p.found.push(AS); B.asMin = 1; Assault.start(l, +(window.AS_TIER || 1)); c.asDone = true; } else goal = ['as', l.x, l.y]; } }
       if (leave) { const ex = G.exits.filter(q => !q.locked).sort((a, b2) => dist(a, p) - dist(b2, p))[0]; goal = ['ex', ex.x, ex.y]; }
       else if (!goal && !G.assault && tg && st && (st.type === 'reach' || st.type === 'hunt' || (st.type === 'kill' && st.target === 'boss')) && !(st.type === 'hunt' && G.elite && dist(G.elite, p) < 500) && !(st.target === 'boss' && G.boss && dist(G.boss, p) < 500)) goal = ['st' + st.type, tg.x, tg.y];
       // 목표(탈출·이야기)가 있으면 이동은 목표 쪽, 사격은 따로 (사람처럼 쏘면서 이동). 바로 붙은 적만 상대
-      if (goal && !(best && bd < 140)) {
+      if (B.detT > G.time && B.detF) { input.down = false; if (B.goField(B.detF, sp)) B.detT = 0; }
+      else if (goal && !(best && bd < 140)) {
         if (best && bd < 600) { input.mx = Iso.sx(best.x, best.y); input.my = Iso.sy(best.x, best.y, 20); input.down = World.lineOfSight(p, best) && bd < range + best.r; } else input.down = false; input.aim = !!input.down; // v2.0.26 PC 는 조준 사격이 기본 (조준 안 하면 크게 퍼짐)
         const key = goal[0] + Math.round(goal[1]) + ',' + Math.round(goal[2]);
         if (B.fieldKey !== key) { B.field = B.makeField(goal[1], goal[2]); B.fieldKey = key; }
@@ -141,7 +150,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
         } else {
           const sc = Scavenge.near(); if (sc && !G.search && !sc.grave) Scavenge.start(sc);
           else if (!G.search) { // 근처 안 뒤진 곳으로, 없으면 배회
-            const cc = Scavenge.list.filter(q => !q.looted && dist(q, p) < 500)[0];
+            const cc = Scavenge.list.filter(q => !q.looted && !q.botSkip && dist(q, p) < 500)[0];
             if (cc) { const a = angleTo(p, cc); World.move(p, Math.cos(a) * sp, Math.sin(a) * sp); }
             else { // v1.16 맵 인구가 정해져 있으니 남은 적(가장 가까운 적 · 아직 안 깨어난 구역) 쪽으로
               const fe = G.enemies.filter(e => e.hp > 0 && !e.def.boss).sort((a, b2) => dist(a, p) - dist(b2, p))[0];
@@ -218,7 +227,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
   console.log('레벨 도달(게임 분):', JSON.stringify(s.lvlT));
   console.log('경험치 출처:', JSON.stringify(s.expSrc));
   console.log('사망 원인 (죽기 전 8초 피해 1·2위):'); for (const [k, v] of Object.entries(await pg.evaluate(() => B.cause)).sort((a, b) => b[1] - a[1]).slice(0, 14)) console.log('  ' + k + ' ×' + v);
-  console.log('상점 구매 ₵' + s.shop);
+  console.log('상점 구매 ₵' + s.shop + ' · 막혀서 돌아간 횟수 ' + await pg.evaluate(() => B.stuckN || 0));
   { const e = await pg.evaluate(() => [B.earned, G.time / 60]); console.log(`크레딧 수입 ₵${Math.round(e[0])} · 분당 ₵${Math.round(e[0] / e[1])} (판매·보상·주운 것 모두)`); } // v1.31
   console.log(`구르기 ${s.dodge} · 강화 시도 ${s.enh} · 보급 구매 ₵${s.bought}`);
   const R = await pg.evaluate(() => B.raids);

@@ -10,7 +10,7 @@
 - 키스토어 · jks · aab · apk · 서명 정보 파일은 커밋하지 않는다
 - 저장 데이터 호환성 · 밸런스(스탯 · 피해 공식)는 요청 없이 바꾸지 않는다
 - 검수: 기능 · 밸런스 · 연출을 제안하기 전과 큰 패치를 커밋하기 전에 `reviewer` 에이전트(`.claude/agents/reviewer.md`)를 부른다. 「막음」이 나오면 사용자에게 보여 주기 전에 고친다. 글자 하나 고치는 작은 일에는 부르지 않는다 (사용량)
-- 점검: `node tools/balance-bot.js <분> 0.5 <레벨> <맵>` → `NO ERRORS`
+- 점검: `node tools/balance-bot.js <분> 0.5 <레벨> <맵>` → `NO ERRORS` · 맵 생성이나 충돌을 고쳤으면 `node tools/trap-check.js` → `문제 0`
 
 ## 설계 방향 (사용자 지침 · 제안하기 전에 먼저 읽을 것)
 
