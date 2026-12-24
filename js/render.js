@@ -863,7 +863,7 @@ function drawHoldFade(f) {
   if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); }
   ctx.globalAlpha = a; ctx.textAlign = 'center';
   if (f.text) { ctx.font = '26px GameHead, sans-serif'; ctx.fillStyle = '#e8dcc0'; ctx.fillText(f.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(f.sub || '', VW / 2, VH / 2 + 16); }
-  if (f.tip) { ctx.font = '8.5px GameSans, sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(f.tip, VW / 2, VH - 96); ctx.shadowBlur = 0; }
+  if (f.tip) { ctx.font = '8.5px GameSans, sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(f.tip, VW / 2, Math.max(VH - 96, VH / 2 + 34)); ctx.shadowBlur = 0; }
   if (f.wait) { if (f.t >= hold && !f.go) { ctx.textAlign = 'center'; ctx.font = '10px GameSans, sans-serif'; ctx.fillStyle = `rgba(255,255,255,${0.55 + Math.sin(G.time * 4) * 0.3})`; ctx.fillText(IS_TOUCH ? '화면을 눌러 출발' : '클릭해서 출발', VW / 2, VH - 30); } }
   else if (f.t > 0.7 && f.t < hold) { ctx.textAlign = 'right'; ctx.font = '8px GameSans, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(IS_TOUCH ? '화면을 눌러 건너뛰기' : '클릭하거나 아무 키나 눌러 건너뛰기', VW - 14, VH - 12); }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
@@ -1317,7 +1317,7 @@ function drawPlayerStatus() {
   if (B.regen > 0) tags.push(['회복', B.regen, '#9fe08a']);
   if (tags.length) {
     ctx.font = 'bold 9px GameSans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const tw = 30, gap = 2, x0 = sx - (tags.length * (tw + gap) - gap) / 2, y = top - (S.aHp > 0.05 ? 11 : 4);
+    const tw = Lang.code === 'en' ? 44 : 30, gap = 2, x0 = sx - (tags.length * (tw + gap) - gap) / 2, y = top - (S.aHp > 0.05 ? 11 : 4);
     tags.forEach(([n, t, c], i) => { const x = x0 + i * (tw + gap); ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x, y - 5, tw, 10); ctx.fillStyle = c; ctx.fillText(`${n} ${Math.ceil(t)}`, x + tw / 2, y + 0.5); });
   }
   // 회피 대기 (발밑)
@@ -2410,7 +2410,7 @@ function render() {
     if (k >= 1) G.fade = null; else { ctx.fillStyle = `rgba(4,5,8,${1 - k})`; ctx.fillRect(0, 0, VW, VH);
       const fb = G.fade.bg && fadeBg(G.fade.bg); // v2.1.30 로딩 · 이동 화면 배경 그림 (프롬프트 98): 처음 0.6초는 또렷하게 → 서서히 걷힘
       if (fb && fb.complete && fb.naturalWidth) { const s = Math.max(VW / fb.naturalWidth, VH / fb.naturalHeight), dw = fb.naturalWidth * s, dh = fb.naturalHeight * s; ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7; ctx.drawImage(fb, (VW - dw) / 2, (VH - dh) / 2, dw, dh); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
-      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(G.fade.tip, VW / 2, VH - 96); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
+      if (fb && G.fade.tip && k < 0.85) { ctx.globalAlpha = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.55; ctx.textAlign = 'center'; ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#d8cfb4'; ctx.shadowColor = '#000'; ctx.shadowBlur = 4; ctx.fillText(G.fade.tip, VW / 2, Math.max(VH - 96, VH / 2 + 34)); ctx.shadowBlur = 0; ctx.globalAlpha = 1; } if (G.fade.text && k < 0.7) { ctx.globalAlpha = 1 - k / 0.7; ctx.fillStyle = '#e8dcc0'; ctx.font = '26px GameHead, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(G.fade.text, VW / 2, VH / 2 - 10); ctx.font = '13px sans-serif'; ctx.fillStyle = '#a89c80'; ctx.fillText(G.fade.sub || '', VW / 2, VH / 2 + 16); ctx.globalAlpha = 1; } }
   }
 
   // 목표 방향 화살표 + 거리

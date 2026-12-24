@@ -24,7 +24,7 @@ const ACHIEVEMENTS = [ // v2.1.104 초반 업적 크레딧 줄임: 적 100 300�
   { id: 'cx2',    name: '희귀 도감',       desc: '도감 희귀 등급 장비 칸 모두 밝히기', ok: p => Journal.gearKeys().every(k => (p.codex.items[k] ?? -1) >= 2), r: { credits: 3000, chip: 5 } }, // v1.68 도감 등급 완성
   { id: 'cx3',    name: '영웅 도감',       desc: '도감 영웅 등급 장비 칸 모두 밝히기', ok: p => Journal.gearKeys().every(k => (p.codex.items[k] ?? -1) >= 3), r: { credits: 10000, chip: 15 } },
   { id: 'cx4',    name: '전설 도감',       desc: '도감 전설 등급 장비 칸 모두 밝히기', ok: p => Journal.gearKeys().every(k => (p.codex.items[k] ?? -1) >= 4), r: { credits: 40000, chip: 40 } },
-  { id: 'cxFoe',  name: '서울 생태 보고서', desc: '도감의 적 모두 쓰러뜨리기', ok: p => Journal.foeList().every(f => p.codex.kills[f.name]), r: { credits: 15000, chip: 15 } },
+  { id: 'cxFoe',  name: '서울 생태 보고서', desc: '도감의 적 모두 쓰러뜨리기', ok: p => Journal.foeList().every(f => p.codex.kills[f.key]), r: { credits: 15000, chip: 15 } },
   { id: 'labB5',  name: '심연',            desc: '여의도 지하 연구소 B5 도달',   ok: p => (p.labBest || 0) >= LAB_FLOORS, r: { credits: 10000, chip: 10 } }, // v1.77
   { id: 'towerTop', name: '하늘 끝',        desc: '스카이타워 옥상의 바벨 원형체 처치', ok: p => (p.towerKills || 0) >= 1, r: { credits: 25000, chip: 25 } }, // v1.78
   { id: 'uniq1',  name: '전리품',          desc: '보스 고유 장비 손에 넣기', ok: p => Object.keys(p.codex.uniq).length >= 1, r: { chip: 5 } },
@@ -60,11 +60,12 @@ const Journal = {
     p.codex = p.codex || { kills: {}, items: {}, uniq: {}, sets: {} };
     for (const k of ['kills', 'items', 'uniq', 'sets', 'myth']) p.codex[k] = p.codex[k] || {}; // v1.63 myth = 탈출해서 확보한 신화 무기
     if (!p.mythChk) { p.mythChk = true; for (const it of [...(p.inventory || []), ...Object.values(p.equip || {}), ...(p.stash || [])]) if (it && it.rarity === 5 && !it.raid && WEAPONS[it.key]) p.codex.myth[it.key] = true; } // 이미 가진 것
+    if (Lang.code === 'en' && !p.codex.koKey) { p.codex.koKey = true; for (const L of [ENEMIES, ELITES]) for (const d of Object.values(L)) if (d.ko && d.ko !== d.name && p.codex.kills[d.name]) { p.codex.kills[d.ko] = (p.codex.kills[d.ko] || 0) + p.codex.kills[d.name]; delete p.codex.kills[d.name]; } } // v2.1.137 시험판 영어로 하던 때 영어 이름으로 쌓인 처치 기록을 합침
     p.rec = p.rec || {}; p.ach = p.ach || {};
   },
   // v1.98.22 영구 보너스 (v2.0 새 시즌부터): 업적 1개 = 피해 · 최대 체력 +0.3% · 도감 10칸 = 치명타 +0.3%p · 받는 피해 -0.3%
   JB: { achDmg: 0.003, achHp: 0.003, cxStep: 10, cxCrit: 0.003, cxDr: 0.003 } /* 업적 35개 = +10.5% · 도감 164칸 = 16단계 치명타 +4.8%p · 받는 피해 -4.8% */,
-  cxCells(p) { const c = p.codex, gk = this.gearKeys(); return gk.reduce((a, k) => a + Math.min(5, Math.max(0, (c.items[k] ?? -1) + 1)), 0) + this.foeList().filter(f => c.kills[f.name]).length + Object.keys(c.uniq).length + Object.keys(c.sets).length + Object.keys(c.myth || {}).length; },
+  cxCells(p) { const c = p.codex, gk = this.gearKeys(); return gk.reduce((a, k) => a + Math.min(5, Math.max(0, (c.items[k] ?? -1) + 1)), 0) + this.foeList().filter(f => c.kills[f.key]).length + Object.keys(c.uniq).length + Object.keys(c.sets).length + Object.keys(c.myth || {}).length; },
   calcBonus(p) {
     if (!V2_OPEN) { p.jb = null; return; }
     const a = ACHIEVEMENTS.filter(x => p.ach[x.id]).length, c = this.cxCells(p), st = Math.floor(c / this.JB.cxStep), J = this.JB;
@@ -74,9 +75,10 @@ const Journal = {
   bonusLine(p) { const b = p.jb; if (!b) return ''; const J = this.JB, nx = J.cxStep - b.c % J.cxStep;
     return `<div class="jb-line">영구 보너스 · 업적 ${b.a}개: <b>피해 · 최대 체력 +${(b.dmg * 100).toFixed(1)}%</b> · 도감 ${b.c}칸: <b>치명타 +${(b.crit * 100).toFixed(1)}%p · 받는 피해 -${(b.dr * 100).toFixed(1)}%</b> <span class="muted">(업적 하나마다 +${(J.achDmg * 100).toFixed(1)}% · 도감 ${J.cxStep}칸마다 · 다음까지 ${nx}칸)</span></div>`; },
   enemyName(e) { return e.bossName || (e.elite && ELITES[e.elite] && ELITES[e.elite].name) || (e.nest ? e.def.name : null) || e.def.name; },
+  foeKey(e) { const E = !e.bossName && e.elite && ELITES[e.elite], d = E || e.def; return e.bossName || d.ko || d.name; }, // v2.1.137 저장용 이름: 화면 언어와 상관없이 늘 한국어
   onKill(e) {
     const p = G.player; this.ensure(p);
-    const n = this.enemyName(e); p.codex.kills[n] = (p.codex.kills[n] || 0) + 1;
+    const n = this.foeKey(e); p.codex.kills[n] = (p.codex.kills[n] || 0) + 1;
   },
   onItem(it) {
     const p = G.player; if (!p || !it || it.kind === 'cons') return; this.ensure(p);
@@ -146,14 +148,14 @@ const Journal = {
   foeList() {
     if (this._foes) return this._foes;
     const V2X = V2_OPEN ? [] : ['drowned', 'sumun', 'leech', 'heuksu']; // v1.98.32 v2.0 잠겨 있을 땐 v2.0 적은 도감에서 뺌 (하누라님: 일반 · 정예 · 필드 보스 칸 하나씩이 안 채워짐)
-    const L = [], seen = new Set(), add = (name, art, g, hint) => { if (!seen.has(name) && !V2X.includes(art)) { seen.add(name); L.push({ name, art, g, hint }); } };
-    for (const [k, d] of Object.entries(ENEMIES)) if (!d.boss) add(d.name, d.art || k, 0);
-    for (const [k, d] of Object.entries(ELITES)) add(d.name, k, 1, '??? · 이야기 중 나타나는 정예');
-    for (const d of Object.values(FIELD_BOSSES)) add(d.name, d.art, 2, '미확인 · 필드 보스');
-    for (const a of Object.values(ASSAULTS)) add(a.boss.name, a.boss.art, 3, '??? · 어설트 작전의 끝');
-    for (const [k, d] of Object.entries(ENEMIES)) if (d.boss) add(d.name, d.art || k, 4, '??? · 방사능 지대의 군주');
-    add(LAB_BOSS.name, LAB_BOSS.art, 4, '??? · 격리 연구소 깊은 곳');
-    add(TOWER_BOSS.name, TOWER_BOSS.art, 4, '??? · 스카이타워 옥상'); // v1.78
+    const L = [], seen = new Set(), add = (d, art, g, hint) => { const key = d.ko || d.name; if (!seen.has(key) && !V2X.includes(art)) { seen.add(key); L.push({ name: d.name, key, art, g, hint }); } }; // key = 처치 기록에 쓰는 한국어 이름
+    for (const [k, d] of Object.entries(ENEMIES)) if (!d.boss) add(d, d.art || k, 0);
+    for (const [k, d] of Object.entries(ELITES)) add(d, k, 1, '??? · 이야기 중 나타나는 정예');
+    for (const d of Object.values(FIELD_BOSSES)) add(d, d.art, 2, '미확인 · 필드 보스');
+    for (const a of Object.values(ASSAULTS)) add(a.boss, a.boss.art, 3, '??? · 어설트 작전의 끝');
+    for (const [k, d] of Object.entries(ENEMIES)) if (d.boss) add(d, d.art || k, 4, '??? · 방사능 지대의 군주');
+    add(LAB_BOSS, LAB_BOSS.art, 4, '??? · 격리 연구소 깊은 곳');
+    add(TOWER_BOSS, TOWER_BOSS.art, 4, '??? · 스카이타워 옥상'); // v1.78
     return (this._foes = L);
   },
   // v1.68 적 초상화: 서 있는 그림 첫 칸을 작게 (그림이 없거나 덜 읽혔으면 빈 칸 · 다음에 다시)
@@ -179,14 +181,14 @@ const Journal = {
       const tile = (on, img, name, col, tip, extra = '') => `<div class="cxt${on ? '' : ' no'}" title="${tip}" style="${on && col ? `border-color:${col}55` : ''}">${img}<span style="${on && col ? `color:${col}` : ''}">${on ? name : '???'}</span>${extra}</div>`;
       const head = (name, got, all, col, note = '') => `<div class="cxh"><b style="color:${col}">${name}</b> <span class="muted">${got} / ${all}${note ? ' · ' + note : ''}</span>${got >= all ? ' <span class="cxdone">완성</span>' : ''}</div><div class="cxbar"><i style="width:${Math.round(got / all * 100)}%;background:${col}"></i></div>`;
       const gk = this.gearKeys(true), cnt = t => gk.filter(k => (p.codex.items[k] ?? -1) >= t).length;
-      const fs = this.foeList(), fGot = fs.filter(f => p.codex.kills[f.name]).length;
+      const fs = this.foeList(), fGot = fs.filter(f => p.codex.kills[f.key]).length;
       const uk0 = Object.keys(UNIQUES), mk0 = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth);
       let h = this.bonusLine(p) + `<div class="jtabs cxsubs">${st('gear', `장비 ${gk.reduce((a, k) => a + Math.max(0, (p.codex.items[k] ?? -1) + 1), 0)}/${gk.length * 5}`)}${st('rare', `고유 · 신화 ${uk0.filter(k => p.codex.uniq[k]).length + mk0.filter(k => p.codex.myth[k]).length}/${uk0.length + mk0.length}`)}${st('foe', `적 ${fGot}/${fs.length}`)}</div>`; // v2.1.90 고유 · 신화 · 세트는 따로 (한 탭에 다 있어 길게 스크롤되던 것)
       if (sub === 'foe') { h += `<div class="muted cxnote" id="cx-tip">${IS_TOUCH ? '칸을 누르면' : '칸에 마우스를 올리면'} 처치 수 · 힌트.</div>`;
         for (const [g, gname, col] of [[0, '일반 적', '#cfcfcf'], [1, '정예', '#ffd76a'], [2, '필드 보스', '#ff9a4a'], [3, '어설트 보스', '#ff6a5a'], [4, '최종 보스', RARITIES[5].color]]) {
           const L = fs.filter(f => f.g === g); if (!L.length) continue;
-          h += head(gname, L.filter(f => p.codex.kills[f.name]).length, L.length, col) + '<div class="cxg foe">';
-          for (const f of L) { const c = p.codex.kills[f.name]; h += tile(c, `<img class="cxp" src="${this.portrait(f.art)}" alt="">`, f.name, col, c ? `${f.name} · ${fmt(c)}마리 처치` : (f.hint || '아직 쓰러뜨리지 못한 적'), c ? `<em>${fmt(c)}</em>` : ''); }
+          h += head(gname, L.filter(f => p.codex.kills[f.key]).length, L.length, col) + '<div class="cxg foe">';
+          for (const f of L) { const c = p.codex.kills[f.key]; h += tile(c, `<img class="cxp" src="${this.portrait(f.art)}" alt="">`, f.name, col, c ? `${f.name} · ${fmt(c)}마리 처치` : (f.hint || '아직 쓰러뜨리지 못한 적'), c ? `<em>${fmt(c)}</em>` : ''); }
           h += '</div>';
         }
         return h;
@@ -222,7 +224,7 @@ const Journal = {
       const r = p.rec, pt = p.playTime || 0;
       const row = (k, v) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`;
       return row('플레이 시간', `${Math.floor(pt / 3600)}시간 ${Math.floor(pt % 3600 / 60)}분`) + row('처치', fmt(p.totalKills)) + row('최대 연속 처치', p.bestCombo || 0)
-        + row('사망', p.deaths || 0) + row('탈출 성공', r.extracts || 0) + row('가장 오래 버틴 출격', `${Math.floor((r.longRaid || 0) / 60)}분 ${(r.longRaid || 0) % 60}초`)
+        + row('사망 횟수', p.deaths || 0) + row('탈출 성공', r.extracts || 0) + row('가장 오래 버틴 출격', `${Math.floor((r.longRaid || 0) / 60)}분 ${(r.longRaid || 0) % 60}초`)
         + row('한 출격 최대 크레딧', `₵${fmt(r.bestRaidCr || 0)}`) + row('한 출격 최대 처치', r.bestRaidKills || 0) + row('완료한 출격 사건', r.events || 0) + row('맵 완전 소탕', r.clears || 0)
         + row('필드 보스 / 타이탄 / 키메라', `${p.fieldBossKills || 0} / ${p.bossKills || 0} / ${p.labKills || 0}`)
         + row('여의도 지하 연구소 최고 층', p.labBest ? `B${p.labBest}${p.labBest >= LAB_FLOORS ? ' (끝까지)' : ''}` : '-') // v1.77

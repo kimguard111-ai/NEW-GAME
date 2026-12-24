@@ -1365,3 +1365,20 @@ body:not(.touch) #stash-grid .inv-cell { height: auto; min-height: 0; padding: 2
 /* v2.1.128 PC 기본 조작 안내가 떠 있는 동안(최대 15초): 글자 배율 1.05 까지만 · 기록창은 마지막 2줄 (낮은 화면 · 큰 글자에서 겹치던 것) */
 body:not(.touch) #ctl-guide { zoom: min(var(--ts), 1.05); }
 body:not(.touch) #hud:has(#ctl-guide:not(.hidden)) #log > *:nth-last-child(n+3) { display: none; }
+
+/* v2.1.137 영어판: CSS 로 넣는 글자 · 영어는 길어서 줄이거나 넓힘 */
+html[lang="en"] #quest-tracker::before { content: 'Objective' !important; }
+html[lang="en"] #quest-tracker.tut::before { content: 'Getting Started' !important; }
+html[lang="en"] #quest-tracker::after, html[lang="en"] body.touch #quest-tracker::after { content: 'Hide ▴' !important; }
+html[lang="en"] #quest-tracker.min::after, html[lang="en"] body.touch #quest-tracker.min::after { content: 'Show ▾' !important; }
+html[lang="en"] .roster::before { content: 'City Hall Station Camp · Survivors'; }
+html[lang="en"] .map-row.go b::after { content: ' · Raid'; }
+html[lang="en"] .map-row.cx b::after { content: ' · Accept' !important; }
+html[lang="en"] .map-row.cx[data-cx="cancel"] b::after { content: ' · Drop' !important; }
+html[lang="en"] .bag-ghost.out::after { content: 'Drop'; }
+html[lang="en"] #title-screen h1.logo small { margin-top: 10px; }
+html[lang="en"] .att-slot { width: 58px; font-size: 11px; }
+html[lang="en"] .shop-grid .sg-nm { white-space: normal; line-height: 1.05; font-size: 9.5px; height: 2.1em; display: flex; align-items: center; justify-content: center; }
+html[lang="en"] #hud-zone .zone-sub .zbadge { display: none; }
+html[lang="en"] body:not(.touch) .bag-grid .bag-item.tall:not(.wide) .nm, html[lang="en"] body:not(.touch) .bag-grid .bag-item.tall .nm { white-space: normal; text-align: center; font-size: 8.5px; line-height: 1.05; }
+html[lang="en"] body.touch #quest-tracker.tut::before { content: "Tasks" !important; }

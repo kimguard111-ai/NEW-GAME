@@ -11,7 +11,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); pg.setDefaultTimeout(300000); // v1.51 그림을 다 받을 때까지 시작 버튼이 막혀 있음
   const errs = []; pg.on('pageerror', e => errs.push(e.message + ' @ ' + (e.stack || '').split('\n')[1])); pg.on('dialog', d => d.accept());
-  await pg.goto('file://' + require('path').resolve(__dirname, '../index.html') + (FIXMAP === 'hangang' || process.env.V2 ? '?v2' : '')); /* v2.0 잠금 중엔 ?v2 로 열어서 측정 */ await pg.evaluate(en => { localStorage.clear(); localStorage.setItem('seoul_lang', en ? 'en' : 'ko'); }, !!process.env.EN); await pg.reload();
+  await pg.goto('file://' + require('path').resolve(__dirname, '../index.html') + (FIXMAP === 'hangang' || process.env.V2 ? '?v2' : '')); /* v2.0 잠금 중엔 ?v2 로 열어서 측정 */ await pg.evaluate(en => { localStorage.clear(); localStorage.setItem('seoul2049-lang', en ? 'en' : 'ko'); }, !!process.env.EN); await pg.reload();
   if (process.env.DIFF) await pg.evaluate(d => { window.__DIFF = d; }, +process.env.DIFF); // v1.98.13 던전 하드
   if (process.env.WEAPON) await pg.evaluate(w => { window.__WEAPON = w; }, process.env.WEAPON); // v1.98.10 무기 비교
   if (process.env.FLOOR) await pg.evaluate(f => { window.__FLOOR = f; }, +process.env.FLOOR);
@@ -237,7 +237,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
   for (const a of await pg.evaluate(() => B.as)) console.log('어설트', JSON.stringify(a));
   if (process.env.GEARDBG) console.log('장비 생성 출처:', JSON.stringify(await pg.evaluate(() => window.__gc), null, 1));
   if (process.env.EN) { // 저장 데이터에 영어 글이 들어갔는지 (it.name 은 화면에 안 쓰므로 뺌) · 번역 안 된 글
-    const r = await pg.evaluate(() => { const en = new Set(Object.values(EN_DICT)), leak = new Set(); const go = (o, path) => { for (const k of Object.keys(o || {})) { const v = o[k]; if (typeof v === 'string') { if (/[A-Z]/.test(v) && (en.has(v) || / /.test(v)) && !(k === 'name' && o.kind)) leak.add(path + '.' + k + ' = ' + v.slice(0, 80)); } else if (v && typeof v === 'object') go(v, path + '.' + (/^\d+$/.test(k) ? '#' : k)); } }; go(JSON.parse(JSON.stringify(G.player)), 'p'); return { leak: [...leak], miss: [...Lang.miss] }; });
+    const r = await pg.evaluate(() => { const en = new Set(Object.values(EN_DICT)), leak = new Set(); const go = (o, path) => { for (const k of Object.keys(o || {})) { const v = o[k]; if (en.has(k) && / |^[A-Z]/.test(k)) leak.add(path + ' 키 ' + k); if (typeof v === 'string') { if (/[A-Z]/.test(v) && (en.has(v) || / /.test(v)) && !(k === 'name' && o.kind)) leak.add(path + '.' + k + ' = ' + v.slice(0, 80)); } else if (v && typeof v === 'object') go(v, path + '.' + (/^\d+$/.test(k) ? '#' : k)); } }; saveGame(); go(JSON.parse(localStorage.getItem(saveKey())).p, 'p'); return { leak: [...leak], miss: [...Lang.miss] }; });
     console.log('저장에 들어간 영어:', r.leak.length ? r.leak.join('\n  ') : '없음'); console.log('번역 안 된 글', r.miss.length + '개 (예)', r.miss.slice(0, +process.env.EN > 1 ? 9999 : 12).join(' | '));
   }
   console.log(errs.length ? 'ERRORS:\n' + [...new Set(errs)].slice(0, 8).join('\n') : 'NO ERRORS');
