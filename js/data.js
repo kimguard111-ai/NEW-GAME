@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.130' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.131' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -103,6 +103,18 @@ const WEAPONS = {
   // v1.55 sniper 삭제 (그림이 있는 무기만 · 세이브의 것은 돌격소총으로 바뀜)
   lmg:     { ammo: 'auto', name: 'LM-49 기관총',     icon: 'lmg', dmg: 15, rate: 0.1, /* v1.50.7 0.07 → 0.1 (×1.28) */ mag: 100, reload: 3.2, /* v1.98.10 4.0 → 3.2 · 이동 0.8 → 0.88 */ spread: 0.09, speed: 1050, range: 560, knock: 3, stagger: 0.03, move: 0.88,
              lvl: 16, price: 1800, role: '압도적 지속 화력 · 쏠수록 빨라지고 정확해짐 · 무거움' },
+  // v2.1.131 고렙 총 5종 (특수부대 · 블랙선 장비): 일반 총이 Lv16 기관총에서 끝나 신화(Lv26~) 전까지 비던 것. elite = 상점 · 훈장 교환에 안 나옴 (드랍 · 의뢰 보상으로만) · 장비 드랍 확률은 그대로, 나온 장비 12개에 하나쯤 (entities.js ELITE_SHARE)
+  // base = 소리 · 손맛 · 부품 · 가방 칸을 빌려 오는 총 · 같은 등급 · 레벨에서 같은 계열보다 초당 피해 +12~17% (리볼버는 권총의 1.4배 대신 6발) · 모두 기관총보다 낮음 · 손에 든 모습은 base 몸 그림에 총만 색을 입힘 (render.js gunSkin)
+  hpistol: { ammo: 'pistol', base: 'pistol', elite: true, name: 'HP-50 대구경 권총', icon: 'hpistol', dmg: 37, rate: 0.42, mag: 10, reload: 1.0, spread: 0.028, speed: 1000, range: 560, knock: 10, stagger: 0.09, move: 1.04, critBonus: 0.1, critMul: 2.4, snd: { rate: 0.86, k: 1.15 },
+             quickDraw: true, lvl: 18, price: 800, role: '한 발이 무거운 권총 · 즉시 꺼내 듦 · 치명타 +10%' },
+  esmg:    { ammo: 'auto', base: 'smg', elite: true, name: 'SP-11 소음 기관단총', icon: 'esmg', dmg: 16, rate: 0.13, mag: 36, reload: 1.5, spread: 0.14, speed: 920, range: 420, falloff: true, knock: 3, stagger: 0, move: 1.08, snd: { rate: 0.92, k: 0.55 },
+             built: { noise: 0.4 }, fixed: ['muzzle'], lvl: 20, price: 900, role: '소음기 일체형 (총구 칸 없음) · 총소리에 적이 덜 몰려옴 · 이동하며 난사' },
+  eshot:   { ammo: 'shell', base: 'shotgun', elite: true, name: 'R-20 전투 산탄총', icon: 'eshot', dmg: 17, pellets: 7, rate: 0.68, mag: 8, reload: 2.0, spread: 0.26, speed: 850, range: 300, falloff: true, knock: 14, stagger: 0.32, move: 0.97, snd: { rate: 0.9, k: 1.1 },
+             lvl: 22, price: 1000, role: '탄이 덜 퍼지는 산탄총 · 8발 · 조금 더 멀리까지 닿음' },
+  erifle:  { ammo: 'auto', base: 'rifle', elite: true, name: 'BR-7 전투소총', icon: 'erifle', dmg: 35, rate: 0.24, mag: 20, reload: 2.0, spread: 0.04, speed: 1200, range: 700, knock: 7, stagger: 0.08, move: 0.97, snd: { rate: 0.85, k: 1.15 },
+             built: { adsSpread: 0.6, adsLead: 1.35 }, fixed: ['scope'], lvl: 25, price: 1200, role: '느리지만 묵직한 소총 · 2배 조준경 일체형 (조준경 칸 없음) · 멀리까지 정확' },
+  revolver: { ammo: 'pistol', base: 'pistol', elite: true, name: 'RV-44 리볼버', icon: 'revolver', dmg: 92, rate: 0.75, mag: 6, reload: 1.8, spread: 0.02, speed: 1150, range: 640, pierce: 1, knock: 24, stagger: 0.25, move: 1.02, critBonus: 0.1, critMul: 2.4, snd: { rate: 0.74, k: 1.3 },
+             lvl: 28, price: 1300, role: '6발 · 한 발이 가장 센 권총 · 관통 (적 2명까지) · 크게 밀쳐냄' },
   // v1.53 신화 무기 (특별 총 3종): 신화 등급 고정 · 바벨·타이탄·키메라 · 어설트 위협 5+ A 등급 이상(v1.63, 전엔 S)에서 낮은 확률 (MYTH_DROP) · 상자·상점에서는 안 나옴 · 죽으면 잃음
   // base = 소리·손맛·부품을 빌려 오는 총 · 고유 아이콘과 손에 든 그림을 만들 예정
   // 손에 든 고유 그림은 player[_방어구]_<키> 가 있으면 그걸 씀 (없으면 같은 계열 그림)

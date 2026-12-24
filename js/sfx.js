@@ -109,12 +109,12 @@ const SFX = {
     this.play(name, k * v, clamp((Iso.sx(x, y) - VW / 2) / (VW / 2), -1, 1) * 0.8);
   },
 
-  play(name, k = 1, pan = 0) {
+  play(name, k = 1, pan = 0, rate = 1) { // rate: v2.1.131 같은 녹음을 낮게 · 높게 (고렙 총)
     if (!this.ctx || !Settings.sound) return;
     const now = performance.now(), gap = { hit: 35, ehit: 50, eshot: 60, coin: 40, step: 0, growl: 260, roar: 600, shout: 300, beep: 300, estep: 70, error: 250, click: 40 }[name] ?? 25; // v1.29 적 소리는 겹치지 않게
     if (now - (this.last[name] || 0) < gap) return;
     this.last[name] = now;
-    if (this.playFile(name, name === 'item' ? 1 : k, pan)) return; // v1.40 파일이 있으면 그 소리
+    if (this.playFile(name, name === 'item' ? 1 : k, pan, rate)) return; // v1.40 파일이 있으면 그 소리
     if (pan) this.dst = this.panNode(pan, this.bus); // v1.84.10 패너 돌려씀
     try { this.sound(name, k); } finally { this.dst = this.bus; }
   },

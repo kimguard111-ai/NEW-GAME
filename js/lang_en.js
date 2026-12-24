@@ -4,7 +4,7 @@ const EN_DICT = {
   '일반': 'Common', '고급': 'Uncommon', '희귀': 'Rare', '영웅': 'Epic', '전설': 'Legendary', '신화': 'Mythic',
   '권총탄': 'Pistol Rounds', '기관총탄': 'Rifle Rounds', '산탄': 'Shells', '저격탄': 'Sniper Rounds',
   'P-45 권총': 'P-45 Pistol', '소방 도끼': 'Fire Axe', 'SP-9 기관단총': 'SP-9 SMG', 'R-12 산탄총': 'R-12 Shotgun', 'KR-49 돌격소총': 'KR-49 Assault Rifle', '고주파 블레이드': 'HF Blade', 'LM-49 기관총': 'LM-49 LMG',
-  '래피드 블래스터': 'Rapid Blaster', 'F-20 불펍 소총': 'F-20 Bullpup', 'OX-20 복합소총': 'OX-20 Combi Rifle',
+  '래피드 블래스터': 'Rapid Blaster', 'F-20 불펍 소총': 'F-20 Bullpup', 'OX-20 복합소총': 'OX-20 Combi Rifle', 'HP-50 대구경 권총': 'HP-50 Heavy Pistol', 'SP-11 소음 기관단총': 'SP-11 Suppressed SMG', 'R-20 전투 산탄총': 'R-20 Combat Shotgun', 'BR-7 전투소총': 'BR-7 Battle Rifle', 'RV-44 리볼버': 'RV-44 Revolver',
   '하드': 'Hard', '강타': 'Smash', '회전 베기': 'Spin Slash', '돌진 찌르기': 'Lunge',
   // 능력 · 옵션
   '공격력': 'Attack', '공격 속도': 'Attack Speed', '치명타 확률': 'Crit Chance', '치명타 피해': 'Crit Damage', '탄창 용량': 'Magazine Size', '재장전 속도': 'Reload Speed', '산탄 펠릿': 'Shotgun Pellets', '관통': 'Pierce', '공격 범위': 'Attack Range', '정확도': 'Accuracy',

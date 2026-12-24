@@ -82,7 +82,7 @@ const Journal = {
     const p = G.player; if (!p || !it || it.kind === 'cons') return; this.ensure(p);
     const prev = p.codex.items[it.key] ?? -1, r = it.rarity || 0;
     p.codex.items[it.key] = Math.max(prev, r);
-    if (r > prev && r <= 4 && p.raid && this.gearKeys().includes(it.key)) { // v1.70 도감 새 칸 알림 (출격 중 주운 것만 · 신화는 따로 연출)
+    if (r > prev && r <= 4 && p.raid && this.gearKeys(true).includes(it.key)) { // v1.70 도감 새 칸 알림 (출격 중 주운 것만 · 신화는 따로 연출)
       const n = r - prev, R = RARITIES[r]; floatText(p.x, p.y - 58, `도감 +${n}`, R.color, 13);
       log(`${ICON('quest')} 도감 새 칸: ${R.name} ${GEAR_DEFS(it.key).name}${n > 1 ? ` (아래 등급 ${n - 1}칸 포함)` : ''}`, R.color); p.cxNew = true; this.badge();
     }
@@ -141,7 +141,7 @@ const Journal = {
     return `<div class="jtabs">${t('quest', '임무')}${t('codex', '도감')}${t('ach', `업적 ${n}/${ACHIEVEMENTS.length}`)}${t('rec', '기록')}</div>`;
   },
   badge() { const b = document.querySelector('#menu-buttons [data-panel="quest"]'); if (b) b.classList.toggle('new', !!(G.player && G.player.cxNew)); }, // v1.70 미션 버튼 점 = 도감에 새 칸
-  gearKeys() { return [...Object.keys(WEAPONS).filter(k => !WEAPONS[k].myth), ...Object.keys(ARMORS), ...Object.keys(HELMETS)]; }, // v1.68 도감 장비 목록
+  gearKeys(all) { return [...Object.keys(WEAPONS).filter(k => !WEAPONS[k].myth && (all || !WEAPONS[k].elite)), /* v2.1.131 고렙 총은 도감에 보이지만(all) 도감 보너스 · 등급 업적 계산에는 안 넣음 (수치 그대로) */ ...Object.keys(ARMORS), ...Object.keys(HELMETS)]; }, // v1.68 도감 장비 목록
   // v1.68 도감 적 목록: g = 등급 (0 일반 · 1 정예 · 2 필드 보스 · 3 어설트 보스 · 4 최종) · art = 초상화 그림 키
   foeList() {
     if (this._foes) return this._foes;
@@ -178,7 +178,7 @@ const Journal = {
       const sub = this.cxTab || 'gear', st = (id, name) => `<button class="jtab cxsub${sub === id ? ' on' : ''}" data-cxtab="${id}">${name}</button>`;
       const tile = (on, img, name, col, tip, extra = '') => `<div class="cxt${on ? '' : ' no'}" title="${tip}" style="${on && col ? `border-color:${col}55` : ''}">${img}<span style="${on && col ? `color:${col}` : ''}">${on ? name : '???'}</span>${extra}</div>`;
       const head = (name, got, all, col, note = '') => `<div class="cxh"><b style="color:${col}">${name}</b> <span class="muted">${got} / ${all}${note ? ' · ' + note : ''}</span>${got >= all ? ' <span class="cxdone">완성</span>' : ''}</div><div class="cxbar"><i style="width:${Math.round(got / all * 100)}%;background:${col}"></i></div>`;
-      const gk = this.gearKeys(), cnt = t => gk.filter(k => (p.codex.items[k] ?? -1) >= t).length;
+      const gk = this.gearKeys(true), cnt = t => gk.filter(k => (p.codex.items[k] ?? -1) >= t).length;
       const fs = this.foeList(), fGot = fs.filter(f => p.codex.kills[f.name]).length;
       const uk0 = Object.keys(UNIQUES), mk0 = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth);
       let h = this.bonusLine(p) + `<div class="jtabs cxsubs">${st('gear', `장비 ${gk.reduce((a, k) => a + Math.max(0, (p.codex.items[k] ?? -1) + 1), 0)}/${gk.length * 5}`)}${st('rare', `고유 · 신화 ${uk0.filter(k => p.codex.uniq[k]).length + mk0.filter(k => p.codex.myth[k]).length}/${uk0.length + mk0.length}`)}${st('foe', `적 ${fGot}/${fs.length}`)}</div>`; // v2.1.90 고유 · 신화 · 세트는 따로 (한 탭에 다 있어 길게 스크롤되던 것)

@@ -1017,8 +1017,27 @@ function upAim(p) { const y = Iso.dir(p.aim).y, firing = (typeof input !== 'unde
 function settle(o, k, want, t) { const cur = o[k] === undefined ? want : o[k], sk = k + 'Since'; if (want === cur) { o[sk] = 0; return cur; } if (!o[sk]) o[sk] = G.time; if (G.time - o[sk] >= t) { o[sk] = 0; return want; } return cur; }
 const SHEET_OFF = {}; // v2.1.80 외골격 + 산탄총 다시 켬 · v2.1.82 조끼 + 산탄총 새 그림 (프롬프트 124-1)
 const SHEET_ALT = {}; // v2.1.69 조끼 + 산탄총: 장총 그림(소총이 보이던 것) 대신 같은 후드 차림의 산탄총 그림 // 조끼: 산탄총 그림만 위장복 차림 · 엑소: 윤곽선 · 색이 다른 몸
+// v2.1.131 고렙 총: 새 몸 그림 없이, 같은 계열 총을 든 몸 위에 「총 픽셀만 색을 바꾼 그림」(assets/gunskin/<몸>_<총>.png · tools/art/recolor_gun.py)을 얹어 한 번만 만들어 둠
+// 지금 든 총 · 입은 방어구 것만 읽고, 합친 뒤 원본은 버림 · 최근 3벌만 남김 (폰 메모리) · 아직 안 읽혔으면 null → 부르는 쪽이 원래 몸을 씀
+const SKIN_IMG = {}, SKIN_KEEP = [];
+function gunSkin(base, gun) {
+  const key = base + '_' + gun, ki = SKIN_KEEP.indexOf(key);
+  if (ART.sprites[key]) { if (ki >= 0 && ki < SKIN_KEEP.length - 1) { SKIN_KEEP.splice(ki, 1); SKIN_KEEP.push(key); } return key; }
+  const k = wbase(gun), src = base + '_' + (k === 'rifle' ? 'long' : k), s = Sprites.get(src); if (!s || SKIN_IMG[key] === false) return null;
+  let im = SKIN_IMG[key];
+  if (!im) { im = SKIN_IMG[key] = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; }); loadArt(im, 'gunskin/' + key + '.png', () => { SKIN_IMG[key] = false; }); }
+  if (!im.ok) return null;
+  const c = document.createElement('canvas'); c.width = s.img.width; c.height = s.img.height; const g = c.getContext('2d');
+  g.drawImage(s.img, 0, 0); g.drawImage(im, 0, 0); delete SKIN_IMG[key];
+  ART.sprites[key] = { ...s, img: c, ready: true, warp: undefined, ol: undefined };
+  if (ART.muzzleOf && ART.muzzleOf[src]) ART.muzzleOf[key] = ART.muzzleOf[src];
+  SKIN_KEEP.push(key);
+  if (SKIN_KEEP.length > 3) { const k0 = SKIN_KEEP.shift(), o = ART.sprites[k0]; delete ART.sprites[k0]; if (o) { freeCanvas(o.img); if (o.warp && o.warp !== o.img) freeCanvas(o.warp); } }
+  return key;
+}
 function heldBody(p, w, strict) {
   const arm = p.equip.armor, base = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player', grp = ART.weaponGroup[w.key];
+  if (WEAPONS[w.key] && WEAPONS[w.key].elite) return gunSkin(base, w.key) || (Sprites.get(base + '_' + wbase(w.key)) ? base + '_' + wbase(w.key) : Sprites.get(base + '_' + grp) ? base + '_' + grp : strict ? null : base + '_' + grp); // v2.1.131
   if (Sprites.get(base + '_' + w.key) && !SHEET_OFF[base + '_' + w.key]) return base + '_' + w.key;
   if (SHEET_ALT[base + '_' + w.key] && Sprites.get(SHEET_ALT[base + '_' + w.key])) return SHEET_ALT[base + '_' + w.key]; // v2.1.69 // v2.1.54 아래 목록은 같은 방어구인데 옷차림이 달라 보이는 그림 → 장총 그림으로
   if (grp && Sprites.get(base + '_' + grp)) return base + '_' + grp;

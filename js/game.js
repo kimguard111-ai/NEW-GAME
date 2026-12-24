@@ -516,7 +516,7 @@ function playerAttack() {
   const b = WEAPONS[w.key];
   if (!b.melee) p.atkT = Math.max(MIN_FIRE, b.rate * PlayerStats.rateMul(p) * gunRateMul(p, w)); // v1.50.7 아무리 빨라도 초당 16발
   p.lastAtk = G.time; // 공격 애니메이션용
-  SFX.play(b.melee ? 'swing_' + w.key : { smg: 'smg', rifle: 'rifle', lmg: 'lmg', shotgun: 'shotgun', sniper: 'sniper' }[wbase(w.key)] || 'pistol');
+  SFX.play(b.melee ? 'swing_' + w.key : { smg: 'smg', rifle: 'rifle', lmg: 'lmg', shotgun: 'shotgun', sniper: 'sniper' }[wbase(w.key)] || 'pistol', b.snd ? b.snd.k : 1, 0, b.snd ? b.snd.rate : 1);
   const critMul = PlayerStats.critMul(p, w); let cc = PlayerStats.crit(p, w);
   if (b.melee) {
     // v1.9 근접 3타 콤보: 1·2타는 빠르게, 3타는 무기별 마무리 (쇠파이프 강타 · 도끼 회전 베기 · 칼 찌르기)

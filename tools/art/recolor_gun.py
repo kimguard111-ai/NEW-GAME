@@ -1,40 +1,69 @@
-# 손에 든 총 부분만 색 바꾸기 (시험판 · 2026-12-24): 총구에서 이어진 회색 픽셀을 총으로 보고, 총구에서 a~b px 구간에 색을 입힘 (밝기는 그대로)
-# paint(프레임, [(a, b, 색)], 밝기상한) — 방어구가 회색이면(외골격) 밝기상한을 105 쯤으로 낮춤
-import numpy as np
+# 손에 든 총 부분만 색을 바꾼 「덧그림」 만들기 (v2.1.131 고렙 총 5종)
+# 기존 몸 그림(player[_방어구]_<총>)에서 총구부터 이어진 회색 픽셀을 총으로 보고, 총구에서 a~b px 구간에만 색을 입힘 (밝기는 그대로).
+# 결과: assets/gunskin/player[_방어구]_<총>.png (총 픽셀만 · 나머지 투명 · 몸 시트와 같은 크기). 게임은 몸 그림 위에 이걸 얹어 씀 (render.js gunSkin)
+# 사용: python3 tools/art/recolor_gun.py [미리보기.png]
+import numpy as np, os, sys
 from PIL import Image
 from collections import deque
-import os
 A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/')
-def mask(fr):
-    a=np.asarray(fr).astype(int);h,w,_=a.shape;op=a[...,3]>90;r,g,b=a[...,0],a[...,1],a[...,2]
-    mx=a[...,:3].max(2);mn=a[...,:3].min(2);sat=mx-mn
-    # 총구: 상체 높이(위 25~75%)에서 가장 오른쪽 점
-    ys=np.where(op.any(1))[0];
-    if len(ys)<20:return None
-    y0,y1=ys[0],ys[-1];H=y1-y0;band=np.zeros_like(op);band[y0+int(H*.22):y0+int(H*.62)]=1
-    t=op&band;xs=np.where(t.any(0))[0]
+ARM=['','_vest','_tactical','_military','_exo','_bsuit','_eod','_hazmat']
+STL=(150,155,164);BRZ=(158,112,74);OLV=(104,122,78);ASH=(172,171,164)
+# 총: (몸 종류, [(총구에서 a~b px, 색)])
+GUNS={'revolver':('pistol',[(0,17,STL)]),'hpistol':('pistol',[(0,17,BRZ)]),'esmg':('smg',[(5,30,OLV)]),'erifle':('long',[(9,40,ASH)]),'eshot':('shotgun',[(20,42,STL)])}
+BAND={'pistol':(8,14),'smg':(6,13),'long':(9,13),'shotgun':(4,5)} # 총 축에서 위 · 아래로 몇 px 까지 총으로 볼지 (탄창은 아래로 길다)
+MX={'_exo':100,'_eod':110,'_hazmat':120}
+def mask(fr,mxl,w):
+    a=np.asarray(fr).astype(int);h,wd,_=a.shape;op=a[...,3]>90
+    mx=a[...,:3].max(2);sat=mx-a[...,:3].min(2);ys=np.where(op.any(1))[0]
+    if len(ys)<60:return None
+    y0,y1=ys[0],ys[-1];hh=y1-y0;band=np.zeros_like(op);band[y0+int(hh*.22):y0+int(hh*.62)]=1
+    t=op&band;xs=np.where(t.sum(0)>0)[0]
     if not len(xs):return None
     xr=xs[-1];ym=int(np.median(np.where(t[:,xr])[0]))
-    grey=op&(sat<26)&(mx<150)
-    m=np.zeros_like(op);q=deque()
+    grey=op&(sat<26)&(mx<mxl);m=np.zeros_like(op);q=deque()
     for y in range(max(0,ym-3),min(h,ym+4)):
-        for x in range(xr-3,xr+1):
+        for x in range(max(0,xr-3),xr+1):
             if op[y,x]:m[y,x]=1;q.append((y,x))
     while q:
         y,x=q.popleft()
         for dy in(-1,0,1):
             for dx in(-1,0,1):
                 Y,X=y+dy,x+dx
-                if 0<=Y<h and 0<=X<w and not m[Y,X] and grey[Y,X] and abs(Y-ym-(xr-X)*.0)<15:m[Y,X]=1;q.append((Y,X))
-    return m,xr,ym
-TAN=(172,142,98);OLV=(112,118,78);WOOD=(150,88,48);STL=(158,163,172)
-# 총: (몸, [(총구에서 왼쪽으로 a~b px, 색)])
-G=[('pistol',[(0,30,STL)]),('pistol',[(0,30,TAN)]),('smg',[(0,40,OLV)]),('long',[(12,29,WOOD),(44,60,WOOD)]),('long',[(8,52,TAN)]),('shotgun',[(30,46,STL)])]
-def paint(fr,parts,mxl=150):
-    r=mask(fr)
-    if not r:return fr
-    m,xr,ym=r;a=np.asarray(fr).astype(float).copy();o=a.copy();lum=a[...,:3].max(2);x=np.arange(a.shape[1])[None,:].repeat(a.shape[0],0)
+                if 0<=Y<h and 0<=X<wd and not m[Y,X] and grey[Y,X] and abs(Y-ym)<14:m[Y,X]=1;q.append((Y,X))
+    # 총열로 축을 맞춤: 총구 쪽 22px 의 가운데 선을 이어, 축에서 멀리 벗어난 픽셀(가슴 · 다리 갑옷)은 뺌
+    cx=[];cy=[]
+    for x in range(max(0,xr-(22 if w!='pistol' else 12)),xr-1):
+        yy=np.where(m[:,x])[0]
+        if len(yy) and yy[-1]-yy[0]<11:cx.append(x);cy.append((yy[0]+yy[-1])/2)
+    k,c=np.polyfit(cx,cy,1) if len(cx)>5 else (0,ym);k=float(np.clip(k,-.45,.45));c=float(np.mean(cy)-k*np.mean(cx)) if cx else ym
+    Y,X=np.mgrid[0:h,0:fr.width];d=Y-(k*X+c);up,dn=BAND[w];m&=(d>=-up)&(d<=dn)
+    return m,xr
+def skin(fr,parts,mxl,w):
+    r=mask(fr,mxl,w);o=np.zeros((fr.height,fr.width,4),'uint8')
+    if not r:return Image.fromarray(o,'RGBA')
+    m,xr=r;a=np.asarray(fr).astype(float);lum=a[...,:3].max(2);x=np.arange(a.shape[1])[None,:].repeat(a.shape[0],0)
     for p,q,c in parts:
-        S=m&(x<=xr-p)&(x>xr-q)&(lum>=34)&(lum<mxl)
-        f=np.clip(lum/95,0,1.45)[...,None];o[S,:3]=(np.array(c)[None,None]*f)[S]
-    return Image.fromarray(np.clip(o,0,255).astype('uint8'),'RGBA')
+        S=m&(x<=xr-p)&(x>xr-q)&(lum>=26)
+        if not S.any():continue
+        top=max(45,np.percentile(lum[S],88));f=np.clip(0.06+0.94*lum/top,0,1.15)[...,None] # 그림마다 총 밝기가 달라 가장 밝은 부분을 기준으로 맞춤 (흰 총이 잿빛으로 죽던 것)
+        o[S,:3]=np.clip(np.array(c)[None,None]*f,0,255)[S];o[S,3]=a[S,3]
+    return Image.fromarray(o,'RGBA')
+def body(arm,w):
+    for n in (f'player{arm}_{w}.png',f'player{arm}_{w}.webp'):
+        if os.path.exists(A+n):return Image.open(A+n).convert('RGBA')
+if __name__=='__main__':
+    prev=Image.new('RGB',(len(GUNS)*2*130,len(ARM)*130),(96,96,100)) if len(sys.argv)>1 else None
+    for gi,(g,(w,parts)) in enumerate(GUNS.items()):
+        for ai,arm in enumerate(ARM):
+            im=body(arm,w)
+            if im is None:print('없음',arm,w);continue
+            out=Image.new('RGBA',im.size,(0,0,0,0))
+            for row in range(im.height//128):
+                for col in range(im.width//192):
+                    fr=im.crop((col*192,row*128,col*192+192,row*128+128))
+                    if not fr.getbbox():continue
+                    s=skin(fr,parts,MX.get(arm,150),w);out.paste(s,(col*192,row*128))
+                    if prev and ((row,col) in ((0,0),(1,3))):
+                        f=fr.copy();f.alpha_composite(s);f=f.crop((36,0,166,128));prev.paste(f,((gi*2+row)*130,ai*130),f)
+            n=A+f'gunskin/player{arm}_{g}';out.save(n+'.png',optimize=True);out.save(n+'.webp',lossless=True,method=6) # 손실 압축이면 투명한 곳과 섞여 색이 죽음 → 무손실
+    if prev:prev.resize((prev.width*3//2,prev.height*3//2),Image.NEAREST).save(sys.argv[1])

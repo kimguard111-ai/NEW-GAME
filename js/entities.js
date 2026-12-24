@@ -143,12 +143,13 @@ function makeConsumable(key, count = 1) {
 const smgLocked = () => !!(G.player && G.player.quest && G.player.quest.ch === 0 && G.player.quest.step < 2); // v2.0.7 1장 「성당 신호」 보상 전엔 기관단총이 드랍 · 상점에 안 나옴
 // v2.0.25 드랍이 같은 것만 나오던 것 (하누라님): 이미 가진 종류(가방 · 장착 · 창고)가 나오면 최대 2번 다시 굴림 · 지역 특산 비중 50% → 35%
 function ownedGearKeys() { const p = G.player; if (!p) return new Set(); const s = new Set(); for (const it of [...(p.inventory || []), ...Object.values(p.equip || {}), ...(p.stash || [])]) if (it && it.key && it.kind !== 'cons') s.add(it.key); return s; }
-function randomGear(level, rarityBonus = 0, minRarity = 0, bias = null) {
+const ELITE_SHARE = 0.18; // v2.1.131 무기가 나왔을 때 고렙 총일 확률 → 장비 12개에 하나쯤 (종류 수대로 고르면 20%, 다른 총을 다 가진 사람은 다시 굴림 때문에 47%까지 올라갔음)
+function randomGear(level, rarityBonus = 0, minRarity = 0, bias = null, elite = true) { // elite = false: 고렙 총은 빼고 (훈장 교환)
   const own = ownedGearKeys(); let g;
-  for (let i = 0; i < 3; i++) { g = randomGear0(level, rarityBonus, minRarity, bias); if (!own.has(g.key) || g.set || g.unique) break; }
+  for (let i = 0; i < 3; i++) { g = randomGear0(level, rarityBonus, minRarity, bias, elite && i === 0); /* 다시 굴릴 때는 고렙 총이 안 나옴 */ if (!own.has(g.key) || g.set || g.unique || (WEAPONS[g.key] && WEAPONS[g.key].elite)) break; }
   return g;
 }
-function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null) {
+function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null, elite = true) {
   const r = Math.max(minRarity, rollRarity(rarityBonus));
   // v1.12 세트: 출격 중 그 지역의 희귀 이상 장비 중 15%는 세트 조각
   if (r >= 2 && typeof World !== 'undefined' && World.map !== 'camp' && Math.random() < 0.15) {
@@ -160,7 +161,7 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null) {
     if (keys.length) return makeGear(pick(keys), level, r);
   }
   if (Math.random() < 0.7) {
-    const keys = Object.keys(WEAPONS).filter(k => WEAPONS[k].lvl <= level + 2 && !WEAPONS[k].myth && !(k === 'smg' && smgLocked())); // v1.52 불법 무기는 박 사장에게서만
+    const pool = Object.keys(WEAPONS).filter(k => WEAPONS[k].lvl <= level + 2 && !WEAPONS[k].myth && !(k === 'smg' && smgLocked())), el = pool.filter(k => WEAPONS[k].elite), keys = elite && el.length && Math.random() < ELITE_SHARE ? el : pool.filter(k => !WEAPONS[k].elite); // v1.52 불법 무기는 박 사장에게서만
     return makeWeapon(pick(keys), level, r);
   }
   // v2.0 맵 레벨에 맞는 단계: 가장 높은 단계 80% · 한 단계 아래 20% (Lv34 맵에서 방탄 조끼가 나오던 것)

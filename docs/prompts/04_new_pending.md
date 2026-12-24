@@ -14,7 +14,7 @@
 # (아래는 패치 A · D 용 새 그림 프롬프트 112~116 — 스킬 · 무기 · 세력별 적 · 표식 · 소품)
 
 
-## 125. 새 총 6종 · 2×3 · 📐 **16:9** · `weapons_new6.png`
+## 125. ✅ v2.1.131 반영 — 새 총 6종 (저격총은 뺌) · 2×3 · 📐 **16:9** · `weapons_new6.png`
 
 손에 든 모습은 **지금 있는 몸 그림을 빌려 쓰고 총 부분만 코드로 색을 바꿉니다** (2026-12-24 사용자 제안 · 시험 통과). 아이콘은 길이와 색만 손에 든 모습과 맞추고 **모양은 과감하게 다르게** 받습니다 (첫 시안은 지금 총과 너무 비슷해서 사용자가 다시 요청). 113번(10종)의 총 6종은 모양이 많이 달라 이것으로 대신합니다.
 📎 같이 첨부할 그림: [`weapons_held_ref.png`](refs/weapons_held_ref.png) (위: 손에 든 모습 · 아래: 지금 총)
@@ -42,7 +42,7 @@ Create ONE image showing exactly 6 separate HIGH-TIER guns in a neat grid of 2 r
 
 Every gun in pure side view, perfectly horizontal, stock or grip on the left and muzzle pointing to the RIGHT. Draw each gun large, but completely inside its own grid cell with an empty margin on all sides; nothing touches or is cut off by the edge of the image. Colors stay muted and serious, never bright, no glow. Shapes stay readable when small. Solid flat #FF00FF magenta background. Leave the bottom-right corner empty. No text, no letters, no numbers, no logos, no brand marks, no character, no hands, no grid lines, no border, no shadow. Do not use pink or magenta on the guns.
 ```
-(받으면 `art_raw/new/weapons_new6.png`)
+(받음 · `art_raw/done/weapons/weapons_new6.png`)
 
 ## 113. 새 무기 10종 · 2×5 · 📐 **16:9** · `weapons_new10.png`
 
