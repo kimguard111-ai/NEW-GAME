@@ -558,8 +558,8 @@ body.touch #quest-tracker.tut.min :is(.tut-list, .tut-how, .tut-dots, br) { disp
 #ctl-guide b { font-size: 18px; } #ctl-guide span { font-size: 14px; color: #cfc6b0; }
 #ctl-guide .cg-ring { font-size: 34px; animation: cgDrag 1.4s ease-in-out infinite; } @keyframes cgDrag { 50% { transform: translate(18px, -10px); } }
 #ctl-guide .cg-x { position: absolute; top: 9%; left: 0; right: 0; text-align: center; color: #9a9384; font-size: 12px; }
-#ctl-guide .cg-pc { position: absolute; left: 14px; top: 190px; background: var(--hud-bg); border: 1px solid var(--hud-line); border-left: 3px solid var(--accent); padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; color: #e8dcc0; }
-#ctl-guide .cg-pc span { display: flex; align-items: center; gap: 4px; } #ctl-guide .cg-pc i { color: #777; font-size: 11px; font-style: normal; text-align: right; }
+#ctl-guide .cg-pc { position: absolute; left: 14px; top: calc(190px * var(--ts) / min(var(--ts), 1.05)); background: var(--hud-bg); border: 1px solid var(--hud-line); border-left: 3px solid var(--accent); padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; color: var(--hud-text); }
+#ctl-guide .cg-pc span { display: flex; align-items: center; gap: 4px; color: var(--hud-text); } #ctl-guide .cg-pc i { color: var(--hud-dim); font-size: 11px; font-style: normal; text-align: right; }
 /* v1.56 긴급재난문자 */
 #sms { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); width: min(380px, 70vw); z-index: 30; background: rgba(22,22,26,.94); border-radius: 12px; padding: 7px 11px 8px; box-shadow: 0 4px 16px rgba(0,0,0,.5); pointer-events: none; animation: smsIn .35s ease-out; }
 #sms .sms-h { display: flex; justify-content: space-between; font-size: 11px; color: #ff6a5a; font-weight: bold; margin-bottom: 3px; } #sms .sms-h i { color: #8a8a90; font-style: normal; font-weight: normal; }
@@ -1362,3 +1362,6 @@ body:not(.touch) #stash-bag.bag-grid { --bag-cell: var(--sc); }
 body:not(.touch) #stash-grid { grid-template-columns: repeat(10, var(--sc)); grid-auto-rows: var(--sc); gap: 2px; }
 body:not(.touch) #stash-grid .inv-cell { height: auto; min-height: 0; padding: 2px 1px; font-size: 8.5px; overflow: hidden; } body:not(.touch) #stash-grid .inv-cell .icon { height: 100%; display: flex; align-items: center; justify-content: center; } body:not(.touch) #stash-grid .inv-cell .icon .ico { width: 36px; height: 36px; } body:not(.touch) #stash-grid .inv-cell .nm { display: none; }
 .stash-no { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.03); }
+/* v2.1.128 PC 기본 조작 안내가 떠 있는 동안(최대 15초): 글자 배율 1.05 까지만 · 기록창은 마지막 2줄 (낮은 화면 · 큰 글자에서 겹치던 것) */
+body:not(.touch) #ctl-guide { zoom: min(var(--ts), 1.05); }
+body:not(.touch) #hud:has(#ctl-guide:not(.hidden)) #log > *:nth-last-child(n+3) { display: none; }
