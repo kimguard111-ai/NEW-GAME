@@ -272,7 +272,7 @@ body.touch #item-detail { max-height: none; font-size: 12px; }
 .hbx-slot .ico { width: 26px; height: 26px; }
 .hbx-slot small { font-size: 10px; line-height: 1.15; color: #cfc6b0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hbx-slot .k { position: absolute; left: 3px; top: 1px; font-family: 'GameSans', monospace; font-size: 11px; color: var(--acc); }
-.hbx-slot .plus { font-size: 20px; color: #6a6250; font-weight: normal; }
+.hbx-slot .plus { font-size: 20px; line-height: 26px; color: #6a6250; font-weight: normal; }
 .hbx-slot.empty small { color: #6a6250; }
 .hbx-slot.on { border-color: #ffd76a; background: #2e2a1c; box-shadow: 0 0 0 1px #ffd76a, 2px 2px 0 #000; }
 .hbx-slot.off { opacity: .4; cursor: default; } .hbx-slot.off .ico { width: 16px; height: 16px; } .hbx-slot.off small { font-size: 9px; white-space: normal; }
@@ -285,7 +285,7 @@ body.touch #item-detail { max-height: none; font-size: 12px; }
 .hbx-item small { font-size: 10px; color: #8f8670; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hbx-item:hover, .hbx-item:active { border-color: #ffd76a; }
 .hbx-item.cur { border-color: #9fbf6a; background: rgba(120,160,80,.12); }
-body.touch .hbx-slots { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 6px 0; } body.touch .hbx-slot { height: 52px; }
+body.touch .hbx-slots { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 6px 0; } body.touch .hbx-slot { height: 52px; } body.touch .hbx-slot .plus { font-size: 18px; line-height: 22px; }
 body.touch .hbx-pal { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px; } body.touch .hbx-item { padding: 4px 6px; }
 
 /* v1.45.2 모바일 2차: 창을 화면 높이 거의 다 쓰게 · 아래 버튼 작게 · 캐릭터/목표 창 줄임 · 2×2 버튼 작게 */

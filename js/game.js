@@ -644,8 +644,8 @@ function explode(x, y, dmg, r, opts = {}) {
   G.effects.push({ type: 'boom', x, y, t: 0, life: 0.45, r });
   if (!opts.small) { G.effects.push({ type: 'smoke', x, y, t: 0, life: 1.2, r }); G.decals.push({ x, y, r: r * 0.42, a: rand(0, TAU), scorch: true }); if (G.decals.length > 150) G.decals.shift(); } // v1.83 연기 · 그을음
   SFX.playAt('boom', x, y, opts.small ? 0.4 : 1, 1400); // v1.35 위치 소리
-  burst(x, y, '#ffb040', opts.small ? 12 : 30, opts.small ? 160 : 260, 0.5, 4);
-  if (!opts.small) burst(x, y, '#555', 20, 120, 0.9, 6);
+  for (let i = 0, n = fxRoom(20) ? (opts.small ? 8 : 18) : 6; i < n; i++) { const a = rand(0, TAU), s = rand(60, opts.small ? 160 : 260); G.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, z: rand(6, 18), vz: rand(30, 130), gz: 320, drag: 0.95, t: 0, life: rand(0.25, 0.55), color: pick(['#ffb040', '#ff9a3a', '#ffd25a']), size: rand(0.8, 1.5), k: 'streak' }); } // v2.1.130 네모 불티 → 불꽃 줄
+  if (!opts.small) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + rand(-0.4, 0.4); puffAt(x + Math.cos(a) * r * 0.22, y + Math.sin(a) * r * 0.22, '#4a4640', rand(22, 34), 34, 1.1, 0.34, 22); } // v2.1.130 회색 네모 20개 → 퍼지는 연기
   G.shake = Math.max(G.shake, opts.small ? 4 : 12);
 }
 

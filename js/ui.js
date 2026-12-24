@@ -1171,25 +1171,24 @@ const Hotbar = {
     this.sel = sel = Math.min(sel, n - 1); this.mode = mode;
     const look = act => {
       if (!act) return { ic: null, nm: '비어 있음', sub: '' };
-      if (act.startsWith('sk')) { const s = SKILLS[+act.slice(2)]; return { ic: s.icon, nm: s.name, sub: '스킬' }; }
+      if (act.startsWith('sk')) { const s = SKILLS[+act.slice(2)]; return { ic: s.icon, nm: s.name, sub: '' }; }
       const c = CONSUMABLES[act]; return { ic: c.icon, nm: c.name, sub: `${consCount(act)}개` };
     };
     const max = sk ? SKILLBAR : HOT_MAX, keyOfSlot = i => sk ? String(i + 1) : BELT_KEYS[i];
-    let h = sk ? `<div class="muted">스킬 퀵바 <b>4칸</b>. 칸을 고르고 아래에서 스킬을 누른다. ${IS_TOUCH ? '화면 오른쪽 아래 둥근 버튼으로 쓴다.' : '1~4 키로 쓴다.'}</div><div class="hbx-slots sk">`
-      : `<div class="muted">벨트 「${p.equip.belt ? p.equip.belt.name : '맨몸'}」 · <b>소모품 ${n}칸</b>. 칸을 고르고 아래에서 넣을 것을 누른다.${IS_TOUCH ? '' : ' 5~0 키로 쓴다.'} 좋은 벨트일수록 칸이 많다.</div><div class="hbx-slots">`;
+    let h = `<div class="hbx-slots${sk ? ' sk' : ''}">`; // v2.1.130 조작 설명 문장 뺌 (칸마다 키 이름 · 잠긴 칸엔 필요한 벨트가 적혀 있음)
     for (let i = 0; i < max; i++) {
-      if (i >= n) { h += `<div class="hbx-slot off"><span class="k">${keyOfSlot(i)}</span>${ICON('lock')}<small>${BELTS.find(b => b.slots > i).name}</small></div>`; continue; }
+      if (i >= n) { h += `<div class="hbx-slot off"><span class="k">${IS_TOUCH ? i + 1 : keyOfSlot(i)}</span>${ICON('lock')}<small>${BELTS.find(b => b.slots > i).name}</small></div>`; continue; }
       const L = look(bar[i]);
       h += `<div class="hbx-slot${i === sel ? ' on' : ''}${bar[i] ? '' : ' empty'}" data-slot="${i}"><span class="k">${IS_TOUCH ? i + 1 : keyOfSlot(i)}</span>${L.ic ? ICON(L.ic) : '<b class="plus">＋</b>'}<small>${L.nm}</small></div>`;
     }
-    const pal = sk ? HOT_ACTS().map(a => a[0]) : [...BELT_ITEMS, ...FOODS]; // v2.1.23 먹을거리도 원하면 벨트에
-    h += `</div><div class="hbx-head">${sel + 1}번 칸에 넣을 ${sk ? '스킬' : '소모품'}</div><div class="hbx-pal">${pal.length ? '' : '<span class="muted">아직 배운 스킬이 없다. 스킬 창에서 스킬 포인트로 배우면 여기 나온다.</span>'}`;
+    const pal = sk ? HOT_ACTS().map(a => a[0]) : [...BELT_ITEMS, ...FOODS.filter(k => consCount(k) || bar.includes(k))].sort((a, b) => !consCount(a) - !consCount(b)); // v2.1.23 먹을거리도 원하면 벨트에 · v2.1.130 없는 음식은 안 늘어놓고, 가진 것부터
+    h += `</div><div class="hbx-head">${sel + 1}번 칸에 넣을 ${sk ? '스킬' : '소모품'}</div><div class="hbx-pal">${pal.length ? '' : '<span class="muted">배운 스킬 없음</span>'}`;
     for (const act of pal) {
       const L = look(act), at = bar.indexOf(act);
-      h += `<div class="hbx-item${bar[sel] === act ? ' cur' : ''}${!sk && !consCount(act) ? ' none' : ''}" data-act="${act}">${ICON(L.ic)}<b>${L.nm}</b><small>${L.sub}${at >= 0 && at !== sel ? ` · 지금 ${at + 1}번` : ''}</small></div>`;
+      h += `<div class="hbx-item${bar[sel] === act ? ' cur' : ''}${!sk && !consCount(act) ? ' none' : ''}" data-act="${act}">${ICON(L.ic)}<b>${L.nm}</b><small>${[L.sub, at >= 0 && at !== sel ? `지금 ${at + 1}번` : ''].filter(Boolean).join(' · ') || '&nbsp;'}</small></div>`;
     }
     h += `<div class="hbx-item clear" data-act=""><span class="x"></span><b>칸 비우기</b><small>&nbsp;</small></div></div>`;
-    UI.dialog(sk ? '스킬 퀵바 등록' : '벨트 소모품 칸', h, [[sk ? '벨트(소모품) 칸으로' : '스킬 퀵바로', () => this.edit(undefined, sk ? 'belt' : 'skill')], ['닫기', () => UI.close('dialog')]]);
+    UI.dialog(sk ? '스킬 퀵바' : `벨트 · ${p.equip.belt ? p.equip.belt.name : '맨몸'}`, h, [[sk ? '벨트' : '스킬 퀵바', () => this.edit(undefined, sk ? 'belt' : 'skill')], ['닫기', () => UI.close('dialog')]]);
     const box = $('dialog-text');
     box.querySelectorAll('.hbx-slot[data-slot]').forEach(el => { el.onclick = () => { SFX.play('click'); this.edit(+el.dataset.slot, mode); }; });
     box.querySelectorAll('.hbx-item').forEach(el => { el.onclick = () => {
