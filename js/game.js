@@ -1455,10 +1455,10 @@ function makeTester() {
   P.hp = PlayerStats.maxHp(P);
   return P;
 }
-function makeMyth(key, level) { const w = makeWeapon(key, Math.max(level, WEAPONS[key].lvl), 5); w.name = WEAPONS[key].name; return w; }
+function makeMyth(key, level) { const w = makeWeapon(key, Math.max(level, WEAPONS[key].lvl), 5); w.name = WEAPONS[key].name; w.v2134 = true; return w; }
 function rollMyth(src, level, dropAt) {
   const p = G.player, DF = curDiff(), D = src === 'hard' ? DF && DF.elite : MYTH_DROP[src]; // v1.66 하드·헬 엘리트 신화
-  if (!MYTH_LIVE || !D) return false;
+  if (!MYTH_LIVE || !D || p.level < MYTH_MIN || level < MYTH_MIN) return false; // v2.1.134 완전 후반부에서만
   const dm = src === 'hard' ? 1 : DF ? DF.myth : 1; // v1.66 난이도 배율 (v1.98.13 던전 하드 ×2)
   p.mythPity = p.mythPity || {};
   if (Math.random() < (D.chance + (p.mythPity[src] || 0) * D.pity) * dm * MYTH_RARE) { p.mythPity[src] = 0;

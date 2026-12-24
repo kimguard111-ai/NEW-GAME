@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.133' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.134' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -115,21 +115,22 @@ const WEAPONS = {
              built: { adsSpread: 0.6, adsLead: 1.35 }, fixed: ['scope'], lvl: 25, price: 1200, role: '느리지만 묵직한 소총 · 2배 조준경 일체형 (조준경 칸 없음) · 멀리까지 정확' },
   revolver: { ammo: 'pistol', base: 'pistol', elite: true, name: 'RV-44 리볼버', icon: 'revolver', dmg: 92, rate: 0.75, mag: 6, reload: 1.8, spread: 0.02, speed: 1150, range: 640, pierce: 1, knock: 24, stagger: 0.25, move: 1.02, critBonus: 0.1, critMul: 2.4, snd: { rate: 0.74, k: 1.3 },
              lvl: 28, price: 1300, role: '6발 · 한 발이 가장 센 권총 · 관통 (적 2명까지) · 크게 밀쳐냄' },
-  // v1.53 신화 무기 (특별 총 3종): 신화 등급 고정 · 바벨·타이탄·키메라 · 어설트 위협 5+ A 등급 이상(v1.63, 전엔 S)에서 낮은 확률 (MYTH_DROP) · 상자·상점에서는 안 나옴 · 죽으면 잃음
+  // v1.53 신화 무기 (특별 총 3종): 신화 등급 고정 · 키메라 · 스카이타워 옥상 · 던전 하드 · Lv34+ 어설트 위협 5+ A 등급 이상(v1.63, 전엔 S)에서 낮은 확률 (MYTH_DROP) · 상자·상점에서는 안 나옴 · 죽으면 잃음
   // base = 소리·손맛·부품을 빌려 오는 총 · 고유 아이콘과 손에 든 그림을 만들 예정
   // 손에 든 고유 그림은 player[_방어구]_<키> 가 있으면 그걸 씀 (없으면 같은 계열 그림)
   blaster: { ammo: 'shell', base: 'shotgun', myth: true, name: '래피드 블래스터', icon: 'blaster', dmg: 7, pellets: 6, rate: 0.25, mag: 20, reload: 3.2, spread: 0.34, speed: 800, range: 230, falloff: true, knock: 5, stagger: 0.12, move: 0.95,
-             lvl: 26, price: 2400, role: '연사 산탄총 · 드럼 탄창 20발 · 근거리를 갈아버림, 멀리선 약함' },
+             lvl: 34, oldLvl: 26, price: 2400, role: '연사 산탄총 · 드럼 탄창 20발 · 근거리를 갈아버림, 멀리선 약함' },
   f20:     { ammo: 'auto', base: 'rifle', myth: true, name: 'F-20 불펍 소총', icon: 'f20', dmg: 19, rate: 0.12, mag: 40, reload: 2.1, spread: 0.035, speed: 1150, range: 680, knock: 3, stagger: 0.04, move: 1.0,
-             built: { adsSpread: 0.7, adsLead: 1.35 }, fixed: ['scope'], lvl: 28, price: 3200, pierce: 1, role: '가장 빠른 소총 · 관통 (한 발이 적 2명까지) · 2배 조준경 일체형 (조준경 칸 없음) · 탄창 40발' }, // v1.68 헤드샷 2배 → v1.84.5 관통 1 (모바일에선 헤드샷 2배를 거의 못 씀) · 관통 옵션도 F-20에만
+             built: { adsSpread: 0.7, adsLead: 1.35 }, fixed: ['scope'], lvl: 36, oldLvl: 28, price: 3200, pierce: 1, role: '가장 빠른 소총 · 관통 (한 발이 적 2명까지) · 2배 조준경 일체형 (조준경 칸 없음) · 탄창 40발' }, // v1.68 헤드샷 2배 → v1.84.5 관통 1 (모바일에선 헤드샷 2배를 거의 못 씀) · 관통 옵션도 F-20에만
   ox20:    { ammo: 'auto', base: 'rifle', myth: true, name: 'OX-20 복합소총', icon: 'ox20', dmg: 27, rate: 0.2, mag: 30, reload: 2.0, spread: 0.045, speed: 1100, range: 620, knock: 4, stagger: 0.05, move: 0.95,
-             gl: { cd: 5, mul: 4, r: 85, range: 430 }, lvl: 30, price: 4600, role: '돌격소총 + 공중폭발 유탄 (G · 모바일 유탄 버튼) · 유탄은 탄 수 없이 5초마다 한 발' }, // v1.62 4발 충전식 → 쿨타임 5초
+             gl: { cd: 5, mul: 4, r: 85, range: 430 }, lvl: 38, oldLvl: 30, price: 4600, role: '돌격소총 + 공중폭발 유탄 (G · 모바일 유탄 버튼) · 유탄은 탄 수 없이 5초마다 한 발' }, // v1.62 4발 충전식 → 쿨타임 5초
 };
 // v1.53 신화 무기 드랍: 확률 + 못 얻을 때마다 pity · MYTH_LIVE = false 면 아직 안 나옴 (고유 그림이 오면 켬)
 const MYTH_LIVE = true; // v1.55 고유 그림이 와서 켬
 const MYTH_TEST = false; // v1.61.2 시험 모드: 새 게임·불러오기 모두 바로 Lv26 + 신화 3종 · 이 동안 신화 레벨 제한 25 — 출시 전 false
 const MYTH_RARE = 0.3; // v2.1.34 신화 드랍 확률 · 연속 실패 보정 모두 ×0.3 (보스를 평균 8~14번 → 약 27~47번 잡아야 1개). 어설트 훈장 교환(100개)은 그대로
-const MYTH_DROP = { babel: { chance: 0.035, pity: 0.012 }, titan: { chance: 0.018, pity: 0.006 }, chimera: { chance: 0.025, pity: 0.009 }, tower: { chance: 0.045, pity: 0.017 }, /* v1.78 스카이타워 옥상 */ assault: { chance: 0.035, pity: 0.012, tier: 5, rank: 'A' } }; // v1.98.13 신화 확률 약 0.6배 (너무 쉽게 나온다는 의견) // v1.63 어설트는 위협 5+ A 등급 이상 (S만이면 최상급 장비로도 거의 못 함)
+const MYTH_MIN = 34; // v2.1.134 신화는 완전 후반부 (사용자 지침): 내 레벨과 나온 곳 레벨이 모두 이 이상일 때만 · 타이탄(Lv15~) · 바벨(6장)에서는 이제 안 나옴 · 훈장 교환도 이 레벨부터 · 전에 얻은 신화는 예전 요구 레벨(oldLvl) 그대로
+const MYTH_DROP = { chimera: { chance: 0.025, pity: 0.009 }, tower: { chance: 0.045, pity: 0.017 }, /* v1.78 스카이타워 옥상 */ assault: { chance: 0.035, pity: 0.012, tier: 5, rank: 'A' } }; // v1.98.13 신화 확률 약 0.6배 (너무 쉽게 나온다는 의견) // v1.63 어설트는 위협 5+ A 등급 이상 (S만이면 최상급 장비로도 거의 못 함)
 // v1.98.13 난이도: 잠실 하드 · 헬 → 도전 던전(여의도 지하 연구소 · 스카이타워) 「하드」 하나로 — 엔드게임은 던전에 모음
 // 그 던전 보스(키메라 · 뿌리)를 한 번 쓰러뜨리면 그 던전 하드가 열림 · 적 레벨·체력·피해 ↑ · 경험치 · 장비 등급 · 신화 ×2 · 층 보상 · 메아리 고유 장비 ×1.5 · 엘리트 · 필드 보스도 아주 낮은 확률로 신화
 const DIFF_MAPS = ['lab', 'tower'];

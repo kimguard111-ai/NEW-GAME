@@ -269,7 +269,7 @@ const OPS_SHOP = [
   { name: '구급상자 2개', cost: 2, give: p => makeConsumable('medkit', 2) },
   { name: '작전 보급 상자 · 영웅 이상 장비 (내 레벨)', cost: 8, give: p => randomGear(p.level, 2, 3, null, false) /* v2.1.131 고렙 총은 훈장으로도 못 삼 */ },
   { name: '고유 장비 · 아직 없는 것부터 (내 레벨)', cost: 25, give: p => { const all = Object.keys(UNIQUES), had = (p.codex && p.codex.uniq) || {}, fresh = all.filter(k => !had[k]); return makeUnique(pick(fresh.length ? fresh : all), p.level); } }, // v2.0.25 아직 없는 것부터
-  { name: '신화 무기 · 아직 없는 것부터', cost: 100, /* v2.0.3 60 → 100 */ give: p => { const all = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth), had = (p.codex && p.codex.myth) || {}, fresh = all.filter(k => !had[k]); return makeMyth(pick(fresh.length ? fresh : all), p.level); } },
+  { name: '신화 무기 · 아직 없는 것부터', cost: 100, /* v2.0.3 60 → 100 */ lvl: MYTH_MIN, give: p => { const all = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth), had = (p.codex && p.codex.myth) || {}, fresh = all.filter(k => !had[k]); return makeMyth(pick(fresh.length ? fresh : all), p.level); } },
 ];
 const Ops = {
   on: () => V2_OPEN,
@@ -320,7 +320,8 @@ const Ops = {
     if (G.opT <= 0) { G.opT = 0; G.op = null; if (p.raid && !p.dead) { for (const d of G.drops) if (d.kind === 'item' && !d.gone && dist(d, p) < ASSAULT_R * 1.5) pickupItem(d); Raid.extract(); } } // 못 주운 작전 보상은 헬기에 실어 감 (가방 자리만큼)
   },
   shop() {
-    const p = G.player, btns = OPS_SHOP.map(o => [`${o.name} · 훈장 ${o.cost}`, () => {
+    const p = G.player, btns = OPS_SHOP.map(o => [`${o.name} · 훈장 ${o.cost}${o.lvl && p.level < o.lvl ? ` · Lv${o.lvl}부터` : ''}`, () => {
+      if (o.lvl && p.level < o.lvl) return log(`Lv${o.lvl}부터 바꿀 수 있다.`, '#f88');
       if ((p.medals || 0) < o.cost) return log('작전 훈장이 모자란다.', '#f88');
       const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 꽉 찼다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
       p.medals -= o.cost; Journal.onItem(it); SFX.play('coin'); log(`훈장 교환: ${itemName(it)}`, it.rarity >= 3 ? RARITIES[it.rarity].color : '#8cf'); saveGame(); this.shop(); }]);

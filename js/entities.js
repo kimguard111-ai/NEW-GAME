@@ -186,6 +186,7 @@ function enhanceRate(it) { return Math.min(1, ENHANCE.rates[it.plus] + (it.fails
 
 function itemReqLevel(it) {
   if (typeof G !== 'undefined' && G.player && G.player.tester) return 1; // v2.1.55 테스트 계정은 뭐든 입어 봄
+  if (it.kind === 'weapon' && WEAPONS[it.key].oldLvl && !it.v2134) return WEAPONS[it.key].oldLvl; // v2.1.134 전에 얻은 신화는 예전 요구 레벨 그대로
   if (it.kind === 'weapon') return MYTH_TEST && WEAPONS[it.key].myth ? Math.min(25, WEAPONS[it.key].lvl) : WEAPONS[it.key].lvl; // v1.61.1 시험 중엔 신화도 Lv25
   if (it.reqLv) return it.reqLv; // v1.98.21 v2.0 전에 얻은 외골격
   if (it.kind === 'armor') return ARMORS[it.key].lvl;
@@ -201,7 +202,7 @@ function itemDesc(it) {
     let s = `피해 ${dmgRange(it.dmg * dmgComp(it.key) * plusMul(it))}${b.pellets ? ' x' + b.pellets : ''} · 공격간격 ${b.rate}s`;
     s += b.melee ? ` · 근접 · 한 번에 최대 ${meleeTargets(it, false)}마리 (3타 ${meleeTargets(it, true)})` : ` · 탄창 ${b.mag} · 사거리 ${b.range}`; // v1.50
     if (b.pierce) s += ' · 관통';
-    return s + ` · 요구 Lv${b.lvl}`;
+    return s + ` · 요구 Lv${itemReqLevel(it)}`;
   }
   if (it.kind === 'armor') return `방어력 ${armorDef(it)} · 요구 Lv${itemReqLevel(it)}`;
   if (it.kind === 'helmet') return `방어력 ${armorDef(it)}${HELMETS[it.key].radRes ? ` · 방사능 피해 -${HELMETS[it.key].radRes * 100}%` : ''} · 요구 Lv${itemReqLevel(it)}`;

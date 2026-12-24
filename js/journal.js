@@ -204,7 +204,7 @@ const Journal = {
       h += head('고유', ug, uk.length, '#ff5aa0', '필드·지역 보스 전용') + '<div class="cxg">';
       for (const k of uk) { const U = UNIQUES[k], on = p.codex.uniq[k]; h += tile(on, ICON(WEAPONS[U.key] ? WEAPONS[U.key].icon || U.key : U.key), U.name, '#ff5aa0', on ? `${U.name} — ${U.desc}` : `??? · ${U.boss}에게서`); }
       const mk = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth), mc = RARITIES[5].color, mg = mk.filter(k => p.codex.myth[k]).length;
-      h += '</div>' + head('신화', mg, mk.length, mc, '바벨·타이탄·키메라 · 어설트 위협 5+ A 이상 · 탈출해야 등록') + '<div class="cxg myth">';
+      h += '</div>' + head('신화', mg, mk.length, mc, 'Lv34부터 · 키메라 · 스카이타워 옥상 · 던전 하드 · 어설트 위협 5+ A 이상 · 탈출해야 등록') + '<div class="cxg myth">';
       for (const k of mk) { const on = p.codex.myth[k]; h += tile(on, ICON(WEAPONS[k].icon || k), WEAPONS[k].name, mc, on ? `${WEAPONS[k].name} — ${WEAPONS[k].role || ''}` : '??? · 신화 무기'); }
       h += '</div><div class="cxh"><b>세트</b></div><div class="codex">';
       for (const [sid, S] of Object.entries(SETS)) h += `<div class="cx"><span style="color:${S.color}">${S.name}</span><span>${['weapon', 'armor', 'helmet'].map(sl => p.codex.sets[sid + ':' + sl] ? '■' : '□').join('')}</span></div>`;
