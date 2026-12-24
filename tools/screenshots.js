@@ -12,7 +12,7 @@ const SCENES = [
   ['myeongdong_danger_door_01', 'myeongdong', `dangerDoor()`, 0], ['danger_bldg_interior_01', 'myeongdong', `dangerInside()`, 0], ['danger_bldg_firefight_01', 'jongno', `dangerInside()`, 6],
 ];
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const pg = await b.newPage({locale:'ko-KR', viewport: { width: 1920, height: 1080 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:8770/index.html?test&v3&' + Date.now()); await pg.waitForTimeout(2500); await pg.evaluate(() => document.getElementById('btn-new').click()); await pg.waitForTimeout(1500);
   await pg.evaluate(() => { // v2.1.13 홍보용 장면은 만렙 테스트 장비 풀세트로 (등급 빛 · 방어구 · 헬멧이 보이게). 새 게임 기본(Lv1 권총)이면 장비가 안 보임
     const T = makeTester(), q = G.player; q.level = T.level; q.stats = T.stats; q.equip = T.equip; q.active = 'w1'; q.god = true; q.hp = PlayerStats.maxHp(q); q.inventory.length = 0;

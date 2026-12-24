@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();
 const maps=(process.argv[2]||'myeongdong,jongno,yongsan,yeouido,gangnam,jamsil,hangang,lab,tower').split(',');let total=0;
-await Promise.all(maps.map(async id=>{const pg=await b.newPage({viewport:{width:640,height:360}});pg.setDefaultTimeout(300000);
+await Promise.all(maps.map(async id=>{const pg=await b.newPage({locale:'ko-KR',viewport:{width:640,height:360}});pg.setDefaultTimeout(300000);
 pg.on('dialog',d=>d.accept());
 try{await pg.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?v2');await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.click('#btn-new');await pg.waitForTimeout(800);
 const r=await pg.evaluate(([id])=>{const out=[];const p=G.player;G.running=false;p.level=30;p.quest={ch:6,step:0,active:false,progress:0};

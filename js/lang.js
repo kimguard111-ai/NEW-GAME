@@ -1,15 +1,19 @@
-// v2.1.16 영어 지원 틀 (1단계): ?lang=en 또는 설정 → 화면 → 언어. 기본은 한국어.
+// v2.1.16 영어 지원 틀 (1단계). v2.1.136 언어 정하기: ?lang= 주소 → 설정 · 첫 화면에서 고른 것 → 기기 언어(한국어가 없으면 영어) 순서
 // 방식: ① 데이터의 이름 · 설명(무기 · 방어구 · 적 · 지역 · 스킬 …)을 시작할 때 영어로 바꿔 끼움 ② 화면에 들어오는 글자(HTML · 로그 · 알림)를 MutationObserver 가 사전으로 바꿈
 // 사전: js/lang_en.js (EN_DICT 정확히 같은 글 · EN_PATTERNS 숫자가 들어간 글). 사전에 없는 글은 한국어 그대로 → 사전을 늘리면 번역이 늘어남. 진행도: Lang.coverage()
+const EN_READY = false; // 번역이 끝나면 true: 본서버에도 언어 선택이 보이고, 한국어를 안 쓰는 기기는 자동으로 영어 (그 전엔 시험판에서만)
 const Lang = {
   code: 'ko',
   miss: new Set(),
   show: false, // 설정에 언어 칸을 보일지 (번역이 다 끝나기 전엔 시험판 · ?lang 주소에서만)
   init() {
-    let c = 'ko';
-    try { const m = /[?&]lang=(\w+)/.exec(location.search); if (m) { c = m[1]; localStorage.setItem('seoul_lang', c); } else c = localStorage.getItem('seoul_lang') || 'ko'; } catch (e) { /* 저장소 없음 */ }
+    const open = EN_READY || TEST_BUILD, dev = [...(navigator.languages || []), navigator.language || 'ko'];
+    let c = open && !dev.some(l => /^ko/i.test(l)) ? 'en' : 'ko';
+    try { const m = /[?&]lang=(\w+)/.exec(location.search); if (m) { c = m[1]; localStorage.setItem('seoul_lang', c); } else c = localStorage.getItem('seoul_lang') || c; } catch (e) { /* 저장소 없음 */ }
     this.code = c === 'en' ? 'en' : 'ko';
-    this.show = TEST_BUILD || /[?&]lang=/.test(location.search);
+    this.show = open || /[?&]lang=/.test(location.search);
+    const ts = document.getElementById('title-save');
+    if (this.show && ts) { const a = document.createElement('a'), to = this.code === 'en' ? 'ko' : 'en'; a.id = 'btn-lang'; a.textContent = to === 'en' ? 'English' : '한국어'; a.onclick = () => this.set(to); ts.prepend(a, ' · '); } // 첫 화면에서도 바꾸기
     if (this.code !== 'en' || typeof EN_DICT === 'undefined') return;
     document.documentElement.lang = 'en';
     this.walk(WEAPONS, 0); this.walk(ARMORS, 0); this.walk(HELMETS, 0); this.walk(ENEMIES, 0); this.walk(ZONES, 0); this.walk(MAPS, 0); this.walk(RARITIES, 0);
@@ -17,7 +21,11 @@ const Lang = {
     this.canvas(); this.dom(document.body);
     new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') this.node(m.target); else for (const n of m.addedNodes) this.dom(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   },
-  set(code) { try { localStorage.setItem('seoul_lang', code); } catch (e) { /* 무시 */ } location.reload(); },
+  set(code) {
+    try { localStorage.setItem('seoul_lang', code); } catch (e) { /* 무시 */ }
+    const u = new URL(location.href); if (!u.searchParams.has('lang')) return location.reload();
+    u.searchParams.delete('lang'); location.replace(u.href); // 주소의 ?lang= 이 방금 고른 언어를 덮어쓰지 않게
+  },
   // 한국어 글 → 영어 (없으면 그대로)
   tr(s, d) {
     if (this.code !== 'en' || typeof s !== 'string' || !/[가-힣]/.test(s)) return s;
