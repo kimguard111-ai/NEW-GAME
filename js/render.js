@@ -1028,9 +1028,11 @@ function gunSkin(base, gun) {
   if (!im) { im = SKIN_IMG[key] = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; }); loadArt(im, 'gunskin/' + key + '.png', () => { SKIN_IMG[key] = false; }); }
   if (!im.ok) return null;
   const c = document.createElement('canvas'); c.width = s.img.width; c.height = s.img.height; const g = c.getContext('2d');
-  g.drawImage(s.img, 0, 0); g.drawImage(im, 0, 0); delete SKIN_IMG[key];
+  const h = c.height, cut = im.height >= h * 2; // v2.1.133 두 배 높이 = 아래 절반은 「지울 자리」 (리볼버: 권총을 지우고 다른 모양을 끼움)
+  g.drawImage(s.img, 0, 0); if (cut) { g.globalCompositeOperation = 'destination-out'; g.drawImage(im, 0, h, c.width, h, 0, 0, c.width, h); g.globalCompositeOperation = 'source-over'; }
+  g.drawImage(im, 0, 0, c.width, h, 0, 0, c.width, h); delete SKIN_IMG[key];
   ART.sprites[key] = { ...s, img: c, ready: true, warp: undefined, ol: undefined };
-  if (ART.muzzleOf && ART.muzzleOf[src]) ART.muzzleOf[key] = ART.muzzleOf[src];
+  if (ART.muzzleOf && ART.muzzleOf[src]) ART.muzzleOf[key] = cut ? [ART.muzzleOf[src][0] + 0.045, ART.muzzleOf[src][1]] : ART.muzzleOf[src]; // 총열이 4~5px 더 김
   SKIN_KEEP.push(key);
   if (SKIN_KEEP.length > 3) { const k0 = SKIN_KEEP.shift(), o = ART.sprites[k0]; delete ART.sprites[k0]; if (o) { freeCanvas(o.img); if (o.warp && o.warp !== o.img) freeCanvas(o.warp); } }
   return key;

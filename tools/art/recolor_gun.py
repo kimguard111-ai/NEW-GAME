@@ -55,6 +55,30 @@ def skin(fr,parts,mxl,w):
             top=max(40,np.percentile(lum[S],85));f=np.clip(0.10+0.80*lum/top,0,1.0)[...,None]
             o[S,:3]=np.clip(np.array(c)[None,None]*f,0,255)[S];o[S,3]=a[S,3]
     return Image.fromarray(o,'RGBA')
+# v2.1.133 리볼버: 색만 바꾸지 않고 권총 픽셀을 지운 뒤(cut) 작은 리볼버를 끼워 넣음. 손 · 장갑 픽셀은 원래 그림이 위에 남음
+RV=['.......kkk...............','.......kbk..........ko...','.kk....kkk..........kkk..','kdk.kkkkkkkkkkkkkkkkkkkkk','kddkkmmmmmmmkklhhhhhhhhhk','.kmklhhlhhlhlkllllllllllk','.kmkllmllmllmklmdmmdmmdmk','.kdkmmdmmdmmdkmmmmmmmmmk.','.kdkddddddddkkkkkkkkkkk..','..kkkddddddk.............','....kkkkkkk..............']
+RVC={'k':(14,14,17),'d':(66,70,78),'m':(112,118,128),'l':(158,164,174),'h':(206,212,220),'b':(40,60,66),'o':(196,96,40)}
+RV_AX=6 # 총열 가운데 줄
+def swap_revolver(fr,mxl,hh0):
+    a=np.asarray(fr).astype(int);op=a[...,3]>40;ys=np.where((a[...,3]>90).any(1))[0];H,Wd=op.shape
+    ov=np.zeros((H,Wd,4),'uint8');cut=np.zeros((H,Wd,4),'uint8');res=mask(fr,mxl,'pistol')
+    if not res or not len(ys) or ys[-1]-ys[0]<hh0*.86:return ov,cut # 쓰러진 그림은 그대로
+    m,xr,d=res;k=float(d[0,0]-d[0,1]);Y,X=np.mgrid[0:H,0:Wd]
+    # 슬라이드 축: 손 앞쪽(총구에서 2~9px)의 가운데
+    c=[ (np.where(m[:,x])[0].min()+np.where(m[:,x])[0].max())/2 for x in range(xr-9,xr-1) if m[:,x].any()]
+    if len(c)<4:return ov,cut
+    k=float(np.clip(np.polyfit(range(len(c)),c,1)[0],0,.3));cy=float(np.mean(c));cx=xr-5.5;D=Y-(cy+k*(X-cx))
+    sat=a[...,:3].max(2)-a[...,:3].min(2);lum=a[...,:3].max(2)
+    gone=op&(D>=-7)&(D<=4.2)&(X>xr-11)&(X<=xr+2)            # 손 앞: 총뿐이라 통째로
+    gone|=op&(D>=-6.5)&(D<=2.6)&(X>xr-24)&(X<=xr-11)&(((sat<30)&(lum<mxl))) & m
+    rear=np.where(gone.any(0))[0].min();x0=rear-1
+    for j,row in enumerate(RV):
+        for i,ch in enumerate(row):
+            if ch=='.':continue
+            x=x0+i;y=int(round(cy+k*(x-cx)+(j-RV_AX)))
+            if 0<=x<Wd and 0<=y<H and (gone[y,x] or not op[y,x]):ov[y,x,:3]=RVC[ch];ov[y,x,3]=255
+    cut[gone]=255
+    return ov,cut
 def body(arm,w):
     for n in (f'player{arm}_{w}.png',f'player{arm}_{w}.webp'):
         if os.path.exists(A+n):return Image.open(A+n).convert('RGBA')
@@ -65,11 +89,18 @@ if __name__=='__main__':
             im=body(arm,w)
             if im is None:print('없음',arm,w);continue
             out=Image.new('RGBA',im.size,(0,0,0,0))
+            rv=g=='revolver';base=body('_military',w) if rv and arm in ('_bsuit','_eod','_hazmat') else im # 이 셋은 군용 강화복을 색만 바꾼 시트 → 자리 계산은 원본으로
+            ys0=np.where((np.asarray(im.crop((0,0,192,128)))[...,3]>90).any(1))[0];hh0=ys0[-1]-ys0[0]
+            if rv:out=Image.new('RGBA',(im.width,im.height*2),(0,0,0,0)) # 위: 덧그림 · 아래: 지울 자리
             for row in range(im.height//128):
                 for col in range(im.width//192):
                     fr=im.crop((col*192,row*128,col*192+192,row*128+128))
                     if not fr.getbbox():continue
-                    s=skin(fr,parts,MX.get(arm,150),w);out.paste(s,(col*192,row*128))
+                    if rv:
+                        bf=base.crop((col*192,row*128,col*192+192,row*128+128));o,c=swap_revolver(bf,MX.get(arm,150) if base is im else 150,hh0);s=Image.fromarray(o,'RGBA');out.paste(Image.fromarray(c,'RGBA'),(col*192,im.height+row*128))
+                        f=np.asarray(fr).copy();f[c[...,3]>0]=0;fr=Image.fromarray(f,'RGBA')
+                    else:s=skin(fr,parts,MX.get(arm,150),w)
+                    out.paste(s,(col*192,row*128))
                     if prev and ((row,col) in ((0,0),(1,3))):
                         f=fr.copy();f.alpha_composite(s);f=f.crop((36,0,166,128));prev.paste(f,((gi*2+row)*130,ai*130),f)
             n=A+f'gunskin/player{arm}_{g}';out.save(n+'.png',optimize=True);out.save(n+'.webp',lossless=True,method=6) # 손실 압축이면 투명한 곳과 섞여 색이 죽음 → 무손실
