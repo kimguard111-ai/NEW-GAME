@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.138' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.139' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -92,9 +92,9 @@ const WEAPONS = {
              quickDraw: true, lvl: 1, price: 80, role: '권총탄이 흔하고 쌈 · 즉시 꺼내 듦 · 치명타 +10% · 빠른 재장전' },
   axe:     { name: '소방 도끼',     icon: 'axe', melee: true, dmg: 42, rate: 1.0, /* v1.8.1 0.8/44 · v1.72 55 → 42 (Lv1부터 한 번에 셋을 한 방 — 너무 셈) */ range: 64, arc: 1.75, /* v1.95 72 · 2.1 → 64 · 1.75 (테스터: 초반 도끼가 너무 셈 · 범위가 너무 넓음) */ knock: 42, stagger: 0.7, move: 0.98, lvl: 1, price: 220, /* v1.55 쇠파이프 대신 첫 근접 무기 (Lv1~ 초중반) */
              role: '넓은 일격 · 3타째 회전 베기로 주변을 쓸어냄 · 들고 있으면 받는 피해 -25%' },
-  smg:     { ammo: 'auto', name: 'SP-9 기관단총',  icon: 'smg', dmg: 14, rate: 0.13, /* v1.98.10 12 → 14 */ /* v1.50.7 0.1 → 0.13 (한 발 피해는 RATE_COMP로 ×1.2) · v1.40.2 9/0.075 — 너무 빨라 정신없던 것 (초당 피해 유지) */ mag: 32, reload: 1.5, spread: 0.17 /* v2.0.55 0.15 → 0.17 */, speed: 900, range: 380, falloff: true, knock: 3, stagger: 0, move: 1.08,
+  smg:     { ammo: 'auto', name: 'SP-9 기관단총',  icon: 'smg', dmg: 14, rate: 0.13, /* v1.98.10 12 → 14 */ /* v1.50.7 0.1 → 0.13 (한 발 피해는 RATE_COMP로 ×1.2) · v1.40.2 9/0.075 — 너무 빨라 정신없던 것 (초당 피해 유지) */ mag: 32, reload: 1.5, spread: 0.15 /* v2.0.55 0.15 → 0.17 */, speed: 900, range: 380, falloff: true, knock: 3, stagger: 0, move: 1.08,
              lvl: 3, price: 260, role: '근거리 순간 화력 · 이동하며 난사' },
-  shotgun: { ammo: 'shell', name: 'R-12 산탄총',   icon: 'shotgun', dmg: 16, /* v1.98.10 10 → 16: 다 맞으면 초당 100 → 160 (소총 122 의 1.3배 · 대신 사거리 260 vs 620 · 봇 강남 분당 처치 소총 7.5 → 산탄 14) */ pellets: 7, rate: 0.7, mag: 6, reload: 1.8, /* v1.27 0.8 · 2.2 (Lv3 기관단총보다 약하던 것) */ spread: 0.3, speed: 800, range: 260, falloff: true, knock: 12, stagger: 0.35, move: 1.0,
+  shotgun: { ammo: 'shell', name: 'R-12 산탄총',   icon: 'shotgun', dmg: 16, /* v1.98.10 10 → 16: 다 맞으면 초당 100 → 160 (소총 122 의 1.3배 · 대신 사거리 260 vs 620 · 봇 강남 분당 처치 소총 7.5 → 산탄 14) */ pellets: 7, rate: 0.7, mag: 6, reload: 1.8, /* v1.27 0.8 · 2.2 (Lv3 기관단총보다 약하던 것) */ spread: 0.24, speed: 800, range: 300, falloff: true, knock: 12, stagger: 0.35, move: 1.0,
              lvl: 5, price: 380, role: '근거리 폭발력 · 코앞에서 쏘면 크게 날려버림' },
   rifle:   { ammo: 'auto', name: 'KR-49 돌격소총',   icon: 'rifle', dmg: 22, rate: 0.18, /* v1.50.7 0.14 → 0.18 (×1.2) · v1.40.2 17/0.11 (초당 피해 유지) */ mag: 30, reload: 1.8, spread: 0.055 /* v2.0.55 0.04 */, speed: 1100, range: 620, knock: 4, stagger: 0.05, move: 1.0,
              lvl: 8, price: 620, role: '안정적인 중거리 화력 · 끊어 쏘면 첫 발이 정확' },
@@ -107,9 +107,9 @@ const WEAPONS = {
   // base = 소리 · 손맛 · 부품 · 가방 칸을 빌려 오는 총 · 같은 등급 · 레벨에서 같은 계열보다 초당 피해 +12~17% (리볼버는 권총의 1.4배 대신 6발) · 모두 기관총보다 낮음 · 손에 든 모습은 base 몸 그림에 총만 색을 입힘 (render.js gunSkin)
   hpistol: { ammo: 'pistol', base: 'pistol', elite: true, name: 'HP-50 대구경 권총', icon: 'hpistol', dmg: 37, rate: 0.42, mag: 10, reload: 1.0, spread: 0.028, speed: 1000, range: 560, knock: 10, stagger: 0.09, move: 1.04, critBonus: 0.1, critMul: 2.4, snd: { rate: 0.86, k: 1.15 },
              quickDraw: true, lvl: 18, price: 800, role: '한 발이 무거운 권총 · 즉시 꺼내 듦 · 치명타 +10%' },
-  esmg:    { ammo: 'auto', base: 'smg', elite: true, name: 'SP-11 소음 기관단총', icon: 'esmg', dmg: 16, rate: 0.13, mag: 36, reload: 1.5, spread: 0.14, speed: 920, range: 420, falloff: true, knock: 3, stagger: 0, move: 1.08, snd: { rate: 0.92, k: 0.55 },
+  esmg:    { ammo: 'auto', base: 'smg', elite: true, name: 'SP-11 소음 기관단총', icon: 'esmg', dmg: 16, rate: 0.13, mag: 36, reload: 1.5, spread: 0.13, speed: 920, range: 420, falloff: true, knock: 3, stagger: 0, move: 1.08, snd: { rate: 0.92, k: 0.55 },
              built: { noise: 0.4 }, fixed: ['muzzle'], lvl: 20, price: 900, role: '소음기 일체형 (총구 칸 없음) · 총소리에 적이 덜 몰려옴 · 이동하며 난사' },
-  eshot:   { ammo: 'shell', base: 'shotgun', elite: true, name: 'R-20 전투 산탄총', icon: 'eshot', dmg: 17, pellets: 7, rate: 0.68, mag: 8, reload: 2.0, spread: 0.26, speed: 850, range: 300, falloff: true, knock: 14, stagger: 0.32, move: 0.97, snd: { rate: 0.9, k: 1.1 },
+  eshot:   { ammo: 'shell', base: 'shotgun', elite: true, name: 'R-20 전투 산탄총', icon: 'eshot', dmg: 17, pellets: 7, rate: 0.68, mag: 8, reload: 2.0, spread: 0.22, speed: 850, range: 330, falloff: true, knock: 14, stagger: 0.32, move: 0.97, snd: { rate: 0.9, k: 1.1 },
              lvl: 22, price: 1000, role: '탄이 덜 퍼지는 산탄총 · 8발 · 조금 더 멀리까지 닿음' },
   erifle:  { ammo: 'auto', base: 'rifle', elite: true, name: 'BR-7 전투소총', icon: 'erifle', dmg: 35, rate: 0.24, mag: 20, reload: 2.0, spread: 0.04, speed: 1200, range: 700, knock: 7, stagger: 0.08, move: 0.97, snd: { rate: 0.85, k: 1.15 },
              built: { adsSpread: 0.6, adsLead: 1.35 }, fixed: ['scope'], lvl: 25, price: 1200, role: '느리지만 묵직한 소총 · 2배 조준경 일체형 (조준경 칸 없음) · 멀리까지 정확' },

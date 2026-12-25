@@ -189,7 +189,7 @@ function itemName(it) { const n = baseName(it); return it.plus ? `+${it.plus} ${
 // v2.0.69 총기 피해를 크게 낮추고(GUN_SCALE) 대신 강화 한 단계의 효과를 키움 — 강화가 성장의 중심 (총 +10 = 기본 ×2.4 → 예전 총보다 약 1.4배) · 방어구 · 근접은 예전 곡선에 가깝게
 const GUN_SCALE = 0.55, /* v2.0.117 0.6 → 0.55: 총을 약하게 (적이 한두 방에 녹지 않게 · 장비 한 칸 한 칸이 중요하게) */ ENH_STEP = { gun: 0.14, melee: 0.1, other: 0.08 };
 function plusMul(it) { const k = it.kind === 'weapon' && WEAPONS[it.key] ? (WEAPONS[it.key].melee ? 'melee' : 'gun') : 'other'; return 1 + (it.plus || 0) * ENH_STEP[k]; }
-function dmgComp(key) { const b = WEAPONS[key]; return (RATE_COMP[wbase(key)] || 1) * (b && !b.melee ? GUN_SCALE : 1); }
+function dmgComp(key) { const b = WEAPONS[key]; return (RATE_COMP[key] ?? RATE_COMP[wbase(key)] ?? 1) * (b && !b.melee ? GUN_SCALE : 1); }
 function armorDef(arm) { return arm ? Math.round(arm.def * plusMul(arm)) : 0; }
 function itemSellPrice(it) { return Math.max(1, Math.floor((it.value || 0) * ECON.sell * /* v1.25 0.3 → 0.2 */ (1 + (it.plus || 0) * 0.25))) * (it.count || 1); }
 
@@ -372,7 +372,7 @@ function meleeReach(w) { const b = WEAPONS[w.key], r = gearBonus(G.player, 'reac
 
 function magSize(w) { const b = WEAPONS[w.key]; return Math.round(b.mag * (1 + gearBonus(G.player, 'mag', w)) * (perk('bulletStorm') ? 1.3 : 1) * attMul(w, 'mag')); } // v1.50 탄창 부품
 // v1.50.7 연사가 너무 빨라 감당이 안 되던 것: 연사 간격을 늘린 만큼 한 발 피해를 올림 (초당 피해 유지 · 저장된 총에도 적용)
-const RATE_COMP = { smg: 1.2, rifle: 1.2, lmg: 1.28 }; // 재장전 비중이 줄어든 만큼 덜 올림 → 초당 피해가 전과 같게
+const RATE_COMP = { smg: 1.32, esmg: 1.27, shotgun: 1.1, eshot: 1, blaster: 1, rifle: 1.1, erifle: 1.15, f20: 1.2, ox20: 1.2, lmg: 1.28 }; // v2.1.139 소총이 코앞에서도 기관단총 · 산탄총보다 빨라 소총만 쓰던 것 (전엔 smg · rifle 1.2 · 산탄 1) — 총마다 따로 적어 신화는 그대로 · // 재장전 비중이 줄어든 만큼 덜 올림 → 초당 피해가 전과 같게
 const DMG_VAR = 0.12; // v2.1.121 주는 피해의 폭 (±12%)
 function dmgRange(v) { const a = Math.max(1, Math.round(v * (1 - DMG_VAR))), b = Math.max(1, Math.round(v * (1 + DMG_VAR))); return a === b ? `${a}` : `${a}~${b}`; } // 설명에 쓰는 「74~94」
 function weaponDmg(w) { return w.dmg * dmgComp(w.key) * plusMul(w) * (1 + gearBonus(G.player, 'dmg', w)); }
