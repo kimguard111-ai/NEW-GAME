@@ -34,12 +34,12 @@ function rollAffixes(kind, key, rarity, ilvl) {
   return out;
 }
 
-function makeWeapon(key, ilvl, rarity) {
+function makeWeapon(key, ilvl, rarity, minLv = WEAPONS[key].lvl || 1) {
   const b = WEAPONS[key], r = RARITIES[rarity];
-  ilvl = Math.max(ilvl, b.lvl || 1); // v1.84.2 외부 점검: 표시 레벨(ilvl)과 능력치 계산 레벨을 같게
+  ilvl = Math.max(ilvl, minLv); // v1.84.2 외부 점검: 표시 레벨(ilvl)과 능력치 계산 레벨을 같게
   const scale = r.mul * (1 + (ilvl - 1) * 0.07);
   const it = {
-    id: nextItemId++, kind: 'weapon', key, rarity, ilvl: Math.max(ilvl, b.lvl), plus: 0, v181: true, v127: true, v1402: true, v19810: true, // v181: 근접 피해 보정이 이미 반영된 새 수치
+    id: nextItemId++, kind: 'weapon', key, rarity, ilvl, plus: 0, v2141: true, v181: true, v127: true, v1402: true, v19810: true, // v181: 근접 피해 보정이 이미 반영된 새 수치
     name: (rarity > 0 ? r.name + ' ' : '') + b.name,
     dmg: Math.round(b.dmg * scale * 10) / 10,
     affixes: rollAffixes('weapon', key, rarity, ilvl), isNew: true,
@@ -89,7 +89,7 @@ function makeSetPiece(sid, slot, level, rarity) {
 }
 // v1.12 보스 고유 장비: 전설 등급 · 전설 효과 대신 고유 효과
 function makeUnique(uid, level) {
-  const U = UNIQUES[uid], it = makeGear(U.key, Math.max(level, GEAR_DEFS(U.key).lvl), 4);
+  const U = UNIQUES[uid], W = WEAPONS[U.key], it = W ? makeWeapon(U.key, level, 4, U.minLv || W.lvl) : makeGear(U.key, level, 4); // v2.1.141 초반 보스의 도끼는 나오는 때에 맞춰 예전 요구 레벨 그대로 (minLv)
   it.unique = uid; it.legend = undefined; it.name = U.name; it.value = Math.round(it.value * 1.8);
   return it;
 }
@@ -145,13 +145,11 @@ const smgLocked = () => !!(G.player && G.player.quest && G.player.quest.ch === 0
 function ownedGearKeys() { const p = G.player; if (!p) return new Set(); const s = new Set(); for (const it of [...(p.inventory || []), ...Object.values(p.equip || {}), ...(p.stash || [])]) if (it && it.key && it.kind !== 'cons') s.add(it.key); return s; }
 const ELITE_SHARE = 0.18; // v2.1.131 무기가 나왔을 때 고렙 총일 확률 → 장비 12개에 하나쯤 (종류 수대로 고르면 20%, 다른 총을 다 가진 사람은 다시 굴림 때문에 47%까지 올라갔음)
 function randomGear(level, rarityBonus = 0, minRarity = 0, bias = null, elite = true) { // elite = false: 고렙 총은 빼고 (훈장 교환)
-  const own = ownedGearKeys(); let g; if (AXE_SLOT.some(k => own.has(k))) AXE_SLOT.forEach(k => own.add(k)); // v2.1.140 셋은 한 종류로 봄 → 도끼를 가진 사람이 다시 굴려 총 · 방어구를 얻던 확률이 그대로
-  for (let i = 0; i < 3; i++) { g = randomGear0(level, rarityBonus, minRarity, bias, elite && i === 0); /* 다시 굴릴 때는 고렙 총이 안 나옴 */ if (!own.has(g.key) || g.set || g.unique || (WEAPONS[g.key] && WEAPONS[g.key].elite)) break; }
+  const own = ownedGearKeys(); let g; if (LOW_MELEE.some(k => own.has(k))) LOW_MELEE.forEach(k => own.add(k)); // v2.1.141 쇠지렛대와 도끼는 한 종류로 봄 → 다시 굴려 총 · 방어구를 얻던 확률이 그대로
+  for (let i = 0; i < 3; i++) { g = randomGear0(level, rarityBonus, minRarity, bias, elite && i === 0); /* 다시 굴릴 때는 고렙 총이 안 나옴 */ if (!own.has(g.key) || g.set || g.unique || rareGun(g.key)) break; }
   return g;
 }
-const AXE_SLOT = ['axe', 'machete', 'crowbar'];
-// v2.1.140 도끼가 나올 자리를 셋이 나눔 (안 가진 것부터)
-function axeSlot(k, level) { if (k !== 'axe') return k; const own = ownedGearKeys(), L = AXE_SLOT.filter(x => WEAPONS[x].lvl <= level + 2), n = L.filter(x => !own.has(x)); return pick(n.length ? n : L); }
+const LOW_MELEE = ['crowbar', 'axe'], MELEE_TIER = ['crowbar', 'axe', 'machete'], rareGun = k => !!(WEAPONS[k] && (WEAPONS[k].elite || WEAPONS[k].top)); // rareGun = 드문 자리(ELITE_SHARE)에서만 나오고 상점에 없는 무기
 function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null, elite = true) {
   const r = Math.max(minRarity, rollRarity(rarityBonus));
   // v1.12 세트: 출격 중 그 지역의 희귀 이상 장비 중 15%는 세트 조각
@@ -160,12 +158,12 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null, elite =
     if (sid) { const slot = pick(['weapon', 'weapon', 'armor', 'helmet']), key = SETS[sid].pieces[slot]; if (GEAR_DEFS(key).lvl <= level + 2) return makeSetPiece(sid, slot, level, r); }
   }
   if (bias && Math.random() < 0.35) {
-    const keys = bias.filter(k => GEAR_DEFS(k).lvl <= level + 2 && tierOK(k, level) && !(k === 'smg' && smgLocked())); // v2.0 지역 특산도 단계에 맞는 것만
-    if (keys.length) return makeGear(axeSlot(pick(keys), level), level, r);
+    const keys = bias.map(k => k === 'crowbar' && level + 2 >= WEAPONS.axe.lvl ? 'axe' : k).filter(k => (GEAR_DEFS(k).dropLv || GEAR_DEFS(k).lvl - 2) <= level && tierOK(k, level) && !(k === 'smg' && smgLocked())); // v2.0 지역 특산도 단계에 맞는 것만
+    if (keys.length) return makeGear(pick(keys), level, r);
   }
   if (Math.random() < 0.7) {
-    const pool = Object.keys(WEAPONS).filter(k => WEAPONS[k].lvl <= level + 2 && !WEAPONS[k].myth && !WEAPONS[k].side && !(k === 'smg' && smgLocked())), el = pool.filter(k => WEAPONS[k].elite), keys = elite && el.length && Math.random() < ELITE_SHARE ? el : pool.filter(k => !WEAPONS[k].elite); // v1.52 불법 무기는 박 사장에게서만
-    return makeWeapon(axeSlot(pick(keys), level), level, r);
+    const pool = Object.keys(WEAPONS).filter(k => (WEAPONS[k].dropLv || WEAPONS[k].lvl - 2) <= level && !WEAPONS[k].myth && !(k === 'crowbar' && level + 2 >= WEAPONS.axe.lvl) /* 도끼가 나올 때부터 쇠지렛대는 안 나옴 */ && !(k === 'smg' && smgLocked())), el = pool.filter(rareGun), keys = elite && el.length && Math.random() < ELITE_SHARE ? el : pool.filter(k => !rareGun(k)); // v1.52 불법 무기는 박 사장에게서만
+    return makeWeapon(pick(keys), level, r);
   }
   // v2.0 맵 레벨에 맞는 단계: 가장 높은 단계 80% · 한 단계 아래 20% (Lv34 맵에서 방탄 조끼가 나오던 것)
   const tier = defs => { const ks = gearTier(defs, level); return ks.length > 1 && Math.random() < 0.2 ? ks[1] : ks[0]; };
@@ -202,7 +200,8 @@ function enhanceRate(it) { return Math.min(1, ENHANCE.rates[it.plus] + (it.fails
 
 function itemReqLevel(it) {
   if (typeof G !== 'undefined' && G.player && G.player.tester) return 1; // v2.1.55 테스트 계정은 뭐든 입어 봄
-  if (it.kind === 'weapon' && WEAPONS[it.key].oldLvl && !it.v2134) return WEAPONS[it.key].oldLvl; // v2.1.134 전에 얻은 신화는 예전 요구 레벨 그대로
+  if (it.kind === 'weapon' && it.unique && UNIQUES[it.unique] && UNIQUES[it.unique].minLv) return UNIQUES[it.unique].minLv;
+  if (it.kind === 'weapon' && WEAPONS[it.key].oldLvl && !(WEAPONS[it.key].myth ? it.v2134 : it.v2141)) return WEAPONS[it.key].oldLvl; // v2.1.134 전에 얻은 신화 · v2.1.141 전에 얻은 도끼와 블레이드는 예전 요구 레벨 그대로
   if (it.kind === 'weapon') return MYTH_TEST && WEAPONS[it.key].myth ? Math.min(25, WEAPONS[it.key].lvl) : WEAPONS[it.key].lvl; // v1.61.1 시험 중엔 신화도 Lv25
   if (it.reqLv) return it.reqLv; // v1.98.21 v2.0 전에 얻은 외골격
   if (it.kind === 'armor') return ARMORS[it.key].lvl;
@@ -259,7 +258,7 @@ function newPlayer(name) {
     level: 1, exp: 0, credits: 150, statPoints: 0, sp: 1, spV125: true, srank: {}, spV126: true, // v1.25 스킬 포인트
     stats: { str: 5, dex: 5, vit: 5, agi: 5 },
     hp: 1, ammo: Object.fromEntries(Object.entries(AMMO).map(([k, a]) => [k, a.start])), // v1.33 탄약 4종
-    equip: { w1: makeWeapon('pistol', 1, 0), w2: makeWeapon('axe', 1, 0), armor: null, helmet: null, belt: makeBelt(0), bag: makeBag(0) }, // v1.24 벨트 // 방어구 없이 시작 (첫 임무 보상·상점으로 획득)
+    equip: { w1: makeWeapon('pistol', 1, 0), w2: makeWeapon('crowbar', 1, 0), armor: null, helmet: null, belt: makeBelt(0), bag: makeBag(0) }, // v1.24 벨트 // 방어구 없이 시작 (첫 임무 보상·상점으로 획득)
     active: 'w1',
     inventory: [makeConsumable('medkit', 3), makeConsumable('ammo', 1)],
     quest: { ch: 0, step: 0, active: false, progress: 0 }, // v0.7 챕터

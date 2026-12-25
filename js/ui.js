@@ -1023,8 +1023,8 @@ const UI = {
       const stock = [];
       const rr = p.level >= 10 ? 1 : 0; // v1.25 상점은 일반·고급까지만 (좋은 장비는 파밍으로)
       const smgOpen = !smgLocked(); // v2.0.7 기관단총은 1장 「성당 신호」 보상을 받은 뒤부터 상점에 나옴
-      const axK = AXE_SLOT.filter(k => WEAPONS[k].lvl <= p.level).pop(); // v2.1.140 도끼 · 마체테 · 쇠지렛대는 레벨에 맞는 하나만 (칸 수 그대로)
-      for (const k of Object.keys(WEAPONS)) if (WEAPONS[k].lvl <= p.level + 2 && (!AXE_SLOT.includes(k) || k === axK) && !WEAPONS[k].myth && !WEAPONS[k].elite /* v2.1.131 고렙 총은 주워야만 */ && (k !== 'smg' || smgOpen)) stock.push(makeWeapon(k, p.level, rr));
+      const mlK = MELEE_TIER.filter(k => WEAPONS[k].lvl <= p.level).pop(); // v2.1.141 근접은 지금 레벨에 맞는 하나만 (블레이드는 주워야만)
+      for (const k of Object.keys(WEAPONS)) if (WEAPONS[k].lvl <= p.level + 2 && (!MELEE_TIER.includes(k) || k === mlK) && !WEAPONS[k].myth && !rareGun(k) /* v2.1.131 고렙 총은 주워야만 */ && (k !== 'smg' || smgOpen)) stock.push(makeWeapon(k, p.level, rr));
       for (const k of Object.keys(ARMORS)) if (ARMORS[k].lvl <= p.level + 2 && tierOK(k, p.level)) stock.push(makeArmor(k, p.level, rr)); // v2.0 단계에 맞는 것만
       for (const k of Object.keys(HELMETS)) if (HELMETS[k].lvl <= p.level + 2 && tierOK(k, p.level)) stock.push(makeHelmet(k, p.level, rr));
       for (let t = 1; t <= 2; t++) if (BELTS[t].lvl <= p.level + 2) stock.push(makeBelt(t)); // v1.24 벨트 (특수부대 장구류는 뒤지기에서만)

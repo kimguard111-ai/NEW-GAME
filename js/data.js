@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.140' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.141' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -90,7 +90,7 @@ const WEAPONS = {
   // v1.55 pipe 삭제 (그림이 있는 무기만 · 세이브의 것은 소방 도끼로 바뀜)
   pistol:  { ammo: 'pistol', name: 'P-45 권총',    icon: 'pistol', dmg: 26, /* v2.0.117 24 → 26: 시작 무기는 총기 전체 약화(×0.6→0.55)를 상쇄 */ rate: 0.34, /* v1.98.10 18/0.42 → 24/0.34 (초당 43 → 71) · 치명타 +10% */ /* v1.27 보조무기답게 공속↓ (0.26/14 · 실DPS 69 → 58) */ mag: 12, reload: 0.8, spread: 0.03, speed: 950, range: 520, knock: 6, stagger: 0.05, move: 1.05, critBonus: 0.1, critMul: 2.4, hsMul: 1.4 /* v1.98.30 치명타 피해 ×1.8 → ×2.4 · 헤드샷 ×1.4 (일반 적 1.5 → 2.1) */,
              quickDraw: true, lvl: 1, price: 80, role: '권총탄이 흔하고 쌈 · 즉시 꺼내 듦 · 치명타 +10% · 빠른 재장전' },
-  axe:     { name: '소방 도끼',     icon: 'axe', melee: true, dmg: 42, rate: 1.0, /* v1.8.1 0.8/44 · v1.72 55 → 42 (Lv1부터 한 번에 셋을 한 방 — 너무 셈) */ range: 64, arc: 1.75, /* v1.95 72 · 2.1 → 64 · 1.75 (테스터: 초반 도끼가 너무 셈 · 범위가 너무 넓음) */ knock: 42, stagger: 0.7, move: 0.98, lvl: 1, price: 220, /* v1.55 쇠파이프 대신 첫 근접 무기 (Lv1~ 초중반) */
+  axe:     { name: '소방 도끼',     icon: 'axe', melee: true, dmg: 42, rate: 1.0, /* v1.8.1 0.8/44 · v1.72 55 → 42 (Lv1부터 한 번에 셋을 한 방 — 너무 셈) */ range: 64, arc: 1.75, /* v1.95 72 · 2.1 → 64 · 1.75 (테스터: 초반 도끼가 너무 셈 · 범위가 너무 넓음) */ knock: 42, stagger: 0.7, move: 0.98, lvl: 12, oldLvl: 1, price: 220, /* v2.1.141 Lv1 → 12 (근접 단계: 쇠지렛대 1 · 도끼 12 · 마체테 20 · 블레이드 30) */
              role: '넓은 일격 · 3타째 회전 베기로 주변을 쓸어냄 · 들고 있으면 받는 피해 -25%' },
   smg:     { ammo: 'auto', name: 'SP-9 기관단총',  icon: 'smg', dmg: 14, rate: 0.13, /* v1.98.10 12 → 14 */ /* v1.50.7 0.1 → 0.13 (한 발 피해는 RATE_COMP로 ×1.2) · v1.40.2 9/0.075 — 너무 빨라 정신없던 것 (초당 피해 유지) */ mag: 32, reload: 1.5, spread: 0.15 /* v2.0.55 0.15 → 0.17 */, speed: 900, range: 380, falloff: true, knock: 3, stagger: 0, move: 1.08,
              lvl: 3, price: 260, role: '근거리 순간 화력 · 이동하며 난사' },
@@ -98,13 +98,13 @@ const WEAPONS = {
              lvl: 5, price: 380, role: '근거리 폭발력 · 코앞에서 쏘면 크게 날려버림' },
   rifle:   { ammo: 'auto', name: 'KR-49 돌격소총',   icon: 'rifle', dmg: 22, rate: 0.18, /* v1.50.7 0.14 → 0.18 (×1.2) · v1.40.2 17/0.11 (초당 피해 유지) */ mag: 30, reload: 1.8, spread: 0.055 /* v2.0.55 0.04 */, speed: 1100, range: 620, knock: 4, stagger: 0.05, move: 1.0,
              lvl: 8, price: 620, role: '안정적인 중거리 화력 · 끊어 쏘면 첫 발이 정확' },
-  katana:  { name: '고주파 블레이드', icon: 'katana', melee: true, dmg: 62, rate: 0.5, /* v1.8.1 0.38/60 · v1.27 79 → 62 (Lv16 기관총보다 훨씬 강하던 것) */ range: 92, arc: 1.5, knock: 12, stagger: 0.2, move: 1.12, lvl: 18, price: 900, /* v1.55 후반 근접 (11 → 18) */
+  katana:  { name: '고주파 블레이드', icon: 'katana', melee: true, dmg: 62, rate: 0.5, /* v1.8.1 0.38/60 · v1.27 79 → 62 (Lv16 기관총보다 훨씬 강하던 것) */ range: 92, arc: 1.5, knock: 12, stagger: 0.2, move: 1.12, lvl: 30, oldLvl: 18, top: true, price: 900, /* v2.1.141 18 → 30 · top = 고렙 총과 같은 드문 자리에서만 나오고 상점에 없음 */
              role: '긴 칼날 · 3타째 돌진 찌르기 · 가장 빠른 이동 · 들고 있으면 받는 피해 -25%' },
-  // v2.1.140 도끼(Lv1)와 블레이드(Lv18) 사이: base = 소리 · 가방 칸 · body = 손에 든 모습을 빌려 올 몸 그림 (무기만 바꿔 끼움 · tools/art/swap_melee.py) · side = 도감 보너스 · 등급 업적 계산에서 뺌 · 드랍은 도끼 자리를 셋이 나눔 (총이 덜 나오지 않게)
-  machete: { base: 'axe', body: 'blade', side: true, name: '마체테', icon: 'machete', melee: true, dmg: 26, rate: 0.62, range: 62, arc: 1.4, knock: 10, stagger: 0.18, move: 1.05, snd: { rate: 1.28, k: 0.8 }, lvl: 5, price: 420,
+  // v2.1.141 근접 단계: base = 소리 · 가방 칸 · body = 손에 든 모습을 빌려 올 몸 그림 (무기만 바꿔 끼움 · tools/art/swap_melee.py) · side = 도감 보너스 · 등급 업적 계산에서 뺌 · 쇠지렛대는 도끼가 나오기 시작하면(Lv10) 안 나옴
+  machete: { base: 'axe', body: 'blade', side: true, name: '마체테', icon: 'machete', melee: true, dmg: 34, rate: 0.6, range: 72, arc: 1.5, knock: 10, stagger: 0.18, move: 1.05, snd: { rate: 1.28, k: 0.8 }, lvl: 20, dropLv: 16, /* Lv16부터 나옴: 블레이드가 나오던 자리를 그대로 이어받아 총이 나올 확률이 안 바뀌게 */ oldLvl: 5, price: 900,
              role: '짧고 빠른 날 · 3타째 파고들며 깊게 벰 · 들고 있으면 받는 피해 -25%' },
-  crowbar: { base: 'axe', body: 'heavy', side: true, name: '쇠지렛대', icon: 'crowbar', melee: true, dmg: 52, rate: 1.05, range: 66, arc: 1.1, knock: 28, stagger: 0.75, move: 1.0, snd: { rate: 0.88, k: 1 }, lvl: 11, price: 760,
-             role: '한 명을 세게 때려 멈칫하게 함 · 3타째 내려찍기 · 들고 있으면 받는 피해 -25%' },
+  crowbar: { base: 'axe', body: 'heavy', side: true, name: '쇠지렛대', icon: 'crowbar', melee: true, dmg: 41, rate: 1.0, range: 64, arc: 1.65, knock: 30, stagger: 0.7, move: 1.0, snd: { rate: 0.88, k: 1 }, lvl: 1, price: 220, /* 첫 근접 무기: 도끼가 하던 자리라 세기도 거의 같게 */
+             role: '맞은 적이 멈칫함 · 3타째 내려찍기 · 들고 있으면 받는 피해 -25%' },
   // v1.55 sniper 삭제 (그림이 있는 무기만 · 세이브의 것은 돌격소총으로 바뀜)
   lmg:     { ammo: 'auto', name: 'LM-49 기관총',     icon: 'lmg', dmg: 15, rate: 0.1, /* v1.50.7 0.07 → 0.1 (×1.28) */ mag: 100, reload: 3.2, /* v1.98.10 4.0 → 3.2 · 이동 0.8 → 0.88 */ spread: 0.09, speed: 1050, range: 560, knock: 3, stagger: 0.03, move: 0.88,
              lvl: 16, price: 1800, role: '압도적 지속 화력 · 쏠수록 빨라지고 정확해짐 · 무거움' },
@@ -159,7 +159,7 @@ const MELEE_FINISH = {
   pipe:   { name: '강타',      dmg: 1.9,  rate: 1.5,  range: 1.05, arcMul: 0.8, knock: 2.2, stagger: 0.5, lunge: 10, crit: 0.15 },
   axe:    { name: '회전 베기', dmg: 1.4, /* v1.95 1.55 → 1.4 */ rate: 1.5, range: 1.0, /* v1.95 1.1 → 1.0 */  arc: Math.PI * 2, knock: 1.6, stagger: 0.3, lunge: 4 },
   machete: { name: '깊게 베기', dmg: 1.7, rate: 1.35, range: 1.1, arcMul: 1.15, knock: 1.2, stagger: 0.2, lunge: 12, crit: 0.1 },
-  crowbar: { name: '내려찍기', dmg: 1.9, rate: 1.5, range: 1.05, arcMul: 0.8, knock: 1.8, stagger: 0.4, lunge: 10, crit: 0.1 },
+  crowbar: { name: '내려찍기', dmg: 1.4, rate: 1.5, range: 1.05, knock: 1.8, stagger: 0.4, lunge: 10 },
   katana: { name: '돌진 찌르기', dmg: 1.95, rate: 1.4, range: 1.7,  arc: 0.55, knock: 0.8, stagger: 0.2, lunge: 34 },
 };
 
@@ -223,11 +223,11 @@ const SETS = {
 
 // v1.12 보스 고유 장비: 보스마다 하나, 처치 시 낮은 확률 (못 얻을 때마다 +3%). 고유 효과는 전설 효과 대신 붙음
 const UNIQUES = {
-  fang:    { from: 'redfang', boss: '붉은 이빨', key: 'axe',     name: '「붉은 이빨」 송곳니 도끼', chance: 0.10,
+  fang:    { from: 'redfang', boss: '붉은 이빨', key: 'axe',     name: '「붉은 이빨」 송곳니 도끼', chance: 0.10, minLv: 1,
              desc: '근접으로 처치하면 다음 공격 피해 +100%' },
   viper:   { from: 'viper',   boss: '독사',     key: 'shotgun', name: '「독사」의 독니 산탄총', chance: 0.10,
              desc: '산탄 펠릿 +3 · 맞은 적 2초 동안 이동 속도 -35%' },
-  goliath: { from: 'goliath', boss: '골리앗',   key: 'axe',     name: '「골리앗」의 팔', chance: 0.10,
+  goliath: { from: 'goliath', boss: '골리앗',   key: 'axe',     name: '「골리앗」의 팔', chance: 0.10, minLv: 1,
              desc: '근접 마무리 범위 +40% · 마무리 피해 +50%' },
   hawk:    { from: 'hawk',    boss: '매',       key: 'rifle',   name: '「매」의 눈 정찰소총', chance: 0.10,
              desc: '관통 +2 · 맞은 적 5초 동안 받는 피해 +25% (표식)' },
@@ -376,11 +376,11 @@ const ZONES = [
   { name: '명동 잔해', maxDist: 28, lvl: [1, 4], dark: 0.32, tint: null,
     spawns: [['zombie', 70], ['dog', 30]],
     desc: '감염체 무리 이동 중. 지하상가 진입 금지', packs: { zombie: [2, 4] },
-    gear: ['pistol', 'smg', 'vest', 'cap'], gearText: '권총·기관단총·방탄모' } /* v1.57 도끼는 처음부터 있으니 특산에서 뺌 */,
+    gear: ['pistol', 'smg', 'vest', 'cap'], gearText: '권총·기관단총·방탄모' } /* v1.57 근접 무기는 처음부터 있으니 특산에서 뺌 */,
   { name: '종로 폐허', maxDist: 44, lvl: [5, 9], dark: 0.42, tint: null,
     spawns: [['zombie', 22], ['dog', 22], ['raider', 22], ['hunter', 17], ['riot_raider', 17]], // v1.57 약탈자 40 → 28 · v2.1.44 약탈자 중심으로 (감염자는 시장 밖 골목에만 — 약탈자가 막아 놓은 모습) · 변이견은 약탈자가 길들인 사냥개
     desc: '약탈자 매복 다수. 길목 봉쇄됨', packs: { raider: [1, 2], dog: [2, 3] },
-    gear: ['shotgun', 'axe', 'tactical', 'tacHelmet'], gearText: '산탄총·소방 도끼·전술 조끼·전술 헬멧' },
+    gear: ['shotgun', 'crowbar', 'tactical', 'tacHelmet'], gearText: '산탄총·쇠지렛대·전술 조끼·전술 헬멧' },
   { /* v2.1.4 후반 사냥터는 레벨 범위를 위로 넓힘 (한 맵에서 더 오래) */ name: '용산 군사구역', maxDist: 58, lvl: [10, 16], dark: 0.52, tint: 'rgba(40,20,10,0.12)',
     spawns: [['drone', 24], ['walker', 16], ['brute', 26], ['zombie', 34]], // v2.1.51 원거리(드론 + 워커) 40% — v1.96 이후 45% 이하 유지 // v1.96 원거리 60% → 45% · v2.1.44 군이 남긴 경비 드론 + 탈주한 변이 거한 (드론은 사람도 변이체도 가리지 않고 쏨) · 약탈자 · 개 제거 · 원거리 38%
     desc: '무인 경비 드론 순찰 중. 변이체에게도 발포함', packs: { drone: [2, 3] },
@@ -388,12 +388,12 @@ const ZONES = [
   { name: '여의도 방사능 지대', maxDist: 999, lvl: [15, 21], dark: 0.6, tint: 'rgba(40,120,30,0.12)',
     spawns: [['brute', 34], ['drone', 28], ['zombie', 38]], // v2.1.44 방사능에 노출된 변이체 + 드론 (약탈자 제거)
     desc: '방사능 고농도. 웅덩이 진입 시 체력 감소', packs: { zombie: [3, 5] },
-    gear: ['katana', 'lmg', 'exo', 'gasmask', 'exoHelm'], gearText: '고주파 블레이드·기관총·외골격 슈트·방독면 헬멧' },
+    gear: ['machete', 'lmg', 'exo', 'gasmask', 'exoHelm'], gearText: '마체테·기관총·외골격 슈트·방독면 헬멧' },
   // v1.5 여의도 지하 연구소 (실내 던전): 방과 복도, 붉은 비상등만 켜진 어둠
   { name: '여의도 지하 연구소', maxDist: 999, lvl: [30, 31], /* v1.77 층마다 바뀜 (Raid.labFloor) */ dark: 0.82, tint: 'rgba(70,0,0,0.10)',
     spawns: [['subject', 40], ['spitter', 25], ['sentry', 15], ['drone', 20]],
     desc: '5층 도전 · 층마다 강해짐 · 승강기로 내려가거나 비상구 한 곳으로 탈출 · B5 키메라', packs: { subject: [2, 4] },
-    gear: ['katana', 'lmg', 'exo', 'exoHelm'], gearText: '고주파 블레이드·기관총·외골격 장비' },
+    gear: ['machete', 'lmg', 'exo', 'exoHelm'], gearText: '마체테·기관총·외골격 장비' },
   // v1.6
   { name: '강남 업무지구', maxDist: 999, lvl: [20, 27], dark: 0.55, tint: 'rgba(30,20,70,0.10)',
     spawns: [['merc', 26], ['shield', 24], ['sniper', 14], ['brute', 22], ['drone', 8], ['stalker', 6]], // v1.7 원거리 70% → 45% · v2.1.44 블랙선(용병 · 방패병) + 블랙선이 옮기다 놓친 탈주 실험체(거한 · 은신) · 개 · 약탈자 제거
@@ -402,29 +402,29 @@ const ZONES = [
   { name: '잠실 변이 지대', maxDist: 999, lvl: [25, 32], dark: 0.62, tint: 'rgba(60,10,60,0.10)',
     spawns: [['stalker', 22], ['zombie', 22], ['splitter', 14], ['pouncer', 14], ['brute', 12], ['dog', 10], ['spitter', 10]], // v1.7 변이 거한 25→15 (잠실 사망 원인 2위)
     desc: '은신 포식자 확인. 석촌호수 물가는 이동 저하', packs: { zombie: [3, 5] },
-    gear: ['katana', 'lmg', 'exo', 'exoHelm', 'gasmask'], gearText: '고주파 블레이드·기관총·외골격·방독면' },
+    gear: ['machete', 'lmg', 'exo', 'exoHelm', 'gasmask'], gearText: '마체테·기관총·외골격·방독면' },
   // v1.78 스카이타워 (도전): 바벨이 뿌리내린 초고층 — 블랙선 잔당 · 은신 변이체 · 경비 드론
   { name: '스카이타워', maxDist: 999, lvl: [34, 35], /* 층마다 바뀜 */ dark: 0.5, tint: 'rgba(60,20,70,0.10)',
     spawns: [['merc', 25], ['stalker', 22], ['shield', 15], ['drone', 18], ['brute', 10], ['spitter', 10]],
     desc: '5층 도전 · 계단으로 오를수록 강해짐 · 옥상에 바벨 원형체', packs: { merc: [2, 3], stalker: [2, 3] }, /* v1.81 */
-    gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
+    gear: ['rifle', 'lmg', 'machete', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·마체테·외골격' },
   // v2.0 한강 다리 (9): 끊어진 다리 · 한강공원 둔치 · 물에서 올라오는 변이체
   { name: '한강 다리', maxDist: 999, lvl: [30, 36], dark: 0.58, tint: 'rgba(20,50,80,0.10)',
     spawns: [['drowned', 30], ['zombie', 18], ['pouncer', 10], ['brute', 12], ['spitter', 14], ['dog', 8], ['merc', 8]], // v2.1.44 한강 = 변이체(물귀신) 중심 · 블랙선은 잔당 조금
     desc: '도하는 다리로만. 물가에 물귀신 변이체 출몰', packs: { drowned: [2, 4], zombie: [3, 5] },
-    gear: ['rifle', 'lmg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·고주파 블레이드·외골격' },
+    gear: ['rifle', 'lmg', 'machete', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·마체테·외골격' },
 ];
 // v3.0 인천 편 지역 (V3_OPEN 일 때만 · 지역 번호 10~): 10 남동공단 · 소래포구
 if (V3_OPEN) ZONES.push(
   { name: '남동공단 · 소래포구', maxDist: 999, lvl: [40, 44], dark: 0.55, tint: 'rgba(60,80,30,0.10)',
     spawns: [['zombie', 26], ['merc', 26], ['brute', 12], ['spitter', 14], ['dog', 10], ['raider', 6]], // v2.1.44 남동 = 블랙선 잔당 + 변이체
     desc: '오염된 공장 지대와 갯벌 · 웅덩이를 조심하라', packs: { zombie: [3, 5], raider: [2, 3] },
-    gear: ['rifle', 'lmg', 'axe', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·도끼·외골격' });
+    gear: ['rifle', 'lmg', 'machete', 'exo', 'exoHelm', 'gasmask'], gearText: '돌격소총·기관총·마체테·외골격' });
 if (V3_OPEN) ZONES.push( // 11 인천 차이나타운 (작고 촘촘한 낮은 건물 · 기와 · 등불)
   { name: '인천 차이나타운', maxDist: 999, lvl: [44, 48], dark: 0.5, tint: 'rgba(120,40,20,0.08)',
     spawns: [['zombie', 28], ['raider', 24], ['dog', 10], ['brute', 10], ['spitter', 8], ['merc', 4]], // v2.1.44 차이나타운 = 상인 마을을 노리는 약탈자 + 변이체
     desc: '붉은 등불 아래 좁은 골목 · 근접전이 많다', packs: { zombie: [3, 5], dog: [2, 3] },
-    gear: ['shotgun', 'smg', 'katana', 'exo', 'exoHelm', 'gasmask'], gearText: '산탄총·기관단총·고주파 블레이드·외골격' });
+    gear: ['shotgun', 'smg', 'machete', 'exo', 'exoHelm', 'gasmask'], gearText: '산탄총·기관단총·마체테·외골격' });
 // v2.0: 지역 특산의 외골격 → 그 지역 단계 방어구로 (외골격은 Lv60)
 if (V2_OPEN) for (const z of ZONES) if (z.gear) {
   const a = gearTier(ARMORS, z.lvl[1])[0], h = gearTier(HELMETS, z.lvl[1])[0];

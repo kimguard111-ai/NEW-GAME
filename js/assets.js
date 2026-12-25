@@ -694,4 +694,4 @@ const EARLY_ART = new Set(`
   props_growth props_kitchen props_lab props_lamp props_landmark props_myeongdong props_myeongdong2 props_object props_seoul props_seoul2 props_seoul3 props_shelter props_shop1
   props_street props_subway props_vehicle props_yongsan signs/sign_door signs/sign_tall signs/sign_wide stash tex_camp tex_camp_floor tex_camp_wall tex_dist1 tex_facade tex_floor
   tex_ground tex_ground_seoul tex_lab_floor tex_partition tex_partition2 tex_partition3 tex_partition4 tex_partition_post tex_roof tex_roof2 tex_roof_seoul tex_shopfront1 tex_shopfront2
-  tex_street tex_street2 tex_tall1 tex_tall2 tex_tall3 tex_tall4 tex_tall5 tex_tower_floor vfx_1 vfx_2 vfx_3 vfx_4 vfx_melee weapons zombie zombie_myeongdong`.trim().split(/\s+/).map(f => f + '.png'));
+  tex_street tex_street2 tex_tall1 tex_tall2 tex_tall3 tex_tall4 tex_tall5 tex_tower_floor vfx_1 vfx_2 vfx_3 vfx_4 vfx_melee weapons weapons_melee zombie zombie_myeongdong`.trim().split(/\s+/).map(f => f + '.png'));

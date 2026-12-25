@@ -493,7 +493,7 @@ function finishReload() {
 function gunRateMul(p, w) { return wbase(w.key) === 'lmg' ? 1 - 0.25 * (p.heat || 0) : 1; }
 
 // v1.50 근접 무기 한 번에 때리는 적 수: 무기 기본 + 등급 (희귀·영웅 +1 · 전설 +2) · 3타 마무리 +1
-const MELEE_TARGETS = { pipe: 2, axe: 2, machete: 2, crowbar: 1, katana: 3 }; // v1.72 도끼 3 → 2 (마무리 회전 베기는 +1)
+const MELEE_TARGETS = { pipe: 2, axe: 2, machete: 2, crowbar: 2, katana: 3 }; // v1.72 도끼 3 → 2 (마무리 회전 베기는 +1)
 function meleeTargets(w, fin) { return (MELEE_TARGETS[w.key] || 2) + [0, 0, 1, 1, 2, 2][w.rarity || 0] + (fin ? 1 : 0); }
 function playerDamageMul(melee) {
   const p = G.player;
