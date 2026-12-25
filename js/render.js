@@ -1028,10 +1028,10 @@ const SHEET_ALT = {}; // v2.1.69 조끼 + 산탄총: 장총 그림(소총이 보
 // v2.1.131 고렙 총: 새 몸 그림 없이, 같은 계열 총을 든 몸 위에 「총 픽셀만 색을 바꾼 그림」(assets/gunskin/<몸>_<총>.png · tools/art/recolor_gun.py)을 얹어 한 번만 만들어 둠
 // 지금 든 총 · 입은 방어구 것만 읽고, 합친 뒤 원본은 버림 · 최근 3벌만 남김 (폰 메모리) · 아직 안 읽혔으면 null → 부르는 쪽이 원래 몸을 씀
 const SKIN_IMG = {}, SKIN_KEEP = [];
-function gunSkin(base, gun) {
-  const key = base + '_' + gun, ki = SKIN_KEEP.indexOf(key);
+function gunSkin(base, gun, back) { // back: 근접 무기 뒷모습 (v2.1.140)
+  const key = base + (back ? '_back_' : '_') + gun, ki = SKIN_KEEP.indexOf(key);
   if (ART.sprites[key]) { if (ki >= 0 && ki < SKIN_KEEP.length - 1) { SKIN_KEEP.splice(ki, 1); SKIN_KEEP.push(key); } return key; }
-  const k = wbase(gun), src = base + '_' + (k === 'rifle' ? 'long' : k), s = Sprites.get(src); if (!s || SKIN_IMG[key] === false) return null;
+  const k = wbase(gun), bd = WEAPONS[gun].body, src = base + '_' + (bd ? (back ? (bd === 'blade' ? 'back_blade' : 'back_axe') : bd) : k === 'rifle' ? 'long' : k), s = Sprites.get(src); if (!s || SKIN_IMG[key] === false) return null;
   let im = SKIN_IMG[key];
   if (!im) { im = SKIN_IMG[key] = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.ok = true; }); loadArt(im, 'gunskin/' + key + '.png', () => { SKIN_IMG[key] = false; }); }
   if (!im.ok) return null;
@@ -1040,13 +1040,15 @@ function gunSkin(base, gun) {
   g.drawImage(s.img, 0, 0); if (cut) { g.globalCompositeOperation = 'destination-out'; g.drawImage(im, 0, h, c.width, h, 0, 0, c.width, h); g.globalCompositeOperation = 'source-over'; }
   g.drawImage(im, 0, 0, c.width, h, 0, 0, c.width, h); delete SKIN_IMG[key];
   ART.sprites[key] = { ...s, img: c, ready: true, warp: undefined, ol: undefined };
+  if (src === 'player_vest_blade') ART.sprites[key].anims = { ...s.anims, attack: [2, 4, [0, 1, 3, 4]] }; // 셋째 칸은 원래 그림에 큰 궤적이 덮여 있어 무기를 지우면 허리가 빔
   if (ART.muzzleOf && ART.muzzleOf[src]) ART.muzzleOf[key] = cut ? [ART.muzzleOf[src][0] + 0.045, ART.muzzleOf[src][1]] : ART.muzzleOf[src]; // 총열이 4~5px 더 김
   SKIN_KEEP.push(key);
-  if (SKIN_KEEP.length > 3) { const k0 = SKIN_KEEP.shift(), o = ART.sprites[k0]; delete ART.sprites[k0]; if (o) { freeCanvas(o.img); if (o.warp && o.warp !== o.img) freeCanvas(o.warp); } }
+  if (SKIN_KEEP.length > 4) { const k0 = SKIN_KEEP.shift(), o = ART.sprites[k0]; delete ART.sprites[k0]; if (o) { freeCanvas(o.img); if (o.warp && o.warp !== o.img) freeCanvas(o.warp); } }
   return key;
 }
 function heldBody(p, w, strict) {
   const arm = p.equip.armor, base = arm && Sprites.get('player_' + arm.key) ? 'player_' + arm.key : 'player', grp = ART.weaponGroup[w.key];
+  if (WEAPONS[w.key] && WEAPONS[w.key].body) { const b = base + '_' + WEAPONS[w.key].body; return gunSkin(base, w.key) || (Sprites.get(b) ? b : strict ? null : b); }
   if (WEAPONS[w.key] && WEAPONS[w.key].elite) return gunSkin(base, w.key) || (Sprites.get(base + '_' + wbase(w.key)) ? base + '_' + wbase(w.key) : Sprites.get(base + '_' + grp) ? base + '_' + grp : strict ? null : base + '_' + grp); // v2.1.131
   if (Sprites.get(base + '_' + w.key) && !SHEET_OFF[base + '_' + w.key]) return base + '_' + w.key;
   if (SHEET_ALT[base + '_' + w.key] && Sprites.get(SHEET_ALT[base + '_' + w.key])) return SHEET_ALT[base + '_' + w.key]; // v2.1.69 // v2.1.54 아래 목록은 같은 방어구인데 옷차림이 달라 보이는 그림 → 장총 그림으로
@@ -1209,7 +1211,7 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
   p.nbOn = nbOn;
   const grp = w ? ART.weaponGroup[w.key] : null, melee = grp === 'blade' || grp === 'heavy', backKey = baseKey + (melee ? (grp === 'blade' ? '_back_blade' : '_back_axe') : '_back'), useBack = !nbOn && !ui && !!(grp && Sprites.get(backKey) && upAim(p)); // v2.1.82 근접 무기도 뒷모습 (무기가 그림에 들어 있음) // v1.50.5 초상화(ui)는 조준 상태를 건드리지 않음 — 0.4초마다 오른쪽 보는 초상화가 상태를 지워 깜빡이던 것
   if (!ui) p.backBody = useBack; const heldKey = grp && !useBack && !nbOn ? heldBody(p, w, true) : null; // v1.49.2 총마다 몸 그림 (없으면 장총 그룹) · v1.50.2 등 모습
-  const bodyKey = nbKey || (useBack ? backKey : heldKey || baseKey);
+  const bodyKey = nbKey || (useBack ? (WEAPONS[w.key].body && gunSkin(baseKey, w.key, true)) || backKey : heldKey || baseKey);
   let sxb = sx; // 몸을 그릴 x (총 반동으로 살짝 밀림)
   if (heldKey && (grp === 'long' || grp === 'pistol')) {
     // v1.7.9 총을 든 몸: 사격 동작(고개가 크게 젖혀짐 · 연사 때 계속 재시작)은 쓰지 않고 조준 자세 그대로 몸만 뒤로 1~3px
@@ -1924,13 +1926,23 @@ function lightTint(color) { // 색 번짐 (가운데 색 → 투명) — 색 문
 // v2.1.81 근접 궤적 (바닥 변환 안에서 그림 · 월드 좌표). 무기마다 색 · 두께 · 빠르기가 다름
 //   도끼: 묵직하고 두꺼운 주황빛 초승달 · 블레이드: 얇고 빠른 청록 빛 (더하기 합성) · 쇠파이프 등: 회백색
 const SWING_STYLE = {
+  machete: { core: [248, 250, 252], edge: [150, 172, 198], thick: 0.5, trail: 0.75, ease: 3.6, delay: 0.02, dur: 0.15, add: false, spark: [235, 240, 250], plain: true }, // v2.1.140
+  crowbar: { core: [236, 238, 244], edge: [120, 128, 146], thick: 0.72, trail: 0.6, ease: 2.2, delay: 0.06, dur: 0.2, add: false, spark: [255, 225, 170], plain: true },
   axe: { core: [255, 238, 205], edge: [255, 135, 45], thick: 0.8, trail: 0.7, ease: 2.2, delay: 0.06, dur: 0.2, add: false, spark: [255, 190, 110] },
   katana: { core: [240, 255, 255], edge: [40, 190, 245], thick: 0.5, trail: 0.85, ease: 4.5, delay: 0.01, dur: 0.15, add: false, spark: [170, 245, 255] },
   pipe: { core: [245, 242, 232], edge: [165, 170, 182], thick: 0.65, trail: 0.65, ease: 2.6, delay: 0.04, dur: 0.18, add: false, spark: [255, 235, 190] },
 };
 const SWING_Z = 15; // 궤적 높이 (월드 단위 · 바닥 변환에서 (-z, -z) 로 옮기면 화면에서 위로 z·ISO_K)
-function meleeArt(st, part) { const k = (st === SWING_STYLE.katana ? 'mv_blade_' : 'mv_axe_') + part; return ART.vfx && ART.vfx[k] && ART.vfx[k].ready ? k : null; } // v2.1.82 그림이 있으면 그 이름
-function swingStyle(key) { return SWING_STYLE[wbase(key)] || (ART.weaponGroup[key] === 'blade' ? SWING_STYLE.katana : SWING_STYLE.axe); }
+// v2.1.140 마체테 · 쇠지렛대: 도끼 궤적 그림에서 주황빛만 뺀 것 (한 번 만들어 둠)
+function steelArt(part) {
+  const s = ART.vfx && ART.vfx['mv_axe_' + part], n = 'mv_steel_' + part; if (!s || !s.ready) return null;
+  if (!ART.vfx[n]) { const [x, y, w, h] = s.rect, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(s.img, x, y, w, h, 0, 0, w, h);
+    g.globalCompositeOperation = 'color'; g.fillStyle = '#8c98a8'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#b9c2cc'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(s.img, x, y, w, h, 0, 0, w, h); // 픽셀을 읽지 않음 (파일로 열어도 됨)
+    ART.vfx[n] = { img: c, rect: [0, 0, w, h], ready: true }; }
+  return n;
+}
+function meleeArt(st, part) { if (st.plain) return steelArt(part); const k = (st === SWING_STYLE.katana ? 'mv_blade_' : 'mv_axe_') + part; return ART.vfx && ART.vfx[k] && ART.vfx[k].ready ? k : null; } // v2.1.82 그림이 있으면 그 이름
+function swingStyle(key) { return SWING_STYLE[key] || SWING_STYLE[wbase(key)] || (ART.weaponGroup[key] === 'blade' ? SWING_STYLE.katana : SWING_STYLE.axe); }
 // (cx, cy) 둘레 반지름 r 의 초승달: a0(꼬리) → a1(머리) · 머리 쪽이 두껍고 진하며 꼬리 쪽으로 가늘고 옅어짐
 function crescent(cx, cy, r, a0, a1, thick, rgb, alpha) {
   if (alpha <= 0.01 || Math.abs(a1 - a0) < 0.02) return;

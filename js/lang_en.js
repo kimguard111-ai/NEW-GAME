@@ -2167,6 +2167,12 @@ const EN_DICT = {
   '에 남고': '.',
   '들고 나간 장비와 창고 물건은 죽어도 안 잃는다.': 'Gear you brought and anything in the stash is never lost.',
   '이번에 번 크레딧은': 'Credits from this raid',
+  '마체테': 'Machete',
+  '쇠지렛대': 'Crowbar',
+  '깊게 베기': 'Deep Cut',
+  '내려찍기': 'Overhead Smash',
+  '짧고 빠른 날 · 3타째 파고들며 깊게 벰 · 들고 있으면 받는 피해 -25%': 'Short, fast blade · 3rd hit steps in for a deep cut · 25% less damage taken while held',
+  '한 명을 세게 때려 멈칫하게 함 · 3타째 내려찍기 · 들고 있으면 받는 피해 -25%': 'Hits one enemy hard and staggers it · 3rd hit is an overhead smash · 25% less damage taken while held',
 };
 const EN_TPL = {
   // 공통

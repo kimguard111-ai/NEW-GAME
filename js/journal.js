@@ -143,7 +143,7 @@ const Journal = {
     return `<div class="jtabs">${t('quest', '임무')}${t('codex', '도감')}${t('ach', `업적 ${n}/${ACHIEVEMENTS.length}`)}${t('rec', '기록')}</div>`;
   },
   badge() { const b = document.querySelector('#menu-buttons [data-panel="quest"]'); if (b) b.classList.toggle('new', !!(G.player && G.player.cxNew)); }, // v1.70 미션 버튼 점 = 도감에 새 칸
-  gearKeys(all) { return [...Object.keys(WEAPONS).filter(k => !WEAPONS[k].myth && (all || !WEAPONS[k].elite)), /* v2.1.131 고렙 총은 도감에 보이지만(all) 도감 보너스 · 등급 업적 계산에는 안 넣음 (수치 그대로) */ ...Object.keys(ARMORS), ...Object.keys(HELMETS)]; }, // v1.68 도감 장비 목록
+  gearKeys(all) { return [...Object.keys(WEAPONS).filter(k => !WEAPONS[k].myth && (all || !(WEAPONS[k].elite || WEAPONS[k].side))), /* v2.1.131 고렙 총은 도감에 보이지만(all) 도감 보너스 · 등급 업적 계산에는 안 넣음 (수치 그대로) */ ...Object.keys(ARMORS), ...Object.keys(HELMETS)]; }, // v1.68 도감 장비 목록
   // v1.68 도감 적 목록: g = 등급 (0 일반 · 1 정예 · 2 필드 보스 · 3 어설트 보스 · 4 최종) · art = 초상화 그림 키
   foeList() {
     if (this._foes) return this._foes;

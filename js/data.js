@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.139' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.140' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -100,6 +100,11 @@ const WEAPONS = {
              lvl: 8, price: 620, role: '안정적인 중거리 화력 · 끊어 쏘면 첫 발이 정확' },
   katana:  { name: '고주파 블레이드', icon: 'katana', melee: true, dmg: 62, rate: 0.5, /* v1.8.1 0.38/60 · v1.27 79 → 62 (Lv16 기관총보다 훨씬 강하던 것) */ range: 92, arc: 1.5, knock: 12, stagger: 0.2, move: 1.12, lvl: 18, price: 900, /* v1.55 후반 근접 (11 → 18) */
              role: '긴 칼날 · 3타째 돌진 찌르기 · 가장 빠른 이동 · 들고 있으면 받는 피해 -25%' },
+  // v2.1.140 도끼(Lv1)와 블레이드(Lv18) 사이: base = 소리 · 가방 칸 · body = 손에 든 모습을 빌려 올 몸 그림 (무기만 바꿔 끼움 · tools/art/swap_melee.py) · side = 도감 보너스 · 등급 업적 계산에서 뺌 · 드랍은 도끼 자리를 셋이 나눔 (총이 덜 나오지 않게)
+  machete: { base: 'axe', body: 'blade', side: true, name: '마체테', icon: 'machete', melee: true, dmg: 26, rate: 0.62, range: 62, arc: 1.4, knock: 10, stagger: 0.18, move: 1.05, snd: { rate: 1.28, k: 0.8 }, lvl: 5, price: 420,
+             role: '짧고 빠른 날 · 3타째 파고들며 깊게 벰 · 들고 있으면 받는 피해 -25%' },
+  crowbar: { base: 'axe', body: 'heavy', side: true, name: '쇠지렛대', icon: 'crowbar', melee: true, dmg: 52, rate: 1.05, range: 66, arc: 1.1, knock: 28, stagger: 0.75, move: 1.0, snd: { rate: 0.88, k: 1 }, lvl: 11, price: 760,
+             role: '한 명을 세게 때려 멈칫하게 함 · 3타째 내려찍기 · 들고 있으면 받는 피해 -25%' },
   // v1.55 sniper 삭제 (그림이 있는 무기만 · 세이브의 것은 돌격소총으로 바뀜)
   lmg:     { ammo: 'auto', name: 'LM-49 기관총',     icon: 'lmg', dmg: 15, rate: 0.1, /* v1.50.7 0.07 → 0.1 (×1.28) */ mag: 100, reload: 3.2, /* v1.98.10 4.0 → 3.2 · 이동 0.8 → 0.88 */ spread: 0.09, speed: 1050, range: 560, knock: 3, stagger: 0.03, move: 0.88,
              lvl: 16, price: 1800, role: '압도적 지속 화력 · 쏠수록 빨라지고 정확해짐 · 무거움' },
@@ -153,6 +158,8 @@ const MELEE_COMBO = { dmg: 0.95, rate: 1.0, range: 1, arcMul: 1, knock: 1, stagg
 const MELEE_FINISH = {
   pipe:   { name: '강타',      dmg: 1.9,  rate: 1.5,  range: 1.05, arcMul: 0.8, knock: 2.2, stagger: 0.5, lunge: 10, crit: 0.15 },
   axe:    { name: '회전 베기', dmg: 1.4, /* v1.95 1.55 → 1.4 */ rate: 1.5, range: 1.0, /* v1.95 1.1 → 1.0 */  arc: Math.PI * 2, knock: 1.6, stagger: 0.3, lunge: 4 },
+  machete: { name: '깊게 베기', dmg: 1.7, rate: 1.35, range: 1.1, arcMul: 1.15, knock: 1.2, stagger: 0.2, lunge: 12, crit: 0.1 },
+  crowbar: { name: '내려찍기', dmg: 1.9, rate: 1.5, range: 1.05, arcMul: 0.8, knock: 1.8, stagger: 0.4, lunge: 10, crit: 0.1 },
   katana: { name: '돌진 찌르기', dmg: 1.95, rate: 1.4, range: 1.7,  arc: 0.55, knock: 0.8, stagger: 0.2, lunge: 34 },
 };
 
