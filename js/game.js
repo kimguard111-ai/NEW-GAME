@@ -9,6 +9,7 @@ const SAVE_BASE = 'seoul2049-save-v1';
 const GameData = { wiped: false, wipe() { this.wiped = true; G.running = false; try { const del = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('seoul2049') === 0) del.push(k); } del.forEach(k => localStorage.removeItem(k)); } catch (e) { /* 저장 불가 */ } try { if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))); } catch (e) { /* */ } setTimeout(() => { location.replace(location.pathname); }, 200); } };
 let SAVE_SLOT = 1; try { SAVE_SLOT = +localStorage.getItem('seoul2049-slot') || 1; } catch (e) { /* 저장 불가 */ }
 const slotKey = n => n === 1 ? SAVE_BASE : `${SAVE_BASE}-s${n}`;
+const hasSave = () => { try { return [1, 2, 3].some(n => localStorage.getItem(slotKey(n))); } catch (e) { return false; } };
 function saveKey() { return slotKey(SAVE_SLOT); }
 const MAP_SEED = 2049;
 
@@ -390,7 +391,7 @@ function startGame(save, name) {
     try { localStorage.setItem('seoul2049-news', NEWS.ver); } catch (e) { /* 막힘 */ } }
   if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점씩, 다시 골라 보자. (K · 패시브 트리)`), 4500); }
   if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (박 사장 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 이제 상인에게 배워야 쓴다. 예전에 낸 스킬 · 갈래 값 ₵${fmt(r)}은 돌려받았다.`, '#7fd'); }, 1200); }
-  if (G.autoStory) { G.autoStory = false; StoryCard.prologue(() => Story.start(G.player)); } // v2.1.66 프롤로그 뒤 1장
+  if (G.autoStory) { G.autoStory = false; StoryCard.prologue(() => Story.start(G.player, true)); } // v2.1.66 프롤로그 뒤 1장
   saveGame();
 }
 
@@ -1844,11 +1845,15 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
     const bar = document.createElement('div'); bar.id = 'load-bar'; bar.innerHTML = '<div class="lb-fill"></div><span>그림 불러오는 중…</span>';
     document.querySelector('.title-main').appendChild(bar);
     // v1.50.9 다 받기 전엔 시작 버튼을 막음 (그림 없이 시작해 코드로 그린 임시 모양이 보이다가 천천히 바뀌던 것) · 30초가 지나면 그냥 열어 줌
-    const gate = [...document.querySelectorAll('#btn-new, #btn-continue')]; gate.forEach(b => b.classList.add('wait')); // 누르기만 막음 (이어서 버튼의 켜짐/꺼짐은 세이브가 정함)
-    const open = () => gate.forEach(b => b.classList.remove('wait'));
-    const t0 = performance.now(), tick = () => { const k = Sprites.total ? Sprites.done / Sprites.total : 0;
+    const bN = document.getElementById('btn-new'), bC = document.getElementById('btn-continue'); for (const b of [bN, bC]) b.classList.add('wait'); // 누르기만 막음 (이어서 버튼의 켜짐/꺼짐은 세이브가 정함)
+    const had = hasSave(); // v2.1.138 「새로 시작」은 첫 출격에 쓸 그림만 받으면 열림 · 「이어서」는 어떤 장비 · 지역일지 몰라 전부
+    const pre = L => { if (!had) for (const q of L) { const im = new Image(); (StoryCard.pre = StoryCard.pre || []).push(im); im.src = artURL(q.img + '.png'); } }; setTimeout(() => pre(PROLOGUE.slice(0, 1)), 1000); // 프롤로그 첫 장만 미리 · 나머지는 시작 버튼이 열린 뒤
+    const t0 = performance.now(), tick = () => {
+      const late = performance.now() - t0 > 30000, e = Sprites.eTotal ? Sprites.eDone / Sprites.eTotal : 0, all = Sprites.total ? Sprites.done / Sprites.total : 0, k = had ? all : e;
+      if ((e >= 1 || late) && bN.classList.contains('wait')) { bN.classList.remove('wait'); pre(PROLOGUE.slice(1)); } if (all >= 1 || late) bC.classList.remove('wait');
       bar.firstChild.style.width = Math.round(k * 100) + '%'; bar.lastChild.textContent = `그림 불러오는 중… ${Math.round(k * 100)}%`;
-      if (k >= 1 || performance.now() - t0 > 30000) { open(); bar.classList.add('done'); setTimeout(() => bar.remove(), 600); } else setTimeout(tick, 120); };
+      if (k >= 1 || late) { bar.classList.add('done'); setTimeout(() => bar.remove(), 600); if (all < 1 && !late) setTimeout(tick2, 300); } else setTimeout(tick, 120); };
+    const tick2 = () => { if (Sprites.done >= Sprites.total || performance.now() - t0 > 30000) bC.classList.remove('wait'); else setTimeout(tick2, 300); };
     tick();
   }
   const btnC = document.getElementById('btn-continue');

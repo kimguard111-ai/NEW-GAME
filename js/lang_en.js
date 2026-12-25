@@ -2159,6 +2159,14 @@ const EN_DICT = {
   '재료': 'Materials',
   '다음 단계': 'Next level',
   '사망 횟수': 'Deaths',
+  '주운 것은': 'Loot is',
+  '아직 네 것이 아니야.': 'It isn\'t yours yet.',
+  '에서 5초.': ' for 5 seconds.',
+  '미니맵에도 보인다.': 'The minimap shows them too.',
+  '주운 장비는': 'Loot stays in a',
+  '에 남고': '.',
+  '들고 나간 장비와 창고 물건은 죽어도 안 잃는다.': 'Gear you brought and anything in the stash is never lost.',
+  '이번에 번 크레딧은': 'Credits from this raid',
 };
 const EN_TPL = {
   // 공통

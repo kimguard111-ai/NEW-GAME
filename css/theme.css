@@ -1366,6 +1366,10 @@ body:not(.touch) #stash-grid .inv-cell { height: auto; min-height: 0; padding: 2
 body:not(.touch) #ctl-guide { zoom: min(var(--ts), 1.05); }
 body:not(.touch) #hud:has(#ctl-guide:not(.hidden)) #log > *:nth-last-child(n+3) { display: none; }
 
+/* v2.1.138 첫 출격 규칙 카드: PC 에서 글이 좁은 칸에 세로로 길어지던 것 */
+body:not(.touch) #panel-dialog:has(.rules3) { width: calc(640px / var(--tsp)); max-width: none; }
+body:not(.touch) #panel-dialog:has(.rules3) .rules3 .r3 { padding: 12px 8px; }
+
 /* v2.1.137 영어판: CSS 로 넣는 글자 · 영어는 길어서 줄이거나 넓힘 */
 html[lang="en"] #quest-tracker::before { content: 'Objective' !important; }
 html[lang="en"] #quest-tracker.tut::before { content: 'Getting Started' !important; }

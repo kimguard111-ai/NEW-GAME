@@ -176,12 +176,12 @@ const Story = {
     return null;
   },
 
-  start(p) {
+  start(p, noCard) { // noCard: 프롤로그 바로 뒤 — 마지막 장면과 1장 카드가 같은 말이라 카드는 건너뜀 (v2.1.138)
     const c = this.chapter(p);
     p.quest.active = true; p.quest.progress = 0;
     radio(c.intro);
     UI.toast(c.title, this.objective(c.steps[p.quest.step]));
-    StoryCard.chapterStart(p.quest.ch, c, this.objective(c.steps[p.quest.step])); // v2.1.30 · v2.1.66 이야기 카드 (눌러서 닫음)
+    if (!noCard) StoryCard.chapterStart(p.quest.ch, c, this.objective(c.steps[p.quest.step])); // v2.1.30 · v2.1.66 이야기 카드 (눌러서 닫음)
     UI.refreshQuest(); saveGame();
   },
 

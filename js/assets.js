@@ -686,3 +686,11 @@ if (typeof V3_OPEN !== 'undefined' && V3_OPEN) {
 }
 
 const ZONE_ZOMBIE = { myeongdong: 'zombie_myeongdong', jongno: 'zombie_jongno', yongsan: 'zombie_yongsan', yeouido: 'zombie_yeouido', gangnam: 'zombie_gangnam', jamsil: 'zombie_jamsil' };
+// v2.1.138 캠프와 명동 첫 출격에서 실제로 그려지는 그림 (약 3MB · 전체는 14MB) — 이것만 받으면 「새로 시작」이 열림. 빠진 그림은 뒤이어 받으므로 틀려도 고장 나지 않음
+const EARLY_ART = new Set(`
+  banner_blank captain cathedral decals_common decals_shelter deploy dog drops_ground facade_parts icons_bags icons_food icons_gear icons_items icons_skills icons_ui1 icons_ui2
+  icons_ui3 mechanic medic merchant player player_back player_back_melee player_heavy player_pistol player_smg props_camp props_camp2 props_campfac props_common1 props_deco
+  props_growth props_kitchen props_lab props_lamp props_landmark props_myeongdong props_myeongdong2 props_object props_seoul props_seoul2 props_seoul3 props_shelter props_shop1
+  props_street props_subway props_vehicle props_yongsan signs/sign_door signs/sign_tall signs/sign_wide stash tex_camp tex_camp_floor tex_camp_wall tex_dist1 tex_facade tex_floor
+  tex_ground tex_ground_seoul tex_lab_floor tex_partition tex_partition2 tex_partition3 tex_partition4 tex_partition_post tex_roof tex_roof2 tex_roof_seoul tex_shopfront1 tex_shopfront2
+  tex_street tex_street2 tex_tall1 tex_tall2 tex_tall3 tex_tall4 tex_tall5 tex_tower_floor vfx_1 vfx_2 vfx_3 vfx_4 vfx_melee weapons zombie zombie_myeongdong`.trim().split(/\s+/).map(f => f + '.png'));

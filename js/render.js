@@ -909,11 +909,16 @@ function legWarp(s) {
 }
 const Sprites = {
   total: 0, done: 0, // v1.49 첫 로딩 진행
+  eTotal: 0, eDone: 0, queue: [], // v2.1.138 캠프 · 명동 첫 출격에 쓰는 그림(EARLY_ART)부터 받고, 다 받으면 「새로 시작」을 엶. 나머지는 프롤로그를 보는 동안 여섯 장씩
+  want(im, file, fail) { const early = EARLY_ART.has(file); this.total++; if (early) this.eTotal++; im._early = early; if (early) loadArt(im, file, fail); else this.queue.push([im, file, fail]); },
+  fin(im) { if (im._fin) return; im._fin = true; this.done++; if (im._early) this.eDone++; else this.busy--; this.pump(); },
+  busy: 0, max: 6,
+  pump() { if (this.max === 6 && this.eDone < this.eTotal && performance.now() < 20000) return; while (this.busy < this.max && this.queue.length) { this.busy++; const q = this.queue.shift(); loadArt(...q); } },
   load() {
     for (const s of [...Object.values(ART.sprites), ...Object.values(ART.landmarks)]) {
-      const im = new Image(); s.ready = false; Sprites.total++; // 다시 읽을 때 이전 상태가 남지 않게
-      im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { s.ready = true; Sprites.done++; }); }; // v1.50.8 다 풀린 뒤에 씀 (폰에서 덜 풀린 그림이 비어 보이던 것)
-      s.img = im; loadArt(im, s.file, () => { Sprites.done++; console.warn('에셋을 불러오지 못해 기본 그래픽을 사용합니다:', ART.dir + s.file); });
+      const im = new Image(); s.ready = false; // 다시 읽을 때 이전 상태가 남지 않게
+      im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { s.ready = true; Sprites.fin(im); }); }; // v1.50.8 다 풀린 뒤에 씀 (폰에서 덜 풀린 그림이 비어 보이던 것)
+      s.img = im; Sprites.want(im, s.file, () => { Sprites.fin(im); console.warn('에셋을 불러오지 못해 기본 그래픽을 사용합니다:', ART.dir + s.file); });
     }
   },
   loadAll() { // 무기·헬멧 그림까지 포함
@@ -921,13 +926,16 @@ const Sprites = {
     for (const s of [...Object.values(ART.weapons), ...Object.values(ART.helmets), ...Object.values(ART.helmetsBack || {}), ...Object.values(ART.helmetsSide || {}), ...Object.values(ART.heads || {}), ...Object.values(ART.props || {}), ...Object.values(ART.tex || {}), ...Object.values(ART.icons || {}), ...Object.values(ART.signs || {}), ...Object.values(ART.vfx || {})]) { // v1.18 소품 · v1.19 건물 질감 · v1.35.1 아이콘 포함
       let im = cache[s.file];
       if (!im) {
-        im = cache[s.file] = new Image(); im.users = []; Sprites.total++;
-        im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { Sprites.done++; im.users.forEach(u => { u.ready = true; }); if (typeof GroundCache !== 'undefined') GroundCache.clear(); }); // v1.25 바닥 질감이 늦게 읽혀도 다시 그림
-        loadArt(im, s.file, () => { Sprites.done++; console.warn('무기·헬멧 그림을 불러오지 못해 기본 그래픽을 사용합니다:', ART.dir + s.file); });
+        im = cache[s.file] = new Image(); im.users = [];
+        im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { im.users.forEach(u => { u.ready = true; }); Sprites.fin(im); if (typeof GroundCache !== 'undefined') { clearTimeout(Sprites.gcT); Sprites.gcT = setTimeout(() => GroundCache.clear(), 250); } }); // v1.25 바닥 질감이 늦게 읽혀도 다시 그림
+        Sprites.want(im, s.file, () => { Sprites.fin(im); console.warn('무기·헬멧 그림을 불러오지 못해 기본 그래픽을 사용합니다:', ART.dir + s.file); });
       }
       im.users.push(s); s.img = im; s.ready = false;
     }
     this.load();
+    const soon = f => /^props_shop|^player_(long|shotgun|lmg|blade)\.|^player_vest|^raider|^brute|^zombie/.test(f) ? 0 : /^player_|^(babel|chimera|root|titan|goliath)/.test(f) ? 2 : 1; // 곧 만날 것부터 · 후반 옷과 보스는 맨 뒤
+    if (hasSave()) this.max = 99; else this.queue.sort((a, b) => soon(a[1]) - soon(b[1])); // 이어서 할 사람은 어떤 옷 · 지역일지 몰라 한꺼번에 (예전과 같음)
+    this.pump(); setTimeout(() => this.pump(), 20500);
   },
   get(key) { const s = ART.sprites[key]; return s && s.ready ? s : null; },
   // 애니메이션 길이(초)

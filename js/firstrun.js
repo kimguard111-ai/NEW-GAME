@@ -132,10 +132,10 @@ const FirstRun = {
     if (p.hints.includes('rules')) return go();
     p.hints.push('rules');
     UI.dialog('윤 중위', `"딱 세 가지만 기억해."<div class="rules3">`
-      + `<div class="r3">${ICON('box')}<b>1. 줍는다</b><span>쓸 만한 장비는 드물다. 주우면 가방에 <i class="tag-raid">미확정</i> 표시. 아직 네 것이 아니야. <b style="color:#c77dff">영웅 이상 ${ICON('lock')}</b>은 탈출해야 낄 수 있다.</span></div>`
-      + `<div class="r3-arrow"></div><div class="r3"><span class="r3-ring"></span><b>2. 탈출한다</b><span>맵 끝 <b style="color:#6ef082">초록 원</b>에 5초 서 있으면 확정. 미니맵에도 보인다.</span></div>`
-      + `<div class="r3-arrow"></div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 그 자리 <b class="c-danger">시체 가방</b>에 남는다. 같은 맵에 다시 가서 [E]로 되찾는다. 이번에 번 크레딧은 <b class="c-danger">사라진다</b>.</span></div>`
-      + `</div><span class="muted">캠프에서 들고 나간 장비, 창고에 맡긴 물건은 죽어도 안 잃는다.</span>`,
+      + `<div class="r3">${ICON('box')}<b>1. 줍는다</b><span>주운 것은 <i class="tag-raid">미확정</i><br>아직 네 것이 아니야.</span></div>`
+      + `<div class="r3-arrow"></div><div class="r3"><span class="r3-ring"></span><b>2. 탈출한다</b><span>맵 끝 <b style="color:#6ef082">초록 원</b>에서 5초.<br>미니맵에도 보인다.</span></div>`
+      + `<div class="r3-arrow"></div><div class="r3">${ICON('skull')}<b>3. 죽으면</b><span>주운 장비는 <b class="c-danger">시체 가방</b>에 남고<br>이번에 번 크레딧은 <b class="c-danger">사라진다</b>.</span></div>`
+      + `</div><span class="muted">들고 나간 장비와 창고 물건은 죽어도 안 잃는다.</span>`,
       [['알겠다, 나간다', () => { UI.close('dialog'); go(); }]]);
     SFX.play('ui');
   },
