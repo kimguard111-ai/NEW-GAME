@@ -8,7 +8,7 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.141' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.142' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
@@ -90,7 +90,7 @@ const WEAPONS = {
   // v1.55 pipe 삭제 (그림이 있는 무기만 · 세이브의 것은 소방 도끼로 바뀜)
   pistol:  { ammo: 'pistol', name: 'P-45 권총',    icon: 'pistol', dmg: 26, /* v2.0.117 24 → 26: 시작 무기는 총기 전체 약화(×0.6→0.55)를 상쇄 */ rate: 0.34, /* v1.98.10 18/0.42 → 24/0.34 (초당 43 → 71) · 치명타 +10% */ /* v1.27 보조무기답게 공속↓ (0.26/14 · 실DPS 69 → 58) */ mag: 12, reload: 0.8, spread: 0.03, speed: 950, range: 520, knock: 6, stagger: 0.05, move: 1.05, critBonus: 0.1, critMul: 2.4, hsMul: 1.4 /* v1.98.30 치명타 피해 ×1.8 → ×2.4 · 헤드샷 ×1.4 (일반 적 1.5 → 2.1) */,
              quickDraw: true, lvl: 1, price: 80, role: '권총탄이 흔하고 쌈 · 즉시 꺼내 듦 · 치명타 +10% · 빠른 재장전' },
-  axe:     { name: '소방 도끼',     icon: 'axe', melee: true, dmg: 42, rate: 1.0, /* v1.8.1 0.8/44 · v1.72 55 → 42 (Lv1부터 한 번에 셋을 한 방 — 너무 셈) */ range: 64, arc: 1.75, /* v1.95 72 · 2.1 → 64 · 1.75 (테스터: 초반 도끼가 너무 셈 · 범위가 너무 넓음) */ knock: 42, stagger: 0.7, move: 0.98, lvl: 12, oldLvl: 1, price: 220, /* v2.1.141 Lv1 → 12 (근접 단계: 쇠지렛대 1 · 도끼 12 · 마체테 20 · 블레이드 30) */
+  axe:     { name: '소방 도끼',     icon: 'axe', melee: true, dmg: 42, rate: 1.0, /* v1.8.1 0.8/44 · v1.72 55 → 42 (Lv1부터 한 번에 셋을 한 방 — 너무 셈) */ range: 64, arc: 1.75, /* v1.95 72 · 2.1 → 64 · 1.75 (테스터: 초반 도끼가 너무 셈 · 범위가 너무 넓음) */ knock: 42, stagger: 0.7, move: 0.98, lvl: 12, oldLvl: 1, price: 220, /* v2.1.141 Lv1 → 12 (근접 단계: 쇠지렛대 1 · 도끼 12 · 마체테 20 · 블레이드는 신화) */
              role: '넓은 일격 · 3타째 회전 베기로 주변을 쓸어냄 · 들고 있으면 받는 피해 -25%' },
   smg:     { ammo: 'auto', name: 'SP-9 기관단총',  icon: 'smg', dmg: 14, rate: 0.13, /* v1.98.10 12 → 14 */ /* v1.50.7 0.1 → 0.13 (한 발 피해는 RATE_COMP로 ×1.2) · v1.40.2 9/0.075 — 너무 빨라 정신없던 것 (초당 피해 유지) */ mag: 32, reload: 1.5, spread: 0.15 /* v2.0.55 0.15 → 0.17 */, speed: 900, range: 380, falloff: true, knock: 3, stagger: 0, move: 1.08,
              lvl: 3, price: 260, role: '근거리 순간 화력 · 이동하며 난사' },
@@ -98,7 +98,7 @@ const WEAPONS = {
              lvl: 5, price: 380, role: '근거리 폭발력 · 코앞에서 쏘면 크게 날려버림' },
   rifle:   { ammo: 'auto', name: 'KR-49 돌격소총',   icon: 'rifle', dmg: 22, rate: 0.18, /* v1.50.7 0.14 → 0.18 (×1.2) · v1.40.2 17/0.11 (초당 피해 유지) */ mag: 30, reload: 1.8, spread: 0.055 /* v2.0.55 0.04 */, speed: 1100, range: 620, knock: 4, stagger: 0.05, move: 1.0,
              lvl: 8, price: 620, role: '안정적인 중거리 화력 · 끊어 쏘면 첫 발이 정확' },
-  katana:  { name: '고주파 블레이드', icon: 'katana', melee: true, dmg: 62, rate: 0.5, /* v1.8.1 0.38/60 · v1.27 79 → 62 (Lv16 기관총보다 훨씬 강하던 것) */ range: 92, arc: 1.5, knock: 12, stagger: 0.2, move: 1.12, lvl: 30, oldLvl: 18, top: true, price: 900, /* v2.1.141 18 → 30 · top = 고렙 총과 같은 드문 자리에서만 나오고 상점에 없음 */
+  katana:  { myth: true, name: '고주파 블레이드', icon: 'katana', melee: true, dmg: 62, rate: 0.5, /* v1.8.1 0.38/60 · v1.27 79 → 62 (Lv16 기관총보다 훨씬 강하던 것) */ range: 92, arc: 1.5, knock: 12, stagger: 0.2, move: 1.12, lvl: 34, oldLvl: 18, price: 900, /* 가격은 그대로 (바벨 고유 무기의 파는 값도 이걸 따름) · v2.1.142 신화 무기로 (사용자 지침) · 전에 얻은 일반~전설 블레이드는 등급 · 수치 · 요구 레벨 그대로 */
              role: '긴 칼날 · 3타째 돌진 찌르기 · 가장 빠른 이동 · 들고 있으면 받는 피해 -25%' },
   // v2.1.141 근접 단계: base = 소리 · 가방 칸 · body = 손에 든 모습을 빌려 올 몸 그림 (무기만 바꿔 끼움 · tools/art/swap_melee.py) · side = 도감 보너스 · 등급 업적 계산에서 뺌 · 쇠지렛대는 도끼가 나오기 시작하면(Lv10) 안 나옴
   machete: { base: 'axe', body: 'blade', side: true, name: '마체테', icon: 'machete', melee: true, dmg: 34, rate: 0.6, range: 72, arc: 1.5, knock: 10, stagger: 0.18, move: 1.05, snd: { rate: 1.28, k: 0.8 }, lvl: 20, dropLv: 16, /* Lv16부터 나옴: 블레이드가 나오던 자리를 그대로 이어받아 총이 나올 확률이 안 바뀌게 */ oldLvl: 5, price: 900,
@@ -120,7 +120,7 @@ const WEAPONS = {
              built: { adsSpread: 0.6, adsLead: 1.35 }, fixed: ['scope'], lvl: 25, price: 1200, role: '느리지만 묵직한 소총 · 2배 조준경 일체형 (조준경 칸 없음) · 멀리까지 정확' },
   revolver: { ammo: 'pistol', base: 'pistol', elite: true, name: 'RV-44 리볼버', icon: 'revolver', dmg: 92, rate: 0.75, mag: 6, reload: 1.8, spread: 0.02, speed: 1150, range: 640, pierce: 1, knock: 24, stagger: 0.25, move: 1.02, critBonus: 0.1, critMul: 2.4, snd: { rate: 0.74, k: 1.3 },
              lvl: 28, price: 1300, role: '6발 · 한 발이 가장 센 권총 · 관통 (적 2명까지) · 크게 밀쳐냄' },
-  // v1.53 신화 무기 (특별 총 3종): 신화 등급 고정 · 키메라 · 스카이타워 옥상 · 던전 하드 · Lv34+ 어설트 위협 5+ A 등급 이상(v1.63, 전엔 S)에서 낮은 확률 (MYTH_DROP) · 상자·상점에서는 안 나옴 · 죽으면 잃음
+  // v1.53 신화 무기 (특별 총 3종 + v2.1.142 고주파 블레이드): 신화 등급 고정 · 키메라 · 스카이타워 옥상 · 던전 하드 · Lv34+ 어설트 위협 5+ A 등급 이상(v1.63, 전엔 S)에서 낮은 확률 (MYTH_DROP) · 상자·상점에서는 안 나옴 · 죽으면 잃음
   // base = 소리·손맛·부품을 빌려 오는 총 · 고유 아이콘과 손에 든 그림을 만들 예정
   // 손에 든 고유 그림은 player[_방어구]_<키> 가 있으면 그걸 씀 (없으면 같은 계열 그림)
   blaster: { ammo: 'shell', base: 'shotgun', myth: true, name: '래피드 블래스터', icon: 'blaster', dmg: 7, pellets: 6, rate: 0.25, mag: 20, reload: 3.2, spread: 0.34, speed: 800, range: 230, falloff: true, knock: 5, stagger: 0.12, move: 0.95,
@@ -239,7 +239,7 @@ const UNIQUES = {
              desc: '25% 확률로 방사능 탄 (작은 초록 폭발) · 예열이 항상 최대' },
   raven:   { from: 'raven',   boss: '레이븐',   key: 'rifle',   name: '「레이븐」 지휘 소총', chance: 0.20,
              desc: '3발째마다 파편 폭발 (피해 60%)' },
-  babel:   { from: 'babel',   boss: '바벨',     key: 'katana',  name: '「바벨」 촉수 칼날', chance: 0.20,
+  babel:   { from: 'babel',   boss: '바벨',     key: 'katana',  name: '「바벨」 촉수 칼날', chance: 0.20, minLv: 30,
              desc: '근접 범위 +30% · 처치할 때마다 최대 체력 3% 회복' },
 };
 

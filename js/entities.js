@@ -89,7 +89,7 @@ function makeSetPiece(sid, slot, level, rarity) {
 }
 // v1.12 보스 고유 장비: 전설 등급 · 전설 효과 대신 고유 효과
 function makeUnique(uid, level) {
-  const U = UNIQUES[uid], W = WEAPONS[U.key], it = W ? makeWeapon(U.key, level, 4, U.minLv || W.lvl) : makeGear(U.key, level, 4); // v2.1.141 초반 보스의 도끼는 나오는 때에 맞춰 예전 요구 레벨 그대로 (minLv)
+  const U = UNIQUES[uid], W = WEAPONS[U.key], it = W ? makeWeapon(U.key, level, 4, U.minLv || W.lvl) : makeGear(U.key, level, 4); // v2.1.141 보스의 근접 무기는 그 보스가 나오는 때에 맞춘 요구 레벨 (minLv)
   it.unique = uid; it.legend = undefined; it.name = U.name; it.value = Math.round(it.value * 1.8);
   return it;
 }
@@ -146,10 +146,10 @@ function ownedGearKeys() { const p = G.player; if (!p) return new Set(); const s
 const ELITE_SHARE = 0.18; // v2.1.131 무기가 나왔을 때 고렙 총일 확률 → 장비 12개에 하나쯤 (종류 수대로 고르면 20%, 다른 총을 다 가진 사람은 다시 굴림 때문에 47%까지 올라갔음)
 function randomGear(level, rarityBonus = 0, minRarity = 0, bias = null, elite = true) { // elite = false: 고렙 총은 빼고 (훈장 교환)
   const own = ownedGearKeys(); let g; if (LOW_MELEE.some(k => own.has(k))) LOW_MELEE.forEach(k => own.add(k)); // v2.1.141 쇠지렛대와 도끼는 한 종류로 봄 → 다시 굴려 총 · 방어구를 얻던 확률이 그대로
-  for (let i = 0; i < 3; i++) { g = randomGear0(level, rarityBonus, minRarity, bias, elite && i === 0); /* 다시 굴릴 때는 고렙 총이 안 나옴 */ if (!own.has(g.key) || g.set || g.unique || rareGun(g.key)) break; }
+  for (let i = 0; i < 3; i++) { g = randomGear0(level, rarityBonus, minRarity, bias, elite && i === 0); /* 다시 굴릴 때는 고렙 총이 안 나옴 */ if (!own.has(g.key) || g.set || g.unique || (WEAPONS[g.key] && WEAPONS[g.key].elite)) break; }
   return g;
 }
-const LOW_MELEE = ['crowbar', 'axe'], MELEE_TIER = ['crowbar', 'axe', 'machete'], rareGun = k => !!(WEAPONS[k] && (WEAPONS[k].elite || WEAPONS[k].top)); // rareGun = 드문 자리(ELITE_SHARE)에서만 나오고 상점에 없는 무기
+const LOW_MELEE = ['crowbar', 'axe'], MELEE_TIER = ['crowbar', 'axe', 'machete'];
 function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null, elite = true) {
   const r = Math.max(minRarity, rollRarity(rarityBonus));
   // v1.12 세트: 출격 중 그 지역의 희귀 이상 장비 중 15%는 세트 조각
@@ -162,7 +162,7 @@ function randomGear0(level, rarityBonus = 0, minRarity = 0, bias = null, elite =
     if (keys.length) return makeGear(pick(keys), level, r);
   }
   if (Math.random() < 0.7) {
-    const pool = Object.keys(WEAPONS).filter(k => (WEAPONS[k].dropLv || WEAPONS[k].lvl - 2) <= level && !WEAPONS[k].myth && !(k === 'crowbar' && level + 2 >= WEAPONS.axe.lvl) /* 도끼가 나올 때부터 쇠지렛대는 안 나옴 */ && !(k === 'smg' && smgLocked())), el = pool.filter(rareGun), keys = elite && el.length && Math.random() < ELITE_SHARE ? el : pool.filter(k => !rareGun(k)); // v1.52 불법 무기는 박 사장에게서만
+    const pool = Object.keys(WEAPONS).filter(k => (WEAPONS[k].dropLv || WEAPONS[k].lvl - 2) <= level && !WEAPONS[k].myth && !(k === 'crowbar' && level + 2 >= WEAPONS.axe.lvl) /* 도끼가 나올 때부터 쇠지렛대는 안 나옴 */ && !(k === 'smg' && smgLocked())), el = pool.filter(k => WEAPONS[k].elite), keys = elite && el.length && Math.random() < ELITE_SHARE ? el : pool.filter(k => !WEAPONS[k].elite); // v1.52 불법 무기는 박 사장에게서만
     return makeWeapon(pick(keys), level, r);
   }
   // v2.0 맵 레벨에 맞는 단계: 가장 높은 단계 80% · 한 단계 아래 20% (Lv34 맵에서 방탄 조끼가 나오던 것)
@@ -183,7 +183,7 @@ function baseName(it) {
   if (it.kind === 'bag') return BAGS[it.rarity] ? BAGS[it.rarity].name : it.name;
   if (it.unique && UNIQUES[it.unique]) return UNIQUES[it.unique].name;
   const D = GEAR_DEFS(k); if (!D) return it.name;
-  if (D.myth) return D.name;
+  if (D.myth && !(k === 'katana' && it.rarity < 5)) return D.name; // 신화가 되기 전에 얻은 블레이드는 등급 이름을 그대로
   return pre + (it.set && SETS[it.set] ? SETS[it.set].name + ' ' : '') + D.name;
 }
 function itemName(it) { const n = baseName(it); return it.plus ? `+${it.plus} ${n}` : n; }
@@ -200,8 +200,8 @@ function enhanceRate(it) { return Math.min(1, ENHANCE.rates[it.plus] + (it.fails
 
 function itemReqLevel(it) {
   if (typeof G !== 'undefined' && G.player && G.player.tester) return 1; // v2.1.55 테스트 계정은 뭐든 입어 봄
-  if (it.kind === 'weapon' && it.unique && UNIQUES[it.unique] && UNIQUES[it.unique].minLv) return UNIQUES[it.unique].minLv;
-  if (it.kind === 'weapon' && WEAPONS[it.key].oldLvl && !(WEAPONS[it.key].myth ? it.v2134 : it.v2141)) return WEAPONS[it.key].oldLvl; // v2.1.134 전에 얻은 신화 · v2.1.141 전에 얻은 도끼와 블레이드는 예전 요구 레벨 그대로
+  if (it.kind === 'weapon' && it.unique && UNIQUES[it.unique] && UNIQUES[it.unique].minLv && it.v2141) return UNIQUES[it.unique].minLv;
+  if (it.kind === 'weapon' && WEAPONS[it.key].oldLvl && !(WEAPONS[it.key].myth ? it.v2134 : it.v2141)) return WEAPONS[it.key].oldLvl; // v2.1.134 전에 얻은 신화 · v2.1.141 전에 얻은 도끼 · 신화가 되기 전의 블레이드는 예전 요구 레벨 그대로
   if (it.kind === 'weapon') return MYTH_TEST && WEAPONS[it.key].myth ? Math.min(25, WEAPONS[it.key].lvl) : WEAPONS[it.key].lvl; // v1.61.1 시험 중엔 신화도 Lv25
   if (it.reqLv) return it.reqLv; // v1.98.21 v2.0 전에 얻은 외골격
   if (it.kind === 'armor') return ARMORS[it.key].lvl;

@@ -58,14 +58,14 @@ const Journal = {
   // ---------- 기록 ----------
   ensure(p) {
     p.codex = p.codex || { kills: {}, items: {}, uniq: {}, sets: {} };
-    for (const k of ['kills', 'items', 'uniq', 'sets', 'myth']) p.codex[k] = p.codex[k] || {}; // v1.63 myth = 탈출해서 확보한 신화 무기
+    for (const k of ['kills', 'items', 'uniq', 'sets', 'myth']) p.codex[k] = p.codex[k] || {}; if (p.codex.blade === undefined) p.codex.blade = Math.min(5, (p.codex.items.katana ?? -1) + 1); // v2.1.142 블레이드가 신화 칸으로 옮겨 가도 그동안 밝힌 칸만큼의 도감 보너스는 남김 // v1.63 myth = 탈출해서 확보한 신화 무기
     if (!p.mythChk) { p.mythChk = true; for (const it of [...(p.inventory || []), ...Object.values(p.equip || {}), ...(p.stash || [])]) if (it && it.rarity === 5 && !it.raid && WEAPONS[it.key]) p.codex.myth[it.key] = true; } // 이미 가진 것
     if (Lang.code === 'en' && !p.codex.koKey) { p.codex.koKey = true; for (const L of [ENEMIES, ELITES]) for (const d of Object.values(L)) if (d.ko && d.ko !== d.name && p.codex.kills[d.name]) { p.codex.kills[d.ko] = (p.codex.kills[d.ko] || 0) + p.codex.kills[d.name]; delete p.codex.kills[d.name]; } } // v2.1.137 시험판 영어로 하던 때 영어 이름으로 쌓인 처치 기록을 합침
     p.rec = p.rec || {}; p.ach = p.ach || {};
   },
   // v1.98.22 영구 보너스 (v2.0 새 시즌부터): 업적 1개 = 피해 · 최대 체력 +0.3% · 도감 10칸 = 치명타 +0.3%p · 받는 피해 -0.3%
   JB: { achDmg: 0.003, achHp: 0.003, cxStep: 10, cxCrit: 0.003, cxDr: 0.003 } /* 업적 35개 = +10.5% · 도감 164칸 = 16단계 치명타 +4.8%p · 받는 피해 -4.8% */,
-  cxCells(p) { const c = p.codex, gk = this.gearKeys(); return gk.reduce((a, k) => a + Math.min(5, Math.max(0, (c.items[k] ?? -1) + 1)), 0) + this.foeList().filter(f => c.kills[f.key]).length + Object.keys(c.uniq).length + Object.keys(c.sets).length + Object.keys(c.myth || {}).length; },
+  cxCells(p) { const c = p.codex, gk = this.gearKeys(); return gk.reduce((a, k) => a + Math.min(5, Math.max(0, (c.items[k] ?? -1) + 1)), 0) + this.foeList().filter(f => c.kills[f.key]).length + Object.keys(c.uniq).length + Object.keys(c.sets).length + Object.keys(c.myth || {}).length + (c.blade || 0); },
   calcBonus(p) {
     if (!V2_OPEN) { p.jb = null; return; }
     const a = ACHIEVEMENTS.filter(x => p.ach[x.id]).length, c = this.cxCells(p), st = Math.floor(c / this.JB.cxStep), J = this.JB;
