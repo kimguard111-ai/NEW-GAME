@@ -3,9 +3,9 @@ const { app, BrowserWindow, protocol, net, ipcMain, Menu, shell, screen } = requ
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const APP = path.join(__dirname, 'app');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
-const TEST = process.argv.includes('--test'); // 테스트판: 저장 · 세이브를 따로 쓰고, 주소 끝에 ?test&v3 (만렙 테스트 계정 · 인천 편 열림)
+const TEST = !app.isPackaged && process.argv.includes('--test'); // 테스트판: 저장 · 세이브를 따로 쓰고, 주소 끝에 ?test&v3 (만렙 테스트 계정 · 인천 편 열림)
 if (TEST) app.setPath('userData', app.getPath('userData') + '-test');
-const LAUNCHER = process.argv.includes('--launcher'); // v2.0.63 업데이트 런처 (게임 창 대신 런처 창)
+const LAUNCHER = !app.isPackaged && process.argv.includes('--launcher'); // v2.0.63 업데이트 런처 (게임 창 대신 런처 창)
 if (!LAUNCHER && !app.requestSingleInstanceLock()) app.quit();
 
 const saveFile = () => path.join(app.getPath('userData'), 'saves.json');
