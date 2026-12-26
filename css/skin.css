@@ -13,17 +13,17 @@
 .roster { border: 10px solid transparent !important; border-image: url(../assets/ui/panel_paper.png) 18 / 12px stretch !important; background-clip: padding-box !important; box-shadow: none !important; }
 
 /* ---------- 버튼: 철판 (클래스 없는 일반 버튼) · 빨강은 시작 ---------- */
-button:not([class]), .title-main .title-buttons button, .title-main .title-buttons button:first-child {
+button:not([class]), #btn-ending-steam, .title-main .title-buttons button, .title-main .title-buttons button:first-child {
   background: transparent !important; box-shadow: none !important; color: #e6dfcc;
   border: 6px solid transparent !important; border-image: url(../assets/ui/btn_steel.png) 14 fill / 6px stretch !important;
 }
 button:not([class]):hover:not(:disabled), .title-main .title-buttons button:hover:not(:disabled) { border-image-source: url(../assets/ui/btn_steel_hot.png) !important; }
 button:not([class]):active:not(:disabled) { transform: translate(1px, 1px); }
-#btn-new, .title-main .title-buttons button:first-child {
+#btn-new, #btn-ending-steam, .title-main .title-buttons button:first-child {
   border-image-source: url(../assets/ui/btn_red.png) !important; color: #fff !important;
 }
-#btn-new:hover, .title-main .title-buttons button:first-child:hover { border-image-source: url(../assets/ui/btn_red.png) !important; filter: brightness(1.18); }
-#btn-new:active, .title-main .title-buttons button:first-child:active { border-image-source: url(../assets/ui/btn_red_dn.png) !important; }
+#btn-new:hover, #btn-ending-steam:hover, .title-main .title-buttons button:first-child:hover { border-image-source: url(../assets/ui/btn_red.png) !important; filter: brightness(1.18); }
+#btn-new:active, #btn-ending-steam:active, .title-main .title-buttons button:first-child:active { border-image-source: url(../assets/ui/btn_red_dn.png) !important; }
 .title-main .title-buttons button { min-width: 150px; }
 
 /* ---------- 막대 (체력 · 회피 · 경험치 등) ---------- */

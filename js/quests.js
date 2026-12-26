@@ -141,8 +141,9 @@ if (V3_OPEN) {
 function radio(msg) { log(`${ICON('radio')} 한 대장: "${msg}"`, '#8cf'); }
 
 const Story = {
-  chapter(p) { return CHAPTERS[p.quest.ch]; },
-  step(p) { const c = CHAPTERS[p.quest.ch]; return c && p.quest.active ? c.steps[p.quest.step] : null; },
+  chapter(p) { return this.demoEnd(p) ? undefined : CHAPTERS[p.quest.ch]; },
+  demoEnd: p => DEMO && p.quest.ch >= DEMO_CH, // v2.1.151 체험판 끝: 임무는 멈춰 두고 기록(장 · 단계)은 그대로
+  step(p) { const c = this.chapter(p); return c && p.quest.active ? c.steps[p.quest.step] : null; },
   count(st) { return st.type === 'reach' || st.type === 'hunt' ? 1 : st.count; },
   done(p) { return p.quest.ch >= CHAPTERS.length; },
 
@@ -199,6 +200,7 @@ const Story = {
 
   update() {
     const p = G.player, c0 = this.chapter(p);
+    if (!c0 && this.demoEnd(p) && !p.demoEnd && World.map === 'camp' && !p.dead && !G.story && !G.fade && !G.paused && !UI.anyOpen() && $('raid-summary').classList.contains('hidden')) { p.demoEnd = true; saveGame(); Pause.ending('demo'); return; } // 캠프로 돌아와 정산 창을 닫은 뒤 한 번
     // v1.0: 다음 장은 레벨이 되면 무전으로 바로 시작 (캠프 왕복 없음)
     if (c0 && !p.quest.active && p.level >= c0.minLevel && !p.dead && World.map === CHAPTER_MAP[p.quest.ch] && G.time - (this.autoT || -99) > 5) { this.autoT = G.time; this.start(p); }
     const st = this.step(p);
@@ -255,8 +257,8 @@ const Story = {
     p.quest.step++; p.quest.progress = 0;
     if (p.quest.step >= c.steps.length) {
       radio(c.outro);
-      if (!c.finale && !c.ending) StoryCard.chapterEnd(p.quest.ch, c, CHAPTERS[p.quest.ch + 1] ? `다음 · ${CHAPTERS[p.quest.ch + 1].title} (Lv${CHAPTERS[p.quest.ch + 1].minLevel}부터 · 캠프의 한 대장)` : ''); // v2.1.66 장 끝 카드
-      UI.toast(`${c.title} 완료`, CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한 대장` : '모든 장을 마쳤다');
+      if (!c.finale && !c.ending) StoryCard.chapterEnd(p.quest.ch, c, DEMO && p.quest.ch + 1 >= DEMO_CH ? '' : CHAPTERS[p.quest.ch + 1] ? `다음 · ${CHAPTERS[p.quest.ch + 1].title} (Lv${CHAPTERS[p.quest.ch + 1].minLevel}부터 · 캠프의 한 대장)` : ''); // v2.1.66 장 끝 카드
+      UI.toast(`${c.title} 완료`, DEMO && p.quest.ch + 1 >= DEMO_CH ? '캠프로 돌아가자' : CHAPTERS[p.quest.ch + 1] ? `다음 장: Lv${CHAPTERS[p.quest.ch + 1].minLevel} 이상 · 캠프의 한 대장` : '모든 장을 마쳤다');
       p.quest.ch++; p.quest.step = 0; p.quest.active = false;
       p.sp = (p.sp || 0) + 1; log('장 완료 보상: 스킬 포인트 +1', '#7fd'); // v1.25
       if (c.finale && !p.seoulEnd) { p.seoulEnd = true; setTimeout(() => Pause.ending('seoul'), 2500); } // v2.x 7장 끝 = 서울 편 마지막 엔딩

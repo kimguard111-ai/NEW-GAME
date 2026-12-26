@@ -28,10 +28,14 @@ const Pause = {
     const note = $('ending-note');
     if (!this.endTxt) this.endTxt = [h2.textContent, lore.innerHTML, note.innerHTML];
     if (kind === 'seoul') { h2.textContent = 'PART 1 · 서울 끝, 강 너머'; lore.innerHTML = '수문장이 쓰러지고 배수 펌프장이 20년 만에 다시 돌았다. 한강의 물길이 열리자 펌프장 통신기에 흐릿한 목소리가 걸렸다.<br>「…인천항… 배가 남아 있다… 바다로…」<br>시청역 캠프는 처음으로 서울 밖을 이야기하기 시작했다. <b>PART 2 · 인천으로 이어진다</b>'; note.innerHTML = '서울에서 할 일은 남아 있다. 여의도 지하 연구소 · 스카이타워 하드 · 어설트 · 작전. 그리고 바다 건너 다음 도시가 기다린다.'; }
+    else if (kind === 'demo') { // v2.1.151 체험판 끝 (뒷장까지 갔던 사람은 바뀐 까닭을)
+      const far = G.player.quest.ch > DEMO_CH; h2.textContent = far ? '웹판은 이제 체험판이다' : '체험판은 여기까지';
+      lore.innerHTML = (far ? '여기서는 명동과 종로까지만 나갈 수 있다. 지금까지의 기록은 지워지지 않는다.' : '종로 보급로가 열렸다. 용산 기지에서는 주인 없는 드론이 아직 하늘을 돈다.') + '<br>용산 · 여의도 · 강남 · 잠실 · 한강과 도전 던전 두 곳은 정식판에서 이어진다.';
+      note.innerHTML = '명동과 종로는 계속 나갈 수 있다. 저장은 설정의 세이브 코드로 정식판에 옮긴다.'; }
     else { h2.textContent = this.endTxt[0]; lore.innerHTML = this.endTxt[1]; note.innerHTML = this.endTxt[2]; }
     const p = G.player, best = Object.values(p.assaults).reduce((a, r) => Math.max(a, r.tier || 1), 0);
     G.paused = true; input.down = false;
-    $('ending-stats').innerHTML = `<p>${Pause.statsHtml()}<br>필드 보스 ${p.fieldBossKills || 0} · 어설트 최고 난이도 ${best ? OP_DIFF[opDiff(best)].name : '-'} · 타이탄 처치 ${p.bossKills} · 키메라 처치 ${p.labKills || 0}</p>`;
+    $('ending-stats').innerHTML = kind === 'demo' ? `<p>${Pause.statsHtml()}</p>` : `<p>${Pause.statsHtml()}<br>필드 보스 ${p.fieldBossKills || 0} · 어설트 최고 난이도 ${best ? OP_DIFF[opDiff(best)].name : '-'} · 타이탄 처치 ${p.bossKills} · 키메라 처치 ${p.labKills || 0}</p>`;
     $('ending-thanks').textContent = testersText(); // v1.95.1
     $('ending-screen').classList.remove('hidden'); Music.ending(true); // v1.76 엔딩 곡
     SFX.play('levelup');
@@ -266,6 +270,7 @@ const UI = {
 
   trackerHtml(p) {
     const c = Story.chapter(p);
+    if (!c && Story.demoEnd(p)) return '<b>체험판 완료</b><br><span class="muted">명동 · 종로는 계속 나갈 수 있다</span>';
     if (!c) return `<b>모든 장 완료</b><br><span class="muted">남은 일: 도전 던전 · 어설트 · 2부(인천). 출격 지도에서 고른다</span><br>${p.labKills ? `키메라 처치 ${p.labKills}회 · 여의도 지하 연구소는 출격마다 구조가 바뀐다` : `<span class="c-danger">${ICON('map')} 여의도 지하 연구소 해금. 격리실의 「키메라」를 처치하라</span>`}`;
     if (!p.quest.active) return p.level >= c.minLevel ? `<b>${c.title}</b><br>한 대장에게 말을 걸거나, 「${MAPS[CHAPTER_MAP[p.quest.ch]].name}」에 출격하면 시작` : `<b>다음: ${c.title}</b><br>Lv${c.minLevel} 이상 (앞 장 보스 처치 후)`;
     const st = c.steps[p.quest.step], tg = Story.target(p), mapId = CHAPTER_MAP[p.quest.ch];
@@ -689,8 +694,8 @@ const UI = {
     CHAPTERS.forEach((c, i) => {
       if (i === 0 || partOfChapter(i) !== partOfChapter(i - 1)) h += `<div class="part-head">${partLabel(partOfChapter(i))}</div>`; // v2.0.49
       const state = i < p.quest.ch ? '<i class="mk ok"></i>' : i === p.quest.ch ? (p.quest.active ? '<i class="mk"></i>' : p.level >= c.minLevel ? '<i class="mk new"></i>' : ICON('lock')) : ICON('lock');
-      h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">Lv${c.minLevel}+</span></div>`;
-      if (i !== p.quest.ch) return;
+      h += `<div class="ch-row${i === p.quest.ch ? ' cur' : ''}">${state} <b>${c.title}</b> <span class="muted">${DEMO && i >= DEMO_CH ? '정식판' : `Lv${c.minLevel}+`}</span></div>`;
+      if (i !== p.quest.ch || Story.demoEnd(p)) return;
       if (i < 9) h += `<img class="qch-cover" src="${artURL('ch_' + (i + 1) + '.webp')}" alt="" onerror="this.remove()">`; // v2.1.30 지금 장 표지
       if (!p.quest.active) { h += `<div class="muted" style="margin-left:18px">${p.level >= c.minLevel ? '캠프의 한 대장에게 말을 걸면 시작한다.' : `Lv${c.minLevel}부터 시작할 수 있다.`}</div>`; return; }
       c.steps.forEach((st, j) => {
@@ -1001,7 +1006,9 @@ const UI = {
 
   captainDialog(npc) {
     const p = G.player, c = Story.chapter(p), bye = ['닫기', () => UI.close('dialog')], fac = ['캠프 시설', () => Camp.open()], comp = ['동료', () => Companion.open()], ppl = ['캠프 사람들', () => Settlement.open()]; // v1.13 · v1.41 동료 · v1.43
-    if (!c) {
+    if (!c && Story.demoEnd(p)) {
+      UI.dialog(npc.name, '"용산 쪽은 아직 길을 못 열었네. 당분간은 명동과 종로를 맡아 주게."', [fac, comp, ppl, bye]);
+    } else if (!c) {
       UI.dialog(npc.name, '"자네 덕분에 서울에 다시 사람이 살 수 있게 됐어. 고맙네, 영웅."', [fac, comp, ppl, bye]);
     } else if (p.quest.active) {
       const st = c.steps[p.quest.step];

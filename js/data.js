@@ -8,8 +8,15 @@ const TESTERS = ['17사단탈영범', '하누라', '수도안양절대사수'];
 const testersText = () => TESTERS.length ? `테스트에 도움 주신 분: ${TESTERS.join(' · ')}. 고맙습니다` : '';
 // v1.98.11 테스트 브랜치 미리보기 주소(…hangang-test…)면 한강이 주소 없이도 열리고 버전 옆에 「한강 테스트」 — 같은 코드가 실제 사이트에선 그대로 잠김
 const TEST_BUILD = typeof location !== 'undefined' && (/hangang-test/.test(location.hostname) || /[?&]test(&|$)/.test(location.search)); // v2.0.42 주소 끝 ?test 로도 (PC 앱 테스트판)
-const GAME_VERSION = 'v2.1.150' + (TEST_BUILD ? ' · 한강 테스트' : '');
+const GAME_VERSION = 'v2.1.151' + (TEST_BUILD ? ' · 한강 테스트' : '');
 const STEAM_URL = ''; // v2.1.95 스팀 상점 주소 (예: https://store.steampowered.com/app/1234560/) — 넣으면 엔딩 화면 · 마이작 타이틀에 「스팀 상점 페이지」 버튼이 뜸 · 비어 있으면 숨김
+// v2.1.151 체험판 스위치 (꺼 둠) — 켜는 날: ① STEAM_URL 넣기 ② DEMO_ON = true. 웹 · 앱 · 마이작만 체험판이 되고 PC 앱(스팀판 · window.desktop)은 늘 전체 · 시험은 주소 끝에 ?demo
+// 저장은 건드리지 않음: 뒷장까지 간 사람의 기록 · 임무 진행은 그대로 남고, 세이브 코드로 정식판에 옮길 수 있음
+const DEMO_ON = false;
+const DEMO_CH = 2; // 이 장까지 무료 (2 = 명동 · 종로)
+const DEMO_NOTICE = ''; // 켜기 2주쯤 전에 날짜를 넣으면(예: '2월 10일') 돌아온 사람에게 한 번 알림
+const DEMO = !window.desktop && (DEMO_ON || /[?&]demo\b/.test(location.search));
+const demoShut = id => DEMO && !(CHAPTER_MAP.indexOf(id) >= 0 && CHAPTER_MAP.indexOf(id) < DEMO_CH); // 체험판에서 닫힌 지역 (도전 던전 포함)
 // v2.0 잠금: 한강 다리 · 7장 · Lv40 은 아트 작업이 끝날 때까지 닫아 둠 — 다 되면 V2_READY 를 true 로. 주소 끝에 ?v2 를 붙이면 미리 열림 (개발 · 테스트용)
 const V2_READY = true; // v2.0 출시 (금요일 공개) — 한강 · 7장 · Lv40 · 작전 · 새 시즌 초기화가 한꺼번에 켜짐
 // v1.98.16 업데이트 소식: 돌아온 플레이어에게 버전이 바뀐 뒤 처음 한 번 (새로 시작한 사람은 안 봄) — 큰 패치마다 여기만 고치면 됨

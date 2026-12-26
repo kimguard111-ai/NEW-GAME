@@ -389,6 +389,8 @@ function startGame(save, name) {
   { const NEWS = V2_READY ? NEWS_V2 : NEWS_V1; let seen = null; try { seen = localStorage.getItem('seoul2049-news'); } catch (e) { /* 막힘 */ } // v1.98.16 업데이트 소식 (돌아온 사람만 · 버전마다 한 번)
     if (save && seen !== NEWS.ver) setTimeout(() => { if (!G.running) return; UI.dialog(NEWS.title, `<ul class="news">${NEWS.items.map(t => `<li>${t}</li>`).join('')}</ul><div class="muted" style="font-size:11px">${GAME_VERSION} · 자세한 내용은 커뮤니티 공지</div>`, [['확인', () => UI.close('dialog')]]); $('panel-dialog').classList.add('newsdlg'); }, 1200);
     try { localStorage.setItem('seoul2049-news', NEWS.ver); } catch (e) { /* 막힘 */ } }
+  if (DEMO_NOTICE && !DEMO && save && !window.desktop) { let seen = null; try { seen = localStorage.getItem('seoul2049-demo'); localStorage.setItem('seoul2049-demo', DEMO_NOTICE); } catch (e) { /* 막힘 */ } // v2.1.151 체험판으로 바뀌기 전 알림 (한 번)
+    if (seen !== DEMO_NOTICE) setTimeout(() => { if (G.running && !UI.anyOpen()) UI.dialog('웹판 안내', `<b class="c-accent">${DEMO_NOTICE}</b>부터 웹판은 체험판이 된다. 명동과 종로는 계속 무료다.<br><span class="muted">지금 저장은 지워지지 않는다. 설정의 세이브 코드로 정식판에 옮길 수 있다.</span>`, [['확인', () => UI.close('dialog')]]); }, 2500); }
   if (G.passiveRefund) { const r = G.passiveRefund; G.passiveRefund = 0; setTimeout(() => UI.toast('패시브 단련은 이제 포인트제', `산 값 ₵${fmt(r)}을 돌려받았다. 레벨 5마다 1점씩, 다시 골라 보자. (K · 패시브 트리)`), 4500); }
   if (G.skillRefund) { const r = G.skillRefund; G.skillRefund = 0; setTimeout(() => { UI.toast('스킬은 이제 배워서 쓴다', `배웠던 스킬 값 ₵${fmt(r)}을 돌려받았다. (박 사장 「스킬 교범」)`); log(`${ICON('tip')} 스킬은 이제 상인에게 배워야 쓴다. 예전에 낸 스킬 · 갈래 값 ₵${fmt(r)}은 돌려받았다.`, '#7fd'); }, 1200); }
   if (G.autoStory) { G.autoStory = false; StoryCard.prologue(() => Story.start(G.player, true)); } // v2.1.66 프롤로그 뒤 1장
@@ -1837,7 +1839,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   if (!window.desktop && !IS_TOUCH && Feedback.gpu().soft) { const gw = document.getElementById('gpu-warn'); if (gw) { gw.innerHTML = ICON('warn') + ' 브라우저 <b>그래픽 가속</b>이 꺼져 있어 화면이 뚝뚝 끊길 수 있다.<br>크롬 · 엣지: 설정 → 시스템 → 「<b>가능한 경우 그래픽 가속 사용</b>」을 켜고 브라우저를 다시 켜자.'; gw.classList.remove('hidden'); } } // v2.1.77
   if (document.fonts) for (const f of ['12px GameHead', '12px GameSans', 'bold 12px GameSans', '12px Pen']) document.fonts.load(f); // v1.39 캔버스 글씨용 글꼴 미리 읽기
   Sprites.loadAll();
-  { const tp = document.getElementById('title-part'); if (tp) tp.textContent = (V3_OPEN ? PARTS.map(x => partLabel(x.n)).join('   ') : partLabel(1)); } // v2.0.49 타이틀 파트 표기
+  { const tp = document.getElementById('title-part'); if (tp) tp.textContent = (V3_OPEN ? PARTS.map(x => partLabel(x.n)).join('   ') : partLabel(1)) + (DEMO ? ' · 체험판' : ''); } // v2.0.49 타이틀 파트 표기
   document.getElementById('version-label').textContent = GAME_VERSION + (/\.vercel\.app$/.test(location.hostname) ? ' · ' + location.hostname : ''); if (IS_TOUCH) document.getElementById('title-screen').appendChild(document.getElementById('version-label')); /* v2.1.117 폰은 제목이 축소(transform)돼 구석 고정이 안 먹고 로고와 겹치던 것 */ // v1.83.1 접속 주소도 (기기마다 같은 주소인지 확인용)
   // v1.83.1 저장은 「주소마다」 따로 — 배포마다 바뀌는 임시 주소(…-a1b2c3d4e-….vercel.app)로 들어오면 매 패치 저장이 비어 보임 → 알림
   if (/\.vercel\.app$/.test(location.hostname) && !/-git-/.test(location.hostname) && /-(?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{9}-/.test(location.hostname)) {
@@ -1920,7 +1922,7 @@ window.addEventListener('unhandledrejection', e => ErrNote.show(e.reason));
   { // v2.1.95 스팀 상점 링크: 주소가 있을 때만 · 타이틀은 마이작(무료 체험판)에서만 · PC 앱(스팀판)에서는 안 보임
     const go = () => { try { window.open(STEAM_URL, '_blank', 'noopener'); } catch (e) { location.href = STEAM_URL; } };
     const bs = document.getElementById('btn-steam'), be = document.getElementById('btn-ending-steam');
-    if (STEAM_URL && !window.desktop) { if (bs && window.MYZAK) { bs.classList.remove('hidden'); bs.onclick = go; } if (be) { be.classList.remove('hidden'); be.onclick = go; } }
+    if (STEAM_URL && !window.desktop) { if (DEMO) for (const b of [bs, be]) if (b) b.textContent = '스팀에서 찜하기'; if (bs && (window.MYZAK || DEMO)) { bs.classList.remove('hidden'); bs.onclick = go; } if (be) { be.classList.remove('hidden'); be.onclick = go; } }
   }
   const btnT = document.getElementById('btn-tester'); // v2.0.9 시험판 전용
   if (TEST_BUILD && btnT) {

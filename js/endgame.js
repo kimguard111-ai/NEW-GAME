@@ -20,7 +20,7 @@ const Bounty = {
   refresh() {
     const p = G.player, day = this.today();
     if (p.bounty && p.bounty.day === day) return;
-    const keys = Object.keys(BOUNTIES).filter(k => p.level >= BOUNTIES[k].minLv), list = [];
+    const keys = Object.keys(BOUNTIES).filter(k => p.level >= BOUNTIES[k].minLv && !(DEMO && k === 'titan')), list = [];
     while (list.length < 3 && keys.length) {
       const k = keys.splice(Math.floor(Math.random() * keys.length), 1)[0], b = BOUNTIES[k];
       list.push({ k, need: randInt(b.n[0], b.n[1]), have: 0, done: false });

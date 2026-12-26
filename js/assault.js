@@ -287,7 +287,7 @@ const Ops = {
   on: () => V2_OPEN,
   mapOf(lid) { return Object.keys(MAPS).find(id => MAPS[id].landmark === lid && !MAPS[id].lab); },
   list(p) { return Object.keys(ASSAULTS).filter(id => p.assaults[id] && this.mapOf(id) && Raid.unlocked(this.mapOf(id))); },
-  shut(p) { return Object.keys(ASSAULTS).filter(id => p.found.includes(id) && !p.assaults[id] && this.mapOf(id)); }, // 찾았지만 아직 못 깬 거점
+  shut(p) { return Object.keys(ASSAULTS).filter(id => p.found.includes(id) && !p.assaults[id] && this.mapOf(id) && !demoShut(this.mapOf(id))); }, // 찾았지만 아직 못 깬 거점
   rules(p) { const m = weekMutators().map(k => MUTATORS[k].name); return p.level < OP_DIFF[1].lvl ? '' : `<div class="muted" style="margin:2px 0 6px">이번 주 변형 · 악몽 <b class="c-accent">${m[0]}</b> · 헬 <b class="c-accent">${m.slice(0, 3).join(' · ')}</b></div>`; },
   weekly() { const k = Object.keys(ASSAULTS); return k[weekNo() % k.length]; },
   medals(rk, tier, id, lv = G.player.level) { const i = opDiff(tier), c = opCut(lv, id, i), n = !i && c < 1 ? 1 : Math.max(1, Math.round(({ S: 3, A: 2, B: 1 }[rk] + Math.floor((tier - 1) / 2)) * c)); return id === this.weekly() ? n * 2 : n; },
