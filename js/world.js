@@ -407,8 +407,17 @@ const World = {
     }
     // 실험 장비 (방 안 기둥·작업대). 길을 막지 않게 방 가장자리 한 칸 안쪽, 문 앞(복도 끝)은 피함
     for (const r of grid) {
-      const n = Math.floor((r.x1 - r.x0) * (r.y1 - r.y0) / 22);
-      for (let i = 0; i < n; i++) {
+      const n = Math.floor((r.x1 - r.x0) * (r.y1 - r.y0) / 22), wl = (x, y) => this.tiles[y * W + x] === T.LWALL;
+      // v2.1.146 벽을 따라 2~3개씩 이어 놓기 (집기가 전부 방 한가운데 하나씩 서 있던 것) · 뒤 벽 3칸이 이어진 곳만 → 복도 입구는 비움
+      for (const side of ['n', 'w']) {
+        const L = side === 'n' ? r.x1 - r.x0 : r.y1 - r.y0; let run = 0; if (rng() < 0.2) continue;
+        for (let i = 2; i < L; i++) { // 구석 칸은 비움 (양쪽이 막히면 못 들어가는 틈이 생김)
+          const x = side === 'n' ? r.x0 + i : r.x0, y = side === 'n' ? r.y0 : r.y0 + i, back = side === 'n' ? wl(x - 1, y - 1) && wl(x, y - 1) && wl(x + 1, y - 1) : wl(x - 1, y - 1) && wl(x - 1, y) && wl(x - 1, y + 1);
+          if (!back || run >= 3) { run = 0; continue; }
+          if (run ? rng() < 0.8 : rng() < 0.35) { this.tiles[y * W + x] = T.LPROP; this.height[y * W + x] = 44; this.shade[y * W + x] = side === 'w' ? 1 : 0; run++; } else run = 0;
+        }
+      }
+      for (let i = 0; i < Math.ceil(n / 2); i++) {
         const x = r.x0 + 1 + Math.floor(rng() * (r.x1 - r.x0 - 1)), y = r.y0 + 1 + Math.floor(rng() * (r.y1 - r.y0 - 1));
         if (Math.abs(x - r.cx) < 2 && Math.abs(y - r.cy) < 2) continue;
         let open = true;

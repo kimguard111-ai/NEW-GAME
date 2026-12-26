@@ -63,16 +63,25 @@ const CAMP_ROOMS = {
   ticket: { name: '개찰구', box: [4, 6, 11, 10], floor: ['tw_f_lobby'], at: [7.5, 9.2], tint: 'rgba(30,38,50,0.4)' },
 }; // v2.0.101 방 바닥을 계열별로 정리: 의무실=밝은 타일(대비 낮춤) · 생활=따뜻한 베이지 타일 · 정비=리벳 철판 · 보급=노란 선 콘크리트 · 무전=고무 매트 · 사격=녹슨 철판 · 개찰구=역 타일(푸른빛 낮춤)
 function campRoomAt(tx, ty) { const dx = tx - World.cx, dy = ty - World.cy; for (const k in CAMP_ROOMS) { const [a, b, c, d] = CAMP_ROOMS[k].box; if (dx >= a && dx <= c && dy >= b && dy <= d) return k; } return null; }
+// v2.1.146 던전 방 찾기 · 방 바닥 (복도는 철판 / 카펫)
+function dunRoom(tx, ty) { return (World.rooms || []).find(r => tx >= r.x0 && tx <= r.x1 && ty >= r.y0 && ty <= r.y1) || null; }
+function dunFloor(tx, ty) {
+  const r = dunRoom(tx, ty), T2 = World.def.tower; if (!r) return T2 ? 'tw_f_carpet' : 'lab_f_steel';
+  const h = hash2(r.x0 * 3 + 1, r.y0 * 7 + 2); if (T2) return h < 0.6 ? 'tw_f_carpet' : h < 0.85 ? 'tw_f_lobby' : 'tw_f_roots';
+  return h < 0.5 ? 'lab_f_steel' : h < 0.85 || r.x1 - r.x0 > 8 ? 'lab_f_tile' : 'lab_f_grate';
+}
 function groundTex(tx, ty, t, x, y) {
   let k = (t === T.LFLOOR || t === T.LPROP) && World.def ? (World.def.tower ? ['tw_f_carpet', 'tw_f_carpet', 'tw_f_lobby', 'tw_f_roots'] : ['lab_f_tile', 'lab_f_steel', 'lab_f_tile', 'lab_f_steel', 'lab_f_grate']) : GROUND_TEX[t];
   { const gz = ART.groundZone && ART.groundZone[World.zoneIndex()], zk = gz && (t === T.ROAD || t === T.CAR ? gz.road : t === T.WALK ? gz.walk : t === T.RUBBLE ? gz.rubble : null); if (zk && ART.tex[zk] && ART.tex[zk].ready) k = zk; } // v3.0 지역 전용 바닥 (인천 편 · 그림이 준비됐을 때만) // v1.79 던전 바닥
   if (t === T.WALK && World.map !== 'camp' && ART.tex.gr_plaza2 && ART.tex.gr_plaza2.ready && isPlazaTile(tx, ty) && !(World.lots && World.lots.has(Math.floor(ty / World.BLOCK) * 1000 + Math.floor(tx / World.BLOCK)))) k = 'gr_plaza2'; // v2.0.66 넓은 보도는 광장 석재 바탕 (주차장 구획은 제외)
   if (t === T.CAMP && World.map === 'camp') { const cf = ['cpf1', 'cpf2', 'cpf3'].filter(q => ART.tex[q] && ART.tex[q].ready); if (cf.length) k = cf.includes('cpf1') && !campRoomAt(tx, ty) ? (hash2(tx >> 2, ty >> 2) < 0.12 && cf.includes('cpf3') ? 'cpf3' : 'cpf1') : cf; } // v2.0.95 광장 바닥은 한 가지 판 (듬성듬성 어두운 판) — 얼룩덜룩하던 것
   if (t === T.CAMP && World.map === 'camp') { const rm = campRoomAt(tx, ty); if (rm && CAMP_ROOMS[rm].floor.some(q => ART.tex[q] && ART.tex[q].ready)) k = CAMP_ROOMS[rm].floor; } // v2.0.89 방마다 다른 바닥 // v2.0.60 벙커 전용 바닥 (tex_camp_floor.png 가 등록되면)
-  if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
+  if (Array.isArray(k) && World.def && World.def.lab) k = dunFloor(tx, ty); // v2.1.146 던전은 방마다 한 가지 바닥
+  else if (Array.isArray(k)) { const v = k.filter(q => ART.tex[q] && ART.tex[q].ready); k = v[Math.floor(hash2(tx >> 2, ty >> 2) * v.length)]; } // 변형: 4×4칸 덩어리마다
   const a = ART.tex && ART.tex[k]; if (!a || !a.ready) return false;
   const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], q = 4;
   ctx.drawImage(a.img, rx + (((tx % q) + q) % q) * rw / q, ry + (((ty % q) + q) % q) * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6);
+  if (k === 'lab_f_tile' && World.map !== 'camp') { ctx.fillStyle = 'rgba(20,24,28,0.35)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); }
   if (t === T.CAMP && World.map === 'camp') { const rm = campRoomAt(tx, ty); if (rm && CAMP_ROOMS[rm].tint) { ctx.fillStyle = CAMP_ROOMS[rm].tint; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } } // v2.0.95 방 바닥 톤 눌러 정리
   return true;
 }
@@ -101,6 +110,7 @@ function bridgeTex(tx, ty, t, x, y) {
   else if (t === T.RUBBLE && b.broken) { key = 'b_broken'; row = 2; flip = ty > R.mid; } // 끊긴 끝: 부서진 쪽이 틈을 보게
   else if (ty < R.r0 || ty > R.r1) { key = 'b_mud'; c = in4(tx); }
   else if (ty === R.r0 || ty === R.r1 - 1) { key = 'b_joint'; row = 1; } else if (ty === R.r0 + 1 || ty === R.r1) { key = 'b_joint'; row = 2; }
+  if (key === 'b_center' && off > 0 && off < n - 1) { const k = off < n / 2 ? n / 2 - 1 - off : off - n / 2; if (k > 0) { key = 'b_lane'; c = (off < n / 2) === (k % 2 === 1) ? 2 : 1; } } // v2.1.146 중앙선은 가운데 두 칸만
   const a = ART.tex && ART.tex[key]; if (!a || !a.ready) return false;
   const [rx, ry, rw, rh] = a.rect;
   if (!flip) ctx.drawImage(a.img, rx + c * rw / 4, ry + row * rh / 4, rw / 4, rh / 4, x, y, TILE + 0.6, TILE + 0.6);
@@ -137,7 +147,7 @@ function drawGroundTile(tx, ty, t) {
       if ((dl || dr) && ty % 4 === 0 && !(ART.props && ART.props.br_lamp)) { const px = dl ? x + 2.5 : x + TILE - 2.5; ctx.fillStyle = '#2a2a2e'; ctx.fillRect(px - 2, y + 12, 4, 8); ctx.fillStyle = 'rgba(255,200,120,0.85)'; ctx.fillRect(px - 1.5, y + 13, 3, 3); } // 가로등 기둥
     }
     const R = World.river, b = R && ty >= R.r0 && ty <= R.r1 && R.bridges.find(q => tx >= q.x0 && tx <= q.x1);
-    if (b && bt) { if (b.x1 - b.x0 >= 9 && Math.abs(ty - R.mid) > 2 && (tx - b.x0 === 3 || tx - b.x0 === 7) && ty % 2 === 0) { ctx.fillStyle = 'rgba(220,220,210,0.5)'; ctx.fillRect(x - 1, y + 4, 2, 16); } } // 그림 바닥: 4차선 점선만 덧그림
+    if (b && bt) { if (b.x1 - b.x0 >= 9 && Math.abs(ty - R.mid) > 2 && false) { ctx.fillStyle = 'rgba(220,220,210,0.5)'; ctx.fillRect(x - 1, y + 4, 2, 16); } } // 그림 바닥: 4차선 점선만 덧그림
     else if (b) { // 다리 차선: 가운데 노란 겹선 · 차선 흰 점선 · 전망 쉼터는 보도블록
       if (Math.abs(ty - R.mid) <= 2 && b.x1 - b.x0 >= 9) { ctx.fillStyle = 'rgba(190,170,140,0.35)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + 15, y, 1.5, TILE); ctx.fillRect(x, y + 15, TILE, 1.5); }
       else {
@@ -169,6 +179,7 @@ function drawGroundTile(tx, ty, t) {
     ctx.beginPath(); ctx.moveTo(x + 16, y); ctx.lineTo(x + 16, y + TILE); ctx.moveTo(x, y + 16); ctx.lineTo(x + TILE, y + 16); ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.stroke();
     if (h < 0.1) { ctx.fillStyle = 'rgba(25,25,28,0.55)'; ctx.beginPath(); ctx.moveTo(x + 16 * (h > 0.05), y + 16 * (h * 20 % 1 > 0.5)); ctx.lineTo(x + 16 * (h > 0.05) + 16, y + 16 * (h * 20 % 1 > 0.5) + 3); ctx.lineTo(x + 16 * (h > 0.05) + 9, y + 16 * (h * 20 % 1 > 0.5) + 16); ctx.fill(); } // 깨진 블록
     else if (h > 0.9) { ctx.fillStyle = 'rgba(70,95,50,0.6)'; for (let i = 0; i < 4; i++) ctx.fillRect(x + 14 + i * 2 - 3, y + 15 - (i % 2) * 3, 1.5, 3 + (i % 2) * 2); } // 틈새 풀
+  } else if (t === T.RUBBLE && (g1 || g2)) { /* 흙바닥 그림 위에도 덧그리지 않음 */
   } else if (t === T.RUBBLE) { // v1.10 잔해 바닥: 크기·색이 다른 콘크리트 조각 + 철근 + 먼지
     ctx.fillStyle = 'rgba(80,72,62,0.5)'; ctx.beginPath(); ctx.ellipse(x + 16, y + 16, 14, 11, h * 6, 0, TAU); ctx.fill();
     for (let i = 0; i < 6; i++) {
@@ -179,7 +190,7 @@ function drawGroundTile(tx, ty, t) {
       ctx.beginPath(); ctx.moveTo(px, py + hgt); ctx.lineTo(px + w * 0.3, py); ctx.lineTo(px + w, py + hgt * 0.3); ctx.lineTo(px + w * 0.8, py + hgt); ctx.fill();
     }
     if (h < 0.25) { ctx.strokeStyle = '#6a3a22'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 6 + h * 40, y + 20); ctx.lineTo(x + 20 + h * 20, y + 8); ctx.stroke(); ctx.lineWidth = 1; } // 철근
-  } else if (t === T.GRASS && g2) { /* 공원 길에는 풀을 그리지 않음 */
+  } else if (t === T.GRASS && (g1 || g2)) { /* v2.1.146 바닥 그림이 깔리면 예전 코드 풀 무늬는 덧그리지 않음 */
   } else if (t === T.GRASS) { // v1.10 풀밭: 색 얼룩 + 풀 포기
     ctx.fillStyle = h < 0.5 ? 'rgba(60,78,44,0.6)' : 'rgba(36,46,30,0.6)'; ctx.beginPath(); ctx.ellipse(x + 8 + h * 16, y + 10 + h * 12, 9, 6, h * 5, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#4a6034'; ctx.lineWidth = 1;
@@ -1556,7 +1567,7 @@ function dunWallTex(tx, ty, ht) {
   const a = ART.tex[keys[Math.floor(hash2(tx >> 1, ty >> 1) * keys.length)]]; if (!a || !a.ready || !ht) return false;
   const [rx, ry, rw, rh] = a.rect;
   for (const f of ['s', 'e']) {
-    if ((f === 's' ? tileHeight(tx, ty + 1) : tileHeight(tx + 1, ty)) !== 0) continue;
+    { const nx = f === 's' ? tx : tx + 1, ny = f === 's' ? ty + 1 : ty; if (World.tileAt(nx, ny) !== T.LPROP && tileHeight(nx, ny) !== 0) continue; } // v2.1.146 벽에 붙은 집기 뒤 벽도 그림
     ctx.save(); City.faceTransform(tx, ty, f, ht); if ((f === 's' ? tx : ty) & 1) { ctx.translate(TILE, 0); ctx.scale(-1, 1); }
     ctx.drawImage(a.img, rx, ry, rw, rh, 0, 0, TILE, ht); ctx.fillStyle = `rgba(0,0,0,${f === 's' ? 0.22 : 0.42})`; ctx.fillRect(0, 0, TILE, ht); ctx.restore();
   }
@@ -1570,7 +1581,7 @@ function dunPropArt(tx, ty, x0, y0, h) {
       : [['tw2_cocoon', 'tw_roots', 'tw2_ceiling', 'tw_boxes', 'tw2_cocoon'], ['tw2_cubicles', 'tw_desk', 'tw_meeting', 'tw_plant'], ['tw2_reception', 'tw_desk', 'tw_boxes', 'tw2_ceiling']])
     : (tall ? [['lab_jars', 'lab_hazmat', 'lab_tank', 'lab_shower', 'lab_jars'], ['lab_cell', 'lab_cage', 'lab_cell', 'lab_term'], ['lab_server', 'lab_term', 'lab_term2', 'lab_server']]
       : [['lab_gurney', 'lab_surgery', 'lab_bench', 'lab_cryo'], ['lab_barrels', 'lab_rail', 'lab_drums', 'lab_barrels', 'lab_shelf'], ['lab_centrifuge', 'lab_bench', 'lab_power', 'lab_shelf']]);
-  const set = THEMES[Math.floor(hash2((tx >> 2) + 11, (ty >> 2) + 5) * THEMES.length)];
+  const rm = dunRoom(tx, ty), set = THEMES[Math.floor((rm ? hash2(rm.x0 + 11, rm.y0 + 5) : hash2((tx >> 2) + 11, (ty >> 2) + 5)) * THEMES.length)]; // v2.1.146 방마다 한 주제
   const key = set[Math.floor(hash2(tx * 7 + 3, ty * 5 + 1) * set.length)], sx = Iso.sx(x0 + TILE / 2, y0 + TILE / 2), sy = Iso.sy(x0 + TILE / 2, y0 + TILE / 2);
   if (!drawPropArt(key, sx, sy, h > 0.5)) return false;
   if (key === 'lab_tank' && Settings.light && Light.list.length < LIGHT_CAP) addLight(sx, sy - 24, 70, 0.5, 'rgba(90,220,210,A)');
@@ -2087,7 +2098,7 @@ const Behind = {
   // v1.59 큰 소품(성문 등): 화면 영역이 넓어 아무 적이나 뒤에 있으면 늘 반투명이던 것 → 나·동료가 뒤에 있을 때만 반쯤
   big(o, sx, sy, w, h) {
     const d = (o.x + o.y) / TILE;
-    for (const a of this.actors()) if (a.imp === 1 && a.d < d + 0.3 && Math.abs(a.sx - sx) < w * 0.4 && a.sy < sy && a.sy > sy - h * 0.85) return 0.5;
+    for (const a of this.actors()) if (a.imp === 1 && a.d < d + (w > 240 ? 5 : 0.3) && Math.abs(a.sx - sx) < w * (w > 240 ? 0.5 : 0.4) && a.sy < sy + (w > 240 ? 60 : 0) && a.sy > sy - h * 0.85) return w > 240 ? 0.4 : 0.5; // v2.1.146 다리 아치는 사람이 뒤에 서면 비침
     return 1;
   },
 };

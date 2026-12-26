@@ -228,7 +228,7 @@ function drawReliefBox(e) {
 }
 function drawRunner(e) { // 어깨에 멘 짐
   const r = e.carrier; if (e.done || r.hp <= 0) return; const sx = Iso.sx(r.x, r.y), sy = Iso.sy(r.x, r.y); if (!evSeen(sx, sy)) return;
-  const d = Iso.dir(r.face || 0), b = e.state === 'run' ? Math.abs(Math.sin(G.time * 11)) * 2 : 0; drawPropArt('bag', sx - Math.sign(d.x || 1) * 9, sy - 17 - b, d.x < 0, 0.9);
+  const d = Iso.dir(r.face || 0), b = e.state === 'run' ? Math.abs(Math.sin(G.time * 11)) * 2 : 0; drawPropArt('bag', sx - Math.sign(d.x || 1) * 9, sy - 17 - b, d.x < 0, 1.2);
 }
 function drawTrail(e) {
   const n = e.state === 'track' ? e.i : e.pts.length - 1, fade = e.done ? 0.35 : 1;
