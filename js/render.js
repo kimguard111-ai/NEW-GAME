@@ -1236,6 +1236,7 @@ function drawPlayerBody(p, ui = false) { // ui: 초상화·장비창용 (이름�
     if (p.recoilT > 0) sxb = sx - (p.faceX || (Iso.dir(p.aim).x < 0 ? -1 : 1)) * (b.pellets || wbase(w.key) === 'sniper' ? 3 : 1.5) * p.recoilT / 0.07;
   }
   if (nbOn && (anim === 'attack' || anim === 'hit')) [anim, at] = moving ? ['walk', G.time] : ['idle', G.time]; // v2.1.37 새 몸은 사격 · 피격 그림이 없어 걷기 · 서기로 (피격은 번쩍임이 대신)
+  { const bs = Sprites.get(bodyKey); if (bs && (anim === 'attack' || anim === 'hit') && !bs.anims[anim]) [anim, at] = moving ? ['walk', G.time] : ['idle', G.time]; } // v2.1.147 뒷모습은 사격 · 피격 동작이 없어, 위로 쏘며 걸으면 발이 멈춘 채 미끄러지던 것
   if (Sprites.get(bodyKey)) {
     // 몸 그림(무기·헬멧 없음) + 헬멧을 머리에, 무기를 손에 붙여 그림. 화면 위쪽을 보면 무기가 몸 뒤로
     // v1.7.5 무기는 이번 프레임의 머리 위치를 따라감 (걷기 흔들림·피격 젖힘과 함께 움직임) · 쓰러지는 중엔 손에서 놓음
@@ -1613,6 +1614,18 @@ function meleeSwing(p, w) {
 
 // 플레이어 손에 무기 그리기 (무기 그림이 있으면 그림, 없으면 코드로 그린 총·칼)
 const WEAPON_TONE = 'brightness(0.84) saturate(0.78) contrast(1.05)';
+// v2.1.147 위로 겨눌 때(뒷모습) 붙이는 총을 옆모습 몸 그림 속 총과 같은 색으로: ART.backGun[방어구][총] = 빨강 · 초록 · 파랑 배율 (tools/art/gun_tone.py 로 잼). 한 번 입힌 그림을 몇 장만 남김
+const BACK_GUN = new Map();
+function backGun(art, w, p) {
+  const [rx, ry, rw, rh] = art.rect || [0, 0, art.img.width, art.img.height], arm = p.equip.armor, T = ART.backGun[arm && ART.backGun[arm.key] ? arm.key : 'none'], g = T && T[w.key]; if (!g || !('filter' in ctx)) return null;
+  const key = (arm ? arm.key : '') + '|' + w.key; let c = BACK_GUN.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = rw; c.height = rh; const q = c.getContext('2d'), m = Math.max(...g);
+  q.filter = `brightness(${m})`; q.drawImage(art.img, rx, ry, rw, rh, 0, 0, rw, rh); q.filter = 'none';
+  q.globalCompositeOperation = 'multiply'; q.fillStyle = `rgb(${g.map(v => Math.round(v / m * 255)).join()})`; q.fillRect(0, 0, rw, rh);
+  q.globalCompositeOperation = 'destination-in'; q.drawImage(art.img, rx, ry, rw, rh, 0, 0, rw, rh);
+  if (BACK_GUN.size >= 6) { const k0 = BACK_GUN.keys().next().value; freeCanvas(BACK_GUN.get(k0)); BACK_GUN.delete(k0); }
+  BACK_GUN.set(key, c); return c;
+}
 function drawWeaponOverlay(sx, sy, w, p, fr) {
   const b = WEAPONS[w.key], len = (ART.weaponLen[w.key] || 26) * (ART.charScale || 1);
   const swing = b.melee ? meleeSwing(p, w) : 0;
@@ -1643,6 +1656,8 @@ function drawWeaponOverlay(sx, sy, w, p, fr) {
     const sc = len / rw, grip = art.grip ?? ART.weaponGrip[w.key] ?? 0.3, h = rh * sc * (ART.weaponThickArt ?? 1); // v1.7.6 그림은 원래 두께 그대로 (과장은 코드 총용)
     ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 2; // 어두운 테두리로 몸·바닥과 구분
     if ('filter' in ctx) ctx.filter = 'none';
+    const bg = bk && backGun(art, w, p);
+    if (bg) tintDraw(bg, 0, 0, rw, rh, -rw * sc * grip, -h / 2, rw * sc, h, playerGrade() || ''); else
     tintDraw(art.img, rx, ry, rw, rh, -rw * sc * grip, -h / 2, rw * sc, h, (WEAPON_TONE + ' ' + (bk ? 'brightness(0.82)' : '') + ' ' + (Sprites.grade || '')).trim()); // v2.1.69 손에 붙인 총 그림이 몸보다 밝고 선명해 튀던 것 (나무 산탄총 · 뒷모습은 몸 그늘이라 더 어둡게) · v2.1.78 미리 입힌 그림으로
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     if (p.nbOn && !p.gunBack) { // v2.1.37 새 몸: 총 위에 장갑 낀 손을 덧그려 「쥐고 있는」 느낌 (뒤 몸일 땐 총이 몸 뒤라 생략)
