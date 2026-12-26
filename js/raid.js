@@ -32,7 +32,7 @@ const Raid = {
       + `<div class="prep">출격 준비: 체력 <b style="color:${p.hp < PlayerStats.maxHp(p) * 0.7 ? '#ff8a8a' : 'inherit'}">${Math.round(p.hp)}/${PlayerStats.maxHp(p)}</b>${p.hp < PlayerStats.maxHp(p) * 0.7 ? ' <span class="c-danger">(의무관 서진에게 치료부터)</span>' : ''} · ${ICON('medkit')} 구급상자 <b>${med}</b> · 탄약 ${Object.entries(AMMO).map(([k, a]) => `<span title="${a.name}">${ICON('ammo_' + k)} <b>${fmt(p.ammo[k] || 0)}</b></span>`).join(' ')} · 가방 <b>${Bag.used()}/${Bag.cells()}칸</b> · ₵${fmt(p.credits)}</div>`;
     const mn = Math.min(3, medRoom()), m3 = medPrice(p.level) * mn; if (mn > 0) btns.push([`${ICON('medkit')} +${mn} (${fmt(m3)}₵)`, () => { if (p.credits < m3) return log('크레딧이 모자란다.', '#f88'); if (!addItem(makeConsumable('medkit', mn))) return log('가방이 꽉 찼다.', '#f88'); p.credits -= m3; SFX.play('coin'); this.openMap(); }]);
     for (const [k, a] of Object.entries(AMMO)) btns.push([`${ICON('ammo_' + k)} ${a.name} +${a.pack} (${a.price}₵)`, () => { if ((p.ammo[k] || 0) >= ammoCap(p, k)) return log(`${josa(a.name, '은는')} 더 들 수 없다 (최대 ${ammoCap(p, k)})`, '#f88'); if (p.credits < a.price) return log('크레딧이 모자란다.', '#f88'); addAmmo(p, k, a.pack); p.credits -= a.price; SFX.play('ammo'); this.openMap(); }]); // v1.33 탄약 4종
-    const TAB = Ops.on() ? (this.mapTab || 'go') : 'go', opList = Ops.on() ? Ops.list(p) : [], opNew = opList.some(id => !(p.opSeen || []).includes(id)); // v2.0.5 새 작전을 발견하면 탭에 「!」 // v2.0.4 출격 · 작전 · 도전 탭
+    const TAB = Ops.on() ? (this.mapTab || 'go') : 'go', opList = Ops.on() ? Ops.list(p) : [], opNew = (p.opSeen = (p.opSeen || []).filter(id => opList.includes(id)), opList).some(id => !(p.opSeen || []).includes(id)); // v2.0.5 새 작전을 발견하면 탭에 「!」 // v2.0.4 출격 · 작전 · 도전 탭
     if (Ops.on()) h += `<div class="jtabs mtabs">${[['go', '출격'], ['ops', `작전${opNew && TAB !== 'ops' ? ' <b class="mtab-new">!</b>' : ''}`], ['chal', '도전']].map(([id, n]) => `<button class="jtab${TAB === id ? ' on' : ''}" data-mtab="${id}">${n}</button>`).join('')}</div>`;
     // v1.53.1 3×2 카드 (지하 연구소는 아래 가로 한 줄) · 지금 갈 곳에 「추천」 — 한 줄 목록이라 출격 버튼을 못 찾던 것
     const story = CHAPTER_MAP[p.quest.ch], rec = story && this.unlocked(story) ? story : [...MAP_ORDER].reverse().find(id => !MAPS[id].lab && this.unlocked(id) && ZONES[MAPS[id].zone].lvl[0] <= p.level) || 'myeongdong';
@@ -49,7 +49,7 @@ const Raid = {
     };
     const norm = MAP_ORDER.filter(id => !MAPS[id].lab), chal = MAP_ORDER.filter(id => MAPS[id].lab);
     const soon = (t, d) => `<div class="map-card locked"><div class="mc-art ico-art">${ICON('lock')}</div><div class="mc-body"><div class="mc-name">${ICON('lock')} ${t}</div><div class="mc-lv">${d}</div></div></div>`;
-    if (TAB === 'ops') h += `<div class="mc-intro muted" style="margin:6px 0">출격 중에 찾은 거점으로 바로 가서 점령하는 작전이야. 클리어하면 헬기로 돌아와.</div>` + Ops.html(p);
+    if (TAB === 'ops') h += `<div class="mc-intro muted" style="margin:6px 0">네가 한 번 뚫은 거점으로 바로 들어간다. 끝나면 헬기를 보내지.</div>` + Ops.html(p);
     else if (TAB === 'chal') h += `<div class="sum-head">서울 · 여의도 지하 · 스카이타워 <span class="muted">층마다 강해지는 도전 · 클리어하면 하드</span></div><div class="map-grid dun chal">${chal.map(card).join('')}</div>`
       + `<div class="sum-head">다른 도시 <span class="muted">새 도시가 열리면 여기에 도전이 하나씩 생겨</span></div><div class="map-grid dun chal">${soon('??? 도전', '인천 편에서 공개')}${soon('??? 도전', '부산 편에서 공개')}</div>`;
     else { const fe = norm.includes(rec) && this.unlocked(rec) ? rec : null; // v2.0.5 지금 갈 곳 추천 1개를 위에 크게 + 나머지 6개를 3×2 (지역 7곳 = 이야기 7장 — 지울 수 없어 배치로 맞춤)

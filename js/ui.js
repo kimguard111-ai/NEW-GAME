@@ -31,7 +31,7 @@ const Pause = {
     else { h2.textContent = this.endTxt[0]; lore.innerHTML = this.endTxt[1]; note.innerHTML = this.endTxt[2]; }
     const p = G.player, best = Object.values(p.assaults).reduce((a, r) => Math.max(a, r.tier || 1), 0);
     G.paused = true; input.down = false;
-    $('ending-stats').innerHTML = `<p>${Pause.statsHtml()}<br>필드 보스 ${p.fieldBossKills || 0} · 어설트 최고 위협 ${best || '-'} · 타이탄 처치 ${p.bossKills} · 키메라 처치 ${p.labKills || 0}</p>`;
+    $('ending-stats').innerHTML = `<p>${Pause.statsHtml()}<br>필드 보스 ${p.fieldBossKills || 0} · 어설트 최고 난이도 ${best ? OP_DIFF[opDiff(best)].name : '-'} · 타이탄 처치 ${p.bossKills} · 키메라 처치 ${p.labKills || 0}</p>`;
     $('ending-thanks').textContent = testersText(); // v1.95.1
     $('ending-screen').classList.remove('hidden'); Music.ending(true); // v1.76 엔딩 곡
     SFX.play('levelup');

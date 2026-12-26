@@ -18,6 +18,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
   if (process.env.GEARR) await pg.evaluate(r => { window.__GEARR = r; }, +process.env.GEARR);
   if (process.env.QUEST) await pg.evaluate(q => { window.__QUEST = q; }, process.env.QUEST);
   if (process.env.TIER) await pg.evaluate(t => { window.__TIER = t; }, +process.env.TIER); // v1.63 TIER=<위협 등급> (ASSAULT 와 함께)
+  if (process.env.OPS) await pg.evaluate(() => { window.__OPS = 1; }); // v2.1.149 OPS=1: 작전처럼 거점 안에서 바로 시작 (ASSAULT 와 함께)
   await pg.click('#btn-new'); await pg.waitForTimeout(900);
   if (process.env.GEARDBG) await pg.evaluate(() => { window.__gc = {}; const o = randomGear; randomGear = function (...a) { const st = (new Error().stack.split('\n')[2] || '').trim().replace(/^at /, '').replace(/\(.*[\/\\]/, '(').slice(0, 70); window.__gc[st] = (window.__gc[st] || 0) + 1; return o.apply(this, a); }; }); // v2.0.21 장비 생성 출처 집계 (GEARDBG=1) await pg.evaluate(() => UI.close('dialog')); // v1.15 첫 안내 창 닫기
   await pg.evaluate(([DODGE, START, FIXMAP, FULL, COMP, AS]) => {
@@ -28,7 +29,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
     // v1.51 ASSAULT=<랜드마크 id>: 출격할 때마다 그 어설트를 한 번 하고 탈출 (결과는 B.as)
     B.as = [];
     if (AS) { const oc = Assault.clear.bind(Assault), oe = Assault.end.bind(Assault);
-      Assault.clear = () => { const s = G.assault, e0 = B.earned, x0 = p.exp + PlayerStats.expNext(p.level) * 0; B.as.push({ ok: true, tier: s.tier, t: Math.round(s.t), rank: Assault.rank(Math.round(s.t), ASSAULTS[s.id], s.tier), minHp: Math.round(B.asMin * 100), lv: p.level }); const lv0 = p.level, ex0 = p.exp; oc(); const a = B.as[B.as.length - 1]; a.cr = Math.round(B.earned - e0); a.exp = p.level > lv0 ? 'lvup' : p.exp - ex0; };
+      Assault.clear = () => { const s = G.assault, e0 = B.earned, x0 = p.exp + PlayerStats.expNext(p.level) * 0; B.as.push({ ok: true, tier: s.tier, t: Math.round(s.t), rank: Assault.rank(Math.round(s.t), ASSAULTS[s.id], s.tier), minHp: Math.round(B.asMin * 100), lv: p.level }); const lv0 = p.level, ex0 = p.exp; oc(); const a = B.as[B.as.length - 1]; a.cr = Math.round(B.earned - e0); a.exp = p.level > lv0 ? 'lvup' : p.exp - ex0; a.all = Math.round(((B.xpAll || 0) - B.asX) / PlayerStats.expNext(lv0) * 100) + '%'; /* v2.1.149 처치까지 합친 경험치 (한 레벨의 %) */ if (START) { p.level = START; p.exp = 0; } };
       Assault.end = (ok, why) => { const s = G.assault; if (s && !ok) B.as.push({ ok: false, why, t: Math.round(s.t), wave: s.wave, minHp: Math.round(B.asMin * 100), lv: p.level }); oe(ok, why); }; }
     // 목표 칸까지 거리 지도 (BFS)
     B.makeField = (x, y) => {
@@ -123,7 +124,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
         for (const q of Scavenge.list) if (!q.looted && dist(q, p) < 500 && !World.lineOfSight(p, q)) q.botSkip = true;
         for (let k = 0; k < 40; k++) { const a = rand(0, TAU), rr = rand(250, 600), x = p.x + Math.cos(a) * rr, y = p.y + Math.sin(a) * rr; if (!World.circleBlocked(x, y, 14) && !World.buildingAt(x, y)) { B.detF = B.makeField(x, y); if (B.detF[Math.floor(p.y / TILE) * World.W + Math.floor(p.x / TILE)] > 3) break; } }
       }
-      if (AS && !G.assault && !c.asDone) { const l = World.landmarks.find(x => x.id === AS); if (l) { if (dist(p, l) < l.size * TILE / 2 + 80) { if (!p.found.includes(AS)) p.found.push(AS); B.asMin = 1; Assault.start(l, +(window.AS_TIER || 1)); c.asDone = true; } else goal = ['as', l.x, l.y]; } }
+      if (AS && !G.assault && !c.asDone) { const l = World.landmarks.find(x => x.id === AS); if (l) { if (window.__OPS && dist(p, l) > ASSAULT_R) for (let k = 0; k < 40; k++) { const an = rand(0, TAU), r = ASSAULT_R * rand(0.4, 0.7), x = l.x + Math.cos(an) * r, y = l.y + Math.sin(an) * r; if (World.groundOk(x, y) && !World.circleBlocked(x, y, p.r)) { p.x = x; p.y = y; break; } } if (dist(p, l) < (window.__OPS ? ASSAULT_R : l.size * TILE / 2 + 80)) { if (!p.found.includes(AS)) p.found.push(AS); B.asMin = 1; B.asX = B.xpAll || 0; Assault.start(l, +(window.AS_TIER || 1)); c.asDone = true; } else goal = ['as', l.x, l.y]; } }
       if (leave) { const ex = G.exits.filter(q => !q.locked).sort((a, b2) => dist(a, p) - dist(b2, p))[0]; goal = ['ex', ex.x, ex.y]; }
       else if (!goal && !G.assault && tg && st && (st.type === 'reach' || st.type === 'hunt' || (st.type === 'kill' && st.target === 'boss')) && !(st.type === 'hunt' && G.elite && dist(G.elite, p) < 500) && !(st.target === 'boss' && G.boss && dist(G.boss, p) < 500)) goal = ['st' + st.type, tg.x, tg.y];
       // 목표(탈출·이야기)가 있으면 이동은 목표 쪽, 사격은 따로 (사람처럼 쏘면서 이동). 바로 붙은 적만 상대
@@ -172,7 +173,7 @@ const START = +process.argv[4] || 0, FIXMAP = process.argv[5] || ''; // 시나�
     };
     // 경험치 출처 집계: 처치 / 그 외(이야기·랜드마크·의뢰·어설트)
     B.exp = { kill: 0, other: 0 }; B.src = 'other';
-    const gx = gainExp; window.gainExp = n => { B.exp[B.src] += n; gx(n); };
+    const gx = gainExp; window.gainExp = n => { B.exp[B.src] += n; B.xpAll = (B.xpAll || 0) + n; gx(n); };
     const ke = killEnemy; window.killEnemy = e => { B.src = 'kill'; try { ke(e); } finally { B.src = 'other'; } };
     // 사망 원인: 죽기 전 8초 동안 받은 피해를 적 종류·공격 방식별로 합산
     B.hits = []; B.cause = {}; B.curE = null;

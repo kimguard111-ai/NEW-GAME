@@ -7,7 +7,7 @@ const BOUNTIES = {
   crate:     { text: n => `건물 안 보급 상자 ${n}개 열기`, n: [3, 5], minLv: 1 },
   fieldBoss: { text: () => '필드 보스 1마리 처치', n: [1, 1], minLv: 4 },
   assault:   { text: () => '어설트 1회 클리어', n: [1, 1], minLv: 3 },
-  hardAssault: { text: () => '위협 3 이상 어설트 클리어', n: [1, 1], minLv: 12 },
+  hardAssault: { text: () => '악몽 이상 어설트 클리어', n: [1, 1], minLv: 22 },
   enhance:   { text: n => `장비 강화 ${n}회 시도`, n: [3, 5], minLv: 1 },
   extract:   { text: n => `출격 후 탈출 ${n}회 성공`, n: [1, 2], minLv: 1 },
   titan:     { text: () => '방사능 군주 타이탄 처치', n: [1, 1], minLv: 18 },
@@ -35,7 +35,7 @@ const Bounty = {
     if (!p || !p.bounty) return;
     for (const b of p.bounty.list) {
       if (b.done) continue;
-      if (b.k === kind || (b.k === 'hardAssault' && kind === 'assault' && v >= 3)) {
+      if (b.k === kind || (b.k === 'hardAssault' && kind === 'assault' && (v >= 3 || p.level < 22 /* v2.1.149 악몽이 안 열리는 레벨에 받아 둔 의뢰는 아무 어설트나 */))) {
         b.have = Math.min(b.need, b.have + (b.k === 'hardAssault' || b.k === 'assault' ? 1 : v));
         if (b.have >= b.need) this.complete(b);
       }
@@ -93,7 +93,7 @@ const WEEKLIES = {
   events:   { text: n => `출격 사건 ${n}개 완료 (보급·금고·둥지·맵 고유 사건)`, n: [5, 7], minLv: 3 },
   fieldBoss:{ text: n => `필드 보스 ${n}마리 처치`, n: [3, 4], minLv: 6 },
   extract:  { text: n => `출격 후 탈출 ${n}회 성공`, n: [8, 10], minLv: 1 },
-  mutator:  { text: () => '위협 6 이상 어설트 클리어 (변형 규칙)', n: [1, 1], minLv: 22 },
+  mutator:  { text: () => '악몽 이상 어설트 클리어 (변형 규칙)', n: [1, 1], minLv: 22 },
   kill:     { text: n => `적 ${n}마리 처치`, n: [600, 800], minLv: 1 },
 };
 const Weekly = {

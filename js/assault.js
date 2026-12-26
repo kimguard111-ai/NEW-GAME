@@ -31,14 +31,23 @@ if (V2_OPEN) ASSAULTS.pump = { name: '배수 펌프장 탈환전', level: 34, mi
 const ASSAULT_HARD = { hp: 2.1, dmg: 1.3, count: 1.8, elite: 1, boss: 1.6, time: 1.5 }; // v2.1.104 상향 (예전 hp 1.7 · dmg 1.15 · count 1.5 · boss 1.2 · time 1.3) · 경험치 ×3 — 봇 측정: hp 2.2 · dmg 1.4 · 적 ×2 는 성당 사망 86% 라 이 값 (14%)
 // (예전 주석)  // 보스는 add() 의 ×1.7 도 받음 (합계 약 ×2) · 적이 많아진 만큼 S 기준 · 제한 시간 ×1.3
 const ASSAULT_R = 13 * TILE; // 봉쇄 구역 반지름
-// 위협 등급 (v0.14 엔드게임): 등급마다 적 레벨 +2 · 체력 +20% (v1.63) · 보상 증가. 등급 N을 깨면 N+1 개방
-const TIER_MAX = 10; // v1.15: 6~10은 적 레벨 대신 이번 주 변형 규칙이 단계마다 하나씩 붙음
-// v1.63 등급마다 +3레벨·체력 +30% → +2레벨·+20% (봇 측정: 위협 1은 Lv25에 50~60초 S, 위협 5는 Lv25~27 6번 모두 시간 초과 — 레벨 비례 체력과 곱해져 위협 5가 위협 1의 약 4배 → 약 2.8배)
-const tierLvl = t => 2 * (Math.min(t, 5) - 1) + Math.max(0, t - 5),
-  aLvl = (a, t) => { const l = a.level + tierLvl(t); return t >= 6 && G.player ? Math.max(l, G.player.level - 2) : l; }, // v1.98.11 위협 6+ = 적 · 보상 레벨이 내 레벨에 맞춰짐 (낮은 지역 어설트도 끝까지 돌 이유 — 하누라님 피드백)
-  tierHp = t => 1 + 0.2 * (Math.min(t, 5) - 1) + 0.15 * Math.max(0, t - 5);
-const tierLimit = (a, t = 1) => Math.round(a.limit * 1.6 /* v2.1.104 적이 늘어난 만큼 1.3 → 1.6 */) + 15 * (Math.min(t, 5) - 1); // v2.1.28 ×1.3 // v1.63 제한 시간도 등급마다 +15초
-// v1.15 변형 규칙 (주마다 순서가 바뀜): 위협 6 = 1개 · 7 = 2개 … 10 = 5개
+// v2.1.149 위협 1~10 → 노말 · 악몽 · 헬 세 가지 (사용자: 「작전 난이도를 노말 악몽 헬로 · 보상을 올려 렙업 루트로」)
+// 저장 기록(p.assaults[id].tier)은 그대로 숫자: 노말 = 1 · 악몽 = 6 · 헬 = 8 (예전에 위협 2~5 를 깬 기록도 그대로 남음 · 의뢰 · 업적 · 훈장 식이 같은 숫자를 씀)
+// 악몽 · 헬: 적 레벨 = 시작할 때 내 레벨 (거점 레벨보다 낮아지진 않음) · 경험치 = 지금 한 레벨의 pct (A 등급 기준 · S ×1.25 · B ×0.83) — 레벨이 높을수록 한 판이 하찮아지던 것 (한강 노말 = 3%)
+// 봇 측정 (v2.1.149): 스킬 · 장비를 다 키운 봇 = 악몽 100% · 2~3분 · 처치까지 합쳐 한 레벨의 18~20%  /  헬 = 한강 약 50% · 4분 · 24~25%  /  스킬 없는 봇은 악몽 실패
+// 장비: 영웅 이상 특별 보상은 난이도마다 첫 클리어만 · 되풀이하면 노말과 같은 확률 + 부품 (장비는 귀하게)
+const OP_DIFF = [
+  { name: '노말', tier: 1, hp: 1, dmg: 1, par: 1, color: '#cfc6b0' },
+  { name: '악몽', tier: 6, lvl: 22, need: 1, hp: 1.7, dmg: 1.15, par: 1.3, pct: 0.12, uniq: 0.10, color: '#ff9a3a' },
+  { name: '헬', tier: 8, lvl: 34, need: 5, hp: 3.4, dmg: 2, par: 2, pct: 0.18, uniq: 0.20, color: '#e0563c' },
+];
+const opDiff = t => t >= 8 ? 2 : t >= 6 ? 1 : 0;
+const opLock = (p, id, i) => { const D = OP_DIFF[i], rec = p.assaults[id]; return !i ? '' : !rec || (rec.tier || 1) < D.need ? `${OP_DIFF[i - 1].name} 클리어` : p.level < D.lvl ? `Lv${D.lvl}` : ''; }; // 빈 글자 = 열림
+const opPct = (p, id, i) => OP_DIFF[i].pct * (0.6 + 0.4 * Math.min(1, ASSAULTS[id].level / Math.max(1, p.level - 4))); // 내 레벨보다 낮은 거점은 최대 40% 덜 (성당은 한강의 절반 시간에 끝나 거기만 돌게 됨)
+const aLvl = (a, t) => !opDiff(t) ? a.level : Math.max(a.level, (G.assault && G.assault.pl) || G.player.level),
+  tierHp = t => OP_DIFF[opDiff(t)].hp;
+const tierLimit = (a, t = 1) => Math.round(a.limit * 1.6 /* v2.1.104 적이 늘어난 만큼 1.3 → 1.6 */) + 60 * opDiff(t);
+// v1.15 변형 규칙 (주마다 순서가 바뀜): 악몽 1개 · 헬 3개
 const MUTATORS = {
   swift:    { name: '질주', desc: '적 이동 속도 +25%' },
   armored:  { name: '장갑', desc: '적이 받는 피해 -20%' },
@@ -69,17 +78,16 @@ const Assault = {
   },
   hint(l) {
     const a = ASSAULTS[l.id], rec = G.player.assaults[l.id];
-    return `[E] 어설트: ${a.name} (권장 Lv${a.minLevel}+${rec ? ` · 최고 ${rec.best} ${rec.time}초 · 위협 ${rec.tier || 1}단계 클리어` : ' · 첫 클리어 보너스'})`;
+    return `[E] 어설트: ${a.name} (권장 Lv${a.minLevel}+${rec ? ` · 최고 ${rec.best} ${rec.time}초 · ${OP_DIFF[opDiff(rec.tier || 1)].name} 클리어` : ' · 첫 클리어 보너스'})`;
   },
-  // 위협 등급 선택 (한 번이라도 깬 어설트)
+  // 난이도 선택 (한 번이라도 깬 어설트)
   choose(l) {
     const p = G.player, a = ASSAULTS[l.id], rec = p.assaults[l.id];
     if (!rec) return this.start(l, 1);
-    const top = Math.min(TIER_MAX, (rec.tier || 1) + 1), btns = [];
-    for (let t = 1; t <= top; t++) btns.push([`위협 ${t} (적 Lv${aLvl(a, t)})${t > 5 ? ' ' + tierMutators(t).map(m => MUTATORS[m].name).join('·') : ''}`, () => { UI.close('dialog'); this.start(l, t); }]);
+    const btns = [];
+    OP_DIFF.forEach((D, i) => { if (!opLock(p, l.id, i)) btns.push([`${D.name} (적 Lv${aLvl(a, D.tier)})`, () => { UI.close('dialog'); this.start(l, D.tier); }]); });
     btns.push(['취소', () => UI.close('dialog')]);
-    UI.dialog(a.name, `위협 등급이 하나 오를 때마다 적 레벨 +2 · 체력 +20% · 제한 시간 +15초. 대신 장비 등급, 전자 부품, 경험치 보상도 커진다.<br><span class="muted">위협 N을 깨면 N+1이 열린다 (최대 ${TIER_MAX})</span>`
-      + `<br><b class="c-danger">위협 6~10: 이번 주 변형 규칙</b> <span class="muted">(매주 월요일 바뀜, 단계마다 하나씩 추가)</span><br>${weekMutators().map((m, i) => `<span class="muted">${i + 6}:</span> ${MUTATORS[m].name} — ${MUTATORS[m].desc}`).join('<br>')}`, btns);
+    UI.dialog(a.name, Ops.rules(p) + OP_DIFF.map((D, i) => { const w = opLock(p, l.id, i); return w ? `<div class="muted">${ICON('lock')} ${D.name} · ${w}</div>` : ''; }).join(''), btns);
   },
 
   start(l, tier = 1) {
@@ -87,9 +95,9 @@ const Assault = {
     if (p.level < a.minLevel - 2) { log(`${a.name}: Lv${a.minLevel - 2}부터 도전할 수 있다.`, '#f88'); return; }
     // 봉쇄 구역 안 일반 적은 철수 (이후 일반 스폰 중지)
     G.enemies = G.enemies.filter(e => e.def.boss || dist(e, l) > 1400);
-    G.assault = { id: l.id, l, wave: -1, phase: 'ready', t: 0, wait: 3, boss: null, tier, muts: tierMutators(tier) };
+    G.assault = { id: l.id, l, wave: -1, phase: 'ready', t: 0, wait: 3, boss: null, tier, pl: p.level, muts: tierMutators(tier) };
     if (G.assault.muts.length) log(`변형 규칙: ${G.assault.muts.map(m => `${MUTATORS[m].name}(${MUTATORS[m].desc})`).join(' · ')}`, '#ff8a5a');
-    UI.toast(`어설트: ${a.name}${tier > 1 ? ` · 위협 ${tier}` : ''}`, `웨이브 ${a.waves.length}개 + 거점 보스 · 제한 시간 ${tierLimit(a, tier)}초 · 봉쇄선 밖으로 나갈 수 없음`);
+    UI.toast(`어설트: ${a.name}${tier > 1 ? ` · ${OP_DIFF[opDiff(tier)].name}` : ''}`, `웨이브 ${a.waves.length}개 + 거점 보스 · 제한 시간 ${tierLimit(a, tier)}초 · 봉쇄선 밖으로 나갈 수 없음`);
     log(`어설트 개시: ${a.name}. 첫 웨이브 3초 전.`, '#ff9a5a');
     G.effects.push({ type: 'ring', x: l.x, y: l.y, t: 0, life: 1, color: '#ff6a4a', r: ASSAULT_R });
   },
@@ -137,7 +145,7 @@ const Assault = {
   },
   add(e) {
     const k = tierHp(G.assault.tier);
-    e.assault = true; e.state = 'chase'; e.hp = e.maxHp = Math.round(e.maxHp * k * ASSAULT_HARD.hp); e.dmg *= ASSAULT_HARD.dmg; // v2.1.28 어설트 강화
+    e.assault = true; e.state = 'chase'; e.hp = e.maxHp = Math.round(e.maxHp * k * ASSAULT_HARD.hp); e.dmg *= ASSAULT_HARD.dmg * OP_DIFF[opDiff(G.assault.tier)].dmg; // v2.1.28 어설트 강화
     const m = G.assault.muts || []; // v1.15 변형 규칙
     if (m.includes('swift')) e.speed *= 1.25;
     if (m.includes('frenzy')) e.dmg *= 1.2;
@@ -193,29 +201,29 @@ const Assault = {
     G.shake = Math.max(G.shake, 10);
   },
 
-  par(a, tier = 1) { return Math.round(a.par * ASSAULT_HARD.time * (1 + 0.15 * (tier - 1))); }, // v1.63 등급마다 S 기준 +10% → +15% // 높은 위협은 S 기준 시간 완화
+  par(a, tier = 1) { return Math.round(a.par * ASSAULT_HARD.time * OP_DIFF[opDiff(tier)].par); }, // 어려울수록 S 기준 시간 완화
   rank(t, a, tier = 1) { const par = this.par(a, tier); return t <= par ? 'S' : t <= par * 1.4 ? 'A' : 'B'; },
 
   clear() {
     const s = G.assault, p = G.player, a = ASSAULTS[s.id], l = s.l;
     const tier = s.tier || 1, t = Math.round(s.t), rk = this.rank(t, a, tier), R = RANKS[rk];
-    const rec = p.assaults[s.id], first = !rec, lvl = aLvl(a, tier), tm = 1 + 0.5 * (tier - 1);
-    const exp = Math.round(lvl * lvl * 81 /* v2.1.105 54 → 81 (Lv10 S 등급 = 한 레벨의 약 30%) · v2.1.104 18 → 54 */ * R.mul * tm), credits = Math.round(lvl * 70 * R.mul * tm);
+    const rec = p.assaults[s.id], first = !rec, dif = opDiff(tier), D = OP_DIFF[dif], lvl = aLvl(a, tier), tm = 1 + 0.5 * (tier - 1);
+    const exp = Math.round(dif ? PlayerStats.expNext(Math.min(p.level, MAX_LEVEL - 1)) * opPct(p, s.id, dif) * R.mul / 1.2 : lvl * lvl * 81 /* v2.1.105 54 → 81 (Lv10 S 등급 = 한 레벨의 약 30%) · v2.1.104 18 → 54 */ * R.mul), credits = Math.round(lvl * 70 * R.mul * tm);
     gainExp(exp); p.credits += credits;
     const zone = ZONES[l.zone].gear;
     const drop = it => G.drops.push({ x: p.x + rand(-40, 40), y: p.y + rand(-40, 40), kind: 'item', t: 0, item: it });
-    // 위협 3+: 첫 장비 희귀 이상 · 위협 5: 영웅 이상, 위협마다 장비 등급 보너스
-    // v2.1.14 확정 장비 없앰: 기본 장비는 등급 · 위협에 따라 확률, 특별 보상(첫 클리어 · 새 위협 · 변형 규칙)은 영웅 이상 확률 1개 — 못 받으면 부품으로 보상
-    const newTier = tier > 1 && tier > ((rec && rec.tier) || 1), special = first || newTier || tier >= 6;
+    // v2.1.14 확정 장비 없앰: 기본 장비는 등급에 따라 확률 · 특별 보상은 영웅 이상 확률 1개 — 못 받으면 부품으로 보상
+    // v2.1.149 특별 보상은 난이도마다 첫 클리어만 (위협 6+ 는 깰 때마다 70% 라 렙업하며 되풀이하면 쏟아짐) · 기본 장비도 악몽 · 헬이라고 영웅 이상으로 올리지 않음
+    const newDif = dif > 0 && opDiff((rec && rec.tier) || 1) < dif, special = first || newDif;
     let gotGear = false;
-    if (Math.random() < ({ S: 0.75, A: 0.5, B: 0.3 }[rk] || 0.3) + (tier >= 3 ? 0.1 : 0) + (tier >= 5 ? 0.1 : 0)) { gotGear = true; drop(randomGear(lvl + 1, R.bonus + 0.4 * (tier - 1) + (rk === 'S' ? 0.5 : 0) + (tier >= 4 ? 0.3 : 0), Math.max(R.min, tier >= 5 ? 3 : tier >= 3 ? 2 : 0), zone)); }
-    if (special && Math.random() < 0.6 + (tier >= 6 ? 0.1 : 0)) { gotGear = true; drop(randomGear(first && !newTier && tier < 6 ? a.level + 1 : lvl + 1, 2 + (tier >= 6 ? 0.3 * (tier - 5) : 0), tier >= 10 ? 4 : 3, zone)); }
-    if (!gotGear) { Workshop.gain(6 + 2 * tier, 2, '작전 보급'); log('이번엔 쓸 만한 장비가 없었다. 대신 부품을 더 챙겼다.', '#aaa'); }
+    if (Math.random() < ({ S: 0.75, A: 0.5, B: 0.3 }[rk] || 0.3)) { gotGear = true; drop(randomGear(lvl + 1, R.bonus + 0.3 * dif + (rk === 'S' ? 0.5 : 0), R.min, zone)); }
+    if (special && Math.random() < 0.6 + 0.1 * dif) { gotGear = true; drop(randomGear(lvl + 1, 2 + 0.3 * dif, 3, zone)); }
+    if (!gotGear) { Workshop.gain(6 + 2 * tier, 2 + dif, '작전 보급'); log('이번엔 쓸 만한 장비가 없었다. 대신 부품을 더 챙겼다.', '#aaa'); }
     if (tier >= 6) Weekly.on('mutator', tier); // v1.15 변형 규칙
-    { const M = MYTH_DROP.assault; if (tier >= M.tier && 'SAB'.indexOf(rk) <= 'SAB'.indexOf(M.rank)) rollMyth('assault', lvl, (k, o) => drop(o.item)); } // v1.53 신화: 위협 5+ · v1.63 A 등급 이상
-    if (tier >= 4) { // v1.98.11 위협 4+: 지역 필드 보스 고유 장비 (위협마다 12% · S 등급 +15%) — 고유 장비를 낮은 맵 뺑뺑이 없이
+    { const M = MYTH_DROP.assault; if (tier >= M.tier && 'SAB'.indexOf(rk) <= 'SAB'.indexOf(M.rank)) rollMyth('assault', lvl, (k, o) => drop(o.item)); } // v1.53 신화: v2.1.149 헬 A 등급 이상 (예전 위협 5+)
+    if (dif) { // v1.98.11 지역 필드 보스 고유 장비 — v2.1.149 악몽 10% · 헬 20% · S +5%p (예전 위협 6 = 36~51% · 8 = 60~75%)
       const pool = Object.keys(UNIQUES).filter(k => ECHO_ARTS.includes(UNIQUES[k].from));
-      if (Math.random() < Math.min(1, 0.12 * (tier - 3) + (rk === 'S' ? 0.15 : 0))) { const it = makeUnique(pick(pool), lvl + 1); drop(it); log(`${ICON('star')} 작전 보상: ${it.name}`, '#ffb84a'); }
+      if (Math.random() < D.uniq + (rk === 'S' ? 0.05 : 0)) { const it = makeUnique(pick(pool), lvl + 1); drop(it); log(`${ICON('star')} 작전 보상: ${it.name}`, '#ffb84a'); }
     }
     drop(makeConsumable('medkit', 1)); // v1.98.26 2 → 1
     Workshop.gain(4 + 'BAS'.indexOf(rk) * 3 + 2 * (tier - 1), 1 + 'BAS'.indexOf(rk) + (tier - 1), '작전 보급'); // 재료: 등급·위협 비례
@@ -224,8 +232,8 @@ const Assault = {
       time: rec ? Math.min(rec.time, t) : t, clears: (rec ? rec.clears : 0) + 1, tier: Math.max(tier, (rec && rec.tier) || 1) };
     Bounty.on('assault', tier);
     const opNote = Ops.onClear(s.id, rk, tier, lvl, drop); // v1.98.28 작전 훈장
-    UI.toast(`어설트 완료, 등급 ${rk}${tier > 1 ? ` · 위협 ${tier}` : ''}`, `${t}초 (S ≤ ${this.par(a, tier)}초) · EXP +${fmt(exp)} · +${fmt(credits)}₵${first ? ' · 첫 클리어 보너스!' : ''}${opNote}`);
-    log(`어설트 완료: ${a.name} 위협 ${tier} 등급 ${rk} (${t}초)${better && rec ? ' 기록 갱신!' : ''}`, R.color);
+    UI.toast(`어설트 완료, 등급 ${rk}${dif ? ` · ${D.name}` : ''}`, `${t}초 (S ≤ ${this.par(a, tier)}초) · EXP +${fmt(exp)} · +${fmt(credits)}₵${first ? ' · 첫 클리어 보너스!' : ''}${opNote}`);
+    log(`어설트 완료: ${a.name} ${D.name} 등급 ${rk} (${t}초)${better && rec ? ' 기록 갱신!' : ''}`, R.color);
     G.effects.push({ type: 'ring', x: p.x, y: p.y, t: 0, life: 1.2, color: R.color, r: 160 });
     burst(p.x, p.y, R.color, 40, 220, 0.9, 4);
     G.assault = null;
@@ -245,7 +253,7 @@ const Assault = {
     const s = G.assault, a = ASSAULTS[s.id];
     const left = G.enemies.filter(e => e.assault && e.hp > 0).length, rem = Math.max(0, Math.ceil(tierLimit(a, s.tier) - s.t));
     const stage = s.wave >= a.waves.length ? '거점 보스' : s.wave < 0 ? '준비' : `웨이브 ${s.wave + 1} / ${a.waves.length}`;
-    return `<b class="c-danger">${ICON('swords')} ${a.name}${s.tier > 1 ? ` · 위협 ${s.tier}` : ''}</b><br>${stage}${s.phase === 'fight' ? ` · 남은 적 <b>${left}</b>` : ''}`
+    return `<b class="c-danger">${ICON('swords')} ${a.name}${s.tier > 1 ? ` · ${OP_DIFF[opDiff(s.tier)].name}` : ''}</b><br>${stage}${s.phase === 'fight' ? ` · 남은 적 <b>${left}</b>` : ''}`
       + `<br><span class="muted">${Math.floor(s.t)}초 · 예상 등급 ${this.rank(s.t, a, s.tier)} · 남은 시간 ${rem}초</span>`;
   },
 
@@ -254,7 +262,7 @@ const Assault = {
     for (const l of World.landmarks) {
       const a = ASSAULTS[l.id], rec = p.assaults[l.id];
       if (!a) continue;
-      const state = !p.found.includes(l.id) ? `${ICON('lock')} ${l.name} 발견 필요` : rec ? `<b style="color:${RANKS[rec.best].color}">${rec.best}</b> 최고 ${rec.time}초 · ${rec.clears}회 · 위협 ${rec.tier || 1}/${TIER_MAX}` : '미도전 · 첫 클리어 시 영웅 장비';
+      const state = !p.found.includes(l.id) ? `${ICON('lock')} ${l.name} 발견 필요` : rec ? `<b style="color:${RANKS[rec.best].color}">${rec.best}</b> 최고 ${rec.time}초 · ${rec.clears}회 · ${OP_DIFF[opDiff(rec.tier || 1)].name}` : '미도전 · 첫 클리어 시 영웅 장비';
       h += `<div class="step-row">${a.name} <span class="muted">Lv${a.minLevel}+</span> ${state}</div>`;
     }
     return h;
@@ -262,8 +270,8 @@ const Assault = {
 };
 
 // v1.98.28 작전 (v2.0 과 같이 열림 · V2_OPEN): 어설트를 「해도 그만」 곁다리에서 메인 축으로
-// ① 작전 출격: 출격 지도에서 발견한 거점으로 바로 → 바로 어설트 → 클리어하면 15초 뒤 헬기 귀환 (그동안 전리품 줍기)
-// ② 작전 훈장: 클리어마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1) → 윤 중위 「훈장 교환」 (구급상자 · 영웅 보급 상자 · 고유 · 신화)
+// ① 작전 출격: 그 거점 어설트를 걸어가서 한 번 깨면(v2.1.149 · 예전엔 발견만) 출격 지도에서 바로 → 바로 어설트 → 클리어하면 15초 뒤 헬기 귀환 (그동안 전리품 줍기)
+// ② 작전 훈장: 클리어마다 (S 3 · A 2 · B 1 · 악몽 +2 · 헬 +3) → 윤 중위 「훈장 교환」 (구급상자 · 영웅 보급 상자 · 고유 · 신화)
 // ③ 주간 작전: 매주 거점 하나 — 훈장 ×2 · 그 주 첫 S 클리어에 전설 장비
 const OPS_SHOP = [
   { name: '구급상자 2개', cost: 2, give: p => makeConsumable('medkit', 2) },
@@ -274,22 +282,27 @@ const OPS_SHOP = [
 const Ops = {
   on: () => V2_OPEN,
   mapOf(lid) { return Object.keys(MAPS).find(id => MAPS[id].landmark === lid && !MAPS[id].lab); },
-  list(p) { return Object.keys(ASSAULTS).filter(id => p.found.includes(id) && this.mapOf(id) && Raid.unlocked(this.mapOf(id))); },
+  list(p) { return Object.keys(ASSAULTS).filter(id => p.assaults[id] && this.mapOf(id) && Raid.unlocked(this.mapOf(id))); },
+  shut(p) { return Object.keys(ASSAULTS).filter(id => p.found.includes(id) && !p.assaults[id] && this.mapOf(id)); }, // 찾았지만 아직 못 깬 거점
+  rules(p) { const m = weekMutators().map(k => MUTATORS[k].name); return p.level < OP_DIFF[1].lvl ? '' : `<div class="muted" style="margin:2px 0 6px">이번 주 변형 · 악몽 <b class="c-accent">${m[0]}</b> · 헬 <b class="c-accent">${m.slice(0, 3).join(' · ')}</b></div>`; },
   weekly() { const k = Object.keys(ASSAULTS); return k[weekNo() % k.length]; },
   medals(rk, tier, id) { const n = { S: 3, A: 2, B: 1 }[rk] + Math.floor((tier - 1) / 2); return id === this.weekly() ? n * 2 : n; },
   // 출격 지도 아래 「작전」 줄
   html(p) {
     if (!this.on()) return '';
     const L = this.list(p), wk = this.weekly();
-    let h = `<div class="sum-head">${ICON('swords')} 작전 · 거점 탈환 <span class="muted">발견한 거점으로 바로 · 클리어하면 헬기 귀환 · 훈장 ${fmt(p.medals || 0)}개</span> <span class="dbtn ops-shop" data-opshop="1">훈장 교환</span></div>`;
-    if (!L.length) return h + '<div class="muted" style="margin:2px 0 8px">아직 발견한 거점이 없다. 출격 중에 랜드마크를 찾으면 여기서 바로 작전에 나갈 수 있다.</div>';
+    let h = `<div class="sum-head">${ICON('swords')} 작전 · 거점 탈환 <span class="muted">훈장 ${fmt(p.medals || 0)}개</span> <span class="dbtn ops-shop" data-opshop="1">훈장 교환</span></div>`;
+    const X = this.shut(p);
+    if (!L.length && !X.length) return h + '<div class="muted" style="margin:2px 0 8px">아직 뚫은 거점이 없다. 출격 중에 랜드마크를 찾아 어설트를 한 번 깨면 여기서 바로 나갈 수 있다.</div>';
+    h += this.rules(p);
     h += '<div class="ops-grid">';
     for (const id of L) {
-      const a = ASSAULTS[id], rec = p.assaults[id], top = Math.min(TIER_MAX, ((rec && rec.tier) || 0) + 1), ok = p.level >= a.minLevel - 2;
-      h += `<div class="ops-card${id === wk ? ' wk' : ''}${ok ? '' : ' locked'}"><div class="mc-name">${a.name}${id === wk ? ' <span class="mc-rec">이번 주 · 훈장 ×2</span>' : ''}</div>`
-        + `<div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${a.minLevel}+${rec ? ` · 최고 <b style="color:${RANKS[rec.best].color}">${rec.best}</b> · 위협 ${rec.tier || 1}` : ' · 첫 클리어 영웅 장비'}</div>`
-        + (ok ? `<div class="mc-diff">${Array.from({ length: top }, (_, i) => `<span class="dbtn" data-op="${id}" data-tier="${i + 1}">위협 ${i + 1}</span>`).join('')}</div>` : `<div class="muted">Lv${a.minLevel - 2}부터</div>`) + '</div>';
+      const a = ASSAULTS[id], rec = p.assaults[id];
+      h += `<div class="ops-card${id === wk ? ' wk' : ''}"><div class="mc-name">${a.name}${id === wk ? ' <span class="mc-rec">이번 주 · 훈장 ×2</span>' : ''}</div>`
+        + `<div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${a.minLevel}+ · 최고 <b style="color:${RANKS[rec.best].color}">${rec.best}</b></div>`
+        + `<div class="mc-diff">${OP_DIFF.map((D, i) => { const w = opLock(p, id, i); return w ? `<span class="dbtn off">${ICON('lock')} ${D.name} <small>${w}</small></span>` : `<span class="dbtn" data-op="${id}" data-tier="${D.tier}" style="border-color:${D.color};color:${D.color}">${D.name}${D.pct && p.level < MAX_LEVEL ? ` <small>경험치 ${Math.round(opPct(p, id, i) * 100)}%</small>` : ''}</span>`; }).join('')}</div></div>`;
     }
+    for (const id of X) h += `<div class="ops-card locked"><div class="mc-name">${ICON('lock')} ${ASSAULTS[id].name}</div><div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${ASSAULTS[id].minLevel}+</div><div class="muted">어설트 1회 성공하면 열림</div></div>`;
     return h + '</div>';
   },
   bind(root) {
@@ -297,7 +310,7 @@ const Ops = {
     root.querySelectorAll('[data-opshop]').forEach(b => { b.onclick = ev => { ev.stopPropagation(); this.shop(); }; });
   },
   go(id, tier) {
-    const p = G.player, m = this.mapOf(id);
+    const p = G.player, m = this.mapOf(id); if (!this.list(p).includes(id) || opLock(p, id, opDiff(tier))) return;
     Raid.deploy(m, 0);
     const l = World.landmarks.find(x => x.id === id); if (!l) return;
     for (let k = 0; k < 24; k++) { const an = rand(0, TAU), r = ASSAULT_R * rand(0.45, 0.7), x = l.x + Math.cos(an) * r, y = l.y + Math.sin(an) * r; if (World.groundOk(x, y) && !World.circleBlocked(x, y, p.r)) { p.x = x; p.y = y; break; } }
@@ -326,6 +339,6 @@ const Ops = {
       const it = o.give(p); if (!addItem(it)) { if ((p.stash || []).length >= Camp.stashSize()) return log('가방도 창고도 꽉 찼다.', '#f88'); p.stash.push(it); log(`가방이 차서 창고로: ${itemName(it)}`, '#8cf'); }
       p.medals -= o.cost; Journal.onItem(it); SFX.play('coin'); log(`훈장 교환: ${itemName(it)}`, it.rarity >= 3 ? RARITIES[it.rarity].color : '#8cf'); saveGame(); this.shop(); }]);
     btns.push(['돌아가기', () => Raid.openMap()]);
-    UI.dialog('훈장 교환 · 윤 중위', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b class="c-accent">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 + 위협 2단계마다 +1 · 이번 주 작전 ×2)</span>`, btns);
+    UI.dialog('훈장 교환 · 윤 중위', `"작전 뛰고 온 놈한테는 줄 게 있지." <span class="muted">가진 훈장 <b class="c-accent">${fmt(p.medals || 0)}</b>개 · 훈장은 어설트를 깰 때마다 (S 3 · A 2 · B 1 · 악몽 +2 · 헬 +3 · 이번 주 작전 ×2)</span>`, btns);
   },
 };

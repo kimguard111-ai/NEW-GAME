@@ -33,8 +33,8 @@ const ACHIEVEMENTS = [ // v2.1.104 초반 업적 크레딧 줄임: 적 100 300�
   { id: 'plus10', name: '장인의 손길',     desc: '+10 강화 장비',         ok: p => Raid.allItems().concat(p.stash).some(it => (it.plus || 0) >= 10), r: { chip: 8 } },
   { id: 'camp',   name: '재건',            desc: '캠프 시설 하나를 3단계로', ok: p => Object.values(p.camp || {}).some(l => l >= 3), r: { credits: 3000 } },
   { id: 'campAll', name: '서울의 새 심장', desc: '캠프 시설 전부 3단계',  ok: p => Object.keys(FACILITIES).every(k => (p.camp || {})[k] >= 3), r: { credits: 20000, chip: 20 } },
-  { id: 'tier5',  name: '위협 제압',       desc: '어설트 위협 5 클리어',  ok: p => Object.values(p.assaults || {}).some(a => (a.tier || 1) >= 5), r: { chip: 6 } },
-  { id: 'tier10', name: '불가능한 작전',   desc: '어설트 위협 10 클리어', ok: p => Object.values(p.assaults || {}).some(a => (a.tier || 1) >= 10), r: { credits: 20000, chip: 20 } },
+  { id: 'tier5',  name: '위협 제압',       desc: '어설트 악몽 클리어',  ok: p => Object.values(p.assaults || {}).some(a => (a.tier || 1) >= 5), r: { chip: 6 } },
+  { id: 'tier10', name: '불가능한 작전',   desc: '어설트 헬 클리어', ok: p => Object.values(p.assaults || {}).some(a => (a.tier || 1) >= 8), r: { credits: 20000, chip: 20 } },
   { id: 'ev20',   name: '현장 대응',       desc: '출격 사건 20개 완료',   ok: p => (p.rec.events || 0) >= 20, r: { credits: 3000, chip: 3 } },
   { id: 'clear1', name: '완전 소탕',       desc: '출격 맵의 적을 모두 처치', ok: p => (p.rec.clears || 0) >= 1, r: { credits: 3000, chip: 4 } },
   // v2.1.0 Steam 업적용 새 업적 6개 (나머지 12개는 위의 기존 업적에 연결 — STEAM_ACH)
@@ -206,7 +206,7 @@ const Journal = {
       h += head('고유', ug, uk.length, '#ff5aa0', '필드·지역 보스 전용') + '<div class="cxg">';
       for (const k of uk) { const U = UNIQUES[k], on = p.codex.uniq[k]; h += tile(on, ICON(WEAPONS[U.key] ? WEAPONS[U.key].icon || U.key : U.key), U.name, '#ff5aa0', on ? `${U.name} — ${U.desc}` : `??? · ${U.boss}에게서`); }
       const mk = Object.keys(WEAPONS).filter(k => WEAPONS[k].myth), mc = RARITIES[5].color, mg = mk.filter(k => p.codex.myth[k]).length;
-      h += '</div>' + head('신화', mg, mk.length, mc, 'Lv34부터 · 키메라 · 스카이타워 옥상 · 던전 하드 · 어설트 위협 5+ A 이상 · 탈출해야 등록') + '<div class="cxg myth">';
+      h += '</div>' + head('신화', mg, mk.length, mc, 'Lv34부터 · 키메라 · 스카이타워 옥상 · 던전 하드 · 어설트 헬 A 이상 · 탈출해야 등록') + '<div class="cxg myth">';
       for (const k of mk) { const on = p.codex.myth[k]; h += tile(on, ICON(WEAPONS[k].icon || k), WEAPONS[k].name, mc, on ? `${WEAPONS[k].name} — ${WEAPONS[k].role || ''}` : '??? · 신화 무기'); }
       h += '</div><div class="cxh"><b>세트</b></div><div class="codex">';
       for (const [sid, S] of Object.entries(SETS)) h += `<div class="cx"><span style="color:${S.color}">${S.name}</span><span>${['weapon', 'armor', 'helmet'].map(sl => p.codex.sets[sid + ':' + sl] ? '■' : '□').join('')}</span></div>`;
@@ -230,7 +230,7 @@ const Journal = {
         + row('여의도 지하 연구소 최고 층', p.labBest ? `B${p.labBest}${p.labBest >= LAB_FLOORS ? ' (끝까지)' : ''}` : '-') // v1.77
         + row('스카이타워 최고 층', p.towerBest ? `${DUNGEONS.tower.label(p.towerBest)}${p.towerBest >= DUNGEONS.tower.floors ? ' (끝까지)' : ''}` : '-') + row('바벨 원형체 처치', p.towerKills || 0) // v1.78
         + row('고유 장비', `${Object.keys(p.codex.uniq).length} / ${Object.keys(UNIQUES).length}`) + row('신화 무기', `${Object.keys(p.codex.myth || {}).length} / ${Object.keys(WEAPONS).filter(k => WEAPONS[k].myth).length}`) // v1.63
-        + row('어설트 최고 위협 · S 등급', (() => { const a = Object.values(p.assaults || {}); return a.length ? `위협 ${Math.max(...a.map(x => x.tier || 1))} · S ${a.filter(x => x.best === 'S').length}곳` : '-'; })()) + row('업적', `${ACHIEVEMENTS.filter(a => p.ach[a.id]).length} / ${ACHIEVEMENTS.length}`);
+        + row('어설트 최고 난이도 · S 등급', (() => { const a = Object.values(p.assaults || {}); return a.length ? `${OP_DIFF[opDiff(Math.max(...a.map(x => x.tier || 1)))].name} · S ${a.filter(x => x.best === 'S').length}곳` : '-'; })()) + row('업적', `${ACHIEVEMENTS.filter(a => p.ach[a.id]).length} / ${ACHIEVEMENTS.length}`);
     }
     return null; // 임무 탭은 기존 내용
   },

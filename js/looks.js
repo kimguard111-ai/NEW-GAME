@@ -17,7 +17,7 @@ const LOOK_TRACE = [
   { key: '', id: 'trace_gold',       name: '황금 (기본)', color: '#ffd27a', desc: '기본',                  ok: () => true },
   { key: 'cyan', id: 'trace_cyan', ad: 5, sku: 'trace_cyan', price: '₩1,100',   name: '청록',       color: '#6fe3ff', desc: '연속 처치 25',            ok: ach('combo25') },
   { key: 'violet', id: 'trace_violet', ad: 8, sku: 'trace_violet', price: '₩1,500', name: '보라',       color: '#c58aff', desc: '출격 맵의 적 모두 처치',   ok: ach('clear1') },
-  { key: 'pink', id: 'trace_pink', ad: 10, sku: 'trace_pink', price: '₩1,500',   name: '분홍',       color: '#ff8ad0', desc: '어설트 위협 5 클리어',     ok: ach('tier5') },
+  { key: 'pink', id: 'trace_pink', ad: 10, sku: 'trace_pink', price: '₩1,500',   name: '분홍',       color: '#ff8ad0', desc: '어설트 악몽 클리어',     ok: ach('tier5') },
   { key: 'white', id: 'trace_white',  name: '순백',       color: '#ffffff', desc: '연속 처치 50',            ok: ach('combo50') },
 ];
 // v2.1.34 외형은 전부 잠금: 스팀 상점 과금 상품으로 쓸 예정이라 레벨 · 업적 · 광고로는 열리지 않음 (구매하면 Unlocks.grant 가 p.own 에 기록 → 그때부터 열림)
