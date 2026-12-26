@@ -35,15 +35,15 @@ const ASSAULT_R = 13 * TILE; // 봉쇄 구역 반지름
 // 저장 기록(p.assaults[id].tier)은 그대로 숫자: 노말 = 1 · 악몽 = 6 · 헬 = 8 (예전에 위협 2~5 를 깬 기록도 그대로 남음 · 의뢰 · 업적 · 훈장 식이 같은 숫자를 씀)
 // 악몽 · 헬: 적 레벨 = 시작할 때 내 레벨 (거점 레벨보다 낮아지진 않음) · 경험치 = 지금 한 레벨의 pct (A 등급 기준 · S ×1.25 · B ×0.83) — 레벨이 높을수록 한 판이 하찮아지던 것 (한강 노말 = 3%)
 // 봇 측정 (v2.1.149): 스킬 · 장비를 다 키운 봇 = 악몽 100% · 2~3분 · 처치까지 합쳐 한 레벨의 18~20%  /  헬 = 한강 약 50% · 4분 · 24~25%  /  스킬 없는 봇은 악몽 실패
-// 장비: 영웅 이상 특별 보상은 난이도마다 첫 클리어만 · 되풀이하면 노말과 같은 확률 + 부품 (장비는 귀하게)
+// 장비: 영웅 이상 특별 보상은 난이도마다 첫 클리어만 · 되풀이하면 나올 확률은 노말과 같고 등급만 조금 높음 + 부품 (장비는 귀하게)
 const OP_DIFF = [
   { name: '노말', tier: 1, hp: 1, dmg: 1, par: 1, color: '#cfc6b0' },
   { name: '악몽', tier: 6, lvl: 22, need: 1, hp: 1.7, dmg: 1.15, par: 1.3, pct: 0.12, uniq: 0.10, color: '#ff9a3a' },
-  { name: '헬', tier: 8, lvl: 34, need: 5, hp: 3.4, dmg: 2, par: 2, pct: 0.18, uniq: 0.20, color: '#e0563c' },
+  { name: '헬', tier: 8, lvl: 34, need: 5, hp: 3.4, dmg: 2, par: 2, pct: 0.18, uniq: 0.20, color: '#d9553a' },
 ];
 const opDiff = t => t >= 8 ? 2 : t >= 6 ? 1 : 0;
 const opLock = (p, id, i) => { const D = OP_DIFF[i], rec = p.assaults[id]; return !i ? '' : !rec || (rec.tier || 1) < D.need ? `${OP_DIFF[i - 1].name} 클리어` : p.level < D.lvl ? `Lv${D.lvl}` : ''; }; // 빈 글자 = 열림
-const opPct = (p, id, i) => OP_DIFF[i].pct * (0.6 + 0.4 * Math.min(1, ASSAULTS[id].level / Math.max(1, p.level - 4))); // 내 레벨보다 낮은 거점은 최대 40% 덜 (성당은 한강의 절반 시간에 끝나 거기만 돌게 됨)
+const opPct = (p, id, i) => OP_DIFF[i].pct * (0.45 + 0.55 * Math.min(1, ASSAULTS[id].level / Math.max(1, p.level - 4))); // 내 레벨보다 낮은 거점은 최대 절반쯤 덜 (성당은 한강의 절반 시간에 끝나 거기만 돌게 됨)
 const aLvl = (a, t) => !opDiff(t) ? a.level : Math.max(a.level, (G.assault && G.assault.pl) || G.player.level),
   tierHp = t => OP_DIFF[opDiff(t)].hp;
 const tierLimit = (a, t = 1) => Math.round(a.limit * 1.6 /* v2.1.104 적이 늘어난 만큼 1.3 → 1.6 */) + 60 * opDiff(t);
@@ -298,9 +298,9 @@ const Ops = {
     h += '<div class="ops-grid">';
     for (const id of L) {
       const a = ASSAULTS[id], rec = p.assaults[id];
-      h += `<div class="ops-card${id === wk ? ' wk' : ''}"><div class="mc-name">${a.name}${id === wk ? ' <span class="mc-rec">이번 주 · 훈장 ×2</span>' : ''}</div>`
-        + `<div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${a.minLevel}+ · 최고 <b style="color:${RANKS[rec.best].color}">${rec.best}</b></div>`
-        + `<div class="mc-diff">${OP_DIFF.map((D, i) => { const w = opLock(p, id, i); return w ? `<span class="dbtn off">${ICON('lock')} ${D.name} <small>${w}</small></span>` : `<span class="dbtn" data-op="${id}" data-tier="${D.tier}" style="border-color:${D.color};color:${D.color}">${D.name}${D.pct && p.level < MAX_LEVEL ? ` <small>경험치 ${Math.round(opPct(p, id, i) * 100)}%</small>` : ''}</span>`; }).join('')}</div></div>`;
+      h += `<div class="ops-card${id === wk ? ' wk' : ''}"><div class="mc-name">${a.name} <b style="color:${RANKS[rec.best].color}">${rec.best}</b>${id === wk ? ' <span class="mc-rec">이번 주 · 훈장 ×2</span>' : ''}</div>`
+        + `<div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${a.minLevel}+</div>`
+        + `<div class="mc-diff">${OP_DIFF.map((D, i) => { const w = opLock(p, id, i); return w ? `<span class="dbtn off">${ICON('lock')} ${D.name}${w[0] === 'L' ? ` <small>${w}</small>` : ''}</span>` : `<span class="dbtn" data-op="${id}" data-tier="${D.tier}" style="border-color:${D.color};color:${D.color}">${D.name}${D.pct && p.level < MAX_LEVEL ? ` <small>경험치 ${Math.round(opPct(p, id, i) * 100)}%</small>` : ''}</span>`; }).join('')}</div></div>`;
     }
     for (const id of X) h += `<div class="ops-card locked"><div class="mc-name">${ICON('lock')} ${ASSAULTS[id].name}</div><div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${ASSAULTS[id].minLevel}+</div><div class="muted">어설트 1회 성공하면 열림</div></div>`;
     return h + '</div>';
