@@ -302,7 +302,7 @@ const RaidEvents = {
 
 // v2.1.144 낙하산: 반달 하나 → 천 여섯 폭 + 아래 그늘
 function drawChute(sx, ty) {
-  const w = 31, h = 21, C = ['#8f8a72', '#a8a288', '#bdb79b', '#b2ac90', '#99937a', '#7f7a64'];
+  const w = 44, h = 30, C = ['#8f8a72', '#a8a288', '#bdb79b', '#b2ac90', '#99937a', '#7f7a64'];
   for (let i = 0; i < 6; i++) { const a = -1 + i / 3, b = a + 1 / 3; ctx.fillStyle = C[i]; ctx.beginPath(); ctx.moveTo(sx, ty - h); ctx.quadraticCurveTo(sx + a * w * 1.05, ty - h * 0.92, sx + a * w, ty); ctx.quadraticCurveTo(sx + (a + b) / 2 * w, ty - 5, sx + b * w, ty); ctx.quadraticCurveTo(sx + b * w * 1.05, ty - h * 0.92, sx, ty - h); ctx.fill(); }
   ctx.strokeStyle = 'rgba(40,36,28,0.45)'; ctx.beginPath(); for (let i = 1; i < 6; i++) { const a = -1 + i / 3; ctx.moveTo(sx, ty - h); ctx.quadraticCurveTo(sx + a * w * 1.05, ty - h * 0.92, sx + a * w, ty); } ctx.stroke();
 }
@@ -313,7 +313,7 @@ function drawRaidEvent(e) {
   if (e.kind === 'airdrop') {
     if (e.state === 'wait') return;
     // 연막 (위치 표시)
-    for (let i = 0; i < 4; i++) { const q = (G.time * 0.35 + i / 4) % 1; ctx.fillStyle = `rgba(255,${e.done ? 140 : 90},60,${0.22 * (1 - q)})`; ctx.beginPath(); ctx.arc(sx + 14 + q * 18 + Math.sin(G.time + i) * 4, sy - 8 - q * 90, 6 + q * 16, 0, TAU); ctx.fill(); }
+    for (let i = 0; i < 4; i++) { const q = (G.time * 0.35 + i / 4) % 1; const cx = sx + 14 + q * 18 + Math.sin(G.time + i) * 4, cy = sy - 8 - q * 90, r = 8 + q * 22, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(186,${e.done ? 120 : 88},66,${0.34 * (1 - q)})`); gr.addColorStop(1, 'rgba(150,80,60,0)'); ctx.fillStyle = gr; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
     const z = e.state === 'falling' ? e.fall / 12 * 320 : 0;
     if (e.state === 'falling') { drawShadow(sx, sy, 16 * (1 - e.fall / 12) + 6); groundGlow(sx, sy, 34, '#c8693a', 0.35 + k * 0.2); }
     if (propArt('airdrop')) { if (e.done) ctx.globalAlpha = 0.6; drawPropArt('airdrop', sx, Iso.sy(e.x, e.y, z)); ctx.globalAlpha = 1; } // v1.18 그림
@@ -322,7 +322,7 @@ function drawRaidEvent(e) {
     if (e.state === 'falling') { // 낙하산
       const ty = Iso.sy(e.x, e.y, z + 70);
       drawChute(sx, ty);
-      ctx.strokeStyle = 'rgba(200,190,170,0.7)'; ctx.beginPath(); ctx.moveTo(sx - 28, ty); ctx.lineTo(sx - 8, Iso.sy(e.x, e.y, z + 22)); ctx.moveTo(sx + 28, ty); ctx.lineTo(sx + 8, Iso.sy(e.x, e.y, z + 22)); ctx.stroke();
+      ctx.strokeStyle = 'rgba(200,190,170,0.7)'; ctx.beginPath(); for (const q of [-40, -14, 14, 40]) { ctx.moveTo(sx + q, ty - (Math.abs(q) < 20 ? 3 : 0)); ctx.lineTo(sx + q * 0.22, Iso.sy(e.x, e.y, z + 22)); } ctx.stroke();
     }
     if (Settings.light && !e.done) addLight(sx, sy - 10, 120, 0.8, 'rgba(255,110,60,A)');
     if (e.state === 'landed' && !e.done) nameTag(sx, sy - 40, '보급 상자', '#ffd76a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif', 'box');
@@ -338,7 +338,7 @@ function drawRaidEvent(e) {
     } else { ctx.fillStyle = '#eee'; ctx.fillRect(sx + 10, sy - 40, 12, 8); }
   } else if (e.kind === 'safe') {
     if (!drawPropArt('safe', sx, sy)) drawBox(e.x - 12, e.y - 10, e.x + 12, e.y + 10, 30, '#5a5e64', '#34373c', '#44484e', 0, 0, 0); // v1.18 그림
-    ctx.fillStyle = e.done ? '#222' : e.state === 'locked' ? '#a8402e' : '#5a9a68'; ctx.fillRect(sx + (e.mir ? -7 : 5), sy - 24, 3, 2);
+    ctx.fillStyle = e.done ? '#222' : e.state === 'locked' ? '#a8402e' : '#5a9a68'; ctx.fillRect(sx + 5, sy - 24, 3, 2);
     if (!e.done) nameTag(sx, sy - 44, e.state === 'locked' ? '잠긴 금고' : '금고 (열쇠 있음)', '#ffd76a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
   } else if (e.kind === 'generator') {
     const j = e.state === 'on' ? Math.sin(G.time * 40) * 0.6 : 0;

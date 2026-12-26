@@ -202,7 +202,7 @@ const MapEvents = {
         tick: (e, dt) => { if (e.wave2 > 0 && (e.wave2 -= dt) <= 0) RaidEvents.squad(e.x, e.y, 3, { r0: 300, r1: 420, chase: true }); },
         onFinish: e => { if (Math.random() < 0.45) drop(e, 'item', { item: randomGear(lvl, 1.4, 2, bias) }); drop(e, 'item', { item: makeConsumable('medkit', 1) }); drop(e, 'credits', { amount: lvl * 70 }); Workshop.gain(2, 2, '구조선'); done(e, '구조선 인양', '구급상자 · 부품 · 크레딧 (장비는 운)'); } }; }
     else if (id === 'jamsil') { const eggs = [];
-      for (let i = 0; i < 3; i++) { let x = 0, y = 0, okp = false; for (let k = 0; k < 10 && !okp; k++) { const a = i / 3 * TAU + k * 0.6, rr = 70 + (k >> 1) * 22; x = s.x + Math.cos(a) * rr; y = s.y + Math.sin(a) * rr; okp = !World.circleBlocked(x, y, 20); } if (!okp) continue; /* v1.84.4 외부 점검: 막힌 자리면 각도·거리를 바꿔 다시 (알이 3개보다 적게 생기던 것) */
+      for (let i = 0; i < 3; i++) { let x = 0, y = 0, okp = false; for (let k = 0; k < 10 && !okp; k++) { const a = i / 3 * TAU + k * 0.6, rr = 96 + (k >> 1) * 18; x = s.x + Math.cos(a) * rr; y = s.y + Math.sin(a) * rr; okp = !World.circleBlocked(x, y, 20) && !eggs.some(g => Math.hypot(g.x - x, g.y - y) < 110); } if (!okp) continue; /* v1.84.4 외부 점검: 막힌 자리면 각도·거리를 바꿔 다시 (알이 3개보다 적게 생기던 것) */
         const g = makeEnemy('brute', x, y, lvl); g.type = 'nest'; g.nest = true; g.egg = true; g.evGuard = true; g.weight = 0; g.r = 20; g.def = { ...ENEMIES.brute, name: '변이 알', speed: 0, aggro: 0, weight: 0, exp: ENEMIES.brute.exp }; g.hp = g.maxHp = Math.round(g.maxHp * 1.2); G.enemies.push(g); eggs.push(g); }
       if (!eggs.length) return; // v1.84.4 알이 하나도 못 놓이면 사건을 만들지 않음 (깨지도 않고 보상이 나오던 것)
       e = { ...base, eggs, state: 'idle', t: 60,
@@ -242,7 +242,7 @@ function drawMapEvent(e) {
   if (id === 'jamsil') { if (!e.done && e.state === 'count') nameTag(sx, sy - 70, `부화까지 ${Math.ceil(e.t)}초`, '#ff6a5a', 'bold 13px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); return; } // 알은 적(둥지)으로 그려짐
   const art = { myeongdong: null, jongno: e.done ? 'in_crate_open' : 'crates', yongsan: 'locker', yeouido: 'lab_power', gangnam: 'lab_term', hangang: 'labcase' }[id], busy = !e.done && G.search && G.search.target === e; // v2.1.144 현장에 맞는 그림으로 (셔터 · 정화 장치 · 서버 · 구조선)
   if (art) drawSoftShadow(sx, sy, 15, 0.4);
-  if (id !== 'myeongdong' && !drawPropArt(art, sx + (busy ? Math.sin(G.time * 40) * 0.6 : 0), sy, !!e.mir)) drawBox(e.x - 14, e.y - 12, e.x + 14, e.y + 12, id === 'yongsan' ? 34 : 24, e.done ? '#3a3a3a' : '#6a6050', '#3a3428', '#4a4434', 0, 0, 0);
+  if (id !== 'myeongdong' && !drawPropArt(art, sx + (busy ? Math.sin(G.time * 40) * 0.6 : 0), sy, !!e.mir && art !== 'locker' /* 번호가 거울 글씨가 되지 않게 */)) drawBox(e.x - 14, e.y - 12, e.x + 14, e.y + 12, id === 'yongsan' ? 34 : 24, e.done ? '#3a3a3a' : '#6a6050', '#3a3428', '#4a4434', 0, 0, 0);
   if (!e.done) {
     if (Settings.light) addLight(sx, sy - 20, busy ? 130 : 90, busy ? 0.6 + k * 0.3 : 0.5, 'rgba(255,154,58,A)');
     nameTag(sx, sy - 54, e.name, '#ff9a3a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');

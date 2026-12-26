@@ -5,20 +5,20 @@
 
 // 칸 단위 [그림, 오른쪽 아래로, 왼쪽 아래로, 옵션] · n 막는 칸 · s 막음 · fl 바닥 자국 · f 좌우 반전 · id 끝나면 바꿀 것
 const EV_SCENE = {
-  airdrop: [['rubble_b', -3, 1, { s: 1 }], ['cm_barrier', 1, -3, { s: 1 }], ['dc_oil', 2, 1, { fl: 1 }], ['cone', 3, -1], ['fd_receipt', -1, 2, { fl: 1 }]],
-  safe: [['handcart', -2, 0, { s: 1 }], ['cm_pallet', 0, -2, { s: 1 }], ['fd_coins', 1, 0, { fl: 1 }], ['fd_receipt', 0, 1, { fl: 1 }], ['dc_oil', -1, 1, { fl: 1 }], ['sh_offdesk', -2, -2, { s: 1 }]],
+  airdrop: [['rubble_b', -2, -1, { s: 1 }], ['cm_barrier', -1, -2, { s: 1, k: 1.5 }], ['cone', 1, -2], ['cone', 2, -1], ['dc_oil', 2, 1, { fl: 1 }]], // 누가 막아 둔 낙하 지점
+  safe: [['handcart', -2, 0, { s: 1 }], ['cm_pallet', 0, -2, { s: 1, k: 2 }], ['fd_coins', 1, 0, { fl: 1 }], ['fd_receipt', 0, 1, { fl: 1 }], ['dc_oil', -1, 1, { fl: 1 }], ['sh_offdesk', -2, -2, { s: 1 }]],
   generator: [['barrel', -1, -1, { s: 1 }], ['tires', 1, -2, { s: 1 }], ['dc_oil', 0, 1, { fl: 1 }], ['cm_trafo', -2, 1, { s: 1 }]],
-  nest: [['dc_moss', -1, 1, { fl: 1 }], ['dc_moss', 1, -1, { fl: 1 }], ['dc_ash', 1, 1, { fl: 1 }], ['cm_wheelchair', 3, 0], ['cm_stroller', -1, 3], ['debris', -3, -1], ['deadtree', -3, -3, { s: 1 }]],
-  u_myeongdong: [['subway', -2, -2, { n: 2, s: 1 }], ['md_shutter', -0.35, -0.35, { id: 'gate', free: 1 }], ['md_bags', -1, 2, { s: 1 }], ['md2_cones', 2, 1], ['cart', 3, -1, { s: 1 }], ['fd_receipt', 1, 1, { fl: 1 }], ['dc_glass', 1, -1, { fl: 1 }]],
+  nest: [['dc_moss', -1, 1, { fl: 1 }], ['dc_moss', 1, -1, { fl: 1 }], ['dc_ash', 1, 1, { fl: 1 }], ['cm_wheelchair', 3, 0], ['cm_stroller', -1, 3], ['debris', -3, -1], ['rubble_b', -3, -3, { s: 1 }]],
+  u_myeongdong: [['subway', -2, -2, { n: 2, s: 1, must: 1 }], ['md_shutter', -0.35, -0.35, { id: 'gate', free: 1 }], ['md_bags', -1, 2, { s: 1 }], ['md2_cones', 2, 1], ['cart', 3, -1, { s: 1 }], ['fd_receipt', 1, 1, { fl: 1 }], ['dc_glass', 1, -1, { fl: 1 }]],
   u_jongno: [['fp_rd_lookout', -3, -3, { s: 1 }], ['fp_rd_barricade', -4, 1, { s: 1 }], ['fp_rd_barricade', 1, -4, { s: 1, f: 1 }], ['campfire', 2, 2, { fire: 1 }], ['in_chair', 3, 1], ['tires', -1, 4, { s: 1 }], ['dc_ash', 2, 2, { fl: 1 }], ['fd_glass', 0, 3, { fl: 1 }]],
-  u_yongsan: [['container', -2, -2, { n: 2, s: 1 }], ['fp_mil_crates', 1, -2, { s: 1 }], ['sandbags', -2, 2, { s: 1 }], ['ys_wire', 3, -1], ['fp_mil_sentry', 3, 2, { s: 1 }], ['dc_oil', 1, 1, { fl: 1 }]],
+  u_yongsan: [['container', -2, -2, { n: 2, s: 1, k: 1.3, must: 1 }], ['fp_mil_crates', 1, -2, { s: 1 }], ['sandbags', -2, 2, { s: 1 }], ['ys_wire', 3, -1], ['fp_mil_sentry', 3, 2, { s: 1 }], ['dc_oil', 1, 1, { fl: 1 }]],
   u_yeouido: [['cb_tank', -2, -1, { s: 1 }], ['lab_barrels', -1, -3, { s: 1 }], ['lab_hazmat', 1, -2, { s: 1 }], ['hg2_gantry', -3, 2, { s: 1 }], ['dc_drain', 1, 1, { fl: 1 }], ['dc_oil', -1, 1, { fl: 1 }]],
-  u_gangnam: [['fp_bs_container', -3, -3, { n: 2, s: 1 }], ['lab_server', -1, -1, { s: 1 }], ['lab_server', 0, -2, { s: 1 }], ['fp_bs_cart', -2, 1, { s: 1 }], ['fp_bs_cases', 2, -2], ['ys_generator', 3, 1, { s: 1 }], ['fd_receipt', 1, 1, { fl: 1 }]],
-  u_hangang: [['hg2_boat', -2, -2, { n: 2, s: 1 }], ['hg2_lifebuoy', 2, -2], ['hg_reeds', -3, 2], ['fd_umbrella', 1, 1, { fl: 1 }], ['dc_oil', 0, 1, { fl: 1 }], ['cm_crates', -1, 2, { s: 1 }]],
-  u_jamsil: [['js_balloon', -4, -2, { s: 1 }], ['js_mascot', -2, -4, { s: 1 }], ['dc_moss', 0, 0, { fl: 1 }], ['dc_moss', 2, 1, { fl: 1 }], ['dc_ash', -1, 2, { fl: 1 }], ['cm_stroller', 4, -1], ['js_turnstile', -4, 2, { s: 1 }]],
-  u_md_relief: [['tent_medic', -3, -3, { n: 2, s: 1 }], ['ck_water', -3, 0, { s: 1 }], ['cf_cot', 0, -3, { s: 1 }], ['cone', 3, -2], ['cone', -2, 3], ['fd_receipt', 1, 1, { fl: 1 }], ['cm_wheelchair', 3, 2]],
-  u_jn_runner: [['campfire', 1, 1, { fire: 1 }], ['dc_ash', 1, 1, { fl: 1 }], ['cm_tent', -2, -1, { s: 1 }], ['fp_rd_stall', -1, -3, { s: 1 }], ['in_chair', 2, 0], ['handcart', -2, 2, { s: 1 }]],
-  u_ys_sleep: [['ys_camonet', -2, -2, { n: 2, s: 1 }], ['ys_crates', 0, -2, { s: 1 }], ['ys_barrier', -4, 2, { s: 1 }], ['ys_barrier', 2, -4, { s: 1, f: 1 }], ['floodlight', -4, -3, { s: 1 }], ['dc_oil', 1, 2, { fl: 1 }], ['dc_oil', 2, 0, { fl: 1 }]],
+  u_gangnam: [['fp_bs_container', -3, -3, { n: 2, s: 1 }], ['lab_server', -1, -2, { s: 1 }], ['lab_server', 0, -2, { s: 1 }], ['fp_bs_cart', -2, 1, { s: 1 }], ['fp_bs_cases', 2, -2], ['ys_generator', 3, 1, { s: 1 }], ['fd_receipt', 1, 1, { fl: 1 }]],
+  u_hangang: [['hg2_boat', -3, -3, { n: 3, s: 1, k: 1.7, must: 1 }], ['hg2_lifebuoy', 2, -2], ['hg_reeds', -3, 2], ['fd_umbrella', 1, 1, { fl: 1 }], ['dc_oil', 0, 1, { fl: 1 }], ['cm_crates', -1, 2, { s: 1 }]],
+  u_jamsil: [['js_balloon', -1, -5, { s: 1 }], ['js_mascot', -5, -1, { s: 1 }], ['dc_moss', 0, 0, { fl: 1 }], ['dc_moss', 2, 1, { fl: 1 }], ['dc_ash', -1, 2, { fl: 1 }], ['cm_stroller', 4, -1], ['js_turnstile', -4, 2, { s: 1 }]],
+  u_md_relief: [['tent_medic', -3, -3, { n: 2, s: 1, must: 1 }], ['ck_water', -3, 0, { s: 1 }], ['cf_cot', 0, -3, { s: 1 }], ['cone', 3, -2], ['cone', -2, 3], ['fd_receipt', 1, 1, { fl: 1 }], ['cm_wheelchair', 3, 2]],
+  u_jn_runner: [['campfire', 2, 1, { fire: 1 }], ['dc_ash', 2, 1, { fl: 1 }], ['cm_tent', -2, -1, { s: 1 }], ['fp_rd_stall', -1, -3, { s: 1 }], ['in_chair', 3, 0], ['handcart', -2, 2, { s: 1 }]],
+  u_ys_sleep: [['ys_camonet', -2, -2, { n: 2, s: 1, must: 1 }], ['ys_crates', 0, -2, { s: 1 }], ['ys_barrier', -4, 2, { s: 1 }], ['ys_barrier', 2, -4, { s: 1, f: 1 }], ['ys_generator', -4, -1, { s: 1 }], ['dc_oil', 1, 2, { fl: 1 }], ['dc_oil', 2, 0, { fl: 1 }]],
   u_ys_relay: [['ys_jeep', -3, 0, { n: 2, s: 1 }], ['ys_nest', 1, -4, { s: 1 }], ['cf_antenna', -1, -2, { s: 1 }], ['ys_generator', 0, 3, { s: 1 }], ['sandbags', 3, 1, { s: 1 }], ['dc_oil', -1, 1, { fl: 1 }]],
   u_js_trail: [['dc_moss', 0, 0, { fl: 1 }], ['fd_umbrella', 1, 0, { fl: 1 }], ['bag', -1, 0], ['fd_cups', 0, 1, { fl: 1 }]],
   lair: [['cm_tent', -2, -1, { s: 1 }], ['dc_moss', 0, 0, { fl: 1 }], ['dc_ash', 1, 1, { fl: 1 }], ['md_luggage', -1, -2, { s: 1 }], ['bag', 1, -1], ['cm_stroller', -2, 2], ['debris', 2, 1]],
@@ -31,7 +31,7 @@ const EvScene = {
     const o = q[3] || {}, n = o.n || 1, tx = Math.floor(s.x / TILE) + Math.round(mir ? q[2] : q[1]), ty = Math.floor(s.y / TILE) + Math.round(mir ? q[1] : q[2]), out = [];
     for (let y = ty; y < ty + n; y++) for (let x = tx; x < tx + n; x++) { const t = World.tileAt(x, y); if (!this.OPEN.has(t) || SOLID.has(t) || World.buildingAt(x * TILE + 16, y * TILE + 16)) return null; out.push([x, y]); }
     if (o.fl || o.free) return out;
-    const cx = (tx + n / 2) * TILE, cy = (ty + n / 2) * TILE, R = n > 1 ? 52 : 34;
+    const cx = (tx + n / 2) * TILE, cy = (ty + n / 2) * TILE, R = n > 2 ? 68 : n > 1 ? 52 : 34;
     if ((G.exits || []).some(e => Math.hypot(e.x - cx, e.y - cy) < 150) || Math.hypot(G.player.x - cx, G.player.y - cy) < 120) return null;
     if (Scavenge.list.some(c => Math.hypot(c.x - cx, c.y - cy) < R + 14)) return null;
     if (City.props.some(p => !p.flat && !p.evp && !this.SOFT.has(p.type) && Math.abs(p.x - cx) < R && Math.abs(p.y - cy) < R)) return null;
@@ -41,18 +41,21 @@ const EvScene = {
   spot(minD, key) {
     const S = EV_SCENE[key]; if (!S || (World.def && World.def.lab)) return RaidEvents.spot(minD);
     let best = null, bn = -1;
-    for (let i = 0; i < 14 && bn < S.length; i++) {
+    const sea = key === 'u_hangang', deep = c => { for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) if (World.tileAt(Math.floor(c.x / TILE) + x, Math.floor(c.y / TILE) + y) === T.DEEP) return true; return false; };
+    for (let i = 0; i < (sea ? 90 : 24) && bn < S.length + (sea ? 2 : 0); i++) {
       const c = RaidEvents.spot(minD); if (!c) break;
       const hid = Math.min(6, Raid.startOcclusion(c) * 0.12); // 높은 건물 뒤는 덜 고름
-      for (const mir of [false, true]) { const n = S.filter(q => this.cells(c, q, mir)).length + Math.random() * 0.5 - hid; if (n > bn) { bn = n; best = { ...c, mir }; } }
+      for (const mir of [false, true]) { const n = S.reduce((a, q) => a + (this.cells(c, q, mir) ? 1 : q[3] && q[3].must ? -9 : 0), 0) + Math.random() * 0.5 - hid - this.front(c) * 1.5 + (sea ? (deep(c) ? 3 : -3) : key === 'u_gangnam' && World.tileAt(Math.floor(c.x / TILE), Math.floor(c.y / TILE)) === T.ROAD ? -2 : 0); if (n > bn) { bn = n; best = { ...c, mir }; } }
     }
     return best;
   },
+  // 화면 앞쪽(남동)에서 가리는 나무 · 가로등 · 신호등 수
+  front(c) { let n = 0; for (const p of City.props) { const dx = (p.x - c.x) / TILE, dy = (p.y - c.y) / TILE; if (dx + dy > 0 && dx + dy < 8 && Math.abs(dx - dy) < 1.6 && (p.type === 'tree' || p.type === 'lamp' || p.type === 'signal' || p.key === 'floodlight')) n++; } return n; },
   place(s, key) {
     const S = EV_SCENE[key], refs = {}; if (!S || !s || (World.def && World.def.lab)) return refs;
     const W = World.W, put = [];
     for (const q of S) {
-      const o = q[3] || {}, cs = this.cells(s, q, s.mir), n = o.n || 1; if (!cs || !propArt(q[0])) continue;
+      const o = q[3] || {}, cs = this.cells(s, q, s.mir), n = o.n || 1; if (!cs || !(ART.props && ART.props[q[0]])) continue; /* 그림이 아직 덜 왔어도 자리는 잡아 둠 */
       if (NO_GORE && q[0] === 'dc_blood') continue;
       let x, y;
       if (o.free) { x = s.x + (s.mir ? q[2] : q[1]) * TILE; y = s.y + (s.mir ? q[1] : q[2]) * TILE; }
@@ -60,7 +63,7 @@ const EvScene = {
       const own = new Set(cs.map(c => c[1] * W + c[0]));
       if (put.some(i => own.has(i)) && !o.fl && !o.free) continue;
       if (!o.fl) { City.props = City.props.filter(p => p.evp || !this.SOFT.has(p.type) || !own.has(Math.floor(p.y / TILE) * W + Math.floor(p.x / TILE))); if (!o.free) put.push(...own); }
-      const p = { type: o.fire ? 'campfire' : 'deco', key: q[0], x, y, flip: !!o.f !== !!s.mir, flat: !!o.fl, k: q[0] === 'dc_oil' ? 0.55 : /^dc_/.test(q[0]) ? 0.8 : 1, noShadow: true, evp: true }; City.props.push(p); if (o.id) refs[o.id] = p;
+      const p = { type: o.fire ? 'campfire' : 'deco', key: q[0], x, y, flip: !!o.f !== !!s.mir, flat: !!o.fl, k: o.k ? o.k : q[0] === 'dc_oil' ? 0.55 : /^dc_/.test(q[0]) ? 0.8 : 1, noShadow: true, evp: true }; City.props.push(p); if (o.id) refs[o.id] = p;
       if (o.s) for (const i of own) if (!SOLID.has(World.tiles[i])) { City.groundOf.set(i, World.tiles[i]); World.tiles[i] = T.CAR; City.carSkip.add(i); City.busCells.add(i); }
     }
     return refs;
@@ -117,7 +120,7 @@ const NEW_EV = {
   // 종로: 들키면 달아나는 짐꾼
   jn_runner(c) {
     const { s, lvl, base, p } = c, at = EvScene.free(s.x, s.y, 20), r = makeEnemy('raider', at.x, at.y, lvl); r.bossName = '약탈자 짐꾼'; r.evGuard = true; r.hp = r.maxHp = Math.round(r.maxHp * 2.4); r.wandering = false; G.enemies.push(r);
-    for (let i = 0; i < 2; i++) { const g = EvScene.free(s.x, s.y, 60), m = makeEnemy(i ? 'hunter' : 'raider', g.x, g.y, lvl); m.evGuard = true; G.enemies.push(m); }
+    for (let i = 0; i < 2; i++) { const fx = City.props.find(q => q.type === 'campfire' && q.evp && Math.hypot(q.x - s.x, q.y - s.y) < 140); let g = EvScene.free(s.x, s.y, 60); for (let k = 0; k < 12 && fx && Math.hypot(g.x - fx.x, g.y - fx.y) < 44; k++) g = EvScene.free(s.x, s.y, 64); const m = makeEnemy(i ? 'hunter' : 'raider', g.x, g.y, lvl); m.evGuard = true; G.enemies.push(m); }
     const e = { ...base, open: true, carrier: r, state: 'idle', t: 45, drop: 2.5, spilt: 0, draw: drawRunner, track: e => e.state === 'run' ? `짐꾼이 달아난다: ${Math.max(0, Math.ceil(e.t))}초` : '약탈자 짐꾼 (미니맵 주황 표시)' };
     r.ctl = (o, dt, d) => {
       if (e.state === 'idle') { if (o.hp < o.maxHp || o.heard || (d < 300 && World.lineOfSight(o, p))) { e.state = 'run'; o.alertT = 0.9; barkText(o.x, o.y - 50, '튀어!', '#ffb060'); log('짐꾼이 짐을 메고 달아난다. 놓치면 끝이다.', '#ff9a3a'); SFX.play('shout'); for (const g of G.enemies) if (g.evGuard && dist(g, o) < 260) { g.state = 'chase'; g.heard = true; } } else { o.wandering = false; return true; } }
@@ -166,10 +169,14 @@ const NEW_EV = {
   },
   // 잠실: 발자국 따라가기
   js_trail(c) {
-    const { s, lvl, base, p } = c, pts = [{ x: s.x, y: s.y }]; let a = Math.atan2(World.H * TILE / 2 - s.y, World.W * TILE / 2 - s.x) + rand(-0.8, 0.8);
+    const { s, lvl, base, p } = c; let pts = [], mir = false;
+    for (let t = 0; t < 12 && pts.length < 5; t++) { // 은신처 자리가 건물에 가리지 않고 소품이 다섯 개 이상 들어갈 때까지
+    pts = [{ x: s.x, y: s.y }]; let a = Math.atan2(World.H * TILE / 2 - s.y, World.W * TILE / 2 - s.x) + rand(-0.8, 0.8) * (1 + t * 0.25);
     for (let i = 0; i < 6; i++) { const q = pts[pts.length - 1]; let ok = null; for (let k = 0; k < 40 && !ok; k++) { const aa = a + rand(-0.5, 0.5) * (1 + k * 0.12), r = rand(150, 200), n = { x: q.x + Math.cos(aa) * r, y: q.y + Math.sin(aa) * r }; if (World.circleBlocked(n.x, n.y, 18) || World.buildingAt(n.x, n.y) || !World.groundOk(n.x, n.y) || !World.lineOfSight(q, n) || (G.exits || []).some(e => dist(e, n) < 260)) continue; ok = n; a = aa; } if (!ok) break; pts.push(ok); }
+      while (pts.length >= 5) { const q = pts[pts.length - 1], fit = m => EV_SCENE.lair.filter(k => EvScene.cells(q, k, m)).length, A = fit(false), B = fit(true); if (Raid.startOcclusion(q) === 0 && Math.max(A, B) >= 5) { mir = B > A; break; } pts.pop(); }
+    }
     if (pts.length < 5) return null;
-    const end = pts[pts.length - 1]; EvScene.place({ ...end, mir: Math.random() < 0.5 }, 'lair');
+    const end = pts[pts.length - 1]; EvScene.place({ ...end, mir }, 'lair');
     return { ...base, pts, i: 1, state: 'track', draw: drawTrailTag,
       tick: (e, dt) => {
         if (e.done) return; const q = e.pts[e.i];
@@ -225,6 +232,6 @@ function drawRunner(e) { // 어깨에 멘 짐
 }
 function drawTrail(e) {
   const n = e.state === 'track' ? e.i : e.pts.length - 1, fade = e.done ? 0.35 : 1;
-  for (let i = 0; i < n; i++) { const a = e.pts[i], b = e.pts[i + 1], rot = Math.atan2(b.y - a.y, b.x - a.x) + 0.35; for (const t of [0.18, 0.5, 0.82]) { const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; if (!evSeen(Iso.sx(x, y), Iso.sy(x, y))) continue; ctx.save(); ctx.globalAlpha = fade * (i === n - 1 ? 1 : 0.7); if ('filter' in ctx) ctx.filter = 'brightness(1.9) saturate(0.8)'; drawFloorDecal({ key: 'fd_foot', x, y, rot, k: 1.9 }); ctx.restore(); } }
+  for (let i = 0; i < n; i++) { const a = e.pts[i], b = e.pts[i + 1], rot = Math.atan2(b.y - a.y, b.x - a.x); const side = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2; for (const t of [0.08, 0.24, 0.4, 0.56, 0.72, 0.88]) { const w = (Math.round(t * 100) / 16 | 0) % 2 ? 5 : -5, x = a.x + (b.x - a.x) * t + Math.cos(side) * w, y = a.y + (b.y - a.y) * t + Math.sin(side) * w; if (!evSeen(Iso.sx(x, y), Iso.sy(x, y))) continue; ctx.save(); ctx.globalAlpha = fade * (i === n - 1 ? 1 : 0.7); if ('filter' in ctx) ctx.filter = 'brightness(1.25)'; drawFloorDecal({ key: 'fd_track', x, y, rot, k: 1.3 }); ctx.restore(); } }
 }
 function drawTrailTag(e) { if (e.done || e.state !== 'track') return; const q = e.pts[e.i], sx = Iso.sx(q.x, q.y), sy = Iso.sy(q.x, q.y); if (!evSeen(sx, sy)) return; if (Settings.light) addLight(sx, sy, 60, 0.4, 'rgba(255,190,120,A)'); if (e.i === 1) nameTag(sx, sy - 26, '발자국', '#ffb884', EV_FONT); }

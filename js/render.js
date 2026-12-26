@@ -54,7 +54,7 @@ const TILE_COLORS = {
 
 // ---------------- 바닥 ----------------
 // v1.31.2 바닥 질감 (프롬프트 16번): 있으면 바탕색 대신 그림 — 그림 하나를 4×4칸에 걸쳐 펼침. 차선·횡단보도·풀 포기 같은 코드 디테일은 그 위에 그대로
-const GROUND_TEX = { [T.ROAD]: ['gr_asphalt', 'gr_road2'], [T.CAR]: ['gr_asphalt', 'gr_road2'], [T.WALK]: ['gr_sidewalk', 'gr_walk2'], [T.GRASS]: ['gr_grass', 'gr_grass2'], [T.RUBBLE]: 'gr_dirt', [T.WATER]: 'gr_water', [T.DEEP]: 'gr_water', [T.CAMP]: ['cp_tile', 'cp_tile', 'cp_tile', 'cp_tile', 'cp_concrete', 'cp_concrete', 'cp_rubber', 'cp_tarp', 'cp_pallet', 'gr_plaza'], [T.BARRICADE]: ['cp_gravel', 'gr_plaza'], /* v1.79 캠프 바닥 (43절) */ [T.LANDMARK]: 'gr_dirt' };
+const GROUND_TEX = { [T.ROAD]: 'gr_road2', [T.CAR]: 'gr_road2' /* v2.1.146 남색 · 회색 조각보 → 한 가지 */, [T.WALK]: ['gr_sidewalk', 'gr_walk2'], [T.GRASS]: ['gr_grass', 'gr_grass2'], [T.RUBBLE]: 'gr_dirt', [T.WATER]: 'gr_water', [T.DEEP]: 'gr_water', [T.CAMP]: ['cp_tile', 'cp_tile', 'cp_tile', 'cp_tile', 'cp_concrete', 'cp_concrete', 'cp_rubber', 'cp_tarp', 'cp_pallet', 'gr_plaza'], [T.BARRICADE]: ['cp_gravel', 'gr_plaza'], /* v1.79 캠프 바닥 (43절) */ [T.LANDMARK]: 'gr_dirt' };
 // v2.0.89 쉘터 방 (칸막이 구역 · World.generate 의 칸막이와 같은 좌표 · 중심 기준 칸 오프셋): 이름 · 바닥 질감 · 이름표 위치
 const CAMP_ROOMS = {
   medic: { name: '의무실', box: [-11, -10, -5, -4], floor: ['lab_f_tile'], at: [-8.5, -9], tint: 'rgba(96,106,120,0.30)' }, living: { name: '생활 구역', box: [-11, -2, -7, 3], floor: ['cp_tile'], at: [-9.3, -1.2], tint: 'rgba(30,22,16,0.42)' },
@@ -85,7 +85,7 @@ function groundKey2(tx, ty, t) {
     if (World.lots && World.lots.has(by * 1000 + bx) && lx > RW && ly > RW) return ['g_parking', null, false];
     if ((lx === RW) !== (ly === RW) && hash2(bx * 3 + 1, by * 5 + 2) < 0.35) return ['g_tactile', 1.5, ly === RW]; // 노란 줄이 칸 가운데 오게
     if (lx > RW && ly > RW && (z === 1 || z === 2 || z === 7) && hash2(bx * 7 + 4, by * 3 + 9) < 0.5) return ['g_redbrick', null, false];
-  } else if (t === T.GRASS && (z === 4 || z === 7) && (lx === RW + 6 || ly === RW + 6)) return ['g_parkpath', 1.5, ly === RW + 6 && lx !== RW + 6];
+  } else if (t === T.GRASS && (z === 4 || z === 7) && (lx === RW + 6 || ly === RW + 6)) return ['gr_dirt', null, false]; // v2.1.146 흙길 (청록 트랙 그림은 띠처럼 보임)
   else if ((t === T.ROAD || t === T.CAR) && (z === 4 || z === 6) && lx < RW && ly >= RW && hash2(bx * 5 + 7, 3) < 0.4) return ['g_buslane', lx, false];
   return null;
 }
@@ -110,10 +110,16 @@ function bridgeTex(tx, ty, t, x, y) {
 function groundTex2(tx, ty, t, x, y) {
   const g = groundKey2(tx, ty, t); if (!g) return false;
   const a = ART.tex && ART.tex[g[0]]; if (!a || !a.ready) return false;
-  const [rx, ry, rw, rh] = a.rect, q = 4, col = g[1] == null ? (((tx % q) + q) % q) : g[1], row = ((g[2] ? tx : ty) % q + q) % q;
-  if (!g[2]) { ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); if (g[0] === 'g_parkpath') { ctx.fillStyle = 'rgba(46,42,36,0.55)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } /* v2.1.145 청록 띠가 물처럼 보이던 것 */ return true; }
+  if (g[0] === 'g_tactile') { // v2.1.146 점자블록: 보도 위에 좁은 띠로
+    groundTex(tx, ty, t, x, y); ctx.save(); ctx.beginPath(); if (g[2]) ctx.rect(x, y + 10, TILE + 0.6, 12); else ctx.rect(x + 10, y, 12, TILE + 0.6); ctx.clip(); ctx.globalAlpha *= 0.8; groundTexG(a, g, tx, ty, x, y); ctx.restore(); return true;
+  }
+  groundTexG(a, g, tx, ty, x, y); if (g[0] === 'g_buslane') { ctx.fillStyle = 'rgba(46,42,36,0.35)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } return true;
+}
+function groundTexG(a, g, tx, ty, x, y) {
+  const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], q = 4, col = g[1] == null ? (((tx % q) + q) % q) : g[1], row = ((g[2] ? tx : ty) % q + q) % q;
+  if (!g[2]) { ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); return; }
   ctx.save(); ctx.translate(x + TILE / 2, y + TILE / 2); ctx.rotate(Math.PI / 2);
-  ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, -TILE / 2 - 0.3, -TILE / 2 - 0.3, TILE + 0.6, TILE + 0.6); ctx.restore(); if (g[0] === 'g_parkpath') { ctx.fillStyle = 'rgba(46,42,36,0.55)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } return true;
+  ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, -TILE / 2 - 0.3, -TILE / 2 - 0.3, TILE + 0.6, TILE + 0.6); ctx.restore();
 }
 function drawGroundTile(tx, ty, t) {
   if (t === T.WALL && World.map === 'camp' && World.part.has(ty * World.W + tx)) t = T.CAMP; // v2.0.84 쉘터 칸막이 밑바닥
@@ -144,7 +150,7 @@ function drawGroundTile(tx, ty, t) {
   if ((t === T.ROAD || t === T.CAR) && !(World.river && ty >= World.river.r0 - 3 && ty <= World.river.r1 + 3)) { // v2.0 다리 위는 위에서 따로 그림
     const lx = tx % World.BLOCK, ly = ty % World.BLOCK, RW = World.ROADW;
     ctx.fillStyle = '#8a7a3a'; // 중앙선 (4차선: 2번째와 3번째 칸 사이)
-    if (lx === RW / 2 && ly > RW && ty % 2 === 0) ctx.fillRect(x - 2, y + 4, 4, 18);
+    if (lx === RW / 2 && ly > RW && ty % 2 === 0 && !(g2 && (groundKey2(tx, ty, t) || [])[0] === 'g_buslane')) ctx.fillRect(x - 2, y + 4, 4, 18);
     if (ly === RW / 2 && lx > RW && tx % 2 === 0) ctx.fillRect(x + 4, y - 2, 18, 4);
     // v1.21 왕복 2차선 (차선 하나 2칸 ≈ 3.2m — 예전 4차선 표시는 차선이 1.6m라 비현실적) · 가장자리 실선
     ctx.fillStyle = 'rgba(200,200,190,0.22)';

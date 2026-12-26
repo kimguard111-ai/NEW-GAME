@@ -36,7 +36,7 @@ const City = {
     const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? T.BUILDING : T_[y * W + x]);
     const near = (x, y) => World.distTiles(x * TILE + 16, y * TILE + 16) < World.safeR + 2 || (World.edgePts || []).some(e => Math.abs(e.x / TILE - x) < 5 && Math.abs(e.y / TILE - y) < 5); // 캠프 안 · 출격 · 탈출 지점 둘레(5칸)는 비움 — 버스 · 차와 겹쳐 시작하면 못 움직이던 것
     const add = (type, x, y, extra) => this.props.push({ type, x, y, ...extra });
-    for (const e of World.edgePts || []) { const ex = Math.floor(e.x / TILE), ey = Math.floor(e.y / TILE); for (let y = ey - 4; y <= ey + 4; y++) for (let x = ex - 4; x <= ex + 4; x++) if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && T_[y * W + x] === T.CAR) T_[y * W + x] = T.ROAD; } // v2.0.20 출격 · 탈출 지점 곁의 폐차는 치움 (차 · 버스와 겹쳐 시작해 못 움직이던 것)
+    for (const e of World.edgePts || []) { const ex = Math.floor(e.x / TILE), ey = Math.floor(e.y / TILE); for (let y = ey - 4; y <= ey + 4; y++) for (let x = ex - 4; x <= ex + 4; x++) if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && T_[y * W + x] === T.CAR) T_[y * W + x] = x % B < RW || y % B < RW ? T.ROAD : T.WALK; } // v2.0.20 출격 · 탈출 지점 곁의 폐차는 치움 (차 · 버스와 겹쳐 시작해 못 움직이던 것)
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       const t = at(x, y), h = hash2(x * 3 + 7, y * 5 + 11), zone = World.zoneIndex(x * TILE, y * TILE), junk = hash2((x >> 2) + 31, (y >> 2) + 17) > 0.62; // v2.0.13 쓰레기 · 드럼통은 군데군데 모여 있게 (고르게 뿌려져 있던 것)
       if (near(x, y)) continue;
@@ -56,7 +56,7 @@ const City = {
         else if (junk && h > 0.83 && h < 0.86 && zone >= 1 && !(World.lots && World.lots.has(Math.floor(y / B) * 1000 + Math.floor(x / B)) && lx > RW + 1 && ly > RW + 1) && (curb || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => at(x + a, y + b) === T.BUILDING))) /* v2.1.145 빈 바닥 한가운데서 혼자 타지 않게: 벽 · 연석 곁만 */ add('barrel', x * TILE + 16, y * TILE + 16);
       } else if (t === T.RUBBLE && h > 0.9) add('deco', x * TILE + 16, y * TILE + 16, { key: ['rubble_a', 'rubble_b', 'slab', 'debris', 'tires'][Math.floor(h * 1000) % 5] }); // v1.18 잔해 장식 (그림이 있을 때만 보임)
       else if (t === T.WALK && h > 0.88 && h < 0.885) add('deco', x * TILE + 16, y * TILE + 16, { key: 'cart' });
-      else if (t === T.GRASS && h < 0.12) add('tree', x * TILE + 16, y * TILE + 16, { dead: zone >= 3, s: 1 + h * 3 });
+      else if (t === T.GRASS && h < 0.12) { if (!((zone === 4 || zone === 7) && (x % B === RW + 6 || y % B === RW + 6))) add('tree', x * TILE + 16 + (hash2(x, y * 3) - 0.5) * 20, y * TILE + 16 + (hash2(y, x * 3) - 0.5) * 20, { dead: zone >= 3, s: 0.7 + h * 5 }); } // v2.1.146 길 위에는 안 심고 자리 · 크기를 흔듦
       else if (t === T.ROAD && (x % B < RW + 2 || x % B >= B - 2) && (y % B < RW + 2 || y % B >= B - 2) ? false : t === T.ROAD && (h > 0.997 || (h > 0.9 && [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, 1]].some(([dx, dy]) => at(x + dx, y + dy) === T.CAR)))) add('cone', x * TILE + 16, y * TILE + 16); // 고깔은 사고 난 차 둘레에
     }
     // 버스: 도로 한 차선 위 5칸 (v1.21 실제 스케일: 3칸 → 5칸 ≈ 8m · 막힌 칸으로 만들어 엄폐물이 됨)
@@ -78,8 +78,8 @@ const City = {
       const i = y * W + x;
       if (T_[i] !== T.CAR || this.carSkip.has(i)) continue;
       if (xwalk(x, y)) { T_[i] = T.ROAD; continue; } // v2.0.59 교차로 · 횡단보도 위 폐차 없음 (차는 차선 가운데로만)
-      const RVb = World.river && y >= World.river.r0 - 3 && y <= World.river.r1 + 3, lotCar = !RVb && x % B > RW && y % B > RW && World.lots && World.lots.has(Math.floor(y / B) * 1000 + Math.floor(x / B)), vert = lotCar ? hash2(x * 7 + 1, y * 3 + 5) > 0.15 /* v2.1.145 주차선 방향으로 (가끔 비뚤게) */ : RVb || x % B < RW, nx = vert ? x : x + 1, ny = vert ? y + 1 : y, cells = [[x, y]];
-      const offRoad = !(x % B < RW || y % B < RW); if ((at(nx, ny) === T.ROAD || (offRoad && at(nx, ny) === T.WALK)) && !near(nx, ny) && !xwalk(nx, ny)) { T_[ny * W + nx] = T.CAR; cells.push([nx, ny]); }
+      const RVb = World.river && y >= World.river.r0 - 3 && y <= World.river.r1 + 3, lotCar = !RVb && x % B > RW && y % B > RW && World.lots && World.lots.has(Math.floor(y / B) * 1000 + Math.floor(x / B)), vert = lotCar ? hash2(x * 7 + 1, y * 3 + 5) > 0.15 /* v2.1.145 주차선 방향으로 (가끔 비뚤게) */ : RVb || x % B < RW || (x % B === RW + 1 && y % B > RW + 1), nx = vert ? x : x + 1, ny = vert ? y + 1 : y, cells = [[x, y]];
+      const offRoad = !(x % B < RW || y % B < RW); if ((at(nx, ny) === T.ROAD || (offRoad && (at(nx, ny) === T.WALK || (at(nx, ny) === T.CAR && !this.carSkip.has(ny * W + nx))))) && !near(nx, ny) && !xwalk(nx, ny)) { T_[ny * W + nx] = T.CAR; cells.push([nx, ny]); }
       if (offRoad) for (const [cx, cy] of cells) this.groundOf.set(cy * W + cx, T.WALK); // v2.1.145 도로 밖 차도 두 칸을 막음 (보닛 속으로 걸어 들어가던 것) · 밑바닥은 보도 그대로
       for (const [cx, cy] of cells) this.carSkip.add(cy * W + cx);
       const h = hash2(x * 5 + 3, y * 9 + 1), zone = World.zoneIndex(x * TILE, y * TILE), [lx, ly] = cells[cells.length - 1];
@@ -273,30 +273,34 @@ const City = {
         [['nd_netrack', 0, 0], ['nd_crates', 2, 0], ['nd_salt', 4, 0], ['barrel', 6, 0]],
         [['nd_boat', 0, 0], ['nd_salt', 2, 0], ['nd_sign', 4, 0], ['trashpile', 5, 0]]] }[map] || [];
     const ROADK = new Set(['ys_barrier', 'ys_wire', 'ys_jeep', 'yd_newsvan', 'gn_coupe']);
+    const ALONG = new Set(['ys_jeep', 'yd_newsvan', 'yd_shelter']), LONG = new Set(['ys_jeep', 'yd_newsvan']); // v2.1.146 길을 따라 서는 것 · 두 칸을 막는 차
     const tight = (key, px, py, solid, extra, ts) => { // 이웃 칸과 붙여 놓는 배치 (칸 하나만 차지) · ts = 놓을 수 있는 바닥 (기본 보도)
       const t = at(px, py), i = py * W + px;
       if (!(ts ? ts.includes(t) : (t === T.WALK || (ROADK.has(key) && t === T.ROAD))) || !has(key) || near(px, py) || edge(px, py) || (!ts && inRiver(py)) || occ.has(i)) return false; // ts 를 주면 강가 띠 안에도 놓을 수 있음 (한강 둔치)
+      if (LONG.has(key) && solid) { const vx = extra.side === 'x' ? 0 : 1, vy = 1 - vx, qx = px + vx, qy = py + vy, j = qy * W + qx, t2 = at(qx, qy); if ((t2 !== T.WALK && t2 !== T.ROAD) || occ.has(j) || near(qx, qy) || edge(qx, qy)) return false;
+        this.props = this.props.filter(q => !(SOFT.has(q.type) && (cell(q) === i || cell(q) === j))); add('deco', (px + 0.5 + vx / 2) * TILE, (py + 0.5 + vy / 2) * TILE, { key, ...extra });
+        for (const c of [i, j]) { occ.add(c); this.groundOf.set(c, T_[c]); T_[c] = T.CAR; this.carSkip.add(c); this.busCells.add(c); } return true; }
       this.props = this.props.filter(q => !(SOFT.has(q.type) && cell(q) === i)); // 그 칸의 나무 · 쓰레기는 치움
       add('deco', (px + 0.5) * TILE, (py + 0.5) * TILE, { key, ...extra }); occ.add(i);
       if (solid) { this.groundOf.set(i, T_[i]); T_[i] = T.CAR; this.carSkip.add(i); this.busCells.add(i); }
       return true;
     };
     this.scenes = 0; let gates = 0;
-    if (SCENES.length) for (let k = 0, n = 0, want = Math.round(W * H / (map === 'jamsil' ? 700 : 300)), put0 = [], cap = { js_mascot: 3 }; k < 30000 && n < want; k++) {
+    if (SCENES.length) for (let k = 0, n = 0, want = Math.round(W * H / (map === 'jamsil' ? 700 : 300)), put0 = [], cap = { js_mascot: 3, yd_newsvan: 4, yd_gate: 4, yd_planter: 20, ys_jeep: 5 }; k < 30000 && n < want; k++) {
       const x = 2 + Math.floor(rng() * (W - 4)), y = 2 + Math.floor(rng() * (H - 4)), lx = x % B, ly = y % B, curb = lx === RW || ly === RW;
       if (!curb || lx === ly || at(x, y) !== T.WALK || near(x, y) || inRiver(y) || (lx === RW ? ly : lx) < RW + 3 || (lx === RW ? ly : lx) > B - 9) continue; // 교차로 곁은 비움 (드문드문)
       const side = lx === RW ? 'x' : 'y', sc = SCENES[Math.floor(rng() * SCENES.length)], flip = rng() < 0.5; let got = 0;
       if (sc.some(it => it[0] === 'jn_gate')) { if (gates >= 1) continue; gates++; } /* 한옥 문은 맵에 하나만 */
       if (sc.some(it => it[0] === 'ys_barrier') && sc.length > 8 && this.scenes % 3 !== 0 && rng() < 0.5) continue; /* 검문소는 많지 않게 */
       if (put0.some(q => q[2] === sc && Math.hypot(q[0] - x, q[1] - y) < 16)) continue; /* v2.1.145 같은 묶음이 마주 보거나 이어지지 않게 */
-      for (const [key, a, c, solid] of sc) { if (cap[key] === 0) continue; const px = side === 'x' ? x + c : x + a, py = side === 'x' ? y + a : y + c; if (tight(key, px, py, !!solid, { side, flip: flip !== (key === 'bikes') })) { got++; if (cap[key]) cap[key]--; } }
+      for (const [key, a, c, solid] of sc) { if (cap[key] === 0) continue; const px = side === 'x' ? x + c : x + a, py = side === 'x' ? y + a : y + c; if (tight(key, px, py, !!solid, { side, flip: ALONG.has(key) ? side === 'y' : flip !== (key === 'bikes') })) { got++; if (cap[key]) cap[key]--; } }
       if (got) put0.push([x, y, sc]);
       if (got >= 3) { n++; this.scenes = n; }
     }
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (at(x, y) !== T.WALK || occ.has(y * W + x) || near(x, y) || inRiver(y)) continue;
       const h = hash2(x * 11 + 5, y * 7 + 13), lx = x % B, ly = y % B, curb = lx === RW || ly === RW, side = lx === RW ? 'x' : 'y';
-      if (curb) { const c = CURB.find(([, p]) => h < p); if (c && put(c[0], x, y, 1, c[0] === 'kiosk' || c[0] === 'clothesbin', { side, flip: (side === 'x') !== (h * 1000 % 2 < 1) })) continue; }
+      if (curb) { const c = CURB.find(([, p]) => h < p); if (c && put(c[0], x, y, 1, c[0] === 'kiosk' || c[0] === 'clothesbin', { side, flip: c[0] === 'busshelter' ? side === 'y' : (side === 'x') !== (h * 1000 % 2 < 1) })) continue; }
       else if (h < 0.05 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) === T.BUILDING)) put('vent', x, y, 1, false, { flip: h < 0.025 });
     }
     // v2.0.88 공통 길거리 소품(66절) · 바닥 데칼(67절): 어느 지역에나 드문드문 섞음 — 길가에는 표지판 · 펜스 · 변압기 · 장벽 …, 건물 옆 보도에는 유모차 · 팔레트 · 천막 …, 바닥에는 균열 · 얼룩 · 유리 파편
@@ -311,7 +315,7 @@ const City = {
           if (curb && lx !== ly && h < 0.014) { const c = STREET[Math.floor(h * 1e4) % STREET.length]; if (put(c[0], x, y, 1, !!c[1], { side, flip: h * 1e3 % 2 < 1 })) continue; }
           else if (!curb && bldNear(x, y) && h > 0.986) { const c = SIDE[Math.floor(h * 1e5) % SIDE.length]; if (put(c[0], x, y, 1, !!c[1], { flip: h * 1e3 % 2 < 1 })) continue; }
         }
-        if (t0 === T.ROAD && lx !== ly && h > 0.975 && [0, RW - 1].includes(lx < RW ? lx : ly) && has('cm_manhole')) { add('deco', (x + 0.5) * TILE, (y + 0.5) * TILE, { key: 'cm_manhole', flat: true, noShadow: true, flip: h * 1e4 % 2 < 1 }); continue; } // v2.1.145 연석 붙은 그림이라 길 가장자리에만
+        if (t0 === T.ROAD && lx !== ly && h > 0.99 && [0, RW - 1].includes(lx < RW ? lx : ly) && has('cm_manhole')) { add('deco', (x + 0.5) * TILE, (y + 0.5) * TILE, { key: 'cm_manhole', flat: true, noShadow: true, flip: h * 1e4 % 2 < 1 }); continue; } // v2.1.145 연석 붙은 그림이라 길 가장자리에만
         if ((t0 === T.ROAD || t0 === T.WALK || t0 === T.RUBBLE) && hash2(x * 41 + 3, y * 37 + 11) < 0.018) { const k = DECAL[Math.floor(h * 1e6) % DECAL.length]; if (has(k)) add('deco', (x + 0.3 + hash2(x, y * 3) * 0.4) * TILE, (y + 0.3 + hash2(y, x * 3) * 0.4) * TILE, { key: k, flat: true, noShadow: true, flip: h * 1e3 % 2 < 1 }); }
       }
     }
@@ -323,7 +327,7 @@ const City = {
       for (const sgn of rng() < 0.5 ? [1, -1] : [-1, 1]) {
         const base = sgn > 0 ? [Math.max(d0x, d1x), Math.max(d0y, d1y)] : [Math.min(d0x, d1x), Math.min(d0y, d1y)];
         const px = base[0] + out[0] + along[0] * sgn * 2, py = base[1] + out[1] + along[1] * sgn * 2;
-        if (at(px, py) === T.WALK && !near(px, py) && !edge(px, py) && !inRiver(py) && ![-1, 0, 1].some(dy => [-1, 0, 1].some(dx => occ.has((py + dy) * W + px + dx))) && put(key, px, py, 1, key === 'barricades', { side: south ? 'y' : 'x', flip: rng() < 0.5 })) break;
+        if (at(px, py) === T.WALK && !near(px, py) && !edge(px, py) && !inRiver(py) && ![-1, 0, 1].some(dy => [-1, 0, 1].some(dx => occ.has((py + dy) * W + px + dx))) && put(key, px, py, 1, key === 'barricades', { side: south ? 'y' : 'x', flip: (r => key === 'busshelter' ? south : r)(rng() < 0.5) })) break;
       }
     }
     // 길가 죽은 나무 몇 그루 → 전선이 감긴 나무
@@ -339,7 +343,7 @@ const City = {
       zone === 4 || zone === 7 ? ['parasol', 'parasol'] : [], map === 'yeouido' ? ['yd_tree', 'yd_tree', 'yd_picnic'] : [], zone === 3 || zone === 6 ? ['barricades', 'barricades'] : []);
     const BIG = { // [키, 막는 칸 n, 맵당 개수]
       jamsil: [['carousel', 2, 1], ['coaster', 3, 1], ['gondola', 1, 2], ['ticketbooth', 1, 2], ['floodlight', 1, 3]],
-      gangnam: [['billboard', 1, 4], ['fp_bs_container', 2, 3], ['fp_bs_cart', 1, 3], ['fp_bs_cases', 1, 3]], yongsan: [['tank', 2, 2], ['floodlight', 1, 2], ['fp_mil_checkpoint', 1, 4], ['fp_mil_sentry', 1, 3], ['fp_mil_crates', 1, 3]], yeouido: [['riverboat', 2, 1], ['floodlight', 1, 1]],
+      gangnam: [['billboard', 1, 4], ['fp_bs_container', 2, 3], ['fp_bs_cart', 1, 3], ['fp_bs_cases', 1, 3]], yongsan: [['tank', 2, 1], ['floodlight', 1, 2], ['fp_mil_checkpoint', 1, 4], ['fp_mil_sentry', 1, 3], ['fp_mil_crates', 1, 3]], yeouido: [['floodlight', 1, 1]],
       jongno: [['gate', 7, 1], ['pavilion', 2, 1], ['fp_rd_barricade', 1, 3], ['fp_rd_lookout', 1, 1], ['fp_rd_stall', 1, 1]], /* v2.1.52 세력 구역 소품 */ myeongdong: [['fountain', 2, 1]] }[map] || [];
     const SIZE = { pavilion: 2, fountain: 2, palacewall: 2 }, SOLIDK = new Set(['bust', 'haechi', 'fountain', 'pavilion', 'palacewall', 'barricades', 'fp_rd_barricade', 'fp_rd_lookout', 'fp_rd_stall', 'fp_mil_checkpoint', 'fp_mil_sentry', 'fp_mil_crates', 'fp_bs_container', 'fp_bs_cart', 'fp_bs_cases']);
     const PARKONLY = new Set(['gym', 'gym2', 'bust', 'fountain', 'haechi', 'pavilion', 'palacewall', 'yd_tree', 'yd_picnic']);
@@ -354,6 +358,10 @@ const City = {
       return false;
     };
     for (const [key, n, cnt] of BIG) for (let i = 0; i < cnt; i++) tryPut(key, n, true, 300);
+    // v2.1.146 묶음: 용산 전차 둘레 = 마지막 방어선 · 기지 서쪽 = 진입 봉쇄선 · 여의도 공원 길목 = 나들이하다 버리고 간 자리
+    if (map === 'yongsan') { const tk = this.props.find(p => p.key === 'tank'); if (tk) { const x = Math.floor(tk.x / TILE), y = Math.floor(tk.y / TILE); for (const [k, a, b, s] of [['ys_wire', -3, 0], ['ys_wire', 0, -3], ['ys_barrier', 2, -1, 1], ['ys_crates', -2, 2, 1]]) tight(k, x + a, y + b, !!s, { flip: a < 0 }, [T.WALK]); }
+      const lm = (World.landmarks || []).find(l => l.id === 'base'); if (lm) { const x = Math.floor(lm.x / TILE - lm.size / 2) - 2, y = Math.floor(lm.y / TILE); for (const [k, b, s] of [['ys_barrier', -2, 1], ['ys_barrier', 1, 1], ['barricades', 3, 1]]) tight(k, x, y + b, !!s, {}, [T.WALK]); for (const b of [-1, 2]) if (at(x - 1, y + b) === T.WALK) add('cone', (x - 0.5) * TILE, (y + b + 0.5) * TILE); } }
+    if (map === 'yeouido' && parks.length) { const q = parks[Math.floor(parks.length / 2)], x = Math.floor(q[0] / B) * B + RW + 6, y = Math.floor(q[1] / B) * B + RW + 6; for (const [k, a, b] of [['yd_picnic', 2, 2], ['parasol', 3, -1], ['yd_bikes', -2, 2]]) tight(k, x + a, y + b, false, { flip: a < 0 }, [T.GRASS]); }
     const nSmall = Math.round(W * H / 700); let pav = this.props.filter(p => p.key === 'pavilion').length;
     for (let i = 0; i < nSmall; i++) { const key = SMALL[Math.floor(rng() * SMALL.length)]; if (key === 'pavilion' && pav++) continue; /* 정자는 맵에 하나 */ tryPut(key, SIZE[key] || 1, SOLIDK.has(key), 60); }
     // 잠실 석촌호수: 오리배 몇 척 (물 위, 안 막음)
@@ -499,7 +507,7 @@ const City = {
       const PK = ['bn_paper', 'bn_flyer', 'bn_papers3', 'bn_flyers4'].filter(q => ART.props && ART.props[q] && ART.props[q].ready); // v2.0.92 종이 그림
       if (PK.length) {
         for (let i = 0; i < Math.min(s.n, 3); i++) { const r = (s.seed * 997 * (i + 3)) % 1, q = ART.props[PK[Math.floor(r * 37) % PK.length]], [rx, ry, rw, rh] = q.rect, pw = 6 + (r * 11 % 1) * 6, ph = pw * rh / rw, px = 1 + r * (TILE - 8 - pw), py = 1 + ((r * 7) % 1) * 8;
-          ctx.globalAlpha = 0.9; ctx.drawImage(q.img, rx, ry, rw, rh, px, py, pw, ph); ctx.globalAlpha = 1; }
+          ctx.globalAlpha = 0.5; ctx.drawImage(q.img, rx, ry, rw, rh, px, py, pw, ph); ctx.globalAlpha = 1; }
         ctx.restore(); return;
       }
       for (let i = 0; i < s.n; i++) { const r = (s.seed * 997 * (i + 3)) % 1, px = 3 + r * (TILE - 10), py = 2 + ((r * 7) % 1) * 7, c = ['#e8e2cf', '#efe08a', '#f1c9c9', '#cfe3ef'][Math.floor(r * 40) % 4];
@@ -641,7 +649,8 @@ function drawBusSlice(o, k) {
   let a = c - Math.abs(step) / 2, b = c + Math.abs(step) / 2;
   const lo = o.vertical ? 4 : 0, hi = o.vertical ? 0 : 4; // 화면 왼쪽 끝 · 오른쪽 끝 조각
   if (k === lo) a = -1e4; if (k === hi) b = 1e4;
-  ctx.save(); ctx.beginPath(); ctx.rect(a - 0.4, -1e4, b - a + 0.8, 2e4); ctx.clip();
+  const see = (o._fade ?? 1) < 0.99, ov = see ? 0 : 0.4; if (see) { if (k !== lo) a = Math.round(a * ZOOM) / ZOOM; if (k !== hi) b = Math.round(b * ZOOM) / ZOOM; } // v2.1.146 비칠 때는 겹치지 않게 (두 번 칠해져 줄이 보임)
+  ctx.save(); ctx.beginPath(); ctx.rect(a - ov, -1e4, b - a + ov * 2, 2e4); ctx.clip();
   o._noFx = k !== 4; try { drawCityProp(o); } finally { o._noFx = false; ctx.restore(); }
 }
 function drawCityProp(o) {
@@ -656,7 +665,7 @@ function drawCityProp(o) {
     const fade = o.type === 'tree' ? Behind.alpha(o, px, py, fw * (o.s || 1), fw * (o.s || 1) * 1.6) // v1.46
       : o.type === 'deco' && fw >= 200 ? Behind.big(o, px, py, fw, fw * 0.6) : o.type === 'deco' && fw >= 70 ? Behind.alpha(o, px, py, fw, fw * 1.2) // v1.58 큰 소품(회전목마·탱크 등) 뒤도 반투명
       : o.type === 'bus' || o.type === 'car' || o.type === 'police' ? Behind.vehicle(o, ak, px, py) : 1; // v1.47.1 버스·차 뒤에 사람·적이 있으면 반투명
-    ctx.globalAlpha = fade;
+    ctx.globalAlpha = o._fade = fade;
     drawPropArt(ak, px, py, o.type === 'deco' ? !!o.flip : o.type === 'bus' || o.type === 'police' || o.type === 'car' ? !!o.vertical : o.type === 'bench' || o.type === 'busstop' || o.type === 'lamp' ? o.side === 'x' : o.type === 'tree' || o.type === 'crates' ? hash2(Math.floor(o.x), Math.floor(o.y)) < 0.5 : false, o.type === 'tree' ? (o.s || 1) : (o.k || 1), o.type === 'car' && !o.burnt ? CAR_TONES[Math.floor((o.h || 0) * 131) % CAR_TONES.length] : o.type === 'bus' ? ['', 'brightness(0.86) saturate(0.7) sepia(0.12)'][Math.floor(o.x / TILE) % 2] : ''); // v2.1.93 차마다 밝기 · 채도 조금씩 · v2.0 o.k = 소품 크기 배율 (한강 아치 길이)
     ctx.globalAlpha = 1;
     if (o.type === 'car' && o.burnt) burnFx(o.tx, o.ty);

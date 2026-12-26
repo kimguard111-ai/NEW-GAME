@@ -119,7 +119,7 @@ const World = {
         const kind = def.dense ? 0.3 + rng() * 0.7 : rng(); // v3.0 촘촘한 지역(차이나타운): 공원 · 주차장 · 붕괴 터를 줄이고 건물 위주
         const shade = rng();
         if (lmRect && ox + L1 >= lmRect.x0 && ox + L0 <= lmRect.x1 && oy + L1 >= lmRect.y0 && oy + L0 <= lmRect.y1) { // 랜드마크 광장: 보도 바닥 + 가장자리에 띄엄띄엄 엄폐물(버려진 차)
-          for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const tx = ox + x, ty = oy + y, edge = tx < lmRect.x0 + 2 || tx > lmRect.x1 - 2 || ty < lmRect.y0 + 2 || ty > lmRect.y1 - 2; set(tx, ty, edge && rng() < 0.05 ? T.CAR : T.WALK); }
+          for (let y = L0; y <= L1; y++) for (let x = L0; x <= L1; x++) { const tx = ox + x, ty = oy + y, edge = tx < lmRect.x0 + 2 || tx > lmRect.x1 - 2 || ty < lmRect.y0 + 2 || ty > lmRect.y1 - 2, r = edge ? rng() : 1; set(tx, ty, (x === L0 || y === L0) && x !== y && (x === L0 ? y : x) % 3 === 0 && r < 0.4 ? T.CAR : T.WALK); } // v2.1.146 바둑알처럼 흩어지던 것 → 연석 옆 한 줄만 (난수 횟수는 그대로 → 건물 배치 안 바뀜)
           continue;
         }
         // 도심(종로·용산)일수록 고층: 기본 3~6층, 도심 블록 일부는 8~12층
