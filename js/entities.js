@@ -374,7 +374,7 @@ function meleeReach(w) { const b = WEAPONS[w.key], r = gearBonus(G.player, 'reac
 
 function magSize(w) { const b = WEAPONS[w.key]; return Math.round(b.mag * (1 + gearBonus(G.player, 'mag', w)) * (perk('bulletStorm') ? 1.3 : 1) * attMul(w, 'mag')); } // v1.50 탄창 부품
 // v1.50.7 연사가 너무 빨라 감당이 안 되던 것: 연사 간격을 늘린 만큼 한 발 피해를 올림 (초당 피해 유지 · 저장된 총에도 적용)
-const RATE_COMP = { smg: 1.32, esmg: 1.27, shotgun: 1.1, eshot: 1, blaster: 1, rifle: 1.1, erifle: 1.15, f20: 1.2, ox20: 1.2, lmg: 1.28 }; // v2.1.139 소총이 코앞에서도 기관단총 · 산탄총보다 빨라 소총만 쓰던 것 (전엔 smg · rifle 1.2 · 산탄 1) — 총마다 따로 적어 신화는 그대로 · // 재장전 비중이 줄어든 만큼 덜 올림 → 초당 피해가 전과 같게
+const RATE_COMP = { smg: 1.32, esmg: 1.27, shotgun: 1.1, eshot: 1, blaster: 1.35, rifle: 1.1, erifle: 1.15, f20: 1.2, ox20: 1.2, lmg: 1.18 }; // v2.1.143 lmg 1.28 → 1.18 · blaster 1 → 1.35 // v2.1.139 소총이 코앞에서도 기관단총 · 산탄총보다 빨라 소총만 쓰던 것 (전엔 smg · rifle 1.2 · 산탄 1) — 총마다 따로 적어 신화는 그대로 · // 재장전 비중이 줄어든 만큼 덜 올림 → 초당 피해가 전과 같게
 const DMG_VAR = 0.12; // v2.1.121 주는 피해의 폭 (±12%)
 function dmgRange(v) { const a = Math.max(1, Math.round(v * (1 - DMG_VAR))), b = Math.max(1, Math.round(v * (1 + DMG_VAR))); return a === b ? `${a}` : `${a}~${b}`; } // 설명에 쓰는 「74~94」
 function weaponDmg(w) { return w.dmg * dmgComp(w.key) * plusMul(w) * (1 + gearBonus(G.player, 'dmg', w)); }
