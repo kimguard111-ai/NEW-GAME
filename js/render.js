@@ -147,8 +147,7 @@ function drawGroundTile(tx, ty, t) {
       if ((dl || dr) && ty % 4 === 0 && !(ART.props && ART.props.br_lamp)) { const px = dl ? x + 2.5 : x + TILE - 2.5; ctx.fillStyle = '#2a2a2e'; ctx.fillRect(px - 2, y + 12, 4, 8); ctx.fillStyle = 'rgba(255,200,120,0.85)'; ctx.fillRect(px - 1.5, y + 13, 3, 3); } // 가로등 기둥
     }
     const R = World.river, b = R && ty >= R.r0 && ty <= R.r1 && R.bridges.find(q => tx >= q.x0 && tx <= q.x1);
-    if (b && bt) { if (b.x1 - b.x0 >= 9 && Math.abs(ty - R.mid) > 2 && false) { ctx.fillStyle = 'rgba(220,220,210,0.5)'; ctx.fillRect(x - 1, y + 4, 2, 16); } } // 그림 바닥: 4차선 점선만 덧그림
-    else if (b) { // 다리 차선: 가운데 노란 겹선 · 차선 흰 점선 · 전망 쉼터는 보도블록
+    if (b && !bt) { // 다리 차선: 가운데 노란 겹선 · 차선 흰 점선 · 전망 쉼터는 보도블록
       if (Math.abs(ty - R.mid) <= 2 && b.x1 - b.x0 >= 9) { ctx.fillStyle = 'rgba(190,170,140,0.35)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + 15, y, 1.5, TILE); ctx.fillRect(x, y + 15, TILE, 1.5); }
       else {
         const off = tx - b.cx;
@@ -1583,7 +1582,8 @@ function dunPropArt(tx, ty, x0, y0, h) {
       : [['lab_gurney', 'lab_surgery', 'lab_bench', 'lab_cryo'], ['lab_barrels', 'lab_rail', 'lab_drums', 'lab_barrels', 'lab_shelf'], ['lab_centrifuge', 'lab_bench', 'lab_power', 'lab_shelf']]);
   const rm = dunRoom(tx, ty), set = THEMES[Math.floor((rm ? hash2(rm.x0 + 11, rm.y0 + 5) : hash2((tx >> 2) + 11, (ty >> 2) + 5)) * THEMES.length)]; // v2.1.146 방마다 한 주제
   const key = set[Math.floor(hash2(tx * 7 + 3, ty * 5 + 1) * set.length)], sx = Iso.sx(x0 + TILE / 2, y0 + TILE / 2), sy = Iso.sy(x0 + TILE / 2, y0 + TILE / 2);
-  if (!drawPropArt(key, sx, sy, h > 0.5)) return false;
+  const sd = World.shade[ty * World.W + tx], flip = sd >= 2 ? (sd === 3) !== (key === 'lab_hazmat' || key === 'lab_term2') : h > 0.5; // v2.1.146 벽 집기는 앞면이 방 안쪽으로
+  if (!drawPropArt(key, sx, sy, flip)) return false;
   if (key === 'lab_tank' && Settings.light && Light.list.length < LIGHT_CAP) addLight(sx, sy - 24, 70, 0.5, 'rgba(90,220,210,A)');
   return true;
 }
@@ -2097,8 +2097,8 @@ const Behind = {
   },
   // v1.59 큰 소품(성문 등): 화면 영역이 넓어 아무 적이나 뒤에 있으면 늘 반투명이던 것 → 나·동료가 뒤에 있을 때만 반쯤
   big(o, sx, sy, w, h) {
-    const d = (o.x + o.y) / TILE;
-    for (const a of this.actors()) if (a.imp === 1 && a.d < d + (w > 240 ? 5 : 0.3) && Math.abs(a.sx - sx) < w * (w > 240 ? 0.5 : 0.4) && a.sy < sy + (w > 240 ? 60 : 0) && a.sy > sy - h * 0.85) return w > 240 ? 0.4 : 0.5; // v2.1.146 다리 아치는 사람이 뒤에 서면 비침
+    const d = (o.x + o.y) / TILE, arch = /^br_side/.test(o.key || '');
+    for (const a of this.actors()) if (a.imp === 1 && a.d < d + (arch ? 5 : 0.3) && Math.abs(a.sx - sx) < w * (arch ? 0.5 : 0.4) && a.sy < sy + (arch ? 60 : 0) && a.sy > sy - h * 0.85) return arch ? 0.4 : 0.5; // v2.1.146 다리 아치는 사람이 뒤에 서면 비침
     return 1;
   },
 };

@@ -414,7 +414,7 @@ const World = {
         for (let i = 2; i < L; i++) { // 구석 칸은 비움 (양쪽이 막히면 못 들어가는 틈이 생김)
           const x = side === 'n' ? r.x0 + i : r.x0, y = side === 'n' ? r.y0 : r.y0 + i, back = side === 'n' ? wl(x - 1, y - 1) && wl(x, y - 1) && wl(x + 1, y - 1) : wl(x - 1, y - 1) && wl(x - 1, y) && wl(x - 1, y + 1);
           if (!back || run >= 3) { run = 0; continue; }
-          if (run ? rng() < 0.8 : rng() < 0.35) { this.tiles[y * W + x] = T.LPROP; this.height[y * W + x] = 44; this.shade[y * W + x] = side === 'w' ? 1 : 0; run++; } else run = 0;
+          if (run ? rng() < 0.8 : rng() < 0.35) { this.tiles[y * W + x] = T.LPROP; this.height[y * W + x] = 44; this.shade[y * W + x] = side === 'w' ? 2 : 3; run++; /* 2 = 서쪽 벽 · 3 = 북쪽 벽 (dunPropArt 가 그림 앞면을 방 안쪽으로 돌림) */ } else run = 0;
         }
       }
       for (let i = 0; i < Math.ceil(n / 2); i++) {
