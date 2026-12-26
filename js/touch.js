@@ -147,7 +147,7 @@ const Touch = {
         const reach = b.melee ? meleeReach(w).range + 14 : Math.min(b.range * 0.7, 250); // v2.1.26 340 → 250 (약 7칸 · 사람들: 너무 먼 적을 잡음) // v2.0.87 자동 공격은 화면에서 또렷이 보이는 거리(약 10칸)까지만 — 너무 먼 적까지 잡아 무엇을 쏘는지 몰랐음
         let best = null, bd = reach;
         for (const e of G.enemies) {
-          if (e.hp <= 0 || e.state === 'idle' && dist(p, e) > 160 /* v2.1.26 220 → 160 */ || (typeof enemyCloaked === 'function' && enemyCloaked(e))) continue;
+          if (e.hp <= 0 || e.asleep || e.state === 'idle' && dist(p, e) > 160 /* v2.1.26 220 → 160 */ || (typeof enemyCloaked === 'function' && enemyCloaked(e))) continue;
           const d = dist(p, e) - (b.melee ? e.r : 0);
           if (d < bd && World.lineOfSight(p, e)) { bd = d; best = e; }
         }

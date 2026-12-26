@@ -59,6 +59,7 @@ const Scavenge = {
     if (!s) return;
     if (p.dead || Math.hypot(p.x - s.x, p.y - s.y) > 26) { G.search = null; return; } // 움직이면 취소
     s.t += dt;
+    { const k = s.target.kind, snd = k === 'u_myeongdong' ? ['metal', 0.75, 0.5] : /^(generator|u_yeouido|u_gangnam|u_js_lure)$/.test(k || '') ? ['beep', 1.1, 0.35] : null; if (snd && (s.sndT = (s.sndT || 0) - dt) <= 0) { s.sndT = snd[1]; SFX.play(snd[0], snd[2]); } } // v2.1.144 사건을 붙잡고 있는 동안 나는 소리
     if (s.t < s.dur) return;
     G.search = null; p.tutLoot = true; // v1.54 처음 할 일
     if (s.target.hint) RaidEvents.finish(s.target); else if (s.target.grave) this.recover(); else this.loot(s.target);

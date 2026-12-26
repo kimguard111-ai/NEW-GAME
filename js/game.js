@@ -568,6 +568,7 @@ function playerAttack() {
     G.noiseT = G.time;
     const ln = (wbase(w.key) === 'sniper' ? 750 : 550) * attMul(w, 'noise'); // v1.50 소음기
     for (const e of G.enemies) {
+      if (e.asleep) { if (dist(e, p) < ln * 0.7) wakeGuards(e); continue; } // v2.1.144
       if (e.state === 'chase' || e.hp <= 0 || e.minion || dist(e, p) > ln) continue;
       const nd = Nav.dist && Nav.dist[Math.floor(e.y / TILE) * World.W + Math.floor(e.x / TILE)];
       if (e.def.flying || nd >= 0) { e.state = 'chase'; e.heard = true; }
@@ -1174,9 +1175,11 @@ function updateEnemies(dt) {
     Monsters.actor = e; // v1.70 장판·폭발이 누구 것인지 (사망 원인)
     e.atkT -= dt; e.fireT -= dt; e.hitT -= dt; e.buffT = (e.buffT || 0) - dt; e.revealT = (e.revealT || 0) - dt;
     const d = dist(e, p);
+    if (e.asleep) { if (e.hp < e.maxHp || d < 34) wakeGuards(e); else { e.state = 'idle'; e.wandering = false; continue; } } // v2.1.144 잠든 경비 로봇
     e.flinchT = (e.flinchT || 0) - dt; e.downT = (e.downT || 0) - dt; // v1.32 휘청 · 넘어짐
     if (e.kbx || e.kby) { const mx = e.kbx * dt, my = e.kby * dt; if (e.def.flying) { if (!World.solidAt(e.x + mx, e.y + my)) { e.x += mx; e.y += my; } } else World.move(e, mx, my); const f = Math.exp(-KB_RATE * dt); e.kbx *= f; e.kby *= f; if (Math.abs(e.kbx) + Math.abs(e.kby) < 3) e.kbx = e.kby = 0; }
-    if (e.stunT > 0) { e.stunT -= dt; e.state = 'chase'; e.fireT = Math.max(e.fireT, 0.2); Monsters.interrupt(e); continue; } // 경직: 이동·공격 불가, 준비 중인 공격 끊김
+    if (e.stunT > 0) { e.stunT -= dt; e.state = 'chase'; e.fireT = Math.max(e.fireT, 0.2); Monsters.interrupt(e); continue; }
+    if ((e.ctl && e.ctl(e, dt, d)) || lureMove(e, dt, d)) continue; // v2.1.144 달아나는 짐꾼 · 유인기에 끌린 적 // 경직: 이동·공격 불가, 준비 중인 공격 끊김
     const same = Interiors.sameSpace(e); // 건물 안팎이 다르면 쫓지 않음 (벽 너머 길찾기 없음)
     const aggroR = e.def.aggro * (e.def.boss || e.fieldBoss || e.labBoss || e.echo || e.bossName || e.assault ? 1 : AGGRO_MUL); // v2.1.34 일반 몬스터 인식 범위 ×0.6 (보스 · 어설트는 그대로)
     let sees = true; if (d < aggroR && d > AGGRO_NEAR && !e.heard && e.state !== 'chase') { if ((e.losT = (e.losT || 0) - dt) <= 0) { e.losT = 0.15; e.losV = World.lineOfSight(e, p); } sees = e.losV; } // 가까운 곳(약 4칸) 밖에서는 벽 너머로는 못 알아챔 (탐험하며 발견하는 재미)

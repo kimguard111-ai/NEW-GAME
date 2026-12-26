@@ -21,9 +21,11 @@ const RaidEvents = {
     this.list = []; this.alert = 0; this.huntT = 0; this.cleared = false;
     if (World.map === 'camp') return;
     const lab = !!(World.def && World.def.lab);
-    for (const k of Camp.takePlan(World.map)) this['make_' + k](); // v1.13 미리 정해 둔 사건 (무전실에서 미리 보기)
+    const due = !lab && !FirstRun.rookie() && EvPick.due(World.map), plan = Camp.takePlan(World.map); // v2.1.144 아직 못 본 지역 사건이 있으면 이번엔 그것을 꼭 (대신 다른 사건 하나를 뺌 → 사건 수는 그대로)
+    if (due && !plan.swapped) plan.pop();
+    for (const k of plan) this['make_' + k](); // v1.13 미리 정해 둔 사건 (무전실에서 미리 보기)
     if (Math.random() < 0.5) this.makeExit(); // v1.46 특수 탈출은 출격 절반만
-    if (!FirstRun.rookie() && Math.random() < 0.35) MapEvents.make(); Companion.setupRaid(); // 맵 고유 사건 · v1.47.1 출격 계약 게시판 삭제 · v1.45 첫 출격은 단순하게 (맵 고유 사건 없음)
+    if (!FirstRun.rookie() && (due || Math.random() < 0.35)) MapEvents.make(); Companion.setupRaid(); // 맵 고유 사건 · v1.47.1 출격 계약 게시판 삭제 · v1.45 첫 출격은 단순하게 (맵 고유 사건 없음)
     const names = this.list.filter(e => !e.exitPart && !e.ext).map(e => EVENT_DEFS[e.kind].name);
     if (names.length) log(`${ICON('radio')} 무전: "${names.join(', ')} 신호가 잡힌다." (미니맵 노란 표시)`, '#ffd76a');
   },
@@ -65,7 +67,7 @@ const RaidEvents = {
 
   // ---------- 사건 만들기 ----------
   make_airdrop() { // 출격 35~80초 뒤 무전 → 12초 뒤 낙하 → 지키는 적 · [E] 3초
-    const s = this.spot(600); if (!s) return;
+    const s = EvScene.spot(600, 'airdrop'); if (!s) return; EvScene.place(s, 'airdrop');
     this.list.push({ kind: 'airdrop', ...s, state: 'wait', t: rand(35, 80), fall: 0, open: false, hint: '[E] 보급 상자 열기', dur: 3 });
   },
   make_survivor() { // [E] 4초 치료 — 치료를 시작하면 매복
@@ -73,14 +75,14 @@ const RaidEvents = {
     this.list.push({ kind: 'survivor', ...s, state: 'idle', open: false, hint: '[E] 생존자 치료하기 (4초)', dur: 4 });
   },
   make_safe() { // 맵 어딘가의 열쇠 소지자(엘리트)를 잡아야 열림
-    const s = this.spot(500), k = s && this.spot(900); if (!s || !k) return;
+    const s = EvScene.spot(500, 'safe'), k = s && this.spot(900); if (!s || !k) return; EvScene.place(s, 'safe');
     const z = ZONES[World.zoneIndex()], type = weighted(z.spawns), e = makeEnemy(type, k.x, k.y, this.maxLvl());
     Monsters.makeElite(e, Monsters.rollAffix(type)); e.keyCarrier = true; e.evGuard = true;
     G.enemies.push(e);
     this.list.push({ kind: 'safe', ...s, state: 'locked', open: false, carrier: e, hint: '[E] 금고 열기 (2.5초)', dur: 2.5 });
   },
   make_nest() { // 둥지(움직이지 않는 적) — 살아 있으면 근처에 적을 계속 낳음
-    const s = this.spot(800); if (!s) return;
+    const s = EvScene.spot(800, 'nest'); if (!s) return; EvScene.place(s, 'nest');
     const lvl = this.maxLvl(), e = makeEnemy('brute', s.x, s.y, lvl);
     e.type = 'nest'; e.nest = true; e.evGuard = true; e.weight = 0; e.r = 30;
     e.def = { ...ENEMIES.brute, name: World.def && World.def.lab ? '배양 둥지' : '변이 둥지', speed: 0, aggro: 0, weight: 0, exp: ENEMIES.brute.exp * 2.5 };
@@ -111,6 +113,7 @@ const RaidEvents = {
       for (let k = 0; k < 12; k++) { const c = this.spot(500); if (c && (!g || Math.hypot(c.x - s.x, c.y - s.y) < Math.hypot(g.x - s.x, g.y - s.y))) g = c; }
       if (!g) return;
       if (Math.hypot(g.x - s.x, g.y - s.y) > 1000) { const cost = Math.round(this.maxLvl() * 30); G.exits.push({ ...s, special: 'pay', locked: true, cost, time: 2, label: `유료 탈출 (₵${fmt(cost)})` }); return; } // 가까운 자리가 없으면 유료 탈출로
+      EvScene.place({ ...g, mir: Math.random() < 0.5 }, 'generator');
       const ex = { ...s, special: 'power', locked: true, time: 3, label: '전원 탈출 (발전기 필요)' };
       G.exits.push(ex);
       this.list.push({ kind: 'generator', ...g, state: 'off', exit: ex, exitPart: true, hint: '[E] 발전기 켜기 (4초 · 시끄러움)', dur: 4 });
@@ -139,7 +142,7 @@ const RaidEvents = {
   // 버티기 끝
   finish(e) {
     const p = G.player, lvl = this.maxLvl(), bias = this.gearBias();
-    const drop = (kind, extra) => G.drops.push({ x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), kind, t: 0, ...extra });
+    const drop = (kind, extra) => G.drops.push({ ...EvScene.free(e.x, e.y), kind, t: 0, ...extra });
     if (e.payExit) {
       const ex = e.payExit;
       if (p.credits < ex.cost) { log(`크레딧이 부족하다 (₵${fmt(ex.cost)} 필요).`, '#f88'); SFX.play('empty'); return; }
@@ -204,7 +207,7 @@ const RaidEvents = {
       if (e.kind === 'airdrop') {
         if (e.state === 'wait' && (e.t -= dt) <= 0) { e.state = 'falling'; e.fall = 12; log(`${ICON('radio')} 무전: "보급기가 상자를 떨어뜨린다! 12초 뒤 낙하." (미니맵 노란 표시)`, '#ffd76a'); UI.toast('보급 투하', '12초 뒤 떨어진다. 먼저 가는 쪽이 갖는다'); }
         else if (e.state === 'falling' && (e.fall -= dt) <= 0) {
-          e.state = 'landed'; G.shake = Math.max(G.shake, 4); burst(e.x, e.y, '#c9a24a', 16, 160, 0.5, 3); SFX.play('boom', 0.5);
+          e.state = 'landed'; City.props.push({ type: 'deco', key: 'dc_crack', x: e.x + 4, y: e.y + 4, flat: true, noShadow: true, evp: true }); puffAt(e.x, e.y, '#6a6258', 26, 60, 0.9, 0.4, 16); G.shake = Math.max(G.shake, 4); burst(e.x, e.y, '#c9a24a', 16, 160, 0.5, 3); SFX.play('boom', 0.5);
           this.squad(e.x, e.y, 4 + Math.min(3, World.zoneIndex()), { r0: 70, r1: 200 }); // 연기를 보고 몰려온 무리
         }
       } else if (e.kind === 'safe' && e.state === 'locked' && e.carrier && e.carrier.hp <= 0) {
@@ -290,12 +293,19 @@ const RaidEvents = {
 
   // ---------- 그리기 ----------
   collect(objs) {
+    for (const e of this.list) if (e.floor) objs.push({ d: -1e6, draw: e.floor, ent: e }); // 바닥 표시 (발자국 · 자리 지키기)
     for (const e of this.list) if (e.ext) { if (e.draw) objs.push({ d: (e.x + e.y) / TILE + 0.05, draw: e.draw, ent: e }); } else if (e.kind !== 'nest' && e.kind !== 'trader') objs.push({ d: (e.x + e.y) / TILE + 0.05, draw: drawRaidEvent, ent: e });
     for (const ex of G.exits || []) if (ex.special) objs.push({ d: (ex.x + ex.y) / TILE, draw: drawSpecialExit, ent: ex });
     for (const e of this.list) if (e.kind === 'safe' && e.state === 'locked' && e.carrier.hp > 0) objs.push({ d: (e.carrier.x + e.carrier.y) / TILE + 0.6, draw: drawKeyMark, ent: e.carrier });
   },
 };
 
+// v2.1.144 낙하산: 반달 하나 → 천 여섯 폭 + 아래 그늘
+function drawChute(sx, ty) {
+  const w = 31, h = 21, C = ['#8f8a72', '#a8a288', '#bdb79b', '#b2ac90', '#99937a', '#7f7a64'];
+  for (let i = 0; i < 6; i++) { const a = -1 + i / 3, b = a + 1 / 3; ctx.fillStyle = C[i]; ctx.beginPath(); ctx.moveTo(sx, ty - h); ctx.quadraticCurveTo(sx + a * w * 1.05, ty - h * 0.92, sx + a * w, ty); ctx.quadraticCurveTo(sx + (a + b) / 2 * w, ty - 5, sx + b * w, ty); ctx.quadraticCurveTo(sx + b * w * 1.05, ty - h * 0.92, sx, ty - h); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(40,36,28,0.45)'; ctx.beginPath(); for (let i = 1; i < 6; i++) { const a = -1 + i / 3; ctx.moveTo(sx, ty - h); ctx.quadraticCurveTo(sx + a * w * 1.05, ty - h * 0.92, sx + a * w, ty); } ctx.stroke();
+}
 function drawRaidEvent(e) {
   const sx = Iso.sx(e.x, e.y), sy = Iso.sy(e.x, e.y);
   if (sx < -80 || sx > VW + 80 || sy < -200 || sy > VH + 80) return;
@@ -305,13 +315,13 @@ function drawRaidEvent(e) {
     // 연막 (위치 표시)
     for (let i = 0; i < 4; i++) { const q = (G.time * 0.35 + i / 4) % 1; ctx.fillStyle = `rgba(255,${e.done ? 140 : 90},60,${0.22 * (1 - q)})`; ctx.beginPath(); ctx.arc(sx + 14 + q * 18 + Math.sin(G.time + i) * 4, sy - 8 - q * 90, 6 + q * 16, 0, TAU); ctx.fill(); }
     const z = e.state === 'falling' ? e.fall / 12 * 320 : 0;
-    if (e.state === 'falling') { drawShadow(sx, sy, 16 * (1 - e.fall / 12) + 6); ctx.strokeStyle = 'rgba(255,90,60,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 22, 0, TAU); ctx.stroke(); ctx.lineWidth = 1; }
+    if (e.state === 'falling') { drawShadow(sx, sy, 16 * (1 - e.fall / 12) + 6); groundGlow(sx, sy, 34, '#c8693a', 0.35 + k * 0.2); }
     if (propArt('airdrop')) { if (e.done) ctx.globalAlpha = 0.6; drawPropArt('airdrop', sx, Iso.sy(e.x, e.y, z)); ctx.globalAlpha = 1; } // v1.18 그림
     else drawBox(e.x - 12, e.y - 12, e.x + 12, e.y + 12, z + 22, e.done ? '#4a4a3a' : '#5a6a3a', '#34401e', '#46542a', z, z, 0);
     if (!e.done && !propArt('airdrop')) { ctx.fillStyle = '#e8e8e0'; ctx.fillRect(sx - 6, Iso.sy(e.x, e.y + 12, z + 12) - 2, 12, 4); }
     if (e.state === 'falling') { // 낙하산
       const ty = Iso.sy(e.x, e.y, z + 70);
-      ctx.fillStyle = '#d8d0b8'; ctx.beginPath(); ctx.ellipse(sx, ty, 30, 14, 0, Math.PI, TAU); ctx.fill();
+      drawChute(sx, ty);
       ctx.strokeStyle = 'rgba(200,190,170,0.7)'; ctx.beginPath(); ctx.moveTo(sx - 28, ty); ctx.lineTo(sx - 8, Iso.sy(e.x, e.y, z + 22)); ctx.moveTo(sx + 28, ty); ctx.lineTo(sx + 8, Iso.sy(e.x, e.y, z + 22)); ctx.stroke();
     }
     if (Settings.light && !e.done) addLight(sx, sy - 10, 120, 0.8, 'rgba(255,110,60,A)');
@@ -328,12 +338,12 @@ function drawRaidEvent(e) {
     } else { ctx.fillStyle = '#eee'; ctx.fillRect(sx + 10, sy - 40, 12, 8); }
   } else if (e.kind === 'safe') {
     if (!drawPropArt('safe', sx, sy)) drawBox(e.x - 12, e.y - 10, e.x + 12, e.y + 10, 30, '#5a5e64', '#34373c', '#44484e', 0, 0, 0); // v1.18 그림
-    ctx.fillStyle = e.done ? '#222' : e.state === 'locked' ? '#c83a2a' : '#40d070'; ctx.beginPath(); ctx.arc(Iso.sx(e.x, e.y + 10), Iso.sy(e.x, e.y + 10, 16), 4, 0, TAU); ctx.fill();
+    ctx.fillStyle = e.done ? '#222' : e.state === 'locked' ? '#a8402e' : '#5a9a68'; ctx.fillRect(sx + (e.mir ? -7 : 5), sy - 24, 3, 2);
     if (!e.done) nameTag(sx, sy - 44, e.state === 'locked' ? '잠긴 금고' : '금고 (열쇠 있음)', '#ffd76a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
   } else if (e.kind === 'generator') {
     const j = e.state === 'on' ? Math.sin(G.time * 40) * 0.6 : 0;
     if (!drawPropArt('generator', sx + j, sy)) drawBox(e.x - 14 + j, e.y - 10, e.x + 14 + j, e.y + 10, 20, '#8a7a2a', '#5a4e18', '#6e6020', 0, 0, 0); // v1.18 그림
-    ctx.fillStyle = e.state === 'on' ? '#40ff70' : `rgba(255,60,40,${0.5 + k * 0.5})`; ctx.fillRect(sx - 3, Iso.sy(e.x, e.y, 20) - 4, 6, 3);
+    ctx.fillStyle = e.state === 'on' ? '#6fb87c' : `rgba(190,84,56,${0.5 + k * 0.5})`; ctx.fillRect(sx - 1, Iso.sy(e.x, e.y, 20) - 2, 3, 2);
     if (e.state !== 'on') nameTag(sx, sy - 38, '발전기', '#ffd76a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
     else if (Settings.light) addLight(sx, sy - 12, 90, 0.6, 'rgba(120,255,140,A)');
   }

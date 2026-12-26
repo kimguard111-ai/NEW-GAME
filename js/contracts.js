@@ -156,20 +156,28 @@ const MAP_EVENTS = {
   yeouido:    { name: '방사능 정화 장치', desc: '돌리는 데 8초, 실험체들이 냄새를 맡고 온다' },
   gangnam:    { name: '블랙선 서버 탈취', desc: '서버를 빼내는 데 10초, 용병들이 바로 출동한다' },
   jamsil:     { name: '변이 알 무더기', desc: '알 세 개가 곧 깨어난다. 60초 안에 깨부숴라' },
+  md_relief:  { name: '구호소 물자', desc: '상자 셋이 잠금 장치 하나에 묶여 있다. 하나를 열면 나머지는 잠긴다' }, // v2.1.144 새 사건 (js/mapevents.js)
+  jn_runner:  { name: '약탈자 짐꾼', desc: '훔친 물건을 메고 있다. 들키면 달아난다' },
+  ys_sleep:   { name: '잠든 경비 로봇', desc: '셋이 보급 상자를 둘러싸고 멈춰 있다. 총소리에 깬다' },
+  ys_relay:   { name: '군용 중계기', desc: '켜고 25초 버티면 근처 뒤질 곳이 잡힌다. 드론이 온다' },
+  js_trail:   { name: '변이체 발자국', desc: '방금 찍힌 자국이다. 따라가면 은신처가 나온다' },
+  js_lure:    { name: '블랙선 유인기', desc: '켜면 변이체가 몰려든다. 12초 뒤 터지니 물러설 것' },
   hangang:    { name: '가라앉은 구조선', desc: '둔치에 걸린 구조선을 뒤지는 데 9초, 물소리에 물귀신들이 올라온다' }, // v2.0
 };
 const MapEvents = {
   make() {
-    const id = World.map, D = MAP_EVENTS[id]; if (!D) return;
-    const s = RaidEvents.spot(700); if (!s) return;
+    const map = World.map, id = EvPick.kind(map), D = MAP_EVENTS[id]; if (!D) return;
+    const s = EvScene.spot(700, 'u_' + id); if (!s) return;
+    const refs = EvScene.place(s, 'u_' + id); // v2.1.144 현장 소품
     const lvl = RaidEvents.maxLvl(), bias = RaidEvents.gearBias(), p = G.player;
-    const drop = (e, kind, extra) => G.drops.push({ x: e.x + rand(-24, 24), y: e.y + rand(-24, 24), kind, t: 0, ...extra });
-    const base = { ext: true, kind: 'u_' + id, ...s, name: D.name, open: true, mini: (g, e, b) => { if (b && !e.done) { g.fillStyle = '#ff9a3a'; g.beginPath(); g.moveTo(e.x / TILE, e.y / TILE - 4); g.lineTo(e.x / TILE + 4, e.y / TILE); g.lineTo(e.x / TILE, e.y / TILE + 4); g.lineTo(e.x / TILE - 4, e.y / TILE); g.fill(); } }, draw: drawMapEvent };
+    const drop = (e, kind, extra) => G.drops.push({ ...EvScene.free(e.x, e.y), kind, t: 0, ...extra });
+    const base = { ext: true, kind: 'u_' + id, ...s, refs, name: D.name, open: true, mini: (g, e, b) => { if (b && !e.done) { g.fillStyle = '#ff9a3a'; g.beginPath(); g.moveTo(e.x / TILE, e.y / TILE - 4); g.lineTo(e.x / TILE + 4, e.y / TILE); g.lineTo(e.x / TILE, e.y / TILE + 4); g.lineTo(e.x / TILE - 4, e.y / TILE); g.fill(); } }, draw: drawMapEvent };
     const done = (e, title, sub) => { e.done = true; UI.toast(title, sub); SFX.play('item', 3); burst(e.x, e.y, '#ffd76a', 16, 150, 0.5); Weekly.on('events'); Journal.onEvent(); Bounty.on('crate'); };
     let e;
-    if (id === 'myeongdong') e = { ...base, hint: '[E] 지하상가 셔터 뜯기 (6초 · 시끄러움)', dur: 6,
+    if (NEW_EV[id]) { e = NEW_EV[id]({ s, lvl, bias, p, base, done, drop: (x, y, kind, extra) => drop({ x, y }, kind, extra), gear: (e, ch, bonus, min) => { if (Math.random() < ch) drop(e, 'item', { item: randomGear(lvl, bonus, min, bias) }); } }); }
+    else if (id === 'myeongdong') e = { ...base, hint: '[E] 지하상가 셔터 뜯기 (6초 · 시끄러움)', dur: 6,
       onStart: e => { if (!e.loud) { e.loud = true; for (const o of G.enemies) if (FACTION[o.type] === 'infected' && dist(o, e) < 900) { o.state = 'chase'; o.heard = true; } RaidEvents.squad(e.x, e.y, 5, { r0: 320, r1: 440, chase: true }); log('셔터 소음. 감염자 떼 접근.', '#ff8a5a'); } return true; },
-      onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 1) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.4) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
+      onFinish: e => { drop(e, 'item', { item: makeConsumable('medkit', 1) }); drop(e, 'ammo', { amount: 70 }); drop(e, 'ammo', { amount: 70 }); drop(e, 'credits', { amount: lvl * 50 }); if (Math.random() < 0.4) drop(e, 'item', { item: randomGear(lvl, 1.0, 1, bias) }); if (refs.gate) City.props = City.props.filter(q => q !== refs.gate); burst(e.x, e.y, '#8a8478', 14, 120, 0.5); done(e, '지하상가 털기', '구급상자 · 탄약 · 크레딧'); } };
     else if (id === 'jongno') { const guards = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, g = makeEnemy('raider', s.x + Math.cos(a) * 90, s.y + Math.sin(a) * 90, lvl); if (World.circleBlocked(g.x, g.y, 14)) { g.x = s.x + rand(-30, 30); g.y = s.y + rand(-30, 30); } g.evGuard = true; G.enemies.push(g); guards.push(g); }
       e = { ...base, guards, hint: '[E] 검문소 보급함 열기 (2초)', dur: 2,
         onStart: e => { const n = e.guards.filter(g => g.hp > 0).length; if (n) { log(`경비가 ${n}명 남아 있다. 모두 쓰러뜨려야 열 수 있다.`, '#aaa'); SFX.play('empty'); return false; } return true; },
@@ -203,7 +211,7 @@ const MapEvents = {
           if (e.state === 'idle' && dist(p, e) < 520) { e.state = 'count'; UI.toast('변이 알 무더기', `60초 안에 알 ${e.eggs.length}개를 깨라. 못 깨면 부화한다`); log('알 움직임 확인. 60초 뒤 부화.', '#ff8a5a'); }
           if (e.state === 'count' && (e.t -= dt) <= 0) { e.done = true; e.failed = true; for (const g of alive) { for (let k = 0; k < 3; k++) { const n = makeEnemy(Math.random() < 0.5 ? 'stalker' : 'subject', g.x + rand(-20, 20), g.y + rand(-20, 20), lvl); n.state = 'chase'; n.heard = true; G.enemies.push(n); } g.hp = 0; burst(g.x, g.y, '#6a1a2a', 14, 140, 0.5); } UI.toast('부화', '변이체 부화. 주변 경계.'); } },
         track: e => e.state === 'count' ? `변이 알: ${Math.ceil(e.t)}초 · ${e.eggs.filter(g => g.hp > 0).length}개 남음` : '변이 알 무더기 (미니맵 주황 표시)' }; }
-    if (!e) return;
+    if (!e) return; EvPick.saw(map, id);
     e.track = e.track || (e => `${D.name} (미니맵 주황 표시)`);
     RaidEvents.list.push(e);
     log(`${ICON('radio')} 무전: "${D.name} 쪽에 뭔가 있다. ${D.desc}." (미니맵 주황 표시)`, '#ff9a3a'); // v1.39 말투
@@ -232,12 +240,11 @@ function drawMapEvent(e) {
   const sx = Iso.sx(e.x, e.y), sy = Iso.sy(e.x, e.y); if (sx < -80 || sx > VW + 80 || sy < -160 || sy > VH + 80) return;
   const k = 0.5 + Math.sin(G.time * 4 + e.x) * 0.5, id = e.kind.slice(2);
   if (id === 'jamsil') { if (!e.done && e.state === 'count') nameTag(sx, sy - 70, `부화까지 ${Math.ceil(e.t)}초`, '#ff6a5a', 'bold 13px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif'); return; } // 알은 적(둥지)으로 그려짐
-  const art = { myeongdong: 'container', jongno: 'crates', yongsan: 'locker', yeouido: 'generator', gangnam: 'radio' }[id];
-  if (id === 'jongno' && !drawPropArt('sandbags', sx - 40, sy + 10)) drawBox(e.x - 40, e.y + 10, e.x - 10, e.y + 22, 10, '#6a5a3a', '#4a3e28', '#5a4e30', 0, 0, 0);
-  if (!art || !drawPropArt(art, sx, sy)) drawBox(e.x - 14, e.y - 12, e.x + 14, e.y + 12, id === 'yongsan' ? 34 : 24, e.done ? '#3a3a3a' : '#6a6050', '#3a3428', '#4a4434', 0, 0, 0);
+  const art = { myeongdong: null, jongno: e.done ? 'in_crate_open' : 'crates', yongsan: 'locker', yeouido: 'lab_power', gangnam: 'lab_term', hangang: 'labcase' }[id], busy = !e.done && G.search && G.search.target === e; // v2.1.144 현장에 맞는 그림으로 (셔터 · 정화 장치 · 서버 · 구조선)
+  if (art) drawSoftShadow(sx, sy, 15, 0.4);
+  if (id !== 'myeongdong' && !drawPropArt(art, sx + (busy ? Math.sin(G.time * 40) * 0.6 : 0), sy, !!e.mir)) drawBox(e.x - 14, e.y - 12, e.x + 14, e.y + 12, id === 'yongsan' ? 34 : 24, e.done ? '#3a3a3a' : '#6a6050', '#3a3428', '#4a4434', 0, 0, 0);
   if (!e.done) {
-    ctx.fillStyle = `rgba(255,154,58,${0.4 + k * 0.5})`; ctx.fillRect(sx - 3, sy - 44, 6, 4);
-    if (Settings.light) addLight(sx, sy - 20, 90, 0.6, 'rgba(255,154,58,A)');
+    if (Settings.light) addLight(sx, sy - 20, busy ? 130 : 90, busy ? 0.6 + k * 0.3 : 0.5, 'rgba(255,154,58,A)');
     nameTag(sx, sy - 54, e.name, '#ff9a3a', 'bold 11px GameSans, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif');
   }
 }

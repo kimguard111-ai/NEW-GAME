@@ -29,7 +29,7 @@ const Turrets = {
       const R = t.mod === 'a' ? TURRET.flameR : t.mod === 'b' ? TURRET.mortarR : TURRET.range;
       let best = null, bd = R;
       for (const e of G.enemies) {
-        if (e.hp <= 0 || e.hidden) continue;
+        if (e.hp <= 0 || e.hidden || e.asleep) continue;
         const d = Math.hypot(e.x - t.x, e.y - t.y) - e.r;
         if (d < bd && World.lineOfSight(t, e)) { bd = d; best = e; }
       }

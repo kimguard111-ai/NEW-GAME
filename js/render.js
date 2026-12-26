@@ -1665,6 +1665,7 @@ function drawEnemy(e) {
   drawEnemyMain(e);
 }
 function drawEnemyMain(e) {
+  if (e.asleep && !e._dim && 'filter' in ctx) { ctx.save(); ctx.filter = 'brightness(0.62) saturate(0.45)'; e._dim = true; try { drawEnemyMain(e); } finally { e._dim = false; ctx.restore(); } return; } // v2.1.144 꺼진 로봇은 어둡게
   const down = e.downT > 0 ? e.downT : 0, fl = e.flinchT > 0 ? e.flinchT / 0.16 : 0;
   if (e.joltT > 0) { e.joltT -= 1 / 60; } // v1.40 맞으면 그림이 맞은 쪽으로 툭 밀렸다 돌아옴
   if (e.joltT > 0 && !down && !e.nest) { const d = Iso.dir(e.joltA || 0), k = (e.joltT / 0.09) * (e.joltK || 3); ctx.save(); ctx.translate(d.x * k, d.y * k * 0.6); try { drawEnemyInner(e, down, fl); } finally { ctx.restore(); } return; }

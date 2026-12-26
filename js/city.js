@@ -553,7 +553,7 @@ const CITY_ART = { lamp: 'lamp', trash: 'trash', cone: 'cone', barrel: 'barrel',
 function drawFloorDecal(o) {
   const a = propArt(o.key), fit = ART.propFit[o.key]; if (!a || !fit) return;
   const [rx, ry, rw, rh] = a.rect || [0, 0, a.img.width, a.img.height], gw = (fit.gw || 12) * (o.k || 1), gh = gw * rh / rw;
-  ctx.save(); ctx.translate(Iso.sx(o.x, o.y), Iso.sy(o.x, o.y)); ctx.transform(ISO_K, ISO_K / 2, -ISO_K, ISO_K / 2, 0, 0); ctx.rotate(o.rot || 0); ctx.globalAlpha = 0.95;
+  ctx.save(); ctx.translate(Iso.sx(o.x, o.y), Iso.sy(o.x, o.y)); ctx.transform(ISO_K, ISO_K / 2, -ISO_K, ISO_K / 2, 0, 0); ctx.rotate(o.rot || 0); ctx.globalAlpha *= 0.95;
   Mip.draw(a.img, rx, ry, rw, rh, -gw / 2, -gh / 2, gw, gh); ctx.restore();
 }
 function cityArt(o) {

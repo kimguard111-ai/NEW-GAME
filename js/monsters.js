@@ -342,7 +342,7 @@ const Monsters = {
       e.foeT = 0.6; e.foe = null;
       let bd = e.def.ranged ? e.def.range : 240;
       for (const o of G.enemies) {
-        if (o === e || o.hp <= 0 || o.def.boss || o.elite || o.bossName || FACTION[o.type] === FACTION[e.type]) continue;
+        if (o === e || o.hp <= 0 || o.asleep || o.def.boss || o.elite || o.bossName || FACTION[o.type] === FACTION[e.type]) continue;
         const d = dist(e, o);
         if (d < bd && World.lineOfSight(e, o)) { bd = d; e.foe = o; }
       }
@@ -372,7 +372,7 @@ const Monsters = {
       e.rivT = 0.4;
       const R = e.def.ranged ? Math.min(e.def.range, 260) : 110;
       if (e.foe && e.foe.hp > 0 && G.time - (e.foeHitAt || -9) < 2.5 && dist(e, e.foe) < Math.max(R, 200)) f = e.foe;
-      else { let bd = Math.min(R, d * 0.55); for (const o of G.enemies) { if (o === e || o.hp <= 0 || o.nest || o.def.boss || o.elite || o.bossName || FACTION[o.type] === FACTION[e.type]) continue; const dd = dist(e, o); if (dd < bd && World.lineOfSight(e, o)) { bd = dd; f = o; } } }
+      else { let bd = Math.min(R, d * 0.55); for (const o of G.enemies) { if (o === e || o.hp <= 0 || o.asleep || o.nest || o.def.boss || o.elite || o.bossName || FACTION[o.type] === FACTION[e.type]) continue; const dd = dist(e, o); if (dd < bd && World.lineOfSight(e, o)) { bd = dd; f = o; } } }
       if (f) { e.foe = f; e.brawlT = 2; e.foeT = 0.6; }
     }
     if (!f) return false;

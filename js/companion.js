@@ -162,7 +162,7 @@ const Companion = {
     const st = this.gunStats(p, d), quiet = cmd === 'quiet' && G.time - c.lastHurt > 3 && G.time - (p.lastHurt || -9) > 3; // v1.44 조용히: 먼저 쏘지 않음 (맞으면 응사)
     if ((c.tgtT -= dt) <= 0) {
       c.tgtT = 0.3; c.tgt = null; let bd = quiet ? 0 : st.range;
-      for (const e of G.enemies) { if (e.hp <= 0 || enemyCloaked(e)) continue; const ed = Math.hypot(e.x - c.x, e.y - c.y); if (ed < bd && (e.state === 'chase' || ed < 260) && World.lineOfSight(c, e)) { bd = ed; c.tgt = e; } }
+      for (const e of G.enemies) { if (e.hp <= 0 || e.asleep || enemyCloaked(e)) continue; const ed = Math.hypot(e.x - c.x, e.y - c.y); if (ed < bd && (e.state === 'chase' || ed < 260) && World.lineOfSight(c, e)) { bd = ed; c.tgt = e; } }
     }
     c.atkT -= dt;
     if (c.tgt && c.tgt.hp > 0 && !World.inSafe(p.x, p.y)) {
