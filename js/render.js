@@ -111,9 +111,9 @@ function groundTex2(tx, ty, t, x, y) {
   const g = groundKey2(tx, ty, t); if (!g) return false;
   const a = ART.tex && ART.tex[g[0]]; if (!a || !a.ready) return false;
   const [rx, ry, rw, rh] = a.rect, q = 4, col = g[1] == null ? (((tx % q) + q) % q) : g[1], row = ((g[2] ? tx : ty) % q + q) % q;
-  if (!g[2]) { ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); return true; }
+  if (!g[2]) { ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, x, y, TILE + 0.6, TILE + 0.6); if (g[0] === 'g_parkpath') { ctx.fillStyle = 'rgba(46,42,36,0.55)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } /* v2.1.145 청록 띠가 물처럼 보이던 것 */ return true; }
   ctx.save(); ctx.translate(x + TILE / 2, y + TILE / 2); ctx.rotate(Math.PI / 2);
-  ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, -TILE / 2 - 0.3, -TILE / 2 - 0.3, TILE + 0.6, TILE + 0.6); ctx.restore(); return true;
+  ctx.drawImage(a.img, rx + col * rw / q, ry + row * rh / q, rw / q, rh / q, -TILE / 2 - 0.3, -TILE / 2 - 0.3, TILE + 0.6, TILE + 0.6); ctx.restore(); if (g[0] === 'g_parkpath') { ctx.fillStyle = 'rgba(46,42,36,0.55)'; ctx.fillRect(x, y, TILE + 0.6, TILE + 0.6); } return true;
 }
 function drawGroundTile(tx, ty, t) {
   if (t === T.WALL && World.map === 'camp' && World.part.has(ty * World.W + tx)) t = T.CAMP; // v2.0.84 쉘터 칸막이 밑바닥
@@ -173,6 +173,7 @@ function drawGroundTile(tx, ty, t) {
       ctx.beginPath(); ctx.moveTo(px, py + hgt); ctx.lineTo(px + w * 0.3, py); ctx.lineTo(px + w, py + hgt * 0.3); ctx.lineTo(px + w * 0.8, py + hgt); ctx.fill();
     }
     if (h < 0.25) { ctx.strokeStyle = '#6a3a22'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 6 + h * 40, y + 20); ctx.lineTo(x + 20 + h * 20, y + 8); ctx.stroke(); ctx.lineWidth = 1; } // 철근
+  } else if (t === T.GRASS && g2) { /* 공원 길에는 풀을 그리지 않음 */
   } else if (t === T.GRASS) { // v1.10 풀밭: 색 얼룩 + 풀 포기
     ctx.fillStyle = h < 0.5 ? 'rgba(60,78,44,0.6)' : 'rgba(36,46,30,0.6)'; ctx.beginPath(); ctx.ellipse(x + 8 + h * 16, y + 10 + h * 12, 9, 6, h * 5, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#4a6034'; ctx.lineWidth = 1;

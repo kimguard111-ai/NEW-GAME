@@ -131,6 +131,10 @@ const Raid = {
       }
       if (best) [G.grave.x, G.grave.y] = best;
     }
+    if (G.grave && !World.def.lab && World.circleBlocked(G.grave.x, G.grave.y, 12)) { // v2.1.145 맵 배치가 바뀌어 가방 자리가 막혔으면 가장 가까운 빈 바닥으로
+      let ok = null; for (let r = 16; r <= 320 && !ok; r += 16) for (let i = 0; i < 16 && !ok; i++) { const x = G.grave.x + Math.cos(i / 16 * TAU) * r, y = G.grave.y + Math.sin(i / 16 * TAU) * r; if (!World.circleBlocked(x, y, 12) && World.groundOk(x, y)) ok = [x, y]; }
+      if (ok) [G.grave.x, G.grave.y] = ok;
+    }
     if (G.grave) log(`${ICON('skull')} 지난번에 쓰러진 자리에 시체 가방이 남아 있다. (미니맵 붉은 십자)`, '#ff8a8a');
     { const D = DIFFS[p.raid.diff]; UI.toast(MAPS[id].name + (p.raid.diff ? ` · ${D.name}` : ''), p.raid.diff ? `적 Lv+${diffLv(D, id)} · 체력 ×${D.hp} · 피해 ×${D.dmg} · 경험치 ×${D.exp} · 신화 ×${D.myth} · 바벨이 스카이타워에 나타남` : `탈출구 ${G.exits.length}곳, 미니맵 초록 원`); } // v1.39 · v1.66 난이도
     UI.smsQ = []; if (MAP_SMS[id]) UI.sms(MAP_SMS[id], 2.5); // v1.56 출격 시작 재난문자
