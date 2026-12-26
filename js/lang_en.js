@@ -2273,6 +2273,7 @@ const EN_TPL = {
   '훈장 {}개': 'Medals: {}',
   '{} · 권장 Lv{}+': '{} · Rec. Lv{}+',
   '경험치 {}%': 'EXP {}%',
+  '보상 적음': 'low reward',
   'Lv{}부터': 'From Lv{}',
   '· 작전 훈장 +{}': '· Medals +{}',
   '헬기 {}': 'Helicopter {}',

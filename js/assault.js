@@ -43,7 +43,11 @@ const OP_DIFF = [
 ];
 const opDiff = t => t >= 8 ? 2 : t >= 6 ? 1 : 0;
 const opLock = (p, id, i) => { const D = OP_DIFF[i], rec = p.assaults[id]; return !i ? '' : !rec || (rec.tier || 1) < D.need ? `${OP_DIFF[i - 1].name} 클리어` : p.level < D.lvl ? `Lv${D.lvl}` : ''; }; // 빈 글자 = 열림
-const opPct = (p, id, i) => OP_DIFF[i].pct * (0.45 + 0.55 * Math.min(1, ASSAULTS[id].level / Math.max(1, p.level - 4))); // 내 레벨보다 낮은 거점은 최대 절반쯤 덜 (성당은 한강의 절반 시간에 끝나 거기만 돌게 됨)
+// v2.1.150 레벨 차이 나는 작전은 보상을 확 줄임 (사용자: 「레벨차이나는 작전은 보상을 확 줄여버리면」 — 다 키우고 노말 성당만 돌아 훈장 100개 = 신화를 받던 길)
+// 노말: 거점이 내 레벨보다 10 이상 낮으면 경험치 · 크레딧 · 장비 · 재료 · 구급상자 1/5 · 훈장 1개 / 악몽 · 헬: 적이 내 레벨이므로 거점이 쉬운 만큼만 (최대 절반쯤 · 성당은 한강의 절반 시간에 끝남) — 경험치 · 크레딧 · 훈장 · 고유 · 신화
+const OP_GAP = 10;
+const opCut = (lv, id, i) => i ? 0.45 + 0.55 * Math.min(1, ASSAULTS[id].level / Math.max(1, lv - 4)) : lv - ASSAULTS[id].level >= OP_GAP ? 0.2 : 1;
+const opPct = (p, id, i) => OP_DIFF[i].pct * opCut(p.level, id, i);
 const aLvl = (a, t) => !opDiff(t) ? a.level : Math.max(a.level, (G.assault && G.assault.pl) || G.player.level),
   tierHp = t => OP_DIFF[opDiff(t)].hp;
 const tierLimit = (a, t = 1) => Math.round(a.limit * 1.6 /* v2.1.104 적이 늘어난 만큼 1.3 → 1.6 */) + 60 * opDiff(t);
@@ -207,8 +211,8 @@ const Assault = {
   clear() {
     const s = G.assault, p = G.player, a = ASSAULTS[s.id], l = s.l;
     const tier = s.tier || 1, t = Math.round(s.t), rk = this.rank(t, a, tier), R = RANKS[rk];
-    const rec = p.assaults[s.id], first = !rec, dif = opDiff(tier), D = OP_DIFF[dif], lvl = aLvl(a, tier), tm = 1 + 0.5 * (tier - 1);
-    const exp = Math.round(dif ? PlayerStats.expNext(Math.min(p.level, MAX_LEVEL - 1)) * opPct(p, s.id, dif) * R.mul / 1.2 : lvl * lvl * 81 /* v2.1.105 54 → 81 (Lv10 S 등급 = 한 레벨의 약 30%) · v2.1.104 18 → 54 */ * R.mul), credits = Math.round(lvl * 70 * R.mul * tm);
+    const rec = p.assaults[s.id], first = !rec, dif = opDiff(tier), D = OP_DIFF[dif], lvl = aLvl(a, tier), cut = opCut(s.pl || p.level, s.id, dif), low = !dif && cut < 1, tm = 1 + 0.5 * (tier - 1);
+    const exp = Math.round(dif ? PlayerStats.expNext(Math.min(p.level, MAX_LEVEL - 1)) * D.pct * cut * R.mul / 1.2 : cut * lvl * lvl * 81 /* v2.1.105 54 → 81 (Lv10 S 등급 = 한 레벨의 약 30%) · v2.1.104 18 → 54 */ * R.mul), credits = Math.round(lvl * 70 * R.mul * tm * cut);
     gainExp(exp); p.credits += credits;
     const zone = ZONES[l.zone].gear;
     const drop = it => G.drops.push({ x: p.x + rand(-40, 40), y: p.y + rand(-40, 40), kind: 'item', t: 0, item: it });
@@ -216,17 +220,17 @@ const Assault = {
     // v2.1.149 특별 보상은 난이도마다 첫 클리어만 (위협 6+ 는 깰 때마다 70% 라 렙업하며 되풀이하면 쏟아짐) · 기본 장비도 악몽 · 헬이라고 영웅 이상으로 올리지 않음
     const newDif = dif > 0 && opDiff((rec && rec.tier) || 1) < dif, special = first || newDif;
     let gotGear = false;
-    if (Math.random() < ({ S: 0.75, A: 0.5, B: 0.3 }[rk] || 0.3)) { gotGear = true; drop(randomGear(lvl + 1, R.bonus + 0.3 * dif + (rk === 'S' ? 0.5 : 0), R.min, zone)); }
+    if (Math.random() < ({ S: 0.75, A: 0.5, B: 0.3 }[rk] || 0.3) * (low ? cut : 1)) { gotGear = true; drop(randomGear(lvl + 1, R.bonus + 0.3 * dif + (rk === 'S' ? 0.5 : 0), R.min, zone)); }
     if (special && Math.random() < 0.6 + 0.1 * dif) { gotGear = true; drop(randomGear(lvl + 1, 2 + 0.3 * dif, 3, zone)); }
-    if (!gotGear) { Workshop.gain(6 + 2 * tier, 2 + dif, '작전 보급'); log('이번엔 쓸 만한 장비가 없었다. 대신 부품을 더 챙겼다.', '#aaa'); }
+    if (!gotGear && !low) { Workshop.gain(6 + 2 * tier, 2 + dif, '작전 보급'); log('이번엔 쓸 만한 장비가 없었다. 대신 부품을 더 챙겼다.', '#aaa'); }
     if (tier >= 6) Weekly.on('mutator', tier); // v1.15 변형 규칙
-    { const M = MYTH_DROP.assault; if (tier >= M.tier && 'SAB'.indexOf(rk) <= 'SAB'.indexOf(M.rank)) rollMyth('assault', lvl, (k, o) => drop(o.item)); } // v1.53 신화: v2.1.149 헬 A 등급 이상 (예전 위협 5+)
+    { const M = MYTH_DROP.assault; if (tier >= M.tier && 'SAB'.indexOf(rk) <= 'SAB'.indexOf(M.rank)) Math.random() < cut && rollMyth('assault', lvl, (k, o) => drop(o.item)); } // v1.53 신화: v2.1.149 헬 A 등급 이상 (예전 위협 5+)
     if (dif) { // v1.98.11 지역 필드 보스 고유 장비 — v2.1.149 악몽 10% · 헬 20% · S +5%p (예전 위협 6 = 36~51% · 8 = 60~75%)
       const pool = Object.keys(UNIQUES).filter(k => ECHO_ARTS.includes(UNIQUES[k].from));
-      if (Math.random() < D.uniq + (rk === 'S' ? 0.05 : 0)) { const it = makeUnique(pick(pool), lvl + 1); drop(it); log(`${ICON('star')} 작전 보상: ${it.name}`, '#ffb84a'); }
+      if (Math.random() < (D.uniq + (rk === 'S' ? 0.05 : 0)) * cut) { const it = makeUnique(pick(pool), lvl + 1); drop(it); log(`${ICON('star')} 작전 보상: ${it.name}`, '#ffb84a'); }
     }
-    drop(makeConsumable('medkit', 1)); // v1.98.26 2 → 1
-    Workshop.gain(4 + 'BAS'.indexOf(rk) * 3 + 2 * (tier - 1), 1 + 'BAS'.indexOf(rk) + (tier - 1), '작전 보급'); // 재료: 등급·위협 비례
+    if (!low || Math.random() < cut) drop(makeConsumable('medkit', 1)); // v1.98.26 2 → 1
+    if (low) Workshop.gain(1, 0, '작전 보급'); else Workshop.gain(4 + 'BAS'.indexOf(rk) * 3 + 2 * (tier - 1), 1 + 'BAS'.indexOf(rk) + (tier - 1), '작전 보급'); // 재료: 등급·위협 비례
     const better = !rec || 'SAB'.indexOf(rk) < 'SAB'.indexOf(rec.best) || t < rec.time;
     p.assaults[s.id] = { best: rec && 'SAB'.indexOf(rec.best) < 'SAB'.indexOf(rk) ? rec.best : rk,
       time: rec ? Math.min(rec.time, t) : t, clears: (rec ? rec.clears : 0) + 1, tier: Math.max(tier, (rec && rec.tier) || 1) };
@@ -286,7 +290,7 @@ const Ops = {
   shut(p) { return Object.keys(ASSAULTS).filter(id => p.found.includes(id) && !p.assaults[id] && this.mapOf(id)); }, // 찾았지만 아직 못 깬 거점
   rules(p) { const m = weekMutators().map(k => MUTATORS[k].name); return p.level < OP_DIFF[1].lvl ? '' : `<div class="muted" style="margin:2px 0 6px">이번 주 변형 · 악몽 <b class="c-accent">${m[0]}</b> · 헬 <b class="c-accent">${m.slice(0, 3).join(' · ')}</b></div>`; },
   weekly() { const k = Object.keys(ASSAULTS); return k[weekNo() % k.length]; },
-  medals(rk, tier, id) { const n = { S: 3, A: 2, B: 1 }[rk] + Math.floor((tier - 1) / 2); return id === this.weekly() ? n * 2 : n; },
+  medals(rk, tier, id, lv = G.player.level) { const i = opDiff(tier), c = opCut(lv, id, i), n = !i && c < 1 ? 1 : Math.max(1, Math.round(({ S: 3, A: 2, B: 1 }[rk] + Math.floor((tier - 1) / 2)) * c)); return id === this.weekly() ? n * 2 : n; },
   // 출격 지도 아래 「작전」 줄
   html(p) {
     if (!this.on()) return '';
@@ -300,7 +304,7 @@ const Ops = {
       const a = ASSAULTS[id], rec = p.assaults[id];
       h += `<div class="ops-card${id === wk ? ' wk' : ''}"><div class="mc-name">${a.name} <b style="color:${RANKS[rec.best].color}">${rec.best}</b>${id === wk ? ' <span class="mc-rec">이번 주 · 훈장 ×2</span>' : ''}</div>`
         + `<div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${a.minLevel}+</div>`
-        + `<div class="mc-diff">${OP_DIFF.map((D, i) => { const w = opLock(p, id, i); return w ? `<span class="dbtn off">${ICON('lock')} ${D.name}${w[0] === 'L' ? ` <small>${w}</small>` : ''}</span>` : `<span class="dbtn" data-op="${id}" data-tier="${D.tier}" style="border-color:${D.color};color:${D.color}">${D.name}${D.pct && p.level < MAX_LEVEL ? ` <small>경험치 ${Math.round(opPct(p, id, i) * 100)}%</small>` : ''}</span>`; }).join('')}</div></div>`;
+        + `<div class="mc-diff">${OP_DIFF.map((D, i) => { const w = opLock(p, id, i); return w ? `<span class="dbtn off">${ICON('lock')} ${D.name}${w[0] === 'L' ? ` <small>${w}</small>` : ''}</span>` : `<span class="dbtn" data-op="${id}" data-tier="${D.tier}" style="border-color:${D.color};color:${D.color}">${D.name}${D.pct && p.level < MAX_LEVEL ? ` <small>경험치 ${Math.round(opPct(p, id, i) * 100)}%</small>` : !i && opCut(p.level, id, 0) < 1 ? ' <small>보상 적음</small>' : ''}</span>`; }).join('')}</div></div>`;
     }
     for (const id of X) h += `<div class="ops-card locked"><div class="mc-name">${ICON('lock')} ${ASSAULTS[id].name}</div><div class="mc-lv">${MAPS[this.mapOf(id)].name} · 권장 Lv${ASSAULTS[id].minLevel}+</div><div class="muted">어설트 1회 성공하면 열림</div></div>`;
     return h + '</div>';
@@ -320,7 +324,7 @@ const Ops = {
   // Assault.clear 에서: 훈장 · 주간 보너스 · 작전 출격이면 헬기
   onClear(id, rk, tier, lvl, drop) {
     if (!this.on()) return '';
-    const p = G.player, n = this.medals(rk, tier, id); p.medals = (p.medals || 0) + n;
+    const p = G.player, n = this.medals(rk, tier, id, (G.assault && G.assault.pl) || p.level); p.medals = (p.medals || 0) + n;
     let note = ` · 작전 훈장 +${n}`;
     if (id === this.weekly() && rk === 'S' && (p.opWeek || 0) !== weekNo()) { p.opWeek = weekNo(); drop(randomGear(lvl + 1, 2.5, 4)); note += ' · 주간 작전 S 보상 (전설 장비)'; }
     if (G.op && G.op.id === id) { G.opT = 15; log('작전 완료. 15초 뒤 헬기가 내린다. 주변 전리품부터 챙겨라.', '#9fd'); }
